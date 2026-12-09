@@ -242,11 +242,11 @@ footer{
       <span class="brand-tag">StarVLA Ecosystem</span>
     </a>
     <nav class="nav">
-      <a href="#bounties" onclick="switchTab('bounties')" data-i18n="nav_bounties">数据需求榜 (Bounties)</a>
+      <a href="#bounties" onclick="switchTab('bounties')" data-i18n="nav_bounties">RUA 数据需求榜</a>
       <a href="#datasets" onclick="switchTab('datasets')" data-i18n="nav_datasets">已贡献数据 (Datasets)</a>
       <a href="#contribute" onclick="switchTab('contribute')" data-i18n="nav_contribute">Claude/Codex 贡献指南</a>
       <a href="https://huggingface.co/shareRUA" target="_blank" rel="noopener">🤗 HF shareRUA</a>
-      <a href="https://starvla.github.io/blogs/starRoboEval/" target="_blank" rel="noopener">starRoboEval</a>
+      <a href="https://starvla.github.io/blogs/starRoboEval/" target="_blank" rel="noopener">场景参考 (starRoboEval)</a>
       <a href="https://github.com/shareRUA/shareRUA" target="_blank" rel="noopener">GitHub</a>
       <button class="lang-btn" id="langBtn" onclick="toggleLang()">EN / 中文</button>
     </nav>
@@ -258,11 +258,11 @@ footer{
     <span class="eyebrow" data-i18n="hero_eyebrow">🤝 开放具身智能轨迹共建社区 · Co-Building Robot-Use Agent Trajectories</span>
     <h1 data-i18n="hero_title">让每一条机器人交互与示教轨迹，都能轻松转化为可训练、可审阅的 StarRUA 多轮对话数据</h1>
     <p class="lead" data-i18n="hero_lead">
-      ShareRUA 连接 <strong>starRoboEval</strong> 评测基准与 <strong>StarRUA</strong> 多轮具身训练。无需手写繁琐的格式清洗代码——克隆本仓库，使用 <strong>Claude Code / Codex</strong> 自动对齐物理动作契约、通过确定性校验并生成交互式 <code>review.html</code>，通过 Hugging Face + GitHub PR 与社区共建高质量轨迹库。
+      ShareRUA 收集来自仿真环境（LIBERO、RoboCasa365、RoboTwin 等）与真机的多轮 Robot-Use Agent 轨迹，统一转换成 <strong>StarRUA</strong> 可训练的对话数据。无需手写繁琐的格式清洗代码——克隆本仓库，使用 <strong>Claude Code / Codex</strong> 自动对齐物理动作契约、通过确定性校验并生成交互式 <code>review.html</code>，通过 Hugging Face + GitHub PR 与社区共建高质量轨迹库。
     </p>
 
     <div class="cta-row">
-      <button class="btn pri" onclick="switchTab('bounties')" data-i18n="cta_bounties">🎯 查看待认领 Benchmark 数据需求</button>
+      <button class="btn pri" onclick="switchTab('bounties')" data-i18n="cta_bounties">🎯 查看潜在 RUA 数据场景需求</button>
       <button class="btn" onclick="switchTab('datasets')" data-i18n="cta_datasets">📦 浏览已收录数据与贡献者</button>
       <button class="btn" onclick="openSampleReview()" data-i18n="cta_sample">🔍 打开交互式 review.html 样例</button>
       <button class="btn" onclick="switchTab('contribute')" data-i18n="cta_guide">🤖 3 步使用 Claude/Codex 贡献数据</button>
@@ -270,9 +270,9 @@ footer{
 
     <div class="eco-flow">
       <div class="eco-card">
-        <div class="step-k">01 · UPSTREAM SOURCES</div>
-        <div class="step-t">starRoboEval &amp; Real Robots</div>
-        <p class="step-d" data-i18n="eco_1">覆盖 14 个仿真基准闭环交互轨迹与 LeRobot / HDF5 真机遥操作示教，严格隔离评测留出集（Holdout）。</p>
+        <div class="step-k">01 · POTENTIAL RUA DATA SOURCES</div>
+        <div class="step-t">Sim Environments &amp; Real Robots</div>
+        <p class="step-d" data-i18n="eco_1">覆盖 LIBERO、RoboCasa365、RoboTwin、BEHAVIOR 等仿真场景中的 Agent 交互轨迹，以及 LeRobot / HDF5 真机遥操作示教，注意保留官方评测划分。</p>
       </div>
       <div class="eco-card">
         <div class="step-k">02 · SHARERUA PIPELINE</div>
@@ -292,7 +292,7 @@ footer{
 
 <main>
   <div class="tabs" role="tablist">
-    <button class="tab-btn active" id="tabBtn-bounties" onclick="switchTab('bounties')" data-i18n="tab_bounties">🎯 Benchmark 数据需求与认领榜</button>
+    <button class="tab-btn active" id="tabBtn-bounties" onclick="switchTab('bounties')" data-i18n="tab_bounties">🎯 RUA 数据类型需求榜</button>
     <button class="tab-btn" id="tabBtn-datasets" onclick="switchTab('datasets')" data-i18n="tab_datasets">📦 已贡献数据集 &amp; 贡献者榜</button>
     <button class="tab-btn" id="tabBtn-contribute" onclick="switchTab('contribute')" data-i18n="tab_contribute">🛠️ Claude/Codex 转换管线 &amp; 本地自检</button>
   </div>
@@ -301,8 +301,8 @@ footer{
   <section class="section active" id="sec-bounties">
     <div class="sec-head">
       <div>
-        <h2 data-i18n="bounties_title">Benchmark 数据需求榜（对齐 starRoboEval 14 基准 + 真机赛道）</h2>
-        <p data-i18n="bounties_sub">点击任意卡片下方的「复制 Claude/Codex 转换指令」，即可在本地自动按该基准的相机与留出集规范启动数据转换。</p>
+        <h2 data-i18n="bounties_title">RUA 数据类型需求榜（潜在数据来源：仿真环境 + 真机）</h2>
+        <p data-i18n="bounties_sub">场景参考：starRoboEval 已接入的 14 个仿真环境及真机赛道。点击任意卡片下方的「复制 Claude/Codex 转换指令」，即可在本地自动按该场景的相机与留出集规范启动数据转换。</p>
       </div>
       <input class="search-input" id="bountySearch" type="search" placeholder="搜索 LIBERO, RoboCasa, Franka..." oninput="renderBounties()">
     </div>
@@ -416,7 +416,7 @@ python3 -m sharerua pack-submission /path/to/my_converted_starrua_data</pre>
 </div>
 
 <footer>
-  ShareRUA · Open Robot-Use Agent Data Community for <a href="https://github.com/starVLA/starVLA" target="_blank" rel="noopener">StarVLA / StarRUA</a> &amp; <a href="https://starvla.github.io/blogs/starRoboEval/" target="_blank" rel="noopener">starRoboEval</a> · Hosted with <a href="https://huggingface.co/shareRUA" target="_blank" rel="noopener">Hugging Face shareRUA</a>
+  ShareRUA · Open Robot-Use Agent Data Community for <a href="https://github.com/starVLA/starVLA" target="_blank" rel="noopener">StarVLA / StarRUA</a> · <a href="https://starvla.github.io/blogs/starRoboEval/" target="_blank" rel="noopener">场景参考 starRoboEval</a> · Hosted with <a href="https://huggingface.co/shareRUA" target="_blank" rel="noopener">Hugging Face shareRUA</a>
 </footer>
 
 <script src="data/catalog.js"></script>
@@ -428,24 +428,24 @@ let datasetFilter = 'all';
 
 const I18N = {
   zh: {
-    nav_bounties: '数据需求榜',
+    nav_bounties: 'RUA 数据需求榜',
     nav_datasets: '已贡献数据',
     nav_contribute: 'Claude/Codex 贡献指南',
     hero_eyebrow: '🤝 开放具身智能轨迹共建社区 · Co-Building Robot-Use Agent Trajectories',
     hero_title: '让每一条机器人交互与示教轨迹，都能轻松转化为可训练、可审阅的 StarRUA 多轮对话数据',
-    hero_lead: 'ShareRUA 连接 <strong>starRoboEval</strong> 评测基准与 <strong>StarRUA</strong> 多轮具身训练。无需手写繁琐的格式清洗代码——克隆本仓库，使用 <strong>Claude Code / Codex</strong> 自动对齐物理动作契约、通过确定性校验并生成交互式 <code>review.html</code>，通过 Hugging Face + GitHub PR 与社区共建高质量轨迹库。',
-    cta_bounties: '🎯 查看待认领 Benchmark 数据需求',
+    hero_lead: 'ShareRUA 收集来自仿真环境（LIBERO、RoboCasa365、RoboTwin 等）与真机的多轮 Robot-Use Agent 轨迹，统一转换成 <strong>StarRUA</strong> 可训练的对话数据。无需手写繁琐的格式清洗代码——克隆本仓库，使用 <strong>Claude Code / Codex</strong> 自动对齐物理动作契约、通过确定性校验并生成交互式 <code>review.html</code>，通过 Hugging Face + GitHub PR 与社区共建高质量轨迹库。',
+    cta_bounties: '🎯 查看潜在 RUA 数据场景需求',
     cta_datasets: '📦 浏览已收录数据与贡献者',
     cta_sample: '🔍 打开交互式 review.html 样例',
     cta_guide: '🤖 3 步使用 Claude/Codex 贡献数据',
-    eco_1: '覆盖 14 个仿真基准闭环交互轨迹与 LeRobot / HDF5 真机遥操作示教，严格隔离评测留出集（Holdout）。',
+    eco_1: '覆盖 LIBERO、RoboCasa365、RoboTwin、BEHAVIOR 等仿真场景中的 Agent 交互轨迹，以及 LeRobot / HDF5 真机遥操作示教，注意保留官方评测划分。',
     eco_2: 'Coding Agent 自动编写转换器并锁定 contract.json；sharerua CLI 卡死防泄露校验并生成离线 review.html。',
     eco_3: '数据开源在贡献者自己的 HF 组织下（保留完整归属），提 PR 经 Agent 协助审查合并后自动同步至本页，并收录进官方 HF shareRUA Collection。',
-    tab_bounties: '🎯 Benchmark 数据需求与认领榜',
+    tab_bounties: '🎯 RUA 数据类型需求榜',
     tab_datasets: '📦 已贡献数据集 & 贡献者榜',
     tab_contribute: '🛠️ Claude/Codex 转换管线 & 本地自检',
-    bounties_title: 'Benchmark 数据需求榜（对齐 starRoboEval 14 基准 + 真机赛道）',
-    bounties_sub: '点击任意卡片下方的「生成 Claude/Codex 转换指令」，即可在本地按该基准的相机与留出集规范启动数据转换。',
+    bounties_title: 'RUA 数据类型需求榜（潜在数据来源：仿真环境 + 真机）',
+    bounties_sub: '场景参考：starRoboEval 已接入的 14 个仿真环境及真机赛道。点击任意卡片下方的「复制 Claude/Codex 转换指令」，即可在本地按该场景的相机与留出集规范启动数据转换。',
     datasets_title: '已注册数据集与 review.html 在线检视',
     datasets_sub: '每次合并 contributions/<slug>/ 的 Pull Request，这里会自动更新数据集卡片、物理契约和轨迹交互预览。',
     contrib_wall_title: '🏆 社区贡献者榜单 (Contributors Wall)',
@@ -456,24 +456,24 @@ const I18N = {
     wf_sub: '仓库内置 AGENTS.md、CLAUDE.md 与分步 skills/，Agent 会自动阅读你的原数据并调用确定性工具完成校验与网页打包。'
   },
   en: {
-    nav_bounties: 'Data Bounties',
+    nav_bounties: 'RUA Data Wishlist',
     nav_datasets: 'Datasets',
     nav_contribute: 'Claude/Codex Guide',
     hero_eyebrow: '🤝 Open Embodied Trajectory Community · Co-Building Robot-Use Agent Data',
     hero_title: 'Turn Any Robot Rollout or Demonstration into Audited, Trainable StarRUA Multi-Turn Dialogues',
-    hero_lead: 'ShareRUA bridges <strong>starRoboEval</strong> benchmarks and <strong>StarRUA</strong> multi-turn SFT. Clone this repo and let <strong>Claude Code / Codex</strong> lock physical contracts, pass deterministic anti-leakage checks, build an offline <code>review.html</code> viewer, and share via Hugging Face + GitHub PR.',
-    cta_bounties: '🎯 Explore Benchmark Bounties',
+    hero_lead: 'ShareRUA collects multi-turn Robot-Use Agent trajectories from simulation environments (LIBERO, RoboCasa365, RoboTwin, etc.) and real robots into trainable <strong>StarRUA</strong> dialogues. Clone this repo and let <strong>Claude Code / Codex</strong> lock physical contracts, pass deterministic anti-leakage checks, build an offline <code>review.html</code> viewer, and share via Hugging Face + GitHub PR.',
+    cta_bounties: '🎯 Explore RUA Data Sources',
     cta_datasets: '📦 Browse Contributed Datasets',
     cta_sample: '🔍 Open Sample review.html',
     cta_guide: '🤖 Contribute with Claude/Codex',
-    eco_1: 'Spans 14 starRoboEval simulation benchmarks plus LeRobot / HDF5 real-robot teleop with strict evaluation holdouts.',
+    eco_1: 'Covers agent trajectories across simulation scenes (LIBERO, RoboCasa365, RoboTwin, BEHAVIOR, etc.) plus LeRobot / HDF5 real-robot demos while respecting official evaluation splits.',
     eco_2: 'Coding agents write dataset adapters & contract.json; sharerua CLI enforces StarRUA schema and builds offline review.html.',
     eco_3: 'Publish under your own HF org (keep full credit); after Agent-assisted PR review & merge, this hub updates automatically and collects your repo into HF shareRUA.',
-    tab_bounties: '🎯 Benchmark Wishlist & Bounties',
+    tab_bounties: '🎯 RUA Data Wishlist',
     tab_datasets: '📦 Contributed Datasets & Contributors',
     tab_contribute: '🛠️ Claude/Codex Pipeline & Local Checker',
-    bounties_title: 'Benchmark Data Wishlist (14 starRoboEval Suites + Real-Robot Tracks)',
-    bounties_sub: 'Click "Claude/Codex Prompt" on any benchmark card to get a tailored conversion prompt with camera and holdout rules.',
+    bounties_title: 'RUA Data Wishlist (Potential Sources: Simulation + Real Robot)',
+    bounties_sub: 'Scene reference: 14 simulation environments listed in starRoboEval plus real-robot tracks. Click "Claude/Codex Prompt" on any card to get a tailored conversion prompt with camera and holdout rules.',
     datasets_title: 'Registered Datasets & Interactive review.html Previews',
     datasets_sub: 'Merging a PR under contributions/<slug>/ automatically updates dataset cards, physical contracts, and trajectory viewers here.',
     contrib_wall_title: '🏆 Community Contributors Wall',
@@ -508,13 +508,13 @@ function switchTab(name){
 function renderHeroMetrics(){
   const s = CATALOG.summary || {};
   const items = LANG === 'zh' ? [
-    [s.total_benchmarks_tracked || 0, '追踪基准与真机赛道 (starRoboEval + Real)'],
+    [s.total_benchmarks_tracked || 0, '追踪的 RUA 数据场景 (仿真 + 真机)'],
     [`${s.community_datasets || 0} (+${s.example_datasets || 0} 示例)`, '已注册数据集 (Community + Reference)'],
     [(s.community_episodes || 0).toLocaleString(), '社区已验证成功轨迹 (Episodes)'],
     [(s.community_supervised_turns || 0).toLocaleString(), '已验证监督决策轮次 (Supervised Turns)'],
     [s.contributors_count || 0, '共建贡献者 / 团队 (Contributors)']
   ] : [
-    [s.total_benchmarks_tracked || 0, 'Tracked Benchmarks & Real-Robot Tracks'],
+    [s.total_benchmarks_tracked || 0, 'Tracked RUA Data Sources (Sim + Real)'],
     [`${s.community_datasets || 0} (+${s.example_datasets || 0} demo)`, 'Registered Datasets'],
     [(s.community_episodes || 0).toLocaleString(), 'Verified Community Episodes'],
     [(s.community_supervised_turns || 0).toLocaleString(), 'Verified Supervised Turns'],
@@ -529,7 +529,7 @@ function renderBountyFilters(){
   const filters = [
     ['all', LANG==='zh' ? '全部赛道' : 'All Tracks'],
     ['high', LANG==='zh' ? '🔥 高优先级急需' : '🔥 High Priority'],
-    ['starRoboEval', 'starRoboEval Sim (14)'],
+    ['Simulation', LANG==='zh' ? '🧪 仿真环境' : '🧪 Simulation'],
     ['RealWorld', LANG==='zh' ? '🦾 真机数据 (Real Robot)' : '🦾 Real Robot'],
     ['wanted', LANG==='zh' ? '待首份认领 (0 数据)' : 'Awaiting First PR'],
     ['collecting', LANG==='zh' ? '持续扩充中' : 'Collecting']
@@ -548,11 +548,11 @@ function statusPill(b){
 
 function buildAgentPrompt(b){
   return `请先完整阅读仓库根目录的 AGENTS.md 和 spec/rollout_schema.md。
-我想把本地路径 <替换为你的原始数据路径> 的机器人轨迹数据转换为 ShareRUA / StarRUA 标准格式，用于贡献到 "${b.name}" (benchmark_id: "${b.id}")。
+我想把本地路径 <替换为你的原始数据路径> 的机器人轨迹数据转换为 ShareRUA / StarRUA 标准格式，用于贡献 "${b.name}" 场景的 RUA 数据 (benchmark_id: "${b.id}")。
 
 请严格按以下规范分步执行：
 1. 先探查原始数据的元数据与 1 条样本，核实相机视角（期望包含: ${(b.cameras_expected||[]).join(', ')}）、坐标系、单位、四元数顺序、动作控制模式与夹爪开合方向，起草 contract.json 并停下来让我确认，不要靠文件名猜测。
-2. 严格遵守该基准的留出集防污染规则：${b.holdout_rule}
+2. 严格遵守该场景的留出集防污染规则：${b.holdout_rule}
 3. 编写转换脚本生成 rollouts.jsonl + frames/ + contract.json + submission.json（hf_dataset_id 填我自己/团队的 HF 仓库 <my-hf-org>/<dataset-name>；确保 user 消息中绝不泄露 GT action 或未来成功标签）。
 4. 运行 python3 -m sharerua validate <输出目录> 直到 status 为 PASS。
 5. 运行 python3 -m sharerua pack-submission <输出目录> 生成离线 review.html 和 contributions/<slug>/ 提交文件，告诉我如何上传到我自己的 HF 仓库并只提交 contributions/<slug>/ 发起 PR。`;
@@ -580,7 +580,7 @@ function renderBounties(){
   const q = (document.getElementById('bountySearch').value || '').trim().toLowerCase();
   const list = (CATALOG.benchmarks || []).filter(b => {
     if(bountyFilter === 'high' && b.priority !== 'high') return false;
-    if(bountyFilter === 'starRoboEval' && b.source_suite !== 'starRoboEval') return false;
+    if(bountyFilter === 'Simulation' && b.source_suite !== 'Simulation') return false;
     if(bountyFilter === 'RealWorld' && b.source_suite !== 'RealWorld') return false;
     if(bountyFilter === 'wanted' && (b.contributed_datasets > 0 || b.status === 'eval_holdout')) return false;
     if(bountyFilter === 'collecting' && b.status !== 'collecting' && b.contributed_datasets === 0) return false;
@@ -623,7 +623,7 @@ function renderBounties(){
         ${progHtml}
         <div class="card-actions">
           <button class="btn sm pri" onclick="showPromptModal('${esc(b.id)}')">🤖 ${LANG==='zh'?'复制 Claude/Codex 转换指令':'Claude/Codex Prompt'}</button>
-          ${b.eval_doc_url ? `<a class="btn sm" href="${esc(b.eval_doc_url)}" target="_blank" rel="noopener">↗ Benchmark Docs</a>` : ''}
+          ${b.eval_doc_url ? `<a class="btn sm" href="${esc(b.eval_doc_url)}" target="_blank" rel="noopener">↗ ${LANG==='zh'?'场景参考':'Scene Reference'}</a>` : ''}
         </div>
       </article>
     `;

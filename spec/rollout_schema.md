@@ -10,7 +10,7 @@ Every contributed dataset must declare which track produced its dialogues:
 
 | `source_track` | When to use | Reasoning (`<think>`) rule |
 | --- | --- | --- |
-| `native_agentic` | Closed-loop policy/agent rollouts (e.g., `starRoboEval` interaction logs, RL rollouts, tool-use episodes) where an agent observed the environment, reasoned/acted, and received real execution feedback. | Preserve the **exact original reasoning/tool calls** produced at decision time (`cot_source: "native"` or `"none"`). Never rewrite failed guesses as hindsight wisdom. |
+| `native_agentic` | Closed-loop policy/agent rollouts collected in simulation environments (e.g., `events.jsonl` logs recorded via `starRoboEval` services), RL rollouts, or tool-use episodes where an agent observed the environment, reasoned/acted, and received real execution feedback. | Preserve the **exact original reasoning/tool calls** produced at decision time (`cot_source: "native"` or `"none"`). Never rewrite failed guesses as hindsight wisdom. |
 | `offline_demo_converted` | Teleoperation or scripted/human demonstrations (e.g., LeRobot v2.1/v3.0, HDF5, RLDS) converted into observation-to-action turns or sparse manipulation keyframes. | Either omit reasoning (`cot_source: "none"`) or attach grounded keyframe rationales (`cot_source: "retrospective_synthetic"`). **Never leak the ground-truth action, future frames, or future success flags into `user` messages.** |
 
 ---
@@ -88,7 +88,7 @@ Each line in `rollouts.jsonl` is a UTF-8 JSON object compatible with StarRUA's `
 6. **Causal & Anti-Leakage Boundary**:
    - `"user"` messages must **never** include `<think>` blocks, ground-truth current actions, or future success flags.
 7. **Evaluation Holdout Compliance**:
-   - Datasets targeting `starRoboEval` benchmarks must respect the benchmark's holdout split declared in `registry/wishlist.json` (for example, holding out `libero_10` / `LIBERO-Long` and official evaluation seeds from training SFT pools, or explicitly marking `"split": "eval_trace_only"`).
+   - Datasets from simulation environments with official evaluation splits must respect the holdout declared in `registry/wishlist.json` (for example, holding out `libero_10` / `LIBERO-Long` and official evaluation seeds from training SFT pools, or explicitly marking `"split": "eval_trace_only"`).
 
 ---
 

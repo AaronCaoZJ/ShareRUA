@@ -1,31 +1,31 @@
 <h1 align="center">ShareRUA: Open Robot-Use Agent Trajectory Hub</h1>
 
 <p align="center">
-  <b>Co-building audited, multi-turn multimodal robot trajectories for <a href="https://github.com/starVLA/starVLA/tree/main/starRUA">StarRUA</a> &amp; <a href="https://starvla.github.io/blogs/starRoboEval/">starRoboEval</a></b>
+  <b>Co-building audited, multi-turn multimodal robot trajectories for <a href="https://github.com/starVLA/starVLA/tree/main/starRUA">StarRUA</a> across simulation environments &amp; real robots</b>
 </p>
 
 <p align="center">
   <a href="https://sharerua.github.io/"><img src="https://img.shields.io/badge/Community_Hub-sharerua.github.io-2563eb?style=for-the-badge" alt="Community Hub"></a>
   <a href="https://huggingface.co/shareRUA"><img src="https://img.shields.io/badge/Hugging_Face-shareRUA-f59e0b?style=for-the-badge&logo=huggingface" alt="Hugging Face shareRUA"></a>
   <a href="https://github.com/starVLA/starVLA/tree/main/starRUA"><img src="https://img.shields.io/badge/Training-StarRUA-059669?style=for-the-badge" alt="StarRUA Training"></a>
-  <a href="https://starvla.github.io/blogs/starRoboEval/"><img src="https://img.shields.io/badge/Benchmarks-starRoboEval-7c3aed?style=for-the-badge" alt="starRoboEval"></a>
+  <a href="https://starvla.github.io/blogs/starRoboEval/"><img src="https://img.shields.io/badge/Scene_Reference-starRoboEval-7c3aed?style=for-the-badge" alt="Scene Reference starRoboEval"></a>
 </p>
 
 ---
 
-**ShareRUA** is an open community hub, benchmark bounty board, and AI-assisted data conversion pipeline for **Robot-Use Agents (RUA)**.
+**ShareRUA** is an open community hub, RUA data wishlist, and AI-assisted data conversion pipeline for **Robot-Use Agents (RUA)**.
 
-Instead of writing fragile format-wrangling scripts by hand, clone **ShareRUA** and let **Claude Code** or **Codex** convert your robot trajectories (closed-loop `starRoboEval` agent rollouts, LeRobot v2.1/v3.0 datasets, HDF5, RLDS, or real-robot teleop) into **StarRUA**-ready multi-turn dialogue datasets—guarded by deterministic validation and an offline interactive **`review.html`** trajectory viewer.
+Instead of writing fragile format-wrangling scripts by hand, clone **ShareRUA** and let **Claude Code** or **Codex** convert your robot trajectories (agent rollouts collected in simulation environments such as LIBERO/RoboCasa365/RoboTwin, RL rollouts, LeRobot v2.1/v3.0 datasets, HDF5, RLDS, or real-robot teleop) into **StarRUA**-ready multi-turn dialogue datasets—guarded by deterministic validation and an offline interactive **`review.html`** trajectory viewer.
 
 ---
 
-## 🌐 Community Data Hub & Benchmark Wishlist
+## 🌐 Community Data Hub & RUA Data Wishlist
 
 Open **[`docs/index.html`](docs/index.html)** locally (or visit **[sharerua.github.io](https://sharerua.github.io/)**) to explore:
 
-1. **🎯 Benchmark Data Wishlist (14 `starRoboEval` Suites + Real-Robot Tracks)**:
-   - See which benchmarks urgently need trajectories (`LIBERO`, `RoboCasa365`, `RoboTwin 2.0`, `SimplerEnv`, `CALVIN`, `BEHAVIOR-1K`, `RoboDojo`, `VLA-Arena`, `DOMINO`, `VLN-CE`, `Franka`, `ALOHA/AgileX`, `Unitree G1 / UMI / SO-101`, etc.), their expected camera views, and strict **evaluation holdout rules**.
-   - Click **"Claude/Codex Prompt"** on any benchmark card to copy a ready-to-run conversion prompt tailored to that benchmark.
+1. **🎯 RUA Data Wishlist (Potential Sources: Simulation Environments + Real Robots)**:
+   - See which simulation environments (referencing the 14 scenes listed in [starRoboEval](https://starvla.github.io/blogs/starRoboEval/): `LIBERO`, `RoboCasa365`, `RoboTwin 2.0`, `SimplerEnv`, `CALVIN`, `BEHAVIOR-1K`, `RoboDojo`, `VLA-Arena`, `DOMINO`, `VLN-CE`, etc.) and real-robot tracks (`Franka`, `ALOHA/AgileX`, `Unitree G1 / UMI / SO-101`) are potential RUA data sources, their expected camera views, and official **evaluation holdout rules**.
+   - Click **"Claude/Codex Prompt"** on any scene card to copy a ready-to-run conversion prompt tailored to that data source.
 2. **📦 Contributed Datasets & Interactive `review.html` Previews**:
    - Browse community-submitted trajectory datasets, inspect their `contract.json` physical semantics, preview actual multi-camera turns in `review.html`, and see the **Contributors Wall**.
 3. **🧪 Client-Side `rollouts.jsonl` Quick Checker**:
@@ -54,7 +54,7 @@ python3 -m sharerua build-review examples/minimal_cup_place
 > *"Read `AGENTS.md`. Convert my dataset at `/path/to/my_raw_data` into ShareRUA format for benchmark `<benchmark_id>`. First inspect the raw metadata and confirm `contract.json` with me, then convert, pass `python3 -m sharerua validate`, and generate `review.html`."*
 
 Two source tracks are supported (see [`spec/rollout_schema.md`](spec/rollout_schema.md)):
-- **Track A (`native_agentic`)**: Closed-loop policy/agent interaction logs (e.g., `starRoboEval` episodes, RL rollouts, tool-calling traces) preserving decision-time observations, `<think>` reasoning, actions, and environment feedback.
+- **Track A (`native_agentic`)**: Closed-loop policy/agent interaction logs collected in simulation environments (e.g., via `starRoboEval` services), RL rollouts, or tool-calling traces preserving decision-time observations, `<think>` reasoning, actions, and environment feedback.
 - **Track B (`offline_demo_converted`)**: Human/scripted demonstrations or teleoperation converted into observation-to-action turns or sparse manipulation keyframes with grounded English `<think>` rationales (`skills/keyframe-rationale/SKILL.md`), strictly free of ground-truth leakage.
 
 ### 3. Visually Audit `review.html`
@@ -97,7 +97,7 @@ shareRUA/
 │   └── submission.schema.json    # Dataset PR metadata schema
 ├── sharerua/                     # Deterministic Python CLI (`validate`, `build-review`, `pack-submission`, `build-site`)
 ├── registry/
-│   └── wishlist.json             # 14 starRoboEval benchmarks + Real-Robot data bounty board
+│   └── wishlist.json             # Potential RUA data sources (simulation environments + real-robot tracks)
 ├── contributions/                # Lightweight PR registry (submission.json + contract.json + review.html)
 ├── examples/
 │   └── minimal_cup_place/        # Self-contained 2-episode example ready to validate & preview

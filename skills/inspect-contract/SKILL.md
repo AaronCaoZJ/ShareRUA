@@ -7,12 +7,12 @@ description: Inspect a raw robot or embodied-agent dataset, verify split holdout
 
 1. **Locate Metadata & Sample Records**:
    - For **LeRobot v2.1 / v3.0**: Read `meta/info.json`, `meta/tasks.jsonl`, `meta/episodes.jsonl`, plus any `modality.json` or `extras/dataset_meta.json`. Read row 0 and a mid-episode row of one Parquet chunk, and decode 1 frame from each MP4 camera stream to verify resolution and PTS alignment.
-   - For **`starRoboEval` Interaction Logs**: Read `run_manifest.json`, benchmark `EVALUATION_PROTOCOL.md`, and `episodes/<id>/events.jsonl` (`episode_start`, `observation`, `policy_decision`, `environment_step`, `episode_end`).
+   - For **Simulation Agent Interaction Logs** (e.g., recorded via `starRoboEval` services): Read `run_manifest.json`, environment `EVALUATION_PROTOCOL.md`, and `episodes/<id>/events.jsonl` (`episode_start`, `observation`, `policy_decision`, `environment_step`, `episode_end`).
    - For **HDF5 / RLDS / Custom JSONL**: List keys/features, shapes, dtypes, attributes, and decode 1 sample image per camera.
 
 2. **Check Evaluation Holdouts**:
    - Match the dataset against `registry/wishlist.json`.
-   - Confirm how successful episodes are identified (`reward == 1`, `done == True`, native evaluator receipt, or human curation) and verify zero overlap with held-out benchmarks/splits (e.g., `libero_10` / `LIBERO-Long`, `VLN-CE val_unseen`, `starRoboEval` test seeds).
+   - Confirm how successful episodes are identified (`reward == 1`, `done == True`, native evaluator receipt, or human curation) and verify zero overlap with held-out evaluation splits (e.g., `libero_10` / `LIBERO-Long`, `VLN-CE val_unseen`, official test seeds).
 
 3. **Draft `contract.json` & Pause for User Confirmation**:
    - Write `contract.json` matching `spec/contract.schema.json`.
