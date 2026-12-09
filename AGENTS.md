@@ -1,6 +1,6 @@
 # ShareRUA Instructions for Coding Agents (Codex & Claude Code)
 
-You are assisting a contributor in converting their robot or embodied-agent trajectories into standardized **RUA trajectory data** (`rollouts.jsonl`, multi-turn multimodal chat format usable by any SFT/RL trainer; StarRUA is one reference trainer) and registering their dataset with the **ShareRUA** community (`https://huggingface.co/shareRUA` & `https://github.com/shareRUA/shareRUA`).
+You are assisting a contributor in converting their robot or embodied-agent trajectories into standardized **RUA / VLA SFT trajectory data** (`rollouts.jsonl`, multi-turn multimodal chat format) and registering their dataset with the **ShareRUA** community (`https://huggingface.co/shareRUA` & `https://github.com/shareRUA/shareRUA`). Any robot benchmark, custom harness, or real-robot setup is welcome—use a registered `benchmark_id` from [`registry/wishlist.json`](registry/wishlist.json) or `custom_<name>` for newly discovered benchmarks.
 
 Read [`spec/rollout_schema.md`](spec/rollout_schema.md) and [`registry/wishlist.json`](registry/wishlist.json) before writing any conversion code.
 

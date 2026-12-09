@@ -1,6 +1,6 @@
 # ShareRUA Rollout & Contribution Specification (v1)
 
-ShareRUA standardizes robot and embodied-agent trajectories into **RUA trajectory data**: multi-turn multimodal dialogues in a common chat format usable by any VLM SFT/RL trainer. **[StarRUA](https://github.com/starVLA/starVLA)** (`AgenticRolloutDataset`) is the reference trainer used for compatibility checks. Datasets are hosted on contributors' Hugging Face repos and collected under **[Hugging Face `shareRUA`](https://huggingface.co/shareRUA)**.
+ShareRUA standardizes robot and embodied-agent trajectories into **RUA / VLA SFT trajectory data**: multi-turn multimodal dialogues (`rollouts.jsonl`) in a common chat format compatible with standard VLM supervised fine-tuning loaders (e.g., [StarRUA](https://github.com/starVLA/starVLA)'s `AgenticRolloutDataset`). Datasets are hosted on contributors' Hugging Face repos and collected under **[Hugging Face `shareRUA`](https://huggingface.co/shareRUA)**.
 
 ---
 

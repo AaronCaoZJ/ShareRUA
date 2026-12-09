@@ -106,6 +106,48 @@
       "eval_doc_url": "https://starvla.github.io/blogs/starRoboEval/"
     },
     {
+      "id": "robolab",
+      "name": "RoboLab (RoboLab-120 / Long)",
+      "category": "Generalist Manipulation (Isaac Lab)",
+      "source_suite": "Simulation",
+      "priority": "high",
+      "status": "wanted",
+      "target_episodes": 2000,
+      "preferred_tracks": ["native_agentic", "offline_demo_converted"],
+      "cameras_expected": ["third_person_rgb", "wrist_rgb"],
+      "wanted_description": "Isaac Lab / Isaac Sim manipulation rollouts across RoboLab-120 (visual, procedural, and relational competencies) and RoboLab-Long / RoboVoLo scenes, capturing multi-step reasoning and predicate-verified task completion.",
+      "holdout_rule": "Keep official RoboLab-120 / RoboLab-Long evaluation splits separated from SFT training sets.",
+      "eval_doc_url": ""
+    },
+    {
+      "id": "robowild",
+      "name": "RoboWild",
+      "category": "Cross-Embodiment In-the-Wild",
+      "source_suite": "Simulation",
+      "priority": "high",
+      "status": "wanted",
+      "target_episodes": 2000,
+      "preferred_tracks": ["native_agentic", "offline_demo_converted"],
+      "cameras_expected": ["head_ego_rgb", "left_wrist_rgb", "right_wrist_rgb"],
+      "wanted_description": "Open-ended physical interaction rollouts across 341 tasks and 38 richly furnished scenes (Dexmate Vega-1, Mobile ALOHA, Franka Mobile, Unitree G1), covering obstacle avoidance, bimanual coordination, and articulated/deformable manipulation.",
+      "holdout_rule": "Separate held-out RoboWild evaluation tasks and document embodiment & action space explicitly in contract.json.",
+      "eval_doc_url": ""
+    },
+    {
+      "id": "robouniverse_10k",
+      "name": "RoboUniverse-10K",
+      "category": "Large-Scale Real2Sim Agentic",
+      "source_suite": "Simulation",
+      "priority": "high",
+      "status": "wanted",
+      "target_episodes": 5000,
+      "preferred_tracks": ["native_agentic", "offline_demo_converted"],
+      "cameras_expected": ["external_rgb", "wrist_rgb"],
+      "wanted_description": "Multi-turn agentic trajectories across the 10,807 interactive Real2Sim physics environments (programmatic control, visual feedback, and error recovery) for scaling RUA / VLA SFT.",
+      "holdout_rule": "STRICT HOLDOUT: Exclude the 500 expert-verified RoboUniverse-Verified zero-shot evaluation tasks from SFT training splits.",
+      "eval_doc_url": ""
+    },
+    {
       "id": "behavior",
       "name": "BEHAVIOR-1K",
       "category": "Household & Mobile",

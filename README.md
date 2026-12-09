@@ -1,7 +1,7 @@
 <h1 align="center">ShareRUA: Open Robot-Use Agent Trajectory Hub</h1>
 
 <p align="center">
-  <b>Co-building audited, multi-turn multimodal Robot-Use Agent (RUA) trajectory data across simulation environments &amp; real robots</b>
+  <b>Open community hub collecting audited, multi-turn trajectory datasets for RUA / VLA supervised fine-tuning (SFT)</b>
 </p>
 
 <p align="center">
@@ -13,21 +13,22 @@
 
 ---
 
-**ShareRUA** is an open community hub, RUA data wishlist, and AI-assisted data conversion pipeline for **Robot-Use Agents (RUA)**.
+**ShareRUA** is an open community hub, data wishlist, and AI-assisted conversion pipeline collecting multi-turn robot trajectory datasets for **RUA / VLA supervised fine-tuning (SFT)**.
 
-Instead of writing fragile format-wrangling scripts by hand, clone **ShareRUA** and let **Claude Code** or **Codex** convert your robot trajectories (agent rollouts collected in simulation environments such as LIBERO/RoboCasa365/RoboTwin, RL rollouts, LeRobot v2.1/v3.0 datasets, HDF5, RLDS, or real-robot teleop) into standardized **RUA trajectory datasets** (multi-turn chat-format `rollouts.jsonl` usable by any multimodal SFT/RL trainer; [StarRUA](https://github.com/starVLA/starVLA/tree/main/starRUA) is one reference trainer)—guarded by deterministic validation and an offline interactive **`review.html`** trajectory viewer.
+Whether your trajectories come from a robot harness or RUA workflow—**evaluation rollouts, RL rollouts**, teleoperation/scripted demonstrations, or curated public datasets (LeRobot v2.1/v3.0, HDF5, RLDS, custom logs)—clone **ShareRUA** and let **Claude Code** or **Codex** standardize them into clean multi-turn `rollouts.jsonl` datasets, guarded by deterministic validation and an offline interactive **`review.html`** viewer.
 
 ---
 
-## 🌐 Community Data Hub & RUA Data Wishlist
+## 🌐 Community Data Hub & RUA / VLA Data Wishlist
 
 Open **[`docs/index.html`](docs/index.html)** locally (or visit **[sharerua.github.io](https://sharerua.github.io/)**) to explore:
 
 0. **📊 Data Dashboard**:
    - Interactive visual dashboard powered by `submission.json -> dataset_meta` (written by your Codex/Claude agent) and automated `sharerua validate` statistics—tracking KPIs, data origin & track breakdowns, scene coverage progress, turn-length histograms, cumulative growth, and embodiment diversity.
-1. **🎯 RUA Data Wishlist (Potential Sources: Simulation Environments + Real Robots)**:
-   - See which simulation environments (referencing the 14 scenes listed in [starRoboEval](https://starvla.github.io/blogs/starRoboEval/): `LIBERO`, `RoboCasa365`, `RoboTwin 2.0`, `SimplerEnv`, `CALVIN`, `BEHAVIOR-1K`, `RoboDojo`, `VLA-Arena`, `DOMINO`, `VLN-CE`, etc.) and real-robot tracks (`Franka`, `ALOHA/AgileX`, `Unitree G1 / UMI / SO-101`) are potential RUA data sources, their expected camera views, and official **evaluation holdout rules**.
-   - Click **"Claude/Codex Prompt"** on any scene card to copy a ready-to-run conversion prompt tailored to that data source.
+1. **🎯 RUA / VLA Data Wishlist (All Benchmarks & Environments Welcome)**:
+   - Highlights common simulation benchmarks (`LIBERO`, `RoboCasa365`, `RoboTwin 2.0`, `RoboLab`, `RoboWild`, `RoboUniverse-10K`, `SimplerEnv`, `CALVIN`, `BEHAVIOR-1K`, `RoboDojo`, `VLA-Arena`, `DOMINO`, `VLN-CE`, etc.) and real-robot tracks (`Franka`, `ALOHA/AgileX`, `Unitree G1 / UMI / SO-101`), along with evaluation holdout rules.
+   - **Not limited to our list**: any new simulation benchmark, custom harness, or real-robot setup is welcome—use `custom_<name>` or propose new scenes via PR!
+   - Click **"Claude/Codex Prompt"** on any card to copy a ready-to-run conversion prompt.
 2. **📦 Contributed Datasets & Interactive `review.html` Previews**:
    - Browse community-submitted trajectory datasets, inspect their `contract.json` physical semantics, preview actual multi-camera turns in `review.html`, and see the **Contributors Wall**.
 3. **🧪 Client-Side `rollouts.jsonl` Quick Checker**:

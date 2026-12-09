@@ -51,7 +51,7 @@ tags:
 
 # {submission.get("title", submission.get("slug", "ShareRUA Dataset"))}
 
-{submission.get("summary", "Multi-turn Robot-Use Agent (RUA) trajectory dataset in the ShareRUA chat format.")}
+{submission.get("summary", "Multi-turn Robot-Use Agent (RUA) trajectory dataset for RUA / VLA supervised fine-tuning (SFT).")}
 
 Part of the **[ShareRUA Open Trajectory Ecosystem](https://github.com/shareRUA/shareRUA)** (collected under **[Hugging Face `shareRUA`](https://huggingface.co/shareRUA)**).
 
@@ -87,9 +87,9 @@ Open **`review.html`** in this repository locally in any browser to inspect mult
 | --- | --- | --- | --- |
 {action_rows}
 
-## Use in Training (example: StarRUA)
+## Example SFT Usage
 
-`rollouts.jsonl` follows the common multi-turn chat format and can be loaded by any multimodal SFT/RL trainer. For example, with the reference trainer StarRUA:
+`rollouts.jsonl` follows a standard multi-turn multimodal chat format for RUA / VLA supervised fine-tuning (SFT). Example launch with [StarRUA](https://github.com/starVLA/starVLA/tree/main/starRUA):
 
 ```bash
 export STARVLM_MODEL=./models/Qwen3.5-9B

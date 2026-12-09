@@ -53,9 +53,9 @@ Open **`review.html`** in this repository locally in any browser to inspect mult
 | `eef_rot_axis_angle_rad` | `[3]` | `rad` | Axis-angle orientation delta |
 | `gripper_cmd` | `[1]` | `discrete_-1_or_1` | -1.0000 open, +1.0000 close |
 
-## Use in Training (example: StarRUA)
+## Example SFT Usage
 
-`rollouts.jsonl` follows the common multi-turn chat format and can be loaded by any multimodal SFT/RL trainer. For example, with the reference trainer StarRUA:
+`rollouts.jsonl` follows a standard multi-turn multimodal chat format for RUA / VLA supervised fine-tuning (SFT). Example launch with [StarRUA](https://github.com/starVLA/starVLA/tree/main/starRUA):
 
 ```bash
 export STARVLM_MODEL=./models/Qwen3.5-9B
