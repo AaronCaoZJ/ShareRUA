@@ -170,6 +170,13 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                 "cot_source": submission.get("cot_source", "none"),
                 "dataset_meta": dmeta,
                 "data_origin": str(dmeta.get("data_origin") or "other"),
+                "rollout_method": str(dmeta.get("rollout_method") or dmeta.get("policy_or_agent") or ""),
+                "cot_pattern": str(dmeta.get("cot_pattern") or ""),
+                "outcome_tier": str(dmeta.get("outcome_tier") or ""),
+                "dataset_split": str(
+                    submission.get("dataset_split")
+                    or ("example" if is_example else ("train" if bool(submission.get("training_eligible", True)) else "eval"))
+                ),
                 "training_eligible": bool(submission.get("training_eligible", True)),
                 "is_example": is_example,
                 "hf_dataset_id": hf_id,
@@ -189,12 +196,18 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                 "embodiment": contract.get("embodiment", "unknown"),
                 "cameras": [c.get("id") for c in contract.get("cameras", []) if isinstance(c, dict)],
                 "control_mode": contract.get("action_spec", {}).get("control_mode", ""),
+                "action_dim": len(contract.get("action_spec", {}).get("fields") or []),
+                "action_frame": contract.get("action_spec", {}).get("coordinate_frame", ""),
                 "validation_status": report.get("status", "UNVALIDATED"),
                 "episodes": int(stats.get("episodes", 0)),
                 "supervised_turns": int(stats.get("supervised_turns", 0)),
                 "images": int(stats.get("image_references", 0)),
                 "unique_tasks": int(stats.get("unique_tasks", 0)),
+                "unique_layouts": int(stats.get("unique_layouts", 0)),
+                "max_episodes_per_layout": int(stats.get("max_episodes_per_layout", 0)),
+                "layouts_over_cap": int(stats.get("layouts_over_cap", 0)),
                 "success_episodes": int(stats.get("success_episodes", 0)),
+                "outcome_tier_counts": stats.get("outcome_tier_counts", {}),
                 "turn_histogram": turn_hist,
                 "avg_rationale_words": float(stats.get("avg_rationale_words", 0.0)),
                 "review_url": review_rel,
@@ -267,6 +280,7 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
 
     catalog = {
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "wave1_policy": wishlist.get("wave1_policy", {"wave_name": "Wave 1", "contributor_cap": 50, "max_episodes_per_layout": 10}),
         "ecosystem_links": wishlist.get("ecosystem_links", {}),
         "summary": {
             "total_benchmarks_tracked": len(benchmarks_by_id),

@@ -22,9 +22,28 @@ DATA_ORIGIN_VALUES = (
 )
 SUCCESS_FILTER_VALUES = (
     "success_only",
+    "goal_directed_partial",
     "includes_failures",
     "recovery_branches",
     "unfiltered",
+)
+OUTCOME_TIER_VALUES = (
+    "success_complete",
+    "goal_directed_partial",
+    "split_by_episode_meta",
+)
+EPISODE_OUTCOME_TIERS = (
+    "success_complete",
+    "goal_directed_partial",
+)
+DATASET_SPLIT_VALUES = (
+    "train",
+    "eval",
+    "split_by_episode_meta",
+)
+EPISODE_SPLITS = (
+    "train",
+    "eval",
 )
 CONTRIBUTION_TYPE_VALUES = (
     "new_dataset",
@@ -41,6 +60,16 @@ QUALITY_ISSUE_VALUES = (
     "low_coverage",
     "other",
 )
+COT_PATTERN_VALUES = (
+    "none_direct_action",
+    "stepwise_visual_cot",
+    "keyframe_rationale",
+    "error_recovery_branch",
+    "code_execution_trace",
+    "subtask_plan_cot",
+    "other",
+)
+DEFAULT_MAX_EPISODES_PER_LAYOUT = 10
 TURN_HIST_BUCKETS = ("1", "2-5", "6-10", "11-20", "21-50", "51+")
 
 
@@ -62,7 +91,7 @@ LEAKAGE_PATTERNS = (
     re.compile(r'"gt_action"\s*:', re.IGNORECASE),
     re.compile(r'"future_success"\s*:', re.IGNORECASE),
 )
-LIBERO_HOLDOUT_MARKERS = ("libero_10", "libero-10", "libero_long", "libero-long", "libero_90", "libero-90")
+LIBERO_HOLDOUT_MARKERS = ("libero_10", "libero-10", "libero_long", "libero-long")
 
 
 def file_sha256(path: Path) -> str:
@@ -164,9 +193,20 @@ def validate_submission(submission: dict[str, Any], errors: list[str], warnings:
     ):
         errors.append("submission.json: 'contributors' must list at least one object with 'name'")
     if submission.get("holdout_verified") is not True:
-        errors.append("submission.json: 'holdout_verified' must be true after verifying evaluation split isolation")
+        errors.append("submission.json: 'holdout_verified' must be true after verifying train/eval split separation")
+    dataset_split = submission.get("dataset_split")
+    if dataset_split is not None and dataset_split not in DATASET_SPLIT_VALUES:
+        errors.append(
+            f"submission.json: dataset_split must be one of {', '.join(DATASET_SPLIT_VALUES)}"
+        )
+    if dataset_split == "eval" and submission.get("training_eligible", True):
+        errors.append(
+            "submission.json: dataset_split='eval' must set training_eligible=false so eval trajectories stay separated from train"
+        )
     if submission.get("benchmark_id") == "libero_plus" and submission.get("training_eligible", True):
-        errors.append("submission.json: libero_plus / pro is strictly held out; set training_eligible=false")
+        errors.append(
+            "submission.json: libero_plus trajectories are welcome in the eval split; set dataset_split='eval' and training_eligible=false to keep them separated from train"
+        )
     if not submission.get("holdout_statement"):
         warnings.append("submission.json: adding a clear 'holdout_statement' helps PR reviewers verify split hygiene")
 
@@ -205,6 +245,28 @@ def validate_submission(submission: dict[str, Any], errors: list[str], warnings:
             errors.append(
                 f"submission.json: dataset_meta.success_filter must be one of {', '.join(SUCCESS_FILTER_VALUES)}"
             )
+        ot = dmeta.get("outcome_tier")
+        if ot is not None and ot not in OUTCOME_TIER_VALUES:
+            errors.append(
+                f"submission.json: dataset_meta.outcome_tier must be one of {', '.join(OUTCOME_TIER_VALUES)}"
+            )
+        elif not ot and (
+            str(submission.get("benchmark_id", "")).startswith("real_")
+            or str(dmeta.get("environment", "")).strip().lower() == "real"
+        ):
+            warnings.append(
+                "submission.json: real-robot submissions should set dataset_meta.outcome_tier "
+                "('success_complete', 'goal_directed_partial', or 'split_by_episode_meta') to strictly separate outcome tiers"
+            )
+        cp = dmeta.get("cot_pattern")
+        if cp is not None and cp not in COT_PATTERN_VALUES:
+            errors.append(
+                f"submission.json: dataset_meta.cot_pattern must be one of {', '.join(COT_PATTERN_VALUES)}"
+            )
+        elif not cp:
+            warnings.append(
+                "submission.json: dataset_meta.cot_pattern is recommended so distinct CoT/method lanes get independent 10/layout quotas"
+            )
         for rec_field in ("policy_or_agent", "environment", "task_families"):
             val = dmeta.get(rec_field)
             if not val or (isinstance(val, str) and not val.strip()):
@@ -213,7 +275,12 @@ def validate_submission(submission: dict[str, Any], errors: list[str], warnings:
                 )
 
 
-def validate_dataset(dataset_dir: Path, write_report: bool = True) -> dict[str, Any]:
+def validate_dataset(
+    dataset_dir: Path,
+    write_report: bool = True,
+    max_per_layout: int = DEFAULT_MAX_EPISODES_PER_LAYOUT,
+    strict_layout_cap: bool = False,
+) -> dict[str, Any]:
     """Validate a ShareRUA dataset directory and return the report dict."""
     dataset_dir = dataset_dir.resolve()
     errors: list[str] = []
@@ -260,10 +327,24 @@ def validate_dataset(dataset_dir: Path, write_report: bool = True) -> dict[str, 
     episode_turn_counts: list[int] = []
     episode_image_counts: list[int] = []
     task_keys: set[str] = set()
+    layout_counts: dict[str, int] = {}
+    episodes_with_layout_id = 0
     success_episodes = 0
+    outcome_tier_counts: dict[str, int] = {
+        "success_complete": 0,
+        "goal_directed_partial": 0,
+        "unlabeled": 0,
+    }
+    declared_outcome_tier = (
+        str((submission.get("dataset_meta") or {}).get("outcome_tier") or "").strip()
+        if isinstance(submission.get("dataset_meta"), dict)
+        else ""
+    )
     turn_histogram: dict[str, int] = {bucket: 0 for bucket in TURN_HIST_BUCKETS}
     benchmark_id = str(submission.get("benchmark_id", "")).lower()
     training_eligible = bool(submission.get("training_eligible", True))
+    declared_dataset_split = str(submission.get("dataset_split") or ("train" if training_eligible else "eval")).strip()
+    split_counts: dict[str, int] = {"train": 0, "eval": 0, "unlabeled": 0}
 
     if rollouts_path.exists():
         with rollouts_path.open("r", encoding="utf-8") as stream:
@@ -286,11 +367,27 @@ def validate_dataset(dataset_dir: Path, write_report: bool = True) -> dict[str, 
                     errors.append(f"rollouts.jsonl:{line_no}: duplicate uid '{uid}'")
                 seen_uids.add(uid)
 
-                if benchmark_id == "libero" and training_eligible:
-                    haystack = (uid + " " + json.dumps(row.get("meta", {}), ensure_ascii=False)).lower()
+                row_meta_pre = row.get("meta") if isinstance(row.get("meta"), dict) else {}
+                ep_split = row_meta_pre.get("split")
+                if ep_split is not None:
+                    if ep_split not in EPISODE_SPLITS:
+                        errors.append(
+                            f"rollouts.jsonl:{line_no} ({uid}): meta.split must be one of {', '.join(EPISODE_SPLITS)}"
+                        )
+                    else:
+                        split_counts[ep_split] += 1
+                else:
+                    split_counts["unlabeled"] += 1
+                if declared_dataset_split == "split_by_episode_meta" and ep_split not in EPISODE_SPLITS:
+                    errors.append(
+                        f"rollouts.jsonl:{line_no} ({uid}): dataset declares dataset_split='split_by_episode_meta' so every episode must set meta.split ('train' or 'eval')"
+                    )
+                is_eval_ep = declared_dataset_split == "eval" or ep_split == "eval"
+                if benchmark_id == "libero" and training_eligible and not is_eval_ep:
+                    haystack = (uid + " " + json.dumps(row_meta_pre, ensure_ascii=False)).lower()
                     if any(marker in haystack for marker in LIBERO_HOLDOUT_MARKERS):
                         errors.append(
-                            f"rollouts.jsonl:{line_no} ({uid}): contains held-out LIBERO-Long/90 marker while training_eligible=true"
+                            f"rollouts.jsonl:{line_no} ({uid}): contains LIBERO-Long/90 eval split marker in train split; separate into eval split (dataset_split='eval', training_eligible=false or meta.split='eval')"
                         )
 
                 messages = row.get("messages")
@@ -324,8 +421,43 @@ def validate_dataset(dataset_dir: Path, write_report: bool = True) -> dict[str, 
                 episode_turn_counts.append(len(assistant_indices))
                 turn_histogram[_turn_bucket(len(assistant_indices))] += 1
                 row_meta = row.get("meta") if isinstance(row.get("meta"), dict) else {}
-                if row_meta.get("success") is True:
+                ep_success = row_meta.get("success")
+                if ep_success is True:
                     success_episodes += 1
+                ep_tier = row_meta.get("outcome_tier")
+                if ep_tier is not None:
+                    if ep_tier not in EPISODE_OUTCOME_TIERS:
+                        errors.append(
+                            f"rollouts.jsonl:{line_no} ({uid}): meta.outcome_tier must be one of {', '.join(EPISODE_OUTCOME_TIERS)}"
+                        )
+                    else:
+                        outcome_tier_counts[ep_tier] += 1
+                        if ep_tier == "goal_directed_partial" and ep_success is True:
+                            errors.append(
+                                f"rollouts.jsonl:{line_no} ({uid}): meta.outcome_tier='goal_directed_partial' cannot have meta.success=true"
+                            )
+                        if ep_tier == "success_complete" and ep_success is False:
+                            errors.append(
+                                f"rollouts.jsonl:{line_no} ({uid}): meta.outcome_tier='success_complete' contradicts meta.success=false"
+                            )
+                else:
+                    outcome_tier_counts["unlabeled"] += 1
+
+                if declared_outcome_tier == "success_complete":
+                    if ep_tier == "goal_directed_partial" or ep_success is False:
+                        errors.append(
+                            f"rollouts.jsonl:{line_no} ({uid}): dataset declares outcome_tier='success_complete' and must not mix partial/failed trajectories"
+                        )
+                elif declared_outcome_tier == "goal_directed_partial":
+                    if ep_tier == "success_complete" or ep_success is True:
+                        errors.append(
+                            f"rollouts.jsonl:{line_no} ({uid}): dataset declares outcome_tier='goal_directed_partial' and must stay separated from success_complete trajectories"
+                        )
+                elif declared_outcome_tier == "split_by_episode_meta":
+                    if ep_tier not in EPISODE_OUTCOME_TIERS:
+                        errors.append(
+                            f"rollouts.jsonl:{line_no} ({uid}): dataset declares outcome_tier='split_by_episode_meta' so every episode must set meta.outcome_tier"
+                        )
                 task_key = row_meta.get("suite_or_task") or row_meta.get("task")
                 if not task_key:
                     for m in messages:
@@ -336,6 +468,15 @@ def validate_dataset(dataset_dir: Path, write_report: bool = True) -> dict[str, 
                             break
                 if isinstance(task_key, str) and task_key.strip():
                     task_keys.add(task_key.strip())
+                raw_layout = None
+                for lfield in ("layout_id", "initial_state_id", "scene_id", "instance_id", "seed"):
+                    if row_meta.get(lfield) is not None and str(row_meta.get(lfield)).strip() != "":
+                        raw_layout = str(row_meta.get(lfield)).strip()
+                        episodes_with_layout_id += 1
+                        break
+                t_norm = task_key.strip() if isinstance(task_key, str) and task_key.strip() else "default_task"
+                l_key = f"{t_norm}::layout={raw_layout}" if raw_layout is not None else f"{t_norm}::default"
+                layout_counts[l_key] = layout_counts.get(l_key, 0) + 1
                 episode_images = 0
 
                 for msg_idx, msg in enumerate(messages):
@@ -472,6 +613,22 @@ def validate_dataset(dataset_dir: Path, write_report: bool = True) -> dict[str, 
         if episode_image_counts
         else 0.0
     )
+    unique_layouts = len(layout_counts)
+    max_episodes_per_layout = max(layout_counts.values()) if layout_counts else 0
+    over_cap_items = sorted(
+        ((k, v) for k, v in layout_counts.items() if max_per_layout > 0 and v > max_per_layout),
+        key=lambda kv: (-kv[1], kv[0]),
+    )
+    if over_cap_items:
+        sample_str = ", ".join(f"{k} ({v})" for k, v in over_cap_items[:5])
+        msg = (
+            f"Layout diversity cap (<= {max_per_layout} trajectories/layout per method x CoT lane) exceeded on "
+            f"{len(over_cap_items)} layout(s) [max={max_episodes_per_layout}]: {sample_str}"
+        )
+        if strict_layout_cap:
+            errors.append(msg)
+        else:
+            warnings.append(msg)
 
     status = "PASS" if not errors else "FAIL"
     report: dict[str, Any] = {
@@ -490,7 +647,15 @@ def validate_dataset(dataset_dir: Path, write_report: bool = True) -> dict[str, 
             "avg_rationale_words": avg_cot_words,
             "json_structured_action_turns": parsed_json_actions,
             "unique_tasks": len(task_keys),
+            "unique_layouts": unique_layouts,
+            "episodes_with_layout_id": episodes_with_layout_id,
+            "max_episodes_per_layout": max_episodes_per_layout,
+            "layout_cap_limit": max_per_layout,
+            "layouts_over_cap": len(over_cap_items),
+            "top_over_cap_layouts": [{"layout": k, "episodes": v} for k, v in over_cap_items[:5]],
             "success_episodes": success_episodes,
+            "outcome_tier_counts": outcome_tier_counts,
+            "split_counts": split_counts,
             "turns_per_episode": turns_per_episode,
             "turn_histogram": turn_histogram,
             "avg_images_per_episode": avg_images_per_episode,
@@ -504,7 +669,9 @@ def validate_dataset(dataset_dir: Path, write_report: bool = True) -> dict[str, 
             "chat_roles_and_boundaries": status == "PASS",
             "all_referenced_images_decoded": status == "PASS" and len(verified_images) > 0,
             "causal_user_anti_leakage": not any("leakage" in e for e in errors),
-            "holdout_split_check": not any("held-out" in e for e in errors),
+            "holdout_split_check": not any(("held-out" in e or "eval split" in e or "dataset_split" in e or "meta.split" in e) for e in errors),
+            "layout_diversity_cap_ok": len(over_cap_items) == 0,
+            "outcome_tier_separation_ok": not any("outcome_tier" in e for e in errors),
         },
         "errors": errors[:100],
         "error_count": len(errors),

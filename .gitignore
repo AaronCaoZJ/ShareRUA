@@ -28,3 +28,7 @@ staging/
 docs/reviews/
 contributions/*/*.html
 
+# Local personal working notes & progress tracking (not tracked by git)
+PR_readmes_Jinhui/
+
+

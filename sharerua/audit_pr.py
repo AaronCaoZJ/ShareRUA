@@ -206,19 +206,139 @@ def audit_contribution(
         except json.JSONDecodeError as exc:
             errors.append(f"validation_report.json: invalid JSON ({exc})")
 
-    # Cross-check against registry/wishlist.json
+    # Cross-check against registry/wishlist.json & existing contributions (Wave-1 cap + parallel lane coexistence)
     wishlist_path = repo_root / "registry" / "wishlist.json"
+    wishlist: dict[str, Any] = {}
+    bench_target_episodes = 0
+    bench_max_lanes = 0
+    wave1_policy: dict[str, Any] = {"contributor_cap": 50, "max_episodes_per_layout": 10}
     if wishlist_path.exists():
         wishlist = json.loads(wishlist_path.read_text(encoding="utf-8"))
-        known_benchmarks = {b["id"] for b in wishlist.get("benchmarks", [])}
+        if isinstance(wishlist.get("wave1_policy"), dict):
+            wave1_policy = {**wave1_policy, **wishlist["wave1_policy"]}
+        benchmarks_by_id = {b["id"]: b for b in wishlist.get("benchmarks", [])}
         bid = str(submission.get("benchmark_id", ""))
-        if bid and bid not in known_benchmarks and not bid.startswith("custom_"):
+        if bid in benchmarks_by_id:
+            bench_target_episodes = int(benchmarks_by_id[bid].get("target_episodes", 0))
+            bench_max_lanes = int(benchmarks_by_id[bid].get("wave1_max_lanes", 0))
+            b_cd = benchmarks_by_id[bid].get("collection_details") or {}
+            if b_cd.get("max_episodes_per_layout"):
+                wave1_policy["max_episodes_per_layout"] = int(b_cd["max_episodes_per_layout"])
+        elif bid and not bid.startswith("custom_"):
             warnings.append(
                 f"benchmark_id '{bid}' is not in registry/wishlist.json (use a registered ID or 'custom_<name>')"
             )
 
-    hf_check: dict[str, Any] = {"checked": False}
+    def _lane_key(sub: dict[str, Any]) -> tuple[str, str, str, str]:
+        dm = sub.get("dataset_meta") if isinstance(sub.get("dataset_meta"), dict) else {}
+        origin = str(dm.get("data_origin") or sub.get("source_track") or "other").strip().lower()
+        method = str(dm.get("rollout_method") or dm.get("policy_or_agent") or dm.get("harness") or "unspecified").strip().lower()
+        cot = str(dm.get("cot_pattern") or sub.get("cot_source") or "none").strip().lower()
+        tier = str(dm.get("outcome_tier") or "success_complete").strip().lower()
+        return (origin, method, cot, tier)
+
+    cand_lane = _lane_key(submission)
+    cand_bid = str(submission.get("benchmark_id", ""))
+    cand_eps = int(report.get("stats", {}).get("episodes", 0))
     is_example = bool(submission.get("is_example", False))
+    parallel_peers: list[dict[str, Any]] = []
+    overlapping_peers: list[dict[str, Any]] = []
+    existing_bench_eps = 0
+    existing_wave1_contributors: set[str] = set()
+    contribs_root = repo_root / "contributions"
+    if contribs_root.exists():
+        for peer_dir in sorted(contribs_root.iterdir()):
+            if not peer_dir.is_dir() or peer_dir.name.startswith("_") or peer_dir.name.startswith("."):
+                continue
+            if peer_dir.resolve() == contrib_dir:
+                continue
+            p_sub_file = peer_dir / "submission.json"
+            if not p_sub_file.exists():
+                continue
+            try:
+                p_sub = json.loads(p_sub_file.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                continue
+            if p_sub.get("is_example", False) or str(p_sub.get("superseded_by", "")).strip():
+                continue
+            p_rep_file = peer_dir / "validation_report.json"
+            p_eps = 0
+            if p_rep_file.exists():
+                try:
+                    p_eps = int(json.loads(p_rep_file.read_text(encoding="utf-8")).get("stats", {}).get("episodes", 0))
+                except json.JSONDecodeError:
+                    p_eps = 0
+            for person in p_sub.get("contributors", []):
+                ckey = str(person.get("github") or person.get("hf") or person.get("name") or "").strip().lower()
+                if ckey:
+                    existing_wave1_contributors.add(ckey)
+            if str(p_sub.get("benchmark_id", "")) == cand_bid and cand_bid:
+                existing_bench_eps += p_eps
+                peer_lane = _lane_key(p_sub)
+                peer_info = {
+                    "slug": p_sub.get("slug", peer_dir.name),
+                    "lane": f"{peer_lane[0]} / {peer_lane[1]} / {peer_lane[2]} / {peer_lane[3]}",
+                    "episodes": p_eps,
+                }
+                if peer_lane == cand_lane:
+                    overlapping_peers.append(peer_info)
+                else:
+                    parallel_peers.append(peer_info)
+
+    if not is_example and overlapping_peers and submission.get("contribution_type") != "replacement_dataset":
+        peer_slugs = ", ".join(p["slug"] for p in overlapping_peers)
+        warnings.append(
+            f"Same benchmark ({cand_bid}) + lane ({' / '.join(cand_lane)}) overlaps existing active contribution(s): "
+            f"{peer_slugs}. Confirm this adds uncovered layouts/tasks (incremental) or use contribution_type='replacement_dataset' with supersedes."
+        )
+    projected_bench_eps = existing_bench_eps + (0 if is_example else cand_eps)
+    projected_bench_lanes = len(parallel_peers) + len(overlapping_peers) + (0 if is_example else 1)
+    if not is_example and bench_target_episodes > 0 and projected_bench_eps > bench_target_episodes:
+        warnings.append(
+            f"Wave-1 benchmark cap notice for '{cand_bid}': projected {projected_bench_eps:,} eps exceeds "
+            f"Wave-1 target cap ({bench_target_episodes:,} eps); maintainer review needed to approve overflow."
+        )
+    if not is_example and bench_max_lanes > 0 and projected_bench_lanes > bench_max_lanes and submission.get("contribution_type") != "replacement_dataset":
+        warnings.append(
+            f"Wave-1 lane cap notice for '{cand_bid}': projected {projected_bench_lanes} lanes exceeds "
+            f"Wave-1 slot cap ({bench_max_lanes} lanes); maintainer review needed to expand slots."
+        )
+    rep_stats = report.get("stats", {}) if isinstance(report.get("stats"), dict) else {}
+    max_per_layout_val = int(rep_stats.get("max_episodes_per_layout", 0) or 0)
+    layouts_over_cap = int(rep_stats.get("layouts_over_cap", 0) or 0)
+    cap_limit = int(wave1_policy.get("max_episodes_per_layout", 10))
+    if not is_example and (layouts_over_cap > 0 or max_per_layout_val > cap_limit):
+        warnings.append(
+            f"Per-layout cap (<= {cap_limit} trajectories/layout per method x CoT lane) exceeded "
+            f"(max_episodes_per_layout={max_per_layout_val}, layouts_over_cap={layouts_over_cap})."
+        )
+
+    coexistence_check = {
+        "candidate_lane": {
+            "data_origin": cand_lane[0],
+            "rollout_method": cand_lane[1],
+            "cot_pattern": cand_lane[2],
+            "outcome_tier": cand_lane[3],
+        },
+        "status": (
+            "REPLACEMENT"
+            if submission.get("contribution_type") == "replacement_dataset"
+            else ("POTENTIAL_OVERLAP" if overlapping_peers else "PARALLEL_NON_CONFLICTING")
+        ),
+        "parallel_peers": parallel_peers,
+        "overlapping_peers": overlapping_peers,
+        "wave1_benchmark_episodes_existing": existing_bench_eps,
+        "wave1_benchmark_episodes_projected": projected_bench_eps,
+        "wave1_benchmark_cap": bench_target_episodes,
+        "wave1_benchmark_lanes_projected": projected_bench_lanes,
+        "wave1_benchmark_max_lanes": bench_max_lanes,
+        "wave1_contributors_existing": len(existing_wave1_contributors),
+        "wave1_contributor_cap": int(wave1_policy.get("contributor_cap", 50)),
+        "max_episodes_per_layout": max_per_layout_val,
+        "layout_cap_limit": cap_limit,
+    }
+
+    hf_check: dict[str, Any] = {"checked": False}
     hf_id = str(submission.get("hf_dataset_id", ""))
     if verify_hf and hf_id and not is_example:
         expected_sha = (report.get("hashes") or {}).get("rollouts_jsonl_sha256")
@@ -277,6 +397,7 @@ def audit_contribution(
         "size_mib": round(total_bytes / (1024 * 1024), 3),
         "reported_episodes": report.get("stats", {}).get("episodes", 0),
         "reported_supervised_turns": report.get("stats", {}).get("supervised_turns", 0),
+        "coexistence_and_quota": coexistence_check,
         "review_html": review_summary,
         "hf_remote_verification": hf_check,
         "errors": errors,
@@ -303,6 +424,19 @@ def format_audit_markdown(audit: dict[str, Any]) -> str:
             f"- **PR Git Footprint**: `{audit.get('size_mib')} MiB` (limit `1.0 MiB`, no `.html` committed)",
         ]
     )
+    coex = audit.get("coexistence_and_quota") or {}
+    if coex:
+        lane = coex.get("candidate_lane") or {}
+        lines.append(
+            f"- **Rollout Lane & Coexistence**: `{lane.get('data_origin')}` / `{lane.get('rollout_method')}` / `{lane.get('cot_pattern')}` "
+            f"→ **`{coex.get('status')}`** (parallel peers on benchmark: `{len(coex.get('parallel_peers', []))}`, "
+            f"max/layout: `{coex.get('max_episodes_per_layout', 0)}` / `{coex.get('layout_cap_limit', 10)}`)"
+        )
+        if coex.get("wave1_benchmark_cap"):
+            lines.append(
+                f"- **Wave-1 Benchmark Cap**: `{coex.get('wave1_benchmark_episodes_projected')}` / `{coex.get('wave1_benchmark_cap')}` eps "
+                f"(Wave-1 contributors: `{coex.get('wave1_contributors_existing')}` / `{coex.get('wave1_contributor_cap')}`)"
+            )
     if audit.get("review_html"):
         lines.append(
             f"- **Audited `review.html`**: `{audit['review_html'].get('embedded_episodes', 0)}` sampled episodes "

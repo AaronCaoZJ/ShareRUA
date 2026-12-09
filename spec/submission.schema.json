@@ -90,7 +90,13 @@
     },
     "training_eligible": {
       "type": "boolean",
-      "default": true
+      "default": true,
+      "description": "True for train-split trajectories eligible for SFT/RL training; set false when submitting eval-split / holdout benchmark trajectories."
+    },
+    "dataset_split": {
+      "type": "string",
+      "enum": ["train", "eval", "split_by_episode_meta"],
+      "description": "Explicitly separates train-split trajectories ('train') from eval-split / holdout trajectories ('eval'). Eval splits are welcome for collection as long as they are tagged 'eval' (with training_eligible=false) or separated per episode via 'split_by_episode_meta' + meta.split."
     },
     "is_example": {
       "type": "boolean",
@@ -156,6 +162,27 @@
           "type": "string",
           "description": "Model, agent, or demonstrator producing actions, e.g. 'GPT-6-Astra', 'Qwen3.5-9B SFT', 'human teleop'"
         },
+        "rollout_method": {
+          "type": "string",
+          "description": "Concise rollout method identifier used together with cot_pattern to define an independent non-conflicting quota lane on a benchmark (e.g. 'zero_shot_vlm', 'grpo_rl_rollout', 'human_teleop', 'code_as_policy')."
+        },
+        "cot_pattern": {
+          "type": "string",
+          "enum": [
+            "none_direct_action",
+            "stepwise_visual_cot",
+            "keyframe_rationale",
+            "error_recovery_branch",
+            "code_execution_trace",
+            "subtask_plan_cot",
+            "other"
+          ],
+          "description": "Reasoning/CoT pattern represented in assistant turns. Different (rollout_method x cot_pattern) combinations on the same benchmark do NOT conflict and each receives its own <= 10 trajectories/layout quota."
+        },
+        "cot_pattern_note": {
+          "type": "string",
+          "description": "Optional short description when cot_pattern is 'other' or has custom reasoning formatting."
+        },
         "environment": {
           "type": "string",
           "description": "Simulator name or 'real'"
@@ -168,10 +195,20 @@
           "type": "string",
           "enum": [
             "success_only",
+            "goal_directed_partial",
             "includes_failures",
             "recovery_branches",
             "unfiltered"
           ]
+        },
+        "outcome_tier": {
+          "type": "string",
+          "enum": [
+            "success_complete",
+            "goal_directed_partial",
+            "split_by_episode_meta"
+          ],
+          "description": "Strictly separates verified task-completion trajectories ('success_complete') from goal-directed partial-progress trajectories ('goal_directed_partial'), especially for real-robot datasets. Use 'split_by_episode_meta' only when every episode in rollouts.jsonl explicitly sets meta.outcome_tier."
         },
         "collection_period": {
           "type": "string",

@@ -27,6 +27,17 @@ def main(argv: list[str] | None = None) -> int:
     p_val = sub.add_parser("validate", help="Validate a dataset directory against ShareRUA RUA trajectory rules")
     p_val.add_argument("dataset_dir", type=Path, help="Directory containing rollouts.jsonl and contract.json")
     p_val.add_argument("--no-write", action="store_true", help="Print report without writing validation_report.json")
+    p_val.add_argument(
+        "--max-per-layout",
+        type=int,
+        default=10,
+        help="Recommended max trajectories per layout for a single method x CoT lane (default: 10)",
+    )
+    p_val.add_argument(
+        "--strict-layout-cap",
+        action="store_true",
+        help="Fail validation if any single layout exceeds --max-per-layout instead of warning",
+    )
 
     p_rev = sub.add_parser("build-review", help="Build standalone offline review.html for visual inspection")
     p_rev.add_argument("dataset_dir", type=Path, help="Dataset directory containing rollouts.jsonl and contract.json")
@@ -87,7 +98,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "validate":
-        report = validate_dataset(args.dataset_dir, write_report=not args.no_write)
+        report = validate_dataset(
+            args.dataset_dir,
+            write_report=not args.no_write,
+            max_per_layout=args.max_per_layout,
+            strict_layout_cap=args.strict_layout_cap,
+        )
         print(json.dumps(report, indent=2, ensure_ascii=False))
         return 0 if report["status"] == "PASS" else 1
 

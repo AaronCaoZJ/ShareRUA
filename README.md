@@ -90,6 +90,23 @@ Then commit **only `contributions/<slug>/`** (`submission.json`, `contract.json`
 - **Agent-Assisted PR Review**: Maintainers (and GitHub Actions) run `python3 -m sharerua audit-pr contributions/<slug> --verify-hf --markdown` (or `--review-html <unzipped_path>`) plus [`skills/review-pr/SKILL.md`](skills/review-pr/SKILL.md) to verify your HF dataset's `rollouts.jsonl` SHA256, physical contract, holdout split, and `review.html` frames.
 - **Automatic Website & Collection Sync**: Merging the PR triggers GitHub Pages to fetch `review.html` from your HF repo during site build (never committed to Git) and update the live ShareRUA Hub, and maintainers add your repo to the **[`huggingface.co/shareRUA` Collection](https://huggingface.co/shareRUA)**.
 
+### Wave-1 Quota & Multi-Method / Multi-CoT Coexistence
+
+To maximize trajectory diversity while keeping Wave 1 focused and high-signal:
+- **Wave-1 Campaign Scale**: ~50 curated contributor submissions/teams overall, with per-benchmark episode caps listed in [`registry/wishlist.json`](registry/wishlist.json).
+- **Per-Layout Cap (`<= 10 trajectories / layout`)**: Within a single `(rollout_method x cot_pattern)` lane, submit at most **10 trajectories per layout** (`meta.layout_id` / `initial_state_id` / `seed`). `sharerua validate` automatically computes `unique_layouts`, `max_episodes_per_layout`, and `layouts_over_cap`.
+- **Non-Conflicting Parallel Contributions**: Multiple contributors can contribute to the same benchmark (e.g., `libero`, `robocasa365`, `robodojo`) without conflict whenever they use a distinct rollout method or CoT pattern (`dataset_meta.rollout_method` + `dataset_meta.cot_pattern`). Each distinct lane recalculates its own `<= 10 / layout` quota independently up to the benchmark's Wave-1 cap.
+- **Real-Robot Priority & Two-Tier Separation**: Real-robot tracks carry higher Wave-1 demand with more flexible setup rules, welcoming both **verified task-success trajectories** (`outcome_tier: "success_complete"`) and **goal-directed partial-progress trajectories** (`outcome_tier: "goal_directed_partial"`), strictly separated so they are never mixed unlabeled.
+- **Train vs. Eval Split Separation**: Evaluation / holdout benchmarks and splits (such as `LIBERO-Plus`, `libero_10`, `VLN-CE val_unseen`, or official eval seeds) are **also welcome for collection**: simply separate them explicitly into the `eval` split (`dataset_split: "eval"`, `training_eligible: false`, or per-episode `meta.split`) so training sets stay uncontaminated.
+- **Physically Grounded Action Spaces Recommended (Custom Allowed)**: We recommend physically meaningful action spaces first (such as `delta EEF pose`, `EEF pose`, or physical joint/skeleton poses with explicit coordinate frames and `m`/`rad` units). Action spaces shown in the Wishlist are reference examples only; declare your actual action space in `contract.json` and it will render on your dataset card upon PR merge.
+- See [`spec/wave1_collection_guide.md`](spec/wave1_collection_guide.md) for the complete benchmark layout table, lane-signature matching rules, and per-benchmark Wave-1 caps.
+
+### Updating or Replacing an Existing Contribution (`replacement_dataset`)
+
+If you spot a physical contract error, CoT grounding issue, or evaluation holdout leak in an existing contribution and have a higher-quality conversion, you can submit a replacement PR:
+- Set `"contribution_type": "replacement_dataset"` and include a `"supersedes"` block referencing the target slug in `submission.json` (see [`spec/submission.schema.json`](spec/submission.schema.json) and [`skills/review-pr/SKILL.md`](skills/review-pr/SKILL.md)).
+- The original contributor's Hugging Face repository and authorship credit remain intact; whether to mark the older entry as superseded is decided by maintainers after an open three-party PR discussion.
+
 ---
 
 ## 📁 Repository Structure
@@ -103,6 +120,7 @@ shareRUA/
 │   └── keyframe-rationale/       # 3. Optional sparse manipulation keyframe selection & grounded CoT
 ├── spec/                         # Formal schemas & rollout specification
 │   ├── rollout_schema.md         # RUA trajectory dialogue format, precision & anti-leakage rules
+│   ├── wave1_collection_guide.md # Wave-1 quotas, <=10/layout diversity rule & parallel Method x CoT coexistence
 │   ├── contract.schema.json      # Physical observation & action contract schema
 │   └── submission.schema.json    # Dataset PR metadata schema
 ├── sharerua/                     # Deterministic Python CLI (`validate`, `build-review`, `pack-submission`, `audit-pr`, `build-site`)

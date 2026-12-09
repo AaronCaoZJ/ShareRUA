@@ -25,6 +25,8 @@
     "data_origin": "scripted_demo",
     "harness": "synthetic fixture",
     "policy_or_agent": "scripted keyframes",
+    "rollout_method": "scripted_keyframes",
+    "cot_pattern": "keyframe_rationale",
     "environment": "synthetic tabletop",
     "task_families": ["pick_and_place"],
     "success_filter": "success_only",

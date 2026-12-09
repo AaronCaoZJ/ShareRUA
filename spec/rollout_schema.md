@@ -107,14 +107,25 @@ Each line in `rollouts.jsonl` is a UTF-8 JSON object in the common multi-turn ch
    - Exported continuous state/action floats from demonstrations should be rounded to **4 decimal places** (`ROUND_HALF_UP`, serialized as JSON numbers, suppressing `-0.0`). Never silently renormalize rounded quaternions or shift action indices.
 6. **Causal & Anti-Leakage Boundary**:
    - `"user"` messages must **never** include `<think>` blocks, ground-truth current actions, or future success flags.
-7. **Evaluation Holdout Compliance**:
-   - Datasets from simulation environments with official evaluation splits must respect the holdout declared in `registry/wishlist.json` (for example, holding out `libero_10` / `LIBERO-Long` and official evaluation seeds from training SFT pools, or explicitly marking `"split": "eval_trace_only"`).
+7. **Train vs. Eval Split Separation**:
+   - Evaluation / holdout splits declared in `registry/wishlist.json` (such as `libero_10` / `LIBERO-Long`, `LIBERO-Plus`, `VLN-CE val_unseen`, or official evaluation seeds) **are also welcome for collection** (for example, eval rollout traces or diagnostic comparisons), as long as they are **explicitly separated into the `eval` split** (`dataset_split: "eval"`, `training_eligible: false`, or per-episode `meta.split: "eval"` under `dataset_split: "split_by_episode_meta"`) and never mixed into `train` (`dataset_split: "train"`, `training_eligible: true`).
 
 ---
 
 ## 4. `contract.json` (Physical Observation & Action Contract)
 
-Every dataset must include `contract.json` so downstream multi-embodiment training knows what every number and camera means:
+Every dataset must include `contract.json` so downstream multi-embodiment training knows what every number and camera means.
+
+### Recommended Physically Grounded Action Spaces (Custom Allowed)
+
+When choosing or exporting an action representation, we **recommend physically meaningful action spaces first** over opaque normalized controller vectors:
+- **`delta EEF pose`**: End-effector translation delta (`m`) + rotation delta (axis-angle / Euler / 6D in `rad`) + explicit gripper open/close command, in a clearly named frame (`robot_base`, `world`, or `eef`).
+- **`absolute EEF pose`**: Target end-effector position (`m`) and orientation (`quaternion_xyzw` / `wxyz` / `rot6d`) + gripper command in an explicit coordinate frame.
+- **Physical joint / body / skeleton poses**: Joint position/delta targets (`rad`), dual-arm / humanoid whole-body joint states, or 3D human/robot skeleton poses in physical units (`m`, `rad`).
+
+Any action space listed in [`registry/wishlist.json`](../registry/wishlist.json) is a **non-binding reference example only**. If your robot or harness uses another control representation (such as mobile-base velocities, joint torques, or discrete high-level skills), declare your **actual** action space truthfully in `contract.json`, and it will automatically appear on your dataset card once merged.
+
+Example `contract.json`:
 
 ```json
 {
