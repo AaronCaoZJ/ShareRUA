@@ -1,13 +1,13 @@
 <h1 align="center">ShareRUA: Open Robot-Use Agent Trajectory Hub</h1>
 
 <p align="center">
-  <b>Co-building audited, multi-turn multimodal robot trajectories for <a href="https://github.com/starVLA/starVLA/tree/main/starRUA">StarRUA</a> across simulation environments &amp; real robots</b>
+  <b>Co-building audited, multi-turn multimodal Robot-Use Agent (RUA) trajectory data across simulation environments &amp; real robots</b>
 </p>
 
 <p align="center">
   <a href="https://sharerua.github.io/"><img src="https://img.shields.io/badge/Community_Hub-sharerua.github.io-2563eb?style=for-the-badge" alt="Community Hub"></a>
   <a href="https://huggingface.co/shareRUA"><img src="https://img.shields.io/badge/Hugging_Face-shareRUA-f59e0b?style=for-the-badge&logo=huggingface" alt="Hugging Face shareRUA"></a>
-  <a href="https://github.com/starVLA/starVLA/tree/main/starRUA"><img src="https://img.shields.io/badge/Training-StarRUA-059669?style=for-the-badge" alt="StarRUA Training"></a>
+  <a href="https://github.com/starVLA/starVLA/tree/main/starRUA"><img src="https://img.shields.io/badge/Reference_Trainer-StarRUA-059669?style=for-the-badge" alt="Reference trainer: StarRUA"></a>
   <a href="https://starvla.github.io/blogs/starRoboEval/"><img src="https://img.shields.io/badge/Scene_Reference-starRoboEval-7c3aed?style=for-the-badge" alt="Scene Reference starRoboEval"></a>
 </p>
 
@@ -15,7 +15,7 @@
 
 **ShareRUA** is an open community hub, RUA data wishlist, and AI-assisted data conversion pipeline for **Robot-Use Agents (RUA)**.
 
-Instead of writing fragile format-wrangling scripts by hand, clone **ShareRUA** and let **Claude Code** or **Codex** convert your robot trajectories (agent rollouts collected in simulation environments such as LIBERO/RoboCasa365/RoboTwin, RL rollouts, LeRobot v2.1/v3.0 datasets, HDF5, RLDS, or real-robot teleop) into **StarRUA**-ready multi-turn dialogue datasets—guarded by deterministic validation and an offline interactive **`review.html`** trajectory viewer.
+Instead of writing fragile format-wrangling scripts by hand, clone **ShareRUA** and let **Claude Code** or **Codex** convert your robot trajectories (agent rollouts collected in simulation environments such as LIBERO/RoboCasa365/RoboTwin, RL rollouts, LeRobot v2.1/v3.0 datasets, HDF5, RLDS, or real-robot teleop) into standardized **RUA trajectory datasets** (multi-turn chat-format `rollouts.jsonl` usable by any multimodal SFT/RL trainer; [StarRUA](https://github.com/starVLA/starVLA/tree/main/starRUA) is one reference trainer)—guarded by deterministic validation and an offline interactive **`review.html`** trajectory viewer.
 
 ---
 
@@ -91,10 +91,10 @@ shareRUA/
 ├── AGENTS.md / CLAUDE.md         # End-to-end instructions for Codex & Claude Code
 ├── skills/                       # Step-by-step agent skills
 │   ├── inspect-contract/         # 1. Inspect raw dataset & confirm contract.json + holdouts
-│   ├── convert-rollouts/         # 2. Convert native rollouts or demos to StarRUA rollouts.jsonl
+│   ├── convert-rollouts/         # 2. Convert native rollouts or demos to RUA trajectory rollouts.jsonl
 │   └── keyframe-rationale/       # 3. Optional sparse manipulation keyframe selection & grounded CoT
 ├── spec/                         # Formal schemas & rollout specification
-│   ├── rollout_schema.md         # StarRUA dialogue format, precision & anti-leakage rules
+│   ├── rollout_schema.md         # RUA trajectory dialogue format, precision & anti-leakage rules
 │   ├── contract.schema.json      # Physical observation & action contract schema
 │   └── submission.schema.json    # Dataset PR metadata schema
 ├── sharerua/                     # Deterministic Python CLI (`validate`, `build-review`, `pack-submission`, `audit-pr`, `build-site`)

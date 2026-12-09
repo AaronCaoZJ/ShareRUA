@@ -20,11 +20,11 @@ from sharerua.validate import validate_dataset
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="sharerua",
-        description="Validate StarRUA trajectories, build offline review.html, audit PRs, and build the ShareRUA Hub.",
+        description="Validate RUA trajectory data, build offline review.html, audit PRs, and build the ShareRUA Hub.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_val = sub.add_parser("validate", help="Validate a dataset directory against StarRUA & ShareRUA rules")
+    p_val = sub.add_parser("validate", help="Validate a dataset directory against ShareRUA RUA trajectory rules")
     p_val.add_argument("dataset_dir", type=Path, help="Directory containing rollouts.jsonl and contract.json")
     p_val.add_argument("--no-write", action="store_true", help="Print report without writing validation_report.json")
 

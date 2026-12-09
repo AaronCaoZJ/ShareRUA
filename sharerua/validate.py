@@ -1,4 +1,4 @@
-"""Deterministic validator aligned with StarRUA's AgenticRolloutDataset."""
+"""Deterministic validator for ShareRUA RUA trajectory data (role/boundary rules mirror the reference StarRUA AgenticRolloutDataset)."""
 
 from __future__ import annotations
 
@@ -306,7 +306,7 @@ def validate_dataset(dataset_dir: Path, write_report: bool = True) -> dict[str, 
                     role = msg.get("role")
                     if role not in {"system", "user", "assistant"}:
                         errors.append(
-                            f"rollouts.jsonl:{line_no} ({uid}): unsupported role {role!r} at message {msg_idx} (StarRUA accepts system/user/assistant)"
+                            f"rollouts.jsonl:{line_no} ({uid}): unsupported role {role!r} at message {msg_idx} (RUA trajectory format accepts system/user/assistant)"
                         )
                         continue
                     content = msg.get("content")
@@ -462,7 +462,7 @@ def validate_dataset(dataset_dir: Path, write_report: bool = True) -> dict[str, 
             "submission_json_sha256": file_sha256(submission_path) if submission_path.exists() else None,
         },
         "checks": {
-            "starrua_roles_and_boundaries": status == "PASS",
+            "chat_roles_and_boundaries": status == "PASS",
             "all_referenced_images_decoded": status == "PASS" and len(verified_images) > 0,
             "causal_user_anti_leakage": not any("leakage" in e for e in errors),
             "holdout_split_check": not any("held-out" in e for e in errors),

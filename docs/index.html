@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ShareRUA · Open Robot-Use Agent Trajectory Hub</title>
-<meta name="description" content="Community data hub, benchmark bounty board, and AI-assisted conversion pipeline for StarRUA multi-turn robot trajectories.">
+<meta name="description" content="Community data hub, RUA data wishlist, and AI-assisted conversion pipeline for multi-turn Robot-Use Agent (RUA) trajectory data.">
 <style>
 :root{
   --bg:#f6f8fc;
@@ -335,9 +335,9 @@ footer{
 <section class="hero">
   <div class="hero-inner">
     <span class="eyebrow" data-i18n="hero_eyebrow">🤝 开放具身智能轨迹共建社区 · Co-Building Robot-Use Agent Trajectories</span>
-    <h1 data-i18n="hero_title">让每一条机器人交互与示教轨迹，都能轻松转化为可训练、可审阅的 StarRUA 多轮对话数据</h1>
+    <h1 data-i18n="hero_title">让每一条机器人交互与示教轨迹，都能轻松转化为可训练、可审阅的 RUA 轨迹数据</h1>
     <p class="lead" data-i18n="hero_lead">
-      ShareRUA 收集来自仿真环境（LIBERO、RoboCasa365、RoboTwin 等）与真机的多轮 Robot-Use Agent 轨迹，统一转换成 <strong>StarRUA</strong> 可训练的对话数据。无需手写繁琐的格式清洗代码——克隆本仓库，使用 <strong>Claude Code / Codex</strong> 自动对齐物理动作契约、通过确定性校验并生成交互式 <code>review.html</code>，通过 Hugging Face + GitHub PR 与社区共建高质量轨迹库。
+      ShareRUA 收集来自仿真环境（LIBERO、RoboCasa365、RoboTwin 等）与真机的多轮 Robot-Use Agent 轨迹，统一转换成标准化的 <strong>RUA 轨迹数据</strong>（多轮 messages 格式，可直接用于各类多模态 SFT / RL 训练框架，StarRUA 只是其中一个参考训练实现）。无需手写繁琐的格式清洗代码——克隆本仓库，使用 <strong>Claude Code / Codex</strong> 自动对齐物理动作契约、通过确定性校验并生成交互式 <code>review.html</code>，通过 Hugging Face + GitHub PR 与社区共建高质量轨迹库。
     </p>
 
     <div class="cta-row">
@@ -513,7 +513,7 @@ footer{
       <div class="wf-step">
         <div class="wf-num">3</div>
         <h4 data-i18n="wf_s3_t">硬校验 + 生成 review.html</h4>
-        <p data-i18n="wf_s3_d">运行 `python3 -m sharerua validate` 卡死 StarRUA 训练格式与防泄露规则，并生成离线 `review.html` 供你肉眼核对画面与动作。</p>
+        <p data-i18n="wf_s3_d">运行 `python3 -m sharerua validate` 卡死 RUA 轨迹格式与防泄露规则，并生成离线 `review.html` 供你肉眼核对画面与动作。</p>
       </div>
       <div class="wf-step">
         <div class="wf-num">4</div>
@@ -534,17 +534,17 @@ python3 -m sharerua build-review examples/minimal_cup_place
 
 # 2. 启动 Claude Code 或 Codex，把你的数据交给它（也可在「数据需求榜」一键复制专属 Prompt）
 # 示例对话:
-# "请阅读 AGENTS.md，帮我将 /path/to/my_raw_data 转换为 StarRUA 格式（目标 benchmark: robocasa365），
+# "请阅读 AGENTS.md，帮我将 /path/to/my_raw_data 转换为 ShareRUA 标准 RUA 轨迹格式（目标 benchmark: robocasa365），
 #  生成 contract.json 与 submission.json，跑通 sharerua validate 并打包 review.html。"
 
 # 3. 校验通过后，一键生成 HF 数据集卡片、review.html.zip 并暂存轻量 JSON 回执（不提交 .html 进仓库）
-python3 -m sharerua pack-submission /path/to/my_converted_starrua_data
+python3 -m sharerua pack-submission /path/to/my_converted_rua_data
 #    随后上传全量数据（含 review.html）至你的 HF 仓库，并把生成的 review.html.zip 拖拽附加到 PR 对话中</pre>
     </div>
 
     <div class="panel-box">
       <h3 data-i18n="checker_title">🧪 浏览器本地 `rollouts.jsonl` 快速自检器（纯前端运行，不上传任何数据）</h3>
-      <p style="margin:0 0 12px;font-size:13px;color:var(--muted)" data-i18n="checker_sub">将你转换好的 `rollouts.jsonl` 拖入下方虚线框，立即在浏览器内检查 StarRUA 消息结构、`supervise` 下标与防泄露规则。</p>
+      <p style="margin:0 0 12px;font-size:13px;color:var(--muted)" data-i18n="checker_sub">将你转换好的 `rollouts.jsonl` 拖入下方虚线框，立即在浏览器内检查 RUA 轨迹消息结构、`supervise` 下标与防泄露规则。</p>
       <label class="dropzone" id="dropzone">
         <input type="file" id="jsonlFileInput" accept=".jsonl,.json" style="display:none" onchange="inspectLocalJsonl(this.files[0])">
         <div style="font-weight:700;font-size:15px;color:var(--blue-dark)" data-i18n="drop_prompt">点击选择或拖拽本地 rollouts.jsonl 文件到这里</div>
@@ -570,7 +570,7 @@ python3 -m sharerua pack-submission /path/to/my_converted_starrua_data
 </div>
 
 <footer>
-  ShareRUA · Open Robot-Use Agent Data Community for <a href="https://github.com/starVLA/starVLA" target="_blank" rel="noopener">StarVLA / StarRUA</a> · Hosted with <a href="https://huggingface.co/shareRUA" target="_blank" rel="noopener">Hugging Face shareRUA</a>
+  ShareRUA · Open Robot-Use Agent (RUA) Trajectory Community · Reference trainer: <a href="https://github.com/starVLA/starVLA" target="_blank" rel="noopener">StarVLA / StarRUA</a> · Hosted with <a href="https://huggingface.co/shareRUA" target="_blank" rel="noopener">Hugging Face shareRUA</a>
 </footer>
 
 <script src="data/catalog.js"></script>
@@ -589,8 +589,8 @@ const I18N = {
     nav_datasets: '已贡献数据',
     nav_contribute: 'Claude/Codex 贡献指南',
     hero_eyebrow: '🤝 开放具身智能轨迹共建社区 · Co-Building Robot-Use Agent Trajectories',
-    hero_title: '让每一条机器人交互与示教轨迹，都能轻松转化为可训练、可审阅的 StarRUA 多轮对话数据',
-    hero_lead: 'ShareRUA 收集来自仿真环境（LIBERO、RoboCasa365、RoboTwin 等）与真机的多轮 Robot-Use Agent 轨迹，统一转换成 <strong>StarRUA</strong> 可训练的对话数据。无需手写繁琐的格式清洗代码——克隆本仓库，使用 <strong>Claude Code / Codex</strong> 自动对齐物理动作契约、通过确定性校验并生成交互式 <code>review.html</code>，通过 Hugging Face + GitHub PR 与社区共建高质量轨迹库。',
+    hero_title: '让每一条机器人交互与示教轨迹，都能轻松转化为可训练、可审阅的 RUA 轨迹数据',
+    hero_lead: 'ShareRUA 收集来自仿真环境（LIBERO、RoboCasa365、RoboTwin 等）与真机的多轮 Robot-Use Agent 轨迹，统一转换成标准化的 <strong>RUA 轨迹数据</strong>（多轮 messages 格式，可直接用于各类多模态 SFT / RL 训练框架，StarRUA 只是其中一个参考训练实现）。无需手写繁琐的格式清洗代码——克隆本仓库，使用 <strong>Claude Code / Codex</strong> 自动对齐物理动作契约、通过确定性校验并生成交互式 <code>review.html</code>，通过 Hugging Face + GitHub PR 与社区共建高质量轨迹库。',
     cta_bounties: '🎯 查看潜在 RUA 数据场景需求',
     cta_datasets: '📦 浏览已收录数据与贡献者',
     cta_sample: '🔍 打开交互式 review.html 样例',
@@ -633,14 +633,14 @@ const I18N = {
     nav_datasets: 'Datasets',
     nav_contribute: 'Claude/Codex Guide',
     hero_eyebrow: '🤝 Open Embodied Trajectory Community · Co-Building Robot-Use Agent Data',
-    hero_title: 'Turn Any Robot Rollout or Demonstration into Audited, Trainable StarRUA Multi-Turn Dialogues',
-    hero_lead: 'ShareRUA collects multi-turn Robot-Use Agent trajectories from simulation environments (LIBERO, RoboCasa365, RoboTwin, etc.) and real robots into trainable <strong>StarRUA</strong> dialogues. Clone this repo and let <strong>Claude Code / Codex</strong> lock physical contracts, pass deterministic anti-leakage checks, build an offline <code>review.html</code> viewer, and share via Hugging Face + GitHub PR.',
+    hero_title: 'Turn Any Robot Rollout or Demonstration into Audited, Trainable RUA Trajectory Data',
+    hero_lead: 'ShareRUA collects multi-turn Robot-Use Agent trajectories from simulation environments (LIBERO, RoboCasa365, RoboTwin, etc.) and real robots into standardized <strong>RUA trajectory data</strong> (a multi-turn messages format usable by any multimodal SFT/RL trainer — StarRUA is one reference trainer). Clone this repo and let <strong>Claude Code / Codex</strong> lock physical contracts, pass deterministic anti-leakage checks, build an offline <code>review.html</code> viewer, and share via Hugging Face + GitHub PR.',
     cta_bounties: '🎯 Explore RUA Data Sources',
     cta_datasets: '📦 Browse Contributed Datasets',
     cta_sample: '🔍 Open Sample review.html',
     cta_guide: '🤖 Contribute with Claude/Codex',
     eco_1: 'Covers agent trajectories across simulation scenes (LIBERO, RoboCasa365, RoboTwin, BEHAVIOR, etc.) plus LeRobot / HDF5 real-robot demos while respecting official evaluation splits.',
-    eco_2: 'Coding agents write dataset adapters & contract.json; sharerua CLI enforces StarRUA schema and builds offline review.html.',
+    eco_2: 'Coding agents write dataset adapters & contract.json; sharerua CLI enforces the ShareRUA trajectory schema and builds offline review.html.',
     eco_3: 'Publish under your own HF org (keep full credit); after Agent-assisted PR review & merge, this hub updates automatically and collects your repo into HF shareRUA.',
     tab_dashboard: '📊 Data Dashboard',
     tab_bounties: '🎯 RUA Data Wishlist',
@@ -1007,7 +1007,7 @@ function statusPill(b){
 
 function buildAgentPrompt(b){
   return `请先完整阅读仓库根目录的 AGENTS.md 和 spec/rollout_schema.md。
-我想把本地路径 <替换为你的原始数据路径> 的机器人轨迹数据转换为 ShareRUA / StarRUA 标准格式，用于贡献 "${b.name}" 场景的 RUA 数据 (benchmark_id: "${b.id}")。
+我想把本地路径 <替换为你的原始数据路径> 的机器人轨迹数据转换为 ShareRUA 标准 RUA 轨迹格式，用于贡献 "${b.name}" 场景的 RUA 数据 (benchmark_id: "${b.id}")。
 
 请严格按以下规范分步执行：
 1. 先探查原始数据的元数据与 1 条样本，核实相机视角（期望包含: ${(b.cameras_expected||[]).join(', ')}）、坐标系、单位、四元数顺序、动作控制模式与夹爪开合方向，起草 contract.json 并停下来让我确认，不要靠文件名猜测。

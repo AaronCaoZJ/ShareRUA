@@ -1,6 +1,6 @@
 # ShareRUA Rollout & Contribution Specification (v1)
 
-ShareRUA standardizes robot and embodied-agent trajectories into multi-turn multimodal dialogues directly consumable by **[StarRUA](https://github.com/starVLA/starVLA)** (`AgenticRolloutDataset` / `train_starRUA.py`) and hosted under **[Hugging Face `shareRUA`](https://huggingface.co/shareRUA)**.
+ShareRUA standardizes robot and embodied-agent trajectories into **RUA trajectory data**: multi-turn multimodal dialogues in a common chat format usable by any VLM SFT/RL trainer. **[StarRUA](https://github.com/starVLA/starVLA)** (`AgenticRolloutDataset`) is the reference trainer used for compatibility checks. Datasets are hosted on contributors' Hugging Face repos and collected under **[Hugging Face `shareRUA`](https://huggingface.co/shareRUA)**.
 
 ---
 
@@ -22,7 +22,7 @@ A validated ShareRUA dataset directory contains:
 ```text
 <dataset_slug>/
 ├── README.md                 # Auto-generated Hugging Face Dataset Card (`sharerua pack-submission`)
-├── rollouts.jsonl            # StarRUA training conversations (1 episode or rollout per line)
+├── rollouts.jsonl            # RUA trajectory conversations (1 episode or rollout per line)
 ├── frames/                   # Relative camera images referenced by rollouts.jsonl (e.g., frames/ep_0000/turn_00_agent.jpg)
 ├── contract.json             # Explicit physical observation & action contract (units, coordinate frames, cameras, gripper)
 ├── submission.json           # Dataset metadata, provenance, benchmark ID, license, holdout attestation
@@ -54,9 +54,9 @@ In addition, `python3 -m sharerua validate` automatically computes and records t
 
 ---
 
-## 3. `rollouts.jsonl` Line Format (Direct StarRUA Compatibility)
+## 3. `rollouts.jsonl` Line Format (Chat Format, Reference-Trainer Compatible)
 
-Each line in `rollouts.jsonl` is a UTF-8 JSON object compatible with StarRUA's `AgenticRolloutDataset`:
+Each line in `rollouts.jsonl` is a UTF-8 JSON object in the common multi-turn chat format (reference loader: StarRUA's `AgenticRolloutDataset`):
 
 ```json
 {
@@ -94,14 +94,14 @@ Each line in `rollouts.jsonl` is a UTF-8 JSON object compatible with StarRUA's `
 ### Hard Invariants Checked by `sharerua validate`
 
 1. **`uid`**: Non-empty string, globally unique across `rollouts.jsonl`.
-2. **`messages`**: Non-empty array; allowed roles are strictly `"system"`, `"user"`, and `"assistant"` (matching StarRUA's `AgenticRolloutDataset`).
+2. **`messages`**: Non-empty array; allowed roles are strictly `"system"`, `"user"`, and `"assistant"` (matching the reference loader, StarRUA's `AgenticRolloutDataset`).
 3. **Images**:
    - `{"type": "image", "image": "<relative_path>"}` blocks are **only permitted inside `"user"` messages**.
    - Paths must be relative (no `..` traversal or machine-specific `/Users/...` absolute paths), exist on disk, and decode cleanly as RGB images.
    - Every turn with multi-camera observations must preserve the exact camera ordering declared in `contract.json`.
 4. **`supervise`** (optional, recommended):
    - Zero-based list of distinct integer indices pointing strictly to `"assistant"` messages in `messages` whose content is non-empty.
-   - Earlier un-supervised turns remain in context (useful for prefix recovery trajectories). If omitted, StarRUA supervises all `"assistant"` messages.
+   - Earlier un-supervised turns remain in context (useful for prefix recovery trajectories). If omitted, trainers (e.g., StarRUA) supervise all `"assistant"` messages.
 5. **Assistant Content & Numeric Precision**:
    - Non-empty string. When reasoning is present, enclose it in `<think>...</think>` followed by `\n` and the structured action payload (typically a JSON object).
    - Exported continuous state/action floats from demonstrations should be rounded to **4 decimal places** (`ROUND_HALF_UP`, serialized as JSON numbers, suppressing `-0.0`). Never silently renormalize rounded quaternions or shift action indices.

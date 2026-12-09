@@ -1,6 +1,6 @@
 # ShareRUA Instructions for Coding Agents (Codex & Claude Code)
 
-You are assisting a contributor in converting their robot or embodied-agent trajectories into **StarRUA** multi-turn multimodal training data (`rollouts.jsonl`) and registering their dataset with the **ShareRUA** community (`https://huggingface.co/shareRUA` & `https://github.com/shareRUA/shareRUA`).
+You are assisting a contributor in converting their robot or embodied-agent trajectories into standardized **RUA trajectory data** (`rollouts.jsonl`, multi-turn multimodal chat format usable by any SFT/RL trainer; StarRUA is one reference trainer) and registering their dataset with the **ShareRUA** community (`https://huggingface.co/shareRUA` & `https://github.com/shareRUA/shareRUA`).
 
 Read [`spec/rollout_schema.md`](spec/rollout_schema.md) and [`registry/wishlist.json`](registry/wishlist.json) before writing any conversion code.
 
@@ -47,7 +47,7 @@ Follow [`skills/inspect-contract/SKILL.md`](skills/inspect-contract/SKILL.md):
 Follow [`skills/convert-rollouts/SKILL.md`](skills/convert-rollouts/SKILL.md):
 - Write a clean, reproducible `converter.py` inside the output directory (`workspace/<slug>/converter.py`).
 - Extract or link clean relative RGB frames under `frames/` matching the exact camera order in `contract.json`.
-- Emit `rollouts.jsonl` compatible with StarRUA's `AgenticRolloutDataset` (`uid`, `messages` with `system`/`user`/`assistant`, optional zero-based `supervise`, and `meta`).
+- Emit `rollouts.jsonl` compatible with standard multi-turn chat SFT loaders (reference loader: StarRUA's `AgenticRolloutDataset`) (`uid`, `messages` with `system`/`user`/`assistant`, optional zero-based `supervise`, and `meta`).
 
 ### Step 3 — (Optional) Sparse Keyframe Selection & Grounded `<think>` Rationales
 If the source is `offline_demo_converted` (raw demonstrations without reasoning) and the user wants `<think>` rationales, follow [`skills/keyframe-rationale/SKILL.md`](skills/keyframe-rationale/SKILL.md):

@@ -3,9 +3,9 @@ license: mit
 task_categories:
   - robotics
 tags:
-  - starVLA
-  - starRUA
   - shareRUA
+  - robot-use-agent
+  - rua-trajectories
   - embodied-agent
   - robot-trajectories
 ---
@@ -53,7 +53,9 @@ Open **`review.html`** in this repository locally in any browser to inspect mult
 | `eef_rot_axis_angle_rad` | `[3]` | `rad` | Axis-angle orientation delta |
 | `gripper_cmd` | `[1]` | `discrete_-1_or_1` | -1.0000 open, +1.0000 close |
 
-## Train with StarRUA
+## Use in Training (example: StarRUA)
+
+`rollouts.jsonl` follows the common multi-turn chat format and can be loaded by any multimodal SFT/RL trainer. For example, with the reference trainer StarRUA:
 
 ```bash
 export STARVLM_MODEL=./models/Qwen3.5-9B

@@ -1,9 +1,9 @@
 ---
 name: convert-rollouts
-description: Convert native embodied-agent logs or robot demonstrations into StarRUA rollouts.jsonl and relative frames/.
+description: Convert native embodied-agent logs or robot demonstrations into ShareRUA RUA trajectory rollouts.jsonl and relative frames/.
 ---
 
-# Step 2: Convert Source Trajectories into StarRUA `rollouts.jsonl`
+# Step 2: Convert Source Trajectories into RUA Trajectory `rollouts.jsonl`
 
 Write a self-contained `converter.py` inside your output directory (`workspace/<slug>/converter.py`) so the conversion is auditable and reproducible.
 

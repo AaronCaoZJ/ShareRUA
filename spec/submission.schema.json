@@ -75,7 +75,7 @@
     },
     "hf_dataset_id": {
       "type": "string",
-      "description": "Open-source Hugging Face dataset repo ID under contributor's own user/org namespace (e.g. your-lab/robocasa-starrua-v1), to be collected into https://huggingface.co/shareRUA Collections upon PR merge."
+      "description": "Open-source Hugging Face dataset repo ID under contributor's own user/org namespace (e.g. your-lab/robocasa-rua-v1), to be collected into https://huggingface.co/shareRUA Collections upon PR merge."
     },
     "in_sharerua_collection": {
       "type": "boolean",

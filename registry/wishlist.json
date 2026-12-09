@@ -1,7 +1,7 @@
 {
   "version": "2026.12",
   "ecosystem_links": {
-    "starRUA": "https://github.com/starVLA/starVLA/tree/main/starRUA",
+    "reference_trainer_starRUA": "https://github.com/starVLA/starVLA/tree/main/starRUA",
     "scene_reference_starRoboEval": "https://starvla.github.io/blogs/starRoboEval/",
     "huggingface_org": "https://huggingface.co/shareRUA",
     "github_repo": "https://github.com/shareRUA/shareRUA"
@@ -199,7 +199,7 @@
       "target_episodes": 0,
       "preferred_tracks": ["native_agentic"],
       "cameras_expected": ["agentview", "wrist"],
-      "wanted_description": "OOD robustness suites (7 perturbation categories). Reserved strictly as zero-shot evaluation benchmarks for StarRUA; only share tagged diagnostic eval replays (`split: eval_trace_only`), NEVER mix into SFT training.",
+      "wanted_description": "OOD robustness suites (7 perturbation categories). Reserved strictly as zero-shot evaluation suites; only share tagged diagnostic eval replays (`split: eval_trace_only`), NEVER mix into SFT training.",
       "holdout_rule": "100% HELD OUT FROM SFT TRAINING. Diagnostic eval traces must set training_eligible=false.",
       "eval_doc_url": "https://starvla.github.io/blogs/starRoboEval/"
     },

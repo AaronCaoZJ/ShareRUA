@@ -42,16 +42,16 @@ license: {license_id}
 task_categories:
   - robotics
 tags:
-  - starVLA
-  - starRUA
   - shareRUA
+  - robot-use-agent
+  - rua-trajectories
   - embodied-agent
   - robot-trajectories
 ---
 
 # {submission.get("title", submission.get("slug", "ShareRUA Dataset"))}
 
-{submission.get("summary", "Multi-turn robot trajectory dataset formatted for StarRUA supervised fine-tuning.")}
+{submission.get("summary", "Multi-turn Robot-Use Agent (RUA) trajectory dataset in the ShareRUA chat format.")}
 
 Part of the **[ShareRUA Open Trajectory Ecosystem](https://github.com/shareRUA/shareRUA)** (collected under **[Hugging Face `shareRUA`](https://huggingface.co/shareRUA)**).
 
@@ -87,7 +87,9 @@ Open **`review.html`** in this repository locally in any browser to inspect mult
 | --- | --- | --- | --- |
 {action_rows}
 
-## Train with StarRUA
+## Use in Training (example: StarRUA)
+
+`rollouts.jsonl` follows the common multi-turn chat format and can be loaded by any multimodal SFT/RL trainer. For example, with the reference trainer StarRUA:
 
 ```bash
 export STARVLM_MODEL=./models/Qwen3.5-9B
