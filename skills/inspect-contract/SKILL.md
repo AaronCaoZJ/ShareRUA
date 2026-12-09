@@ -14,8 +14,12 @@ description: Inspect a raw robot or embodied-agent dataset, verify split holdout
    - Match the dataset against `registry/wishlist.json`.
    - Confirm how successful episodes are identified (`reward == 1`, `done == True`, native evaluator receipt, or human curation) and verify zero overlap with held-out evaluation splits (e.g., `libero_10` / `LIBERO-Long`, `VLN-CE val_unseen`, official test seeds).
 
-3. **Draft `contract.json` & Pause for User Confirmation**:
+3. **Draft `contract.json` & `submission.json` (`dataset_meta`), then Pause for User Confirmation**:
    - Write `contract.json` matching `spec/contract.schema.json`.
+   - Fill `submission.json -> dataset_meta` (drives the ShareRUA Data Dashboard):
+     - `data_origin` (**required**): `evaluation_rollout` | `rl_rollout` | `teleop_demo` | `scripted_demo` | `public_dataset_conversion` | `other`
+     - Recommended fields: `harness`, `policy_or_agent`, `environment`, `task_families`, `success_filter` (`success_only` | `includes_failures` | `recovery_branches` | `unfiltered`), `collection_period`, `language`, `notes`.
+     - **Do not fabricate**: leave uncertain optional fields empty and ask the user directly.
    - Explicitly show the user:
      - Camera ordering (`[cam_0, cam_1, ...]`)
      - State coordinate frame, units, and quaternion convention

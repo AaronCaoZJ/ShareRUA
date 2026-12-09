@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T08:46:41Z",
+  "generated_at": "2026-12-09T09:15:07Z",
   "ecosystem_links": {
     "starRUA": "https://github.com/starVLA/starVLA/tree/main/starRUA",
     "scene_reference_starRoboEval": "https://starvla.github.io/blogs/starRoboEval/",
@@ -15,6 +15,190 @@
     "community_episodes": 0,
     "community_supervised_turns": 0,
     "contributors_count": 0
+  },
+  "dashboard": {
+    "community": {
+      "totals": {
+        "datasets": 0,
+        "episodes": 0,
+        "supervised_turns": 0,
+        "images": 0,
+        "unique_tasks": 0,
+        "contributors": 0
+      },
+      "by_data_origin": {},
+      "by_source_suite": {},
+      "by_benchmark": {},
+      "by_embodiment": {},
+      "by_cot_source": {},
+      "by_source_track": {},
+      "turn_histogram": {
+        "1": 0,
+        "2-5": 0,
+        "6-10": 0,
+        "11-20": 0,
+        "21-50": 0,
+        "51+": 0
+      },
+      "timeline": []
+    },
+    "all": {
+      "totals": {
+        "datasets": 1,
+        "episodes": 2,
+        "supervised_turns": 6,
+        "images": 12,
+        "unique_tasks": 2,
+        "contributors": 1
+      },
+      "by_data_origin": {
+        "scripted_demo": 2
+      },
+      "by_source_suite": {
+        "Simulation": 2
+      },
+      "by_benchmark": {
+        "libero": 2
+      },
+      "by_embodiment": {
+        "franka_panda_single_arm": 2
+      },
+      "by_cot_source": {
+        "retrospective_synthetic": 2
+      },
+      "by_source_track": {
+        "offline_demo_converted": 2
+      },
+      "turn_histogram": {
+        "1": 0,
+        "2-5": 2,
+        "6-10": 0,
+        "11-20": 0,
+        "21-50": 0,
+        "51+": 0
+      },
+      "timeline": [
+        {
+          "date": "2026-12-09",
+          "episodes_cumulative": 2,
+          "datasets_cumulative": 1
+        }
+      ]
+    },
+    "coverage": [
+      {
+        "id": "libero",
+        "name": "LIBERO",
+        "source_suite": "Simulation",
+        "target_episodes": 2000,
+        "contributed_episodes": 0
+      },
+      {
+        "id": "robocasa365",
+        "name": "RoboCasa365",
+        "source_suite": "Simulation",
+        "target_episodes": 3000,
+        "contributed_episodes": 0
+      },
+      {
+        "id": "robotwin",
+        "name": "RoboTwin 2.0",
+        "source_suite": "Simulation",
+        "target_episodes": 1500,
+        "contributed_episodes": 0
+      },
+      {
+        "id": "simplerenv",
+        "name": "SimplerEnv",
+        "source_suite": "Simulation",
+        "target_episodes": 1000,
+        "contributed_episodes": 0
+      },
+      {
+        "id": "calvin",
+        "name": "CALVIN",
+        "source_suite": "Simulation",
+        "target_episodes": 1500,
+        "contributed_episodes": 0
+      },
+      {
+        "id": "vla_arena",
+        "name": "VLA-Arena",
+        "source_suite": "Simulation",
+        "target_episodes": 1500,
+        "contributed_episodes": 0
+      },
+      {
+        "id": "robodojo",
+        "name": "RoboDojo",
+        "source_suite": "Simulation",
+        "target_episodes": 1200,
+        "contributed_episodes": 0
+      },
+      {
+        "id": "behavior",
+        "name": "BEHAVIOR-1K",
+        "source_suite": "Simulation",
+        "target_episodes": 800,
+        "contributed_episodes": 0
+      },
+      {
+        "id": "domino",
+        "name": "DOMINO",
+        "source_suite": "Simulation",
+        "target_episodes": 800,
+        "contributed_episodes": 0
+      },
+      {
+        "id": "vln_ce",
+        "name": "VLN-CE",
+        "source_suite": "Simulation",
+        "target_episodes": 2000,
+        "contributed_episodes": 0
+      },
+      {
+        "id": "metaworld",
+        "name": "MetaWorld",
+        "source_suite": "Simulation",
+        "target_episodes": 1000,
+        "contributed_episodes": 0
+      },
+      {
+        "id": "robocasa_tabletop",
+        "name": "RoboCasa Tabletop",
+        "source_suite": "Simulation",
+        "target_episodes": 800,
+        "contributed_episodes": 0
+      },
+      {
+        "id": "simple_humanoid",
+        "name": "SIMPLE",
+        "source_suite": "Simulation",
+        "target_episodes": 600,
+        "contributed_episodes": 0
+      },
+      {
+        "id": "real_franka",
+        "name": "Real-Robot: Franka / Single-Arm",
+        "source_suite": "RealWorld",
+        "target_episodes": 2000,
+        "contributed_episodes": 0
+      },
+      {
+        "id": "real_bimanual",
+        "name": "Real-Robot: ALOHA / AgileX / Bimanual",
+        "source_suite": "RealWorld",
+        "target_episodes": 1500,
+        "contributed_episodes": 0
+      },
+      {
+        "id": "real_humanoid_umi",
+        "name": "Real-Robot: Unitree G1 / UMI / SO-101",
+        "source_suite": "RealWorld",
+        "target_episodes": 2000,
+        "contributed_episodes": 0
+      }
+    ]
   },
   "benchmarks": [
     {
@@ -415,9 +599,23 @@
       "title": "Minimal Cup-to-Plate Reference Example",
       "summary": "Built-in 2-episode multi-turn reference dataset demonstrating ShareRUA's physical contract, user/assistant boundary, and offline review.html viewer.",
       "benchmark_id": "libero",
+      "source_suite": "Simulation",
       "contribution_type": "new_dataset",
       "source_track": "offline_demo_converted",
       "cot_source": "retrospective_synthetic",
+      "dataset_meta": {
+        "data_origin": "scripted_demo",
+        "harness": "synthetic fixture",
+        "policy_or_agent": "scripted keyframes",
+        "environment": "synthetic tabletop",
+        "task_families": [
+          "pick_and_place"
+        ],
+        "success_filter": "success_only",
+        "collection_period": "2026-12",
+        "language": "en"
+      },
+      "data_origin": "scripted_demo",
       "training_eligible": false,
       "is_example": true,
       "hf_dataset_id": "shareRUA/example-minimal-cup-place",
@@ -445,6 +643,17 @@
       "validation_status": "PASS",
       "episodes": 2,
       "supervised_turns": 6,
+      "images": 12,
+      "unique_tasks": 2,
+      "success_episodes": 2,
+      "turn_histogram": {
+        "1": 0,
+        "2-5": 2,
+        "6-10": 0,
+        "11-20": 0,
+        "21-50": 0,
+        "51+": 0
+      },
       "avg_rationale_words": 41.0,
       "review_url": "reviews/example_cup_place.html",
       "contract_url": "contracts/example_cup_place.json"

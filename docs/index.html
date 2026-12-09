@@ -230,6 +230,85 @@ footer{
   border-top:1px solid var(--ring);background:#fff;padding:24px;
   text-align:center;color:var(--muted);font-size:13px;
 }
+.scene-note{font-size:12.5px;color:var(--muted);margin:14px 2px 0;line-height:1.6}
+
+/* Data Dashboard (Dark Glassmorphism) */
+.dash-shell{
+  background:
+    radial-gradient(760px 320px at 14% 0%, rgba(37,99,235,.42) 0%, rgba(30,58,138,0) 70%),
+    radial-gradient(640px 300px at 88% 10%, rgba(6,182,212,.25) 0%, rgba(6,182,212,0) 70%),
+    radial-gradient(640px 320px at 54% 100%, rgba(124,58,237,.22) 0%, rgba(124,58,237,0) 70%),
+    #0b1220;
+  color:#f8fafc;
+  border-radius:18px;
+  padding:24px;
+  border:1px solid rgba(148,163,184,.2);
+  box-shadow:0 18px 48px rgba(15,23,42,.22);
+}
+.dash-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.dash-head h2{margin:0;font-size:22px;letter-spacing:-.02em;color:#fff}
+.dash-head p{margin:5px 0 0;color:#94a3b8;font-size:13.2px;max-width:740px}
+.dash-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dash-chip{
+  padding:5px 12px;border-radius:99px;border:1px solid rgba(255,255,255,.16);
+  background:rgba(255,255,255,.06);color:#cbd5e1;font-size:12.2px;font-weight:600;
+}
+.dash-chip:hover{border-color:rgba(56,189,248,.65);color:#fff}
+.dash-chip.on{
+  background:linear-gradient(135deg,#2563eb,#06b6d4);
+  border-color:transparent;color:#fff;
+}
+.dash-preview-badge{
+  display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;
+  background:rgba(245,158,11,.18);border:1px solid rgba(251,191,36,.45);
+  color:#fcd34d;font-size:11.8px;font-weight:650;
+}
+.dash-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:16px}
+@media(max-width:1080px){.dash-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dash-kpi{
+  background:rgba(255,255,255,.06);backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.12);border-radius:13px;padding:14px 15px;
+}
+.dash-kpi .kv{
+  font-size:26px;font-weight:800;line-height:1.15;font-family:var(--mono);
+  background:linear-gradient(90deg,#60a5fa,#22d3ee,#a78bfa);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.dash-kpi .kl{font-size:12px;color:#94a3b8;margin-top:4px}
+.dash-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:920px){.dash-grid{grid-template-columns:1fr}}
+.dash-card{
+  background:rgba(255,255,255,.06);backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:16px 18px;
+  min-width:0;
+}
+.dash-card.wide{grid-column:1 / -1}
+.dash-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.dash-card h3{margin:0;font-size:14.8px;color:#f1f5f9;font-weight:700}
+.dash-card .sub{font-size:12px;color:#94a3b8}
+.donut-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.donut-legend{flex:1;min-width:170px;display:flex;flex-direction:column;gap:7px}
+.legend-row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12.5px;color:#cbd5e1}
+.legend-left{display:flex;align-items:center;gap:7px;min-width:0}
+.legend-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.cov-list{display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto;padding-right:4px}
+.cov-row{display:grid;grid-template-columns:190px minmax(0,1fr) 125px;gap:10px;align-items:center;font-size:12.4px}
+@media(max-width:680px){.cov-row{grid-template-columns:130px minmax(0,1fr) 95px}}
+.cov-name{color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cov-track{height:9px;background:rgba(255,255,255,.10);border-radius:99px;overflow:hidden}
+.cov-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#3b82f6,#06b6d4,#a855f7)}
+.cov-val{text-align:right;font-family:var(--mono);font-size:11.6px;color:#94a3b8}
+.chip-cloud{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dash-tag{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;
+  background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.32);color:#e0f2fe;font-weight:600;
+}
+.dash-tag.purple{background:rgba(168,85,247,.15);border-color:rgba(192,132,252,.35);color:#f3e8ff}
+.dash-empty{
+  padding:22px 14px;text-align:center;color:#94a3b8;font-size:13px;
+  border:1px dashed rgba(148,163,184,.25);border-radius:10px;background:rgba(15,23,42,.35);
+}
 </style>
 </head>
 <body>
@@ -242,11 +321,11 @@ footer{
       <span class="brand-tag">StarVLA Ecosystem</span>
     </a>
     <nav class="nav">
+      <a href="#dashboard" onclick="switchTab('dashboard')" data-i18n="nav_dashboard">数据看板</a>
       <a href="#bounties" onclick="switchTab('bounties')" data-i18n="nav_bounties">RUA 数据需求榜</a>
       <a href="#datasets" onclick="switchTab('datasets')" data-i18n="nav_datasets">已贡献数据 (Datasets)</a>
       <a href="#contribute" onclick="switchTab('contribute')" data-i18n="nav_contribute">Claude/Codex 贡献指南</a>
       <a href="https://huggingface.co/shareRUA" target="_blank" rel="noopener">🤗 HF shareRUA</a>
-      <a href="https://starvla.github.io/blogs/starRoboEval/" target="_blank" rel="noopener">场景参考 (starRoboEval)</a>
       <a href="https://github.com/shareRUA/shareRUA" target="_blank" rel="noopener">GitHub</a>
       <button class="lang-btn" id="langBtn" onclick="toggleLang()">EN / 中文</button>
     </nav>
@@ -292,22 +371,96 @@ footer{
 
 <main>
   <div class="tabs" role="tablist">
-    <button class="tab-btn active" id="tabBtn-bounties" onclick="switchTab('bounties')" data-i18n="tab_bounties">🎯 RUA 数据类型需求榜</button>
+    <button class="tab-btn active" id="tabBtn-dashboard" onclick="switchTab('dashboard')" data-i18n="tab_dashboard">📊 数据看板</button>
+    <button class="tab-btn" id="tabBtn-bounties" onclick="switchTab('bounties')" data-i18n="tab_bounties">🎯 RUA 数据类型需求榜</button>
     <button class="tab-btn" id="tabBtn-datasets" onclick="switchTab('datasets')" data-i18n="tab_datasets">📦 已贡献数据集 &amp; 贡献者榜</button>
     <button class="tab-btn" id="tabBtn-contribute" onclick="switchTab('contribute')" data-i18n="tab_contribute">🛠️ Claude/Codex 转换管线 &amp; 本地自检</button>
   </div>
 
+  <!-- TAB 0: DATA DASHBOARD -->
+  <section class="section active" id="sec-dashboard">
+    <div class="dash-shell">
+      <div class="dash-head">
+        <div>
+          <h2 data-i18n="dash_title">📊 ShareRUA 社区数据看板 (Live Trajectory Telemetry)</h2>
+          <p data-i18n="dash_sub">由贡献者 Codex 填写的 <code>dataset_meta</code> 与 <code>sharerua validate</code> 自动统计驱动，PR 合并后自动更新。</p>
+        </div>
+        <div class="dash-controls">
+          <span class="dash-preview-badge" id="dashPreviewBadge" style="display:none">✨ Preview · 当前展示示例数据</span>
+          <button class="dash-chip" id="scopeCommunityBtn" onclick="setDashScope('community')" data-i18n="dash_scope_comm">仅社区数据</button>
+          <button class="dash-chip" id="scopeAllBtn" onclick="setDashScope('all')" data-i18n="dash_scope_all">含示例</button>
+        </div>
+      </div>
+
+      <div class="dash-kpis" id="dashKpis"></div>
+
+      <div class="dash-grid">
+        <div class="dash-card">
+          <div class="dash-card-head">
+            <h3 data-i18n="dash_origin_title">数据来源类型分布 (data_origin)</h3>
+            <span class="sub" data-i18n="dash_unit_eps">按 Episodes</span>
+          </div>
+          <div id="dashOriginDonut"></div>
+        </div>
+
+        <div class="dash-card">
+          <div class="dash-card-head">
+            <h3 id="dashRightDonutTitle">轨迹轨道 / CoT 来源分布</h3>
+            <div style="display:flex;gap:6px">
+              <button class="dash-chip on" id="donutModeTrack" onclick="setDonutMode('track')">source_track</button>
+              <button class="dash-chip" id="donutModeCot" onclick="setDonutMode('cot')">cot_source</button>
+            </div>
+          </div>
+          <div id="dashTrackDonut"></div>
+        </div>
+
+        <div class="dash-card">
+          <div class="dash-card-head">
+            <h3 data-i18n="dash_hist_title">多轮对话长度分布 (Turns / Episode)</h3>
+            <span class="sub">sharerua validate</span>
+          </div>
+          <div id="dashHistogram"></div>
+        </div>
+
+        <div class="dash-card">
+          <div class="dash-card-head">
+            <h3 data-i18n="dash_timeline_title">社区累计轨迹增长趋势</h3>
+            <span class="sub" data-i18n="dash_timeline_sub">Cumulative Episodes</span>
+          </div>
+          <div id="dashTimeline"></div>
+        </div>
+
+        <div class="dash-card wide">
+          <div class="dash-card-head">
+            <h3 data-i18n="dash_cov_title">RUA 场景覆盖进度（社区已贡献 vs 目标量）</h3>
+            <span class="sub" data-i18n="dash_cov_sub">16 个目标场景（不含纯评测留出项）</span>
+          </div>
+          <div id="dashCoverage"></div>
+        </div>
+
+        <div class="dash-card wide">
+          <div class="dash-card-head">
+            <h3 data-i18n="dash_chips_title">本体平台与数据场景分布 (Embodiment &amp; Source Suite)</h3>
+            <span class="sub" data-i18n="dash_chips_sub">字号按轨迹占比动态缩放</span>
+          </div>
+          <div id="dashChips"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- TAB 1: BOUNTIES -->
-  <section class="section active" id="sec-bounties">
+  <section class="section" id="sec-bounties">
     <div class="sec-head">
       <div>
         <h2 data-i18n="bounties_title">RUA 数据类型需求榜（潜在数据来源：仿真环境 + 真机）</h2>
-        <p data-i18n="bounties_sub">场景参考：starRoboEval 已接入的 14 个仿真环境及真机赛道。点击任意卡片下方的「复制 Claude/Codex 转换指令」，即可在本地自动按该场景的相机与留出集规范启动数据转换。</p>
+        <p data-i18n="bounties_sub">无论你在做 Robot Harness 还是 RUA——评测 rollout、RL rollout、遥操作/脚本示教，还是清洗公开数据——产生的多轮交互轨迹都欢迎贡献。下面列出当前优先需要的数据场景，点击卡片即可复制 Claude/Codex 转换指令。</p>
       </div>
       <input class="search-input" id="bountySearch" type="search" placeholder="搜索 LIBERO, RoboCasa, Franka..." oninput="renderBounties()">
     </div>
     <div class="filters" id="bountyFilters"></div>
     <div class="grid" id="bountyGrid"></div>
+    <p class="scene-note" data-i18n="scene_note">场景参考：仿真场景列表参考了 <a href="https://starvla.github.io/blogs/starRoboEval/" target="_blank" rel="noopener">starRoboEval</a> 已接入的环境，真机赛道来自 StarVLA 真机示例；欢迎通过 PR 提议新的数据场景。</p>
   </section>
 
   <!-- TAB 2: DATASETS & LEADERBOARD -->
@@ -417,18 +570,21 @@ python3 -m sharerua pack-submission /path/to/my_converted_starrua_data
 </div>
 
 <footer>
-  ShareRUA · Open Robot-Use Agent Data Community for <a href="https://github.com/starVLA/starVLA" target="_blank" rel="noopener">StarVLA / StarRUA</a> · <a href="https://starvla.github.io/blogs/starRoboEval/" target="_blank" rel="noopener">场景参考 starRoboEval</a> · Hosted with <a href="https://huggingface.co/shareRUA" target="_blank" rel="noopener">Hugging Face shareRUA</a>
+  ShareRUA · Open Robot-Use Agent Data Community for <a href="https://github.com/starVLA/starVLA" target="_blank" rel="noopener">StarVLA / StarRUA</a> · Hosted with <a href="https://huggingface.co/shareRUA" target="_blank" rel="noopener">Hugging Face shareRUA</a>
 </footer>
 
 <script src="data/catalog.js"></script>
 <script>
-const CATALOG = window.SHARERUA_CATALOG || {summary:{}, benchmarks:[], datasets:[], contributors:[], reference_public_sources:[]};
+const CATALOG = window.SHARERUA_CATALOG || {summary:{}, dashboard:{}, benchmarks:[], datasets:[], contributors:[], reference_public_sources:[]};
 let LANG = 'zh';
 let bountyFilter = 'all';
 let datasetFilter = 'all';
+let dashScope = ((CATALOG.dashboard && CATALOG.dashboard.community && CATALOG.dashboard.community.totals && CATALOG.dashboard.community.totals.datasets) > 0) ? 'community' : 'all';
+let dashDonutMode = 'track';
 
 const I18N = {
   zh: {
+    nav_dashboard: '数据看板',
     nav_bounties: 'RUA 数据需求榜',
     nav_datasets: '已贡献数据',
     nav_contribute: 'Claude/Codex 贡献指南',
@@ -442,11 +598,26 @@ const I18N = {
     eco_1: '覆盖 LIBERO、RoboCasa365、RoboTwin、BEHAVIOR 等仿真场景中的 Agent 交互轨迹，以及 LeRobot / HDF5 真机遥操作示教，注意保留官方评测划分。',
     eco_2: 'Coding Agent 自动编写转换器并锁定 contract.json；sharerua CLI 卡死防泄露校验并生成离线 review.html。',
     eco_3: '数据开源在贡献者自己的 HF 组织下（保留完整归属），提 PR 经 Agent 协助审查合并后自动同步至本页，并收录进官方 HF shareRUA Collection。',
+    tab_dashboard: '📊 数据看板',
     tab_bounties: '🎯 RUA 数据类型需求榜',
     tab_datasets: '📦 已贡献数据集 & 贡献者榜',
     tab_contribute: '🛠️ Claude/Codex 转换管线 & 本地自检',
+    dash_title: '📊 ShareRUA 社区数据看板 (Live Trajectory Telemetry)',
+    dash_sub: '由贡献者 Codex 填写的 <code>dataset_meta</code> 与 <code>sharerua validate</code> 自动统计驱动，PR 合并后自动更新。',
+    dash_scope_comm: '仅社区数据',
+    dash_scope_all: '含示例',
+    dash_origin_title: '数据来源类型分布 (data_origin)',
+    dash_unit_eps: '按 Episodes',
+    dash_hist_title: '多轮对话长度分布 (Turns / Episode)',
+    dash_timeline_title: '社区累计轨迹增长趋势',
+    dash_timeline_sub: 'Cumulative Episodes',
+    dash_cov_title: 'RUA 场景覆盖进度（社区已贡献 vs 目标量）',
+    dash_cov_sub: '16 个目标场景（不含纯评测留出项）',
+    dash_chips_title: '本体平台与数据场景分布 (Embodiment & Source Suite)',
+    dash_chips_sub: '字号按轨迹占比动态缩放',
     bounties_title: 'RUA 数据类型需求榜（潜在数据来源：仿真环境 + 真机）',
-    bounties_sub: '场景参考：starRoboEval 已接入的 14 个仿真环境及真机赛道。点击任意卡片下方的「复制 Claude/Codex 转换指令」，即可在本地按该场景的相机与留出集规范启动数据转换。',
+    bounties_sub: '无论你在做 Robot Harness 还是 RUA——评测 rollout、RL rollout、遥操作/脚本示教，还是清洗公开数据——产生的多轮交互轨迹都欢迎贡献。下面列出当前优先需要的数据场景，点击卡片即可复制 Claude/Codex 转换指令。',
+    scene_note: '场景参考：仿真场景列表参考了 <a href="https://starvla.github.io/blogs/starRoboEval/" target="_blank" rel="noopener">starRoboEval</a> 已接入的环境，真机赛道来自 StarVLA 真机示例；欢迎通过 PR 提议新的数据场景。',
     datasets_title: '已注册数据集与 review.html 在线检视',
     datasets_sub: '每次合并 contributions/<slug>/ 的轻量 JSON Pull Request，网站构建时会自动从贡献者的 HF 仓库拉取 review.html 预览（不进入 Git 仓库），同步更新卡片与贡献者榜。',
     contrib_wall_title: '🏆 社区贡献者榜单 (Contributors Wall)',
@@ -457,6 +628,7 @@ const I18N = {
     wf_sub: '仓库内置 AGENTS.md、CLAUDE.md 与分步 skills/，Agent 会自动阅读你的原数据并调用确定性工具完成校验与网页打包。'
   },
   en: {
+    nav_dashboard: 'Dashboard',
     nav_bounties: 'RUA Data Wishlist',
     nav_datasets: 'Datasets',
     nav_contribute: 'Claude/Codex Guide',
@@ -470,11 +642,26 @@ const I18N = {
     eco_1: 'Covers agent trajectories across simulation scenes (LIBERO, RoboCasa365, RoboTwin, BEHAVIOR, etc.) plus LeRobot / HDF5 real-robot demos while respecting official evaluation splits.',
     eco_2: 'Coding agents write dataset adapters & contract.json; sharerua CLI enforces StarRUA schema and builds offline review.html.',
     eco_3: 'Publish under your own HF org (keep full credit); after Agent-assisted PR review & merge, this hub updates automatically and collects your repo into HF shareRUA.',
+    tab_dashboard: '📊 Data Dashboard',
     tab_bounties: '🎯 RUA Data Wishlist',
     tab_datasets: '📦 Contributed Datasets & Contributors',
     tab_contribute: '🛠️ Claude/Codex Pipeline & Local Checker',
+    dash_title: '📊 ShareRUA Data Dashboard (Live Trajectory Telemetry)',
+    dash_sub: 'Powered by <code>dataset_meta</code> written by contributors\' Codex/Claude agents and automated <code>sharerua validate</code> statistics.',
+    dash_scope_comm: 'Community Only',
+    dash_scope_all: 'Include Examples',
+    dash_origin_title: 'Data Origin Breakdown (data_origin)',
+    dash_unit_eps: 'By Episodes',
+    dash_hist_title: 'Multi-Turn Length Distribution (Turns / Episode)',
+    dash_timeline_title: 'Cumulative Trajectory Growth',
+    dash_timeline_sub: 'Cumulative Episodes',
+    dash_cov_title: 'RUA Scene Coverage Progress (Contributed vs Target)',
+    dash_cov_sub: '16 target scenes (excluding eval-only holdout)',
+    dash_chips_title: 'Embodiments & Source Suites',
+    dash_chips_sub: 'Sized dynamically by episode share',
     bounties_title: 'RUA Data Wishlist (Potential Sources: Simulation + Real Robot)',
-    bounties_sub: 'Scene reference: 14 simulation environments listed in starRoboEval plus real-robot tracks. Click "Claude/Codex Prompt" on any card to get a tailored conversion prompt with camera and holdout rules.',
+    bounties_sub: 'Whether you are building a Robot Harness or RUA—evaluation rollouts, RL rollouts, teleop/scripted demos, or cleaned public datasets—multi-turn interaction trajectories are welcome. Priority scenes are listed below; click any card to copy a Claude/Codex prompt.',
+    scene_note: 'Scene reference: simulation scenes reference the environments integrated in <a href="https://starvla.github.io/blogs/starRoboEval/" target="_blank" rel="noopener">starRoboEval</a>, and real-robot tracks follow StarVLA real-robot examples; propose new scenes via PR.',
     datasets_title: 'Registered Datasets & Interactive review.html Previews',
     datasets_sub: 'Merging a lightweight JSON PR under contributions/<slug>/ automatically fetches review.html from the contributor HF repo at site build time (never committed to git) and updates this hub.',
     contrib_wall_title: '🏆 Community Contributors Wall',
@@ -495,15 +682,286 @@ function toggleLang(){
     if(I18N[LANG][k]) el.innerHTML = I18N[LANG][k];
   });
   renderHeroMetrics();
+  renderDashboard();
   renderBounties();
   renderDatasets();
 }
 
 function switchTab(name){
-  ['bounties','datasets','contribute'].forEach(t => {
+  ['dashboard','bounties','datasets','contribute'].forEach(t => {
     document.getElementById('tabBtn-' + t).classList.toggle('active', t === name);
     document.getElementById('sec-' + t).classList.toggle('active', t === name);
   });
+}
+
+function setDashScope(scope){
+  dashScope = scope;
+  renderDashboard();
+}
+
+function setDonutMode(mode){
+  dashDonutMode = mode;
+  renderDashboard();
+}
+
+const DASH_COLORS = ['#3b82f6','#06b6d4','#a855f7','#10b981','#f59e0b','#ec4899','#6366f1'];
+
+function originLabel(key){
+  const mapZh = {
+    evaluation_rollout: '评测 Rollout',
+    rl_rollout: 'RL Rollout',
+    teleop_demo: '真机/遥操作示教',
+    scripted_demo: '脚本/合成示教',
+    public_dataset_conversion: '公开数据清洗',
+    other: '其他来源'
+  };
+  const mapEn = {
+    evaluation_rollout: 'Eval Rollout',
+    rl_rollout: 'RL Rollout',
+    teleop_demo: 'Teleop Demo',
+    scripted_demo: 'Scripted Demo',
+    public_dataset_conversion: 'Public Conversion',
+    other: 'Other'
+  };
+  return (LANG === 'zh' ? mapZh : mapEn)[key] || key;
+}
+
+function animateCounter(el, target){
+  const dur = 900;
+  const start = performance.now();
+  function tick(now){
+    const p = Math.min(1, (now - start) / dur);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(target * eased).toLocaleString();
+    if(p < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+function renderDashKpis(totals){
+  const specs = LANG === 'zh' ? [
+    [totals.datasets || 0, '已验证数据集 (Datasets)'],
+    [totals.episodes || 0, '多轮轨迹数 (Episodes)'],
+    [totals.supervised_turns || 0, '监督决策轮次 (Turns)'],
+    [totals.images || 0, '多视角图像帧 (Images)'],
+    [totals.unique_tasks || 0, '去重任务数 (Tasks)'],
+    [totals.contributors || 0, '贡献者 / 团队']
+  ] : [
+    [totals.datasets || 0, 'Verified Datasets'],
+    [totals.episodes || 0, 'Trajectories (Episodes)'],
+    [totals.supervised_turns || 0, 'Supervised Turns'],
+    [totals.images || 0, 'Camera Frames'],
+    [totals.unique_tasks || 0, 'Unique Tasks'],
+    [totals.contributors || 0, 'Contributors']
+  ];
+  const host = document.getElementById('dashKpis');
+  host.innerHTML = specs.map(([val, lbl], idx) =>
+    `<div class="dash-kpi"><div class="kv" id="kpiNum-${idx}">0</div><div class="kl">${esc(lbl)}</div></div>`
+  ).join('');
+  specs.forEach(([val], idx) => {
+    const el = document.getElementById('kpiNum-' + idx);
+    if(el) animateCounter(el, Number(val) || 0);
+  });
+}
+
+function renderDashDonut(containerId, dict, labelFn){
+  const host = document.getElementById(containerId);
+  const entries = Object.entries(dict || {}).filter(([,v]) => Number(v) > 0);
+  const total = entries.reduce((a, [,v]) => a + Number(v), 0);
+  if(!total){
+    host.innerHTML = `<div class="dash-empty">${LANG==='zh'?'🌱 等待首份社区 PR 点亮此图表':'🌱 Awaiting first merged PR'}</div>`;
+    return;
+  }
+  const r = 56, cx = 74, cy = 74, circ = 2 * Math.PI * r;
+  let offset = 0;
+  const circles = entries.map(([k, v], idx) => {
+    const frac = Number(v) / total;
+    const len = frac * circ;
+    const color = DASH_COLORS[idx % DASH_COLORS.length];
+    const seg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="18" stroke-dasharray="${len.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"><title>${esc(labelFn(k))}: ${v}</title></circle>`;
+    offset += len;
+    return seg;
+  }).join('');
+
+  const legend = entries.map(([k, v], idx) => {
+    const pct = Math.round((Number(v) / total) * 100);
+    const color = DASH_COLORS[idx % DASH_COLORS.length];
+    return `<div class="legend-row"><span class="legend-left"><i class="legend-dot" style="background:${color}"></i><span>${esc(labelFn(k))}</span></span><span style="font-family:var(--mono);color:#f8fafc">${Number(v).toLocaleString()} (${pct}%)</span></div>`;
+  }).join('');
+
+  host.innerHTML = `
+    <div class="donut-wrap">
+      <svg width="148" height="148" viewBox="0 0 148 148" role="img" aria-label="Distribution donut chart">
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="18"></circle>
+        ${circles}
+        <text x="${cx}" y="${cy - 2}" text-anchor="middle" fill="#f8fafc" font-size="20" font-weight="800" font-family="ui-monospace,monospace">${total.toLocaleString()}</text>
+        <text x="${cx}" y="${cy + 16}" text-anchor="middle" fill="#94a3b8" font-size="11">${LANG==='zh'?'Episodes':'Episodes'}</text>
+      </svg>
+      <div class="donut-legend">${legend}</div>
+    </div>
+  `;
+}
+
+function renderDashHistogram(hist){
+  const host = document.getElementById('dashHistogram');
+  const buckets = ['1','2-5','6-10','11-20','21-50','51+'];
+  const vals = buckets.map(b => Number((hist || {})[b] || 0));
+  const maxVal = Math.max(...vals, 0);
+  if(!maxVal){
+    host.innerHTML = `<div class="dash-empty">${LANG==='zh'?'🌱 等待首份社区 PR 点亮此图表':'🌱 Awaiting first merged PR'}</div>`;
+    return;
+  }
+  const w = 440, h = 175, padL = 16, padR = 16, padT = 24, padB = 28;
+  const chartW = w - padL - padR, chartH = h - padT - padB;
+  const slot = chartW / buckets.length;
+  const barW = Math.min(42, slot * 0.6);
+
+  const bars = buckets.map((b, i) => {
+    const v = vals[i];
+    const bh = maxVal > 0 ? Math.max(v > 0 ? 6 : 2, (v / maxVal) * chartH) : 2;
+    const x = padL + i * slot + (slot - barW) / 2;
+    const y = padT + (chartH - bh);
+    return `
+      <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="5" fill="${v > 0 ? 'url(#histGrad)' : 'rgba(255,255,255,.08)'}"></rect>
+      <text x="${(x + barW/2).toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" fill="${v > 0 ? '#e0f2fe' : '#64748b'}" font-size="11" font-family="ui-monospace,monospace">${v}</text>
+      <text x="${(x + barW/2).toFixed(1)}" y="${h - 8}" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="ui-monospace,monospace">${b}</text>
+    `;
+  }).join('');
+
+  host.innerHTML = `
+    <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block" role="img" aria-label="Turn histogram">
+      <defs>
+        <linearGradient id="histGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#22d3ee"></stop>
+          <stop offset="100%" stop-color="#3b82f6"></stop>
+        </linearGradient>
+      </defs>
+      <line x1="${padL}" y1="${padT + chartH}" x2="${w - padR}" y2="${padT + chartH}" stroke="rgba(255,255,255,.14)"></line>
+      ${bars}
+    </svg>
+  `;
+}
+
+function renderDashTimeline(timeline){
+  const host = document.getElementById('dashTimeline');
+  const pts = Array.isArray(timeline) ? timeline : [];
+  if(!pts.length){
+    host.innerHTML = `<div class="dash-empty">${LANG==='zh'?'🌱 等待首份社区 PR 点亮增长曲线':'🌱 Awaiting first merged PR'}</div>`;
+    return;
+  }
+  const w = 440, h = 175, padL = 34, padR = 24, padT = 24, padB = 30;
+  const chartW = w - padL - padR, chartH = h - padT - padB;
+  if(pts.length < 2){
+    const p = pts[0];
+    const cx = padL + chartW / 2, cy = padT + chartH * 0.45;
+    host.innerHTML = `
+      <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block">
+        <line x1="${padL}" y1="${padT + chartH}" x2="${w - padR}" y2="${padT + chartH}" stroke="rgba(255,255,255,.14)"></line>
+        <circle cx="${cx}" cy="${cy}" r="14" fill="rgba(34,211,238,.22)"></circle>
+        <circle cx="${cx}" cy="${cy}" r="6" fill="#22d3ee"></circle>
+        <text x="${cx}" y="${cy - 18}" text-anchor="middle" fill="#e0f2fe" font-size="12.5" font-weight="700" font-family="ui-monospace,monospace">${p.episodes_cumulative.toLocaleString()} eps · ${p.date}</text>
+        <text x="${cx}" y="${h - 8}" text-anchor="middle" fill="#94a3b8" font-size="11.5">${LANG==='zh'?'首个时间点已记录 · 后续 PR 合并后自动绘制累计增长曲线':'First snapshot recorded · curve grows automatically as PRs merge'}</text>
+      </svg>
+    `;
+    return;
+  }
+  const maxY = Math.max(...pts.map(p => p.episodes_cumulative), 1);
+  const coords = pts.map((p, i) => {
+    const x = padL + (i / (pts.length - 1)) * chartW;
+    const y = padT + chartH - (p.episodes_cumulative / maxY) * chartH;
+    return {x, y, p};
+  });
+  const linePath = coords.map((c, i) => `${i===0?'M':'L'}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+  const areaPath = `${linePath} L${coords[coords.length-1].x.toFixed(1)},${(padT+chartH).toFixed(1)} L${coords[0].x.toFixed(1)},${(padT+chartH).toFixed(1)} Z`;
+  const dots = coords.map(c => `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4" fill="#22d3ee"><title>${esc(c.p.date)}: ${c.p.episodes_cumulative} eps</title></circle>`).join('');
+  host.innerHTML = `
+    <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block">
+      <defs>
+        <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="rgba(34,211,238,.45)"></stop>
+          <stop offset="100%" stop-color="rgba(59,130,246,.02)"></stop>
+        </linearGradient>
+      </defs>
+      <line x1="${padL}" y1="${padT + chartH}" x2="${w - padR}" y2="${padT + chartH}" stroke="rgba(255,255,255,.14)"></line>
+      <path d="${areaPath}" fill="url(#areaGrad)"></path>
+      <path d="${linePath}" fill="none" stroke="#22d3ee" stroke-width="2.5"></path>
+      ${dots}
+      <text x="${padL}" y="${h - 8}" fill="#94a3b8" font-size="10.5" font-family="ui-monospace,monospace">${esc(pts[0].date)}</text>
+      <text x="${w - padR}" y="${h - 8}" text-anchor="end" fill="#94a3b8" font-size="10.5" font-family="ui-monospace,monospace">${esc(pts[pts.length-1].date)}</text>
+    </svg>
+  `;
+}
+
+function renderDashCoverage(coverage){
+  const host = document.getElementById('dashCoverage');
+  const rows = [...(coverage || [])].sort((a, b) =>
+    (b.contributed_episodes - a.contributed_episodes) || (b.target_episodes - a.target_episodes)
+  );
+  if(!rows.length){
+    host.innerHTML = `<div class="dash-empty">${LANG==='zh'?'暂无目标场景':'No target scenes'}</div>`;
+    return;
+  }
+  host.innerHTML = `<div class="cov-list">${rows.map(r => {
+    const pct = r.target_episodes > 0 ? Math.min(100, Math.round((r.contributed_episodes / r.target_episodes) * 100)) : 0;
+    return `
+      <div class="cov-row">
+        <span class="cov-name" title="${esc(r.name)}">${esc(r.name)}</span>
+        <div class="cov-track"><div class="cov-fill" style="width:${pct}%"></div></div>
+        <span class="cov-val">${r.contributed_episodes.toLocaleString()} / ${r.target_episodes.toLocaleString()} (${pct}%)</span>
+      </div>
+    `;
+  }).join('')}</div>`;
+}
+
+function renderDashChips(byEmbodiment, bySuite){
+  const host = document.getElementById('dashChips');
+  const emb = Object.entries(byEmbodiment || {}).filter(([,v]) => Number(v) > 0);
+  const suite = Object.entries(bySuite || {}).filter(([,v]) => Number(v) > 0);
+  if(!emb.length && !suite.length){
+    host.innerHTML = `<div class="dash-empty">${LANG==='zh'?'🌱 等待首份社区 PR 点亮本体与场景云':'🌱 Awaiting first merged PR'}</div>`;
+    return;
+  }
+  const makeCloud = (entries, cls) => {
+    const total = entries.reduce((a, [,v]) => a + Number(v), 0) || 1;
+    return entries.map(([k, v]) => {
+      const ratio = Number(v) / total;
+      const sz = (12 + ratio * 6).toFixed(1);
+      return `<span class="dash-tag ${cls}" style="font-size:${sz}px">${esc(k)} <span style="opacity:.78;font-family:var(--mono)">${Number(v).toLocaleString()}</span></span>`;
+    }).join('');
+  };
+  host.innerHTML = `<div class="chip-cloud">${makeCloud(emb, '')}${makeCloud(suite, 'purple')}</div>`;
+}
+
+function renderDashboard(){
+  const dash = CATALOG.dashboard || {};
+  const commCount = (dash.community && dash.community.totals && dash.community.totals.datasets) || 0;
+  const bucket = (dashScope === 'community' ? dash.community : dash.all) || {
+    totals: {}, by_data_origin: {}, by_source_suite: {}, by_embodiment: {},
+    by_cot_source: {}, by_source_track: {}, turn_histogram: {}, timeline: []
+  };
+
+  document.getElementById('scopeCommunityBtn').classList.toggle('on', dashScope === 'community');
+  document.getElementById('scopeAllBtn').classList.toggle('on', dashScope === 'all');
+  document.getElementById('donutModeTrack').classList.toggle('on', dashDonutMode === 'track');
+  document.getElementById('donutModeCot').classList.toggle('on', dashDonutMode === 'cot');
+  const prevBadge = document.getElementById('dashPreviewBadge');
+  prevBadge.style.display = (dashScope === 'all' && commCount === 0) ? 'inline-flex' : 'none';
+  prevBadge.textContent = LANG === 'zh' ? '✨ Preview · 当前展示示例数据' : '✨ Preview · Showing example data';
+  document.getElementById('dashRightDonutTitle').textContent = dashDonutMode === 'track'
+    ? (LANG === 'zh' ? '轨迹轨道分布 (source_track)' : 'Source Track Breakdown')
+    : (LANG === 'zh' ? '推理依据来源 (cot_source)' : 'CoT Source Breakdown');
+
+  renderDashKpis(bucket.totals || {});
+  renderDashDonut('dashOriginDonut', bucket.by_data_origin, originLabel);
+  renderDashDonut(
+    'dashTrackDonut',
+    dashDonutMode === 'track' ? bucket.by_source_track : bucket.by_cot_source,
+    k => k
+  );
+  renderDashHistogram(bucket.turn_histogram);
+  renderDashTimeline(bucket.timeline);
+  renderDashCoverage(dash.coverage || []);
+  renderDashChips(bucket.by_embodiment, bucket.by_source_suite);
 }
 
 function renderHeroMetrics(){
@@ -554,7 +1012,7 @@ function buildAgentPrompt(b){
 请严格按以下规范分步执行：
 1. 先探查原始数据的元数据与 1 条样本，核实相机视角（期望包含: ${(b.cameras_expected||[]).join(', ')}）、坐标系、单位、四元数顺序、动作控制模式与夹爪开合方向，起草 contract.json 并停下来让我确认，不要靠文件名猜测。
 2. 严格遵守该场景的留出集防污染规则：${b.holdout_rule}
-3. 编写转换脚本生成 rollouts.jsonl + frames/ + contract.json + submission.json（hf_dataset_id 填我自己/团队的 HF 仓库 <my-hf-org>/<dataset-name>；确保 user 消息中绝不泄露 GT action 或未来成功标签）。
+3. 编写转换脚本生成 rollouts.jsonl + frames/ + contract.json + submission.json（hf_dataset_id 填我自己/团队的 HF 仓库 <my-hf-org>/<dataset-name>；并在 submission.json 填写 dataset_meta（data_origin、harness、policy_or_agent、environment、task_families、success_filter）；确保 user 消息中绝不泄露 GT action 或未来成功标签）。
 4. 运行 python3 -m sharerua validate <输出目录> 直到 status 为 PASS。
 5. 运行 python3 -m sharerua pack-submission <输出目录> 生成 review.html.zip 与轻量 JSON 回执 contributions/<slug>/（严禁提交 .html 进仓库），告诉我如何将全量数据（含 review.html）上传到我自己的 HF 仓库、把 review.html.zip 拖进 PR 对话，并只提交 contributions/<slug>/ 发起 PR。`;
 }
@@ -624,7 +1082,7 @@ function renderBounties(){
         ${progHtml}
         <div class="card-actions">
           <button class="btn sm pri" onclick="showPromptModal('${esc(b.id)}')">🤖 ${LANG==='zh'?'复制 Claude/Codex 转换指令':'Claude/Codex Prompt'}</button>
-          ${b.eval_doc_url ? `<a class="btn sm" href="${esc(b.eval_doc_url)}" target="_blank" rel="noopener">↗ ${LANG==='zh'?'场景参考':'Scene Reference'}</a>` : ''}
+          ${(b.eval_doc_url && !b.eval_doc_url.includes('starRoboEval')) ? `<a class="btn sm" href="${esc(b.eval_doc_url)}" target="_blank" rel="noopener">↗ ${LANG==='zh'?'参考文档':'Reference Docs'}</a>` : ''}
         </div>
       </article>
     `;
@@ -717,6 +1175,8 @@ function renderDatasets(){
           <p class="desc">${esc(d.summary)}</p>
           <div class="meta-list">
             <span class="pill">${contribTypeLabel(d.contribution_type)}</span>
+            ${d.data_origin ? `<span class="pill purple">${esc(originLabel(d.data_origin))}</span>` : ''}
+            ${(d.dataset_meta && d.dataset_meta.policy_or_agent) ? `<span class="pill">🤖 ${esc(d.dataset_meta.policy_or_agent)}</span>` : ''}
             <span class="pill collecting">${esc(d.source_track)}</span>
             <span class="pill">CoT: ${esc(d.cot_source)}</span>
             <span class="pill">${d.episodes.toLocaleString()} eps · ${d.supervised_turns.toLocaleString()} turns</span>
@@ -859,6 +1319,7 @@ async function inspectLocalJsonl(file){
 }
 
 renderHeroMetrics();
+renderDashboard();
 renderBounties();
 renderDatasets();
 </script>

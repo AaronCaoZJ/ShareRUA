@@ -90,6 +90,58 @@
     "license": {"type": "string"},
     "holdout_verified": {"type": "boolean"},
     "holdout_statement": {"type": "string"},
-    "submitted_at": {"type": "string"}
+    "submitted_at": {"type": "string"},
+    "dataset_meta": {
+      "type": "object",
+      "description": "Structured metadata filled by the contributor's coding agent (Codex/Claude) to power the ShareRUA Data Dashboard.",
+      "required": ["data_origin"],
+      "properties": {
+        "data_origin": {
+          "type": "string",
+          "enum": [
+            "evaluation_rollout",
+            "rl_rollout",
+            "teleop_demo",
+            "scripted_demo",
+            "public_dataset_conversion",
+            "other"
+          ]
+        },
+        "harness": {
+          "type": "string",
+          "description": "Collection harness or framework, e.g. 'starRoboEval', 'custom', 'LeRobot teleop'"
+        },
+        "policy_or_agent": {
+          "type": "string",
+          "description": "Model, agent, or demonstrator producing actions, e.g. 'GPT-6-Astra', 'Qwen3.5-9B SFT', 'human teleop'"
+        },
+        "environment": {
+          "type": "string",
+          "description": "Simulator name or 'real'"
+        },
+        "task_families": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "success_filter": {
+          "type": "string",
+          "enum": [
+            "success_only",
+            "includes_failures",
+            "recovery_branches",
+            "unfiltered"
+          ]
+        },
+        "collection_period": {
+          "type": "string",
+          "description": "Collection month/period, e.g. '2026-12'"
+        },
+        "language": {
+          "type": "string",
+          "default": "en"
+        },
+        "notes": {"type": "string"}
+      }
+    }
   }
 }

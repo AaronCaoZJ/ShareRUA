@@ -32,6 +32,26 @@ A validated ShareRUA dataset directory contains:
 
 When opening a Pull Request to `github.com/shareRUA/shareRUA`, **only lightweight JSON metadata (≤ 1 MiB, zero `.html` files)** is committed under `contributions/<dataset_slug>/` (`submission.json`, `contract.json`, `validation_report.json`, and optional `converter.py`). Full `rollouts.jsonl`, `frames/`, and `review.html` live on your Hugging Face dataset repository; additionally, drag & drop the generated `review.html.zip` into the GitHub PR conversation for immediate visual review without bloating the Git repository.
 
+### Dataset Meta for the ShareRUA Dashboard
+
+To power the interactive **ShareRUA Data Dashboard**, the contributor's Codex / Claude agent fills `submission.json -> dataset_meta`:
+
+| Field | Requirement | Allowed values / Example |
+| --- | --- | --- |
+| `data_origin` | **Required** | `evaluation_rollout`, `rl_rollout`, `teleop_demo`, `scripted_demo`, `public_dataset_conversion`, `other` |
+| `harness` | Optional | `"starRoboEval"`, `"custom"`, `"LeRobot teleop"` |
+| `policy_or_agent` | Recommended | `"GPT-6-Astra"`, `"Qwen3.5-9B SFT"`, `"human teleop"` |
+| `environment` | Recommended | Simulator name (e.g. `"LIBERO"`, `"RoboCasa365"`) or `"real"` |
+| `task_families` | Recommended | String list, e.g. `["pick_and_place", "drawer_manipulation"]` |
+| `success_filter` | Recommended | `success_only`, `includes_failures`, `recovery_branches`, `unfiltered` |
+| `collection_period` | Optional | `"2026-12"` |
+| `language` / `notes` | Optional | Default `"en"`, freeform notes |
+
+In addition, `python3 -m sharerua validate` automatically computes and records the following stats in `validation_report.json -> stats`:
+- `unique_tasks`, `success_episodes`, `avg_images_per_episode`
+- `turns_per_episode` (`{min, median, mean, max}`)
+- `turn_histogram` (`{"1", "2-5", "6-10", "11-20", "21-50", "51+"}`)
+
 ---
 
 ## 3. `rollouts.jsonl` Line Format (Direct StarRUA Compatibility)

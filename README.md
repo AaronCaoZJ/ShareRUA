@@ -23,6 +23,8 @@ Instead of writing fragile format-wrangling scripts by hand, clone **ShareRUA** 
 
 Open **[`docs/index.html`](docs/index.html)** locally (or visit **[sharerua.github.io](https://sharerua.github.io/)**) to explore:
 
+0. **📊 Data Dashboard**:
+   - Interactive visual dashboard powered by `submission.json -> dataset_meta` (written by your Codex/Claude agent) and automated `sharerua validate` statistics—tracking KPIs, data origin & track breakdowns, scene coverage progress, turn-length histograms, cumulative growth, and embodiment diversity.
 1. **🎯 RUA Data Wishlist (Potential Sources: Simulation Environments + Real Robots)**:
    - See which simulation environments (referencing the 14 scenes listed in [starRoboEval](https://starvla.github.io/blogs/starRoboEval/): `LIBERO`, `RoboCasa365`, `RoboTwin 2.0`, `SimplerEnv`, `CALVIN`, `BEHAVIOR-1K`, `RoboDojo`, `VLA-Arena`, `DOMINO`, `VLN-CE`, etc.) and real-robot tracks (`Franka`, `ALOHA/AgileX`, `Unitree G1 / UMI / SO-101`) are potential RUA data sources, their expected camera views, and official **evaluation holdout rules**.
    - Click **"Claude/Codex Prompt"** on any scene card to copy a ready-to-run conversion prompt tailored to that data source.

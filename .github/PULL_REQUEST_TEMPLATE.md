@@ -3,6 +3,7 @@
 - **Dataset Slug**: ``
 - **Contribution Type**: `new_dataset` / `public_dataset_conversion` / `keyframe_rationale_augmentation`
 - **Target Data Source (`benchmark_id`)**: ``
+- **Data Origin**: `evaluation_rollout` / `rl_rollout` / `teleop_demo` / `scripted_demo` / `public_dataset_conversion`
 - **Source Track**: `native_agentic` / `offline_demo_converted`
 - **Open-Source Hugging Face Repo (under your user/org)**: `https://huggingface.co/datasets/<your-org>/<dataset>`
 - **HF `review.html` Link**: `https://huggingface.co/datasets/<your-org>/<dataset>/blob/main/review.html`

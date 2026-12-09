@@ -2,12 +2,80 @@
 
 from __future__ import annotations
 
+from collections import defaultdict
 from datetime import datetime, timezone
 import json
 from pathlib import Path
 import shutil
 from typing import Any
 import urllib.request
+
+from sharerua.validate import TURN_HIST_BUCKETS
+
+
+def _aggregate_dashboard(items: list[dict[str, Any]]) -> dict[str, Any]:
+    pass_items = [d for d in items if d.get("validation_status") == "PASS"]
+    by_data_origin: dict[str, int] = defaultdict(int)
+    by_source_suite: dict[str, int] = defaultdict(int)
+    by_benchmark: dict[str, int] = defaultdict(int)
+    by_embodiment: dict[str, int] = defaultdict(int)
+    by_cot_source: dict[str, int] = defaultdict(int)
+    by_source_track: dict[str, int] = defaultdict(int)
+    turn_histogram: dict[str, int] = {bucket: 0 for bucket in TURN_HIST_BUCKETS}
+    contributors_seen: set[str] = set()
+    by_date: dict[str, dict[str, int]] = defaultdict(lambda: {"episodes": 0, "datasets": 0})
+
+    for d in pass_items:
+        eps = int(d.get("episodes", 0))
+        by_data_origin[str(d.get("data_origin") or "other")] += eps
+        by_source_suite[str(d.get("source_suite") or "Custom")] += eps
+        by_benchmark[str(d.get("benchmark_id") or "custom")] += eps
+        by_embodiment[str(d.get("embodiment") or "unknown")] += eps
+        by_cot_source[str(d.get("cot_source") or "none")] += eps
+        by_source_track[str(d.get("source_track") or "offline_demo_converted")] += eps
+        hist = d.get("turn_histogram") or {}
+        for bucket in TURN_HIST_BUCKETS:
+            turn_histogram[bucket] += int(hist.get(bucket, 0))
+        for person in d.get("contributors", []):
+            key = (person.get("github") or person.get("hf") or person.get("name", "")).strip()
+            if key:
+                contributors_seen.add(key)
+        dt = str(d.get("submitted_at") or "unknown").strip() or "unknown"
+        by_date[dt]["episodes"] += eps
+        by_date[dt]["datasets"] += 1
+
+    timeline: list[dict[str, Any]] = []
+    cum_eps = 0
+    cum_ds = 0
+    for dt in sorted(by_date.keys()):
+        cum_eps += by_date[dt]["episodes"]
+        cum_ds += by_date[dt]["datasets"]
+        timeline.append(
+            {
+                "date": dt,
+                "episodes_cumulative": cum_eps,
+                "datasets_cumulative": cum_ds,
+            }
+        )
+
+    return {
+        "totals": {
+            "datasets": len(pass_items),
+            "episodes": sum(int(d.get("episodes", 0)) for d in pass_items),
+            "supervised_turns": sum(int(d.get("supervised_turns", 0)) for d in pass_items),
+            "images": sum(int(d.get("images", 0)) for d in pass_items),
+            "unique_tasks": sum(int(d.get("unique_tasks", 0)) for d in pass_items),
+            "contributors": len(contributors_seen),
+        },
+        "by_data_origin": dict(sorted(by_data_origin.items(), key=lambda kv: kv[1], reverse=True)),
+        "by_source_suite": dict(sorted(by_source_suite.items(), key=lambda kv: kv[1], reverse=True)),
+        "by_benchmark": dict(sorted(by_benchmark.items(), key=lambda kv: kv[1], reverse=True)),
+        "by_embodiment": dict(sorted(by_embodiment.items(), key=lambda kv: kv[1], reverse=True)),
+        "by_cot_source": dict(sorted(by_cot_source.items(), key=lambda kv: kv[1], reverse=True)),
+        "by_source_track": dict(sorted(by_source_track.items(), key=lambda kv: kv[1], reverse=True)),
+        "turn_histogram": turn_histogram,
+        "timeline": timeline,
+    }
 
 
 def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str, Any]:
@@ -50,6 +118,9 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
             is_example = bool(submission.get("is_example", False))
             ctype = submission.get("contribution_type", "new_dataset")
             hf_id = str(submission.get("hf_dataset_id", ""))
+            bid = str(submission.get("benchmark_id", "custom"))
+            dmeta = submission.get("dataset_meta") if isinstance(submission.get("dataset_meta"), dict) else {}
+            source_suite = benchmarks_by_id[bid]["source_suite"] if bid in benchmarks_by_id else "Custom"
 
             dest_rev = reviews_dir / f"{slug}.html"
             review_rel: str | None = None
@@ -85,14 +156,20 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                 shutil.copy2(con_file, dest_con)
                 contract_rel = f"contracts/{slug}.json"
 
+            raw_hist = stats.get("turn_histogram") if isinstance(stats.get("turn_histogram"), dict) else {}
+            turn_hist = {bucket: int(raw_hist.get(bucket, 0)) for bucket in TURN_HIST_BUCKETS}
+
             entry = {
                 "slug": slug,
                 "title": submission.get("title", slug),
                 "summary": submission.get("summary", ""),
-                "benchmark_id": submission.get("benchmark_id", "custom"),
+                "benchmark_id": bid,
+                "source_suite": source_suite,
                 "contribution_type": ctype,
                 "source_track": submission.get("source_track", "offline_demo_converted"),
                 "cot_source": submission.get("cot_source", "none"),
+                "dataset_meta": dmeta,
+                "data_origin": str(dmeta.get("data_origin") or "other"),
                 "training_eligible": bool(submission.get("training_eligible", True)),
                 "is_example": is_example,
                 "hf_dataset_id": hf_id,
@@ -113,6 +190,10 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                 "validation_status": report.get("status", "UNVALIDATED"),
                 "episodes": int(stats.get("episodes", 0)),
                 "supervised_turns": int(stats.get("supervised_turns", 0)),
+                "images": int(stats.get("image_references", 0)),
+                "unique_tasks": int(stats.get("unique_tasks", 0)),
+                "success_episodes": int(stats.get("success_episodes", 0)),
+                "turn_histogram": turn_hist,
                 "avg_rationale_words": float(stats.get("avg_rationale_words", 0.0)),
                 "review_url": review_rel,
                 "contract_url": contract_rel,
@@ -120,7 +201,6 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
             datasets.append(entry)
 
             if not is_example and entry["validation_status"] == "PASS":
-                bid = entry["benchmark_id"]
                 if bid in benchmarks_by_id:
                     b = benchmarks_by_id[bid]
                     b["contributed_datasets"] += 1
@@ -156,6 +236,18 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
     covered_benchmarks = sum(1 for b in benchmarks_by_id.values() if b["contributed_datasets"] > 0)
     collected_count = sum(1 for d in community_datasets if d["in_sharerua_collection"])
 
+    coverage = [
+        {
+            "id": b["id"],
+            "name": b["name"],
+            "source_suite": b["source_suite"],
+            "target_episodes": int(b.get("target_episodes", 0)),
+            "contributed_episodes": int(b.get("contributed_episodes", 0)),
+        }
+        for b in benchmarks_by_id.values()
+        if int(b.get("target_episodes", 0)) > 0
+    ]
+
     catalog = {
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "ecosystem_links": wishlist.get("ecosystem_links", {}),
@@ -168,6 +260,11 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
             "community_episodes": sum(d["episodes"] for d in community_datasets),
             "community_supervised_turns": sum(d["supervised_turns"] for d in community_datasets),
             "contributors_count": len(contributor_board),
+        },
+        "dashboard": {
+            "community": _aggregate_dashboard(community_datasets),
+            "all": _aggregate_dashboard(datasets),
+            "coverage": coverage,
         },
         "benchmarks": list(benchmarks_by_id.values()),
         "datasets": datasets,

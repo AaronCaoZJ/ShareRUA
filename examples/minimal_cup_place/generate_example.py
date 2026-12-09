@@ -147,6 +147,16 @@ def build_example(out_dir: Path) -> None:
         "holdout_verified": True,
         "holdout_statement": "Synthetic 2-episode reference fixture; marked is_example=true and training_eligible=false.",
         "submitted_at": "2026-12-09",
+        "dataset_meta": {
+            "data_origin": "scripted_demo",
+            "harness": "synthetic fixture",
+            "policy_or_agent": "scripted keyframes",
+            "environment": "synthetic tabletop",
+            "task_families": ["pick_and_place"],
+            "success_filter": "success_only",
+            "collection_period": "2026-12",
+            "language": "en",
+        },
     }
     (out_dir / "submission.json").write_text(json.dumps(submission, indent=2) + "\n", encoding="utf-8")
 

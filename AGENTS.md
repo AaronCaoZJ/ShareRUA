@@ -38,6 +38,10 @@ Follow [`skills/inspect-contract/SKILL.md`](skills/inspect-contract/SKILL.md):
   - `"native_agentic"`: Closed-loop policy/agent rollouts collected in simulation environments (e.g., `events.jsonl` logs recorded via `starRoboEval` services), RL rollouts, or tool-use episodes.
   - `"offline_demo_converted"`: Teleoperation or human/scripted demonstrations (e.g., LeRobot v2.1/v3.0 Parquet+MP4, HDF5, RLDS).
 - Draft `contract.json` (conforming to [`spec/contract.schema.json`](spec/contract.schema.json)) and `submission.json` (conforming to [`spec/submission.schema.json`](spec/submission.schema.json)). Confirm physical semantics with the user.
+- Fill `submission.json -> dataset_meta` to power the **ShareRUA Data Dashboard**:
+  - `data_origin` (**required**): `evaluation_rollout` | `rl_rollout` | `teleop_demo` | `scripted_demo` | `public_dataset_conversion` | `other`
+  - `harness` (optional, e.g., `"starRoboEval"`, `"custom"`, `"LeRobot teleop"`), `policy_or_agent` (recommended, e.g., `"GPT-6-Astra"`, `"Qwen3.5-9B SFT"`, `"human teleop"`), `environment` (recommended, simulator name or `"real"`), `task_families` (recommended list), `success_filter` (`success_only` | `includes_failures` | `recovery_branches` | `unfiltered`), `collection_period` (e.g., `"2026-12"`), `language` (default `"en"`), `notes`.
+  - **Never fabricate unknown metadata**: leave uncertain optional fields empty and ask the user to confirm them.
 
 ### Step 2 — Convert to `rollouts.jsonl` + `frames/`
 Follow [`skills/convert-rollouts/SKILL.md`](skills/convert-rollouts/SKILL.md):

@@ -7,10 +7,40 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import statistics
 import struct
 from typing import Any
 
 THINK_RE = re.compile(r"<think>(.*?)</think>", re.DOTALL)
+DATA_ORIGIN_VALUES = (
+    "evaluation_rollout",
+    "rl_rollout",
+    "teleop_demo",
+    "scripted_demo",
+    "public_dataset_conversion",
+    "other",
+)
+SUCCESS_FILTER_VALUES = (
+    "success_only",
+    "includes_failures",
+    "recovery_branches",
+    "unfiltered",
+)
+TURN_HIST_BUCKETS = ("1", "2-5", "6-10", "11-20", "21-50", "51+")
+
+
+def _turn_bucket(turns: int) -> str:
+    if turns <= 1:
+        return "1"
+    if turns <= 5:
+        return "2-5"
+    if turns <= 10:
+        return "6-10"
+    if turns <= 20:
+        return "11-20"
+    if turns <= 50:
+        return "21-50"
+    return "51+"
 LEAKAGE_PATTERNS = (
     re.compile(r"<think>", re.IGNORECASE),
     re.compile(r'"ground_truth_action"\s*:', re.IGNORECASE),
@@ -125,6 +155,24 @@ def validate_submission(submission: dict[str, Any], errors: list[str], warnings:
     if not submission.get("holdout_statement"):
         warnings.append("submission.json: adding a clear 'holdout_statement' helps PR reviewers verify split hygiene")
 
+    dmeta = submission.get("dataset_meta")
+    if not isinstance(dmeta, dict) or dmeta.get("data_origin") not in DATA_ORIGIN_VALUES:
+        errors.append(
+            f"submission.json: dataset_meta.data_origin is required (one of {', '.join(DATA_ORIGIN_VALUES)})"
+        )
+    else:
+        sf = dmeta.get("success_filter")
+        if sf is not None and sf not in SUCCESS_FILTER_VALUES:
+            errors.append(
+                f"submission.json: dataset_meta.success_filter must be one of {', '.join(SUCCESS_FILTER_VALUES)}"
+            )
+        for rec_field in ("policy_or_agent", "environment", "task_families"):
+            val = dmeta.get(rec_field)
+            if not val or (isinstance(val, str) and not val.strip()):
+                warnings.append(
+                    f"submission.json: dataset_meta.{rec_field} is recommended to populate the ShareRUA Data Dashboard"
+                )
+
 
 def validate_dataset(dataset_dir: Path, write_report: bool = True) -> dict[str, Any]:
     """Validate a ShareRUA dataset directory and return the report dict."""
@@ -170,6 +218,11 @@ def validate_dataset(dataset_dir: Path, write_report: bool = True) -> dict[str, 
     total_image_refs = 0
     rationale_word_counts: list[int] = []
     parsed_json_actions = 0
+    episode_turn_counts: list[int] = []
+    episode_image_counts: list[int] = []
+    task_keys: set[str] = set()
+    success_episodes = 0
+    turn_histogram: dict[str, int] = {bucket: 0 for bucket in TURN_HIST_BUCKETS}
     benchmark_id = str(submission.get("benchmark_id", "")).lower()
     training_eligible = bool(submission.get("training_eligible", True))
 
@@ -229,6 +282,21 @@ def validate_dataset(dataset_dir: Path, write_report: bool = True) -> dict[str, 
                 total_messages += len(messages)
                 total_assistant_turns += len(assistant_indices)
                 total_supervised_turns += len(targets)
+                episode_turn_counts.append(len(assistant_indices))
+                turn_histogram[_turn_bucket(len(assistant_indices))] += 1
+                row_meta = row.get("meta") if isinstance(row.get("meta"), dict) else {}
+                if row_meta.get("success") is True:
+                    success_episodes += 1
+                task_key = row_meta.get("suite_or_task") or row_meta.get("task")
+                if not task_key:
+                    for m in messages:
+                        if isinstance(m, dict) and m.get("role") == "system" and isinstance(m.get("content"), str):
+                            first_lines = [ln.strip() for ln in m["content"].splitlines() if ln.strip()]
+                            if first_lines:
+                                task_key = first_lines[0]
+                            break
+                if isinstance(task_key, str) and task_key.strip():
+                    task_keys.add(task_key.strip())
                 episode_images = 0
 
                 for msg_idx, msg in enumerate(messages):
@@ -338,6 +406,7 @@ def validate_dataset(dataset_dir: Path, write_report: bool = True) -> dict[str, 
                             f"rollouts.jsonl:{line_no} ({uid}): message {msg_idx} content must be str or list"
                         )
 
+                episode_image_counts.append(episode_images)
                 if episode_images == 0:
                     errors.append(f"rollouts.jsonl:{line_no} ({uid}): rollout contains zero visible user images")
 
@@ -347,6 +416,21 @@ def validate_dataset(dataset_dir: Path, write_report: bool = True) -> dict[str, 
     avg_cot_words = (
         round(sum(rationale_word_counts) / len(rationale_word_counts), 1)
         if rationale_word_counts
+        else 0.0
+    )
+    if episode_turn_counts:
+        med = statistics.median(episode_turn_counts)
+        turns_per_episode = {
+            "min": min(episode_turn_counts),
+            "median": int(med) if float(med).is_integer() else round(float(med), 1),
+            "mean": round(sum(episode_turn_counts) / len(episode_turn_counts), 1),
+            "max": max(episode_turn_counts),
+        }
+    else:
+        turns_per_episode = {"min": 0, "median": 0, "mean": 0.0, "max": 0}
+    avg_images_per_episode = (
+        round(sum(episode_image_counts) / len(episode_image_counts), 1)
+        if episode_image_counts
         else 0.0
     )
 
@@ -366,6 +450,11 @@ def validate_dataset(dataset_dir: Path, write_report: bool = True) -> dict[str, 
             "turns_with_think_rationale": len(rationale_word_counts),
             "avg_rationale_words": avg_cot_words,
             "json_structured_action_turns": parsed_json_actions,
+            "unique_tasks": len(task_keys),
+            "success_episodes": success_episodes,
+            "turns_per_episode": turns_per_episode,
+            "turn_histogram": turn_histogram,
+            "avg_images_per_episode": avg_images_per_episode,
         },
         "hashes": {
             "rollouts_jsonl_sha256": file_sha256(rollouts_path) if rollouts_path.exists() else None,

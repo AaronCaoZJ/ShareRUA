@@ -1,7 +1,7 @@
 {
   "schema_version": "sharerua.validation.v1",
   "status": "PASS",
-  "validated_at": "2026-12-09T08:46:18Z",
+  "validated_at": "2026-12-09T09:14:50Z",
   "stats": {
     "episodes": 2,
     "messages": 14,
@@ -12,12 +12,29 @@
     "cameras_declared": 2,
     "turns_with_think_rationale": 6,
     "avg_rationale_words": 41.0,
-    "json_structured_action_turns": 6
+    "json_structured_action_turns": 6,
+    "unique_tasks": 2,
+    "success_episodes": 2,
+    "turns_per_episode": {
+      "min": 3,
+      "median": 3,
+      "mean": 3.0,
+      "max": 3
+    },
+    "turn_histogram": {
+      "1": 0,
+      "2-5": 2,
+      "6-10": 0,
+      "11-20": 0,
+      "21-50": 0,
+      "51+": 0
+    },
+    "avg_images_per_episode": 6.0
   },
   "hashes": {
     "rollouts_jsonl_sha256": "ff896d031c1056b58f17ad6c698671abdf012e662a70c78f3d0bac65d49c745d",
     "contract_json_sha256": "f9bc9602f530bad093109d3f5d8371dbdc962993307ade3ad81ac84ca02b6e23",
-    "submission_json_sha256": "dca1064f98d56a1b9431d25518afec0ec059e1a4f85e03faa149d7f89e07fb6f"
+    "submission_json_sha256": "638e5ce46ae3d9bfdd721881f95586ab413ea64e1a165969a7d250ce7dfa027f"
   },
   "checks": {
     "starrua_roles_and_boundaries": true,
