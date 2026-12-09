@@ -8,6 +8,7 @@
   "cot_source": "retrospective_synthetic",
   "training_eligible": false,
   "is_example": true,
+  "review_html_path": "examples/minimal_cup_place/review.html",
   "contributors": [
     {
       "name": "ShareRUA Maintainers",

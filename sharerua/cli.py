@@ -35,7 +35,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p_pack = sub.add_parser(
         "pack-submission",
-        help="Validate, generate HF README.md + review.html, and stage conflict-free PR artifacts in contributions/<slug>/",
+        help="Validate, generate HF README.md + review.html(.zip), and stage conflict-free JSON PR artifacts in contributions/<slug>/",
     )
     p_pack.add_argument("dataset_dir", type=Path, help="Validated dataset directory with submission.json")
     p_pack.add_argument(
@@ -63,6 +63,12 @@ def main(argv: list[str] | None = None) -> int:
         help="Path to the shareRUA git repository root",
     )
     p_aud.add_argument("--verify-hf", action="store_true", help="Verify contributor HF dataset is public and matches LFS SHA256")
+    p_aud.add_argument(
+        "--review-html",
+        type=Path,
+        default=None,
+        help="Optional local path to an unzipped review.html downloaded from the PR conversation",
+    )
     p_aud.add_argument("--markdown", action="store_true", help="Output GitHub PR review summary in Markdown")
 
     p_site = sub.add_parser("build-site", help="Rebuild docs/data/catalog.{json,js} from registry and contributions")
@@ -71,6 +77,11 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         default=Path(__file__).resolve().parent.parent,
         help="Path to the shareRUA git repository root",
+    )
+    p_site.add_argument(
+        "--fetch-reviews",
+        action="store_true",
+        help="Fetch review.html from each contributor's public Hugging Face repo into docs/reviews/ (for GitHub Pages build)",
     )
 
     args = parser.parse_args(argv)
@@ -99,16 +110,20 @@ def main(argv: list[str] | None = None) -> int:
         hf_id = json.loads((args.dataset_dir / "submission.json").read_text(encoding="utf-8")).get(
             "hf_dataset_id", "<your-hf-org>/<dataset-name>"
         )
-        print(f"Staged PR submission files in: {contrib_dir}")
+        print(f"Staged lightweight PR submission files in: {contrib_dir}")
         print("\nNext steps:")
         print(f"  1. Visually inspect: {args.dataset_dir.resolve() / 'review.html'}")
         print(
-            f"  2. Open-source full dataset under YOUR Hugging Face namespace ({hf_id}):\n"
+            f"  2. Open-source full dataset (including review.html) under YOUR Hugging Face namespace ({hf_id}):\n"
             f"       hf upload {hf_id} {args.dataset_dir.resolve()} --repo-type dataset"
         )
         print(
-            f"  3. Commit ONLY contributions/{contrib_dir.name}/ and open a PR to github.com/shareRUA/shareRUA.\n"
-            "     (Once merged, GitHub Pages updates automatically and maintainers collect your HF dataset into huggingface.co/shareRUA!)"
+            f"  3. Drag & drop {args.dataset_dir.resolve() / 'review.html.zip'} into the GitHub PR description/comment\n"
+            "     (GitHub PR comments accept .zip attachments, not raw .html)."
+        )
+        print(
+            f"  4. Commit ONLY contributions/{contrib_dir.name}/ (JSON receipts + optional converter.py, NO .html files) "
+            "and open a PR to github.com/shareRUA/shareRUA."
         )
         return 0
 
@@ -119,7 +134,12 @@ def main(argv: list[str] | None = None) -> int:
         if not target_path.exists():
             print(f"ERROR: Contribution directory not found: {target_path}", file=sys.stderr)
             return 1
-        audit = audit_contribution(target_path, repo_root=args.repo_root, verify_hf=args.verify_hf)
+        audit = audit_contribution(
+            target_path,
+            repo_root=args.repo_root,
+            verify_hf=args.verify_hf,
+            review_html_path=args.review_html,
+        )
         if args.markdown:
             print(format_audit_markdown(audit), end="")
         else:
@@ -127,7 +147,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if audit["status"] == "PASS" else 1
 
     if args.command == "build-site":
-        catalog = build_site_catalog(args.repo_root)
+        catalog = build_site_catalog(args.repo_root, fetch_reviews=args.fetch_reviews)
         print(
             f"Built site catalog: {catalog['summary']['total_benchmarks_tracked']} benchmarks tracked, "
             f"{catalog['summary']['community_datasets']} community datasets, "

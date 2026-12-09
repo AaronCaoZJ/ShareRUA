@@ -23,3 +23,8 @@ staging/
 *.hdf5
 *.h5
 *.parquet
+
+# Keep review.html out of git (attached as review.html.zip in PR conversation & hosted on HF)
+docs/reviews/
+contributions/*/*.html
+

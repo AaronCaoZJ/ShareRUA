@@ -138,6 +138,7 @@ def build_example(out_dir: Path) -> None:
         "cot_source": "retrospective_synthetic",
         "training_eligible": False,
         "is_example": True,
+        "review_html_path": "examples/minimal_cup_place/review.html",
         "contributors": [
             {"name": "ShareRUA Maintainers", "github": "shareRUA", "affiliation": "StarVLA Community"}
         ],

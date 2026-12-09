@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import shutil
 from typing import Any
+import zipfile
 
 from sharerua.review_builder import build_review_html
 from sharerua.site_builder import build_site_catalog
@@ -124,6 +125,10 @@ def pack_submission(
     slug = submission["slug"]
 
     review_path = build_review_html(dataset_dir, max_episodes=max_review_episodes)
+    review_zip_path = dataset_dir / "review.html.zip"
+    with zipfile.ZipFile(review_zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.write(review_path, arcname="review.html")
+
     hf_card = render_hf_dataset_card(submission, contract, report)
     (dataset_dir / "README.md").write_text(hf_card, encoding="utf-8")
 
@@ -131,7 +136,11 @@ def pack_submission(
     contrib_dir.mkdir(parents=True, exist_ok=True)
     for fname in ("submission.json", "contract.json", "validation_report.json"):
         shutil.copy2(dataset_dir / fname, contrib_dir / fname)
-    shutil.copy2(review_path, contrib_dir / "review.html")
+
+    stale_review = contrib_dir / "review.html"
+    if stale_review.exists():
+        stale_review.unlink()
+
     if (dataset_dir / "converter.py").exists():
         shutil.copy2(dataset_dir / "converter.py", contrib_dir / "converter.py")
 

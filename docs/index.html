@@ -315,7 +315,7 @@ footer{
     <div class="sec-head">
       <div>
         <h2 data-i18n="datasets_title">已注册数据集与 review.html 在线检视</h2>
-        <p data-i18n="datasets_sub">每次合并 `contributions/&lt;slug&gt;/` 的 Pull Request，这里会自动更新数据集卡片、物理契约和轨迹交互预览。</p>
+        <p data-i18n="datasets_sub">每次合并 `contributions/&lt;slug&gt;/` 的轻量 JSON Pull Request，网站构建时会自动从贡献者的 HF 仓库拉取 `review.html` 预览（不进入 Git 仓库），同步更新卡片与贡献者榜。</p>
       </div>
       <input class="search-input" id="datasetSearch" type="search" placeholder="搜索数据集、本体或贡献者..." oninput="renderDatasets()">
     </div>
@@ -365,7 +365,7 @@ footer{
       <div class="wf-step">
         <div class="wf-num">4</div>
         <h4 data-i18n="wf_s4_t">开源至你的 HF + 提 PR 收录</h4>
-        <p data-i18n="wf_s4_d">全量数据开源在你自己的 HF 账号/组织下；仅将 `contributions/&lt;slug&gt;/` 提 PR，经 Agent 协助审查合并后自动登榜并收入 HF `shareRUA` Collection。</p>
+        <p data-i18n="wf_s4_d">全量数据（含 `review.html`）开源在你的 HF 下；PR 只提交 `contributions/&lt;slug&gt;/` 的三个 JSON，并把 `review.html.zip` 拖进 PR 对话，合并后自动登榜并收入 HF `shareRUA` Collection。</p>
       </div>
     </div>
 
@@ -384,8 +384,9 @@ python3 -m sharerua build-review examples/minimal_cup_place
 # "请阅读 AGENTS.md，帮我将 /path/to/my_raw_data 转换为 StarRUA 格式（目标 benchmark: robocasa365），
 #  生成 contract.json 与 submission.json，跑通 sharerua validate 并打包 review.html。"
 
-# 3. 校验通过后，一键生成 HF 数据集卡片并暂存 GitHub PR 所需轻量回执
-python3 -m sharerua pack-submission /path/to/my_converted_starrua_data</pre>
+# 3. 校验通过后，一键生成 HF 数据集卡片、review.html.zip 并暂存轻量 JSON 回执（不提交 .html 进仓库）
+python3 -m sharerua pack-submission /path/to/my_converted_starrua_data
+#    随后上传全量数据（含 review.html）至你的 HF 仓库，并把生成的 review.html.zip 拖拽附加到 PR 对话中</pre>
     </div>
 
     <div class="panel-box">
@@ -447,7 +448,7 @@ const I18N = {
     bounties_title: 'RUA 数据类型需求榜（潜在数据来源：仿真环境 + 真机）',
     bounties_sub: '场景参考：starRoboEval 已接入的 14 个仿真环境及真机赛道。点击任意卡片下方的「复制 Claude/Codex 转换指令」，即可在本地按该场景的相机与留出集规范启动数据转换。',
     datasets_title: '已注册数据集与 review.html 在线检视',
-    datasets_sub: '每次合并 contributions/<slug>/ 的 Pull Request，这里会自动更新数据集卡片、物理契约和轨迹交互预览。',
+    datasets_sub: '每次合并 contributions/<slug>/ 的轻量 JSON Pull Request，网站构建时会自动从贡献者的 HF 仓库拉取 review.html 预览（不进入 Git 仓库），同步更新卡片与贡献者榜。',
     contrib_wall_title: '🏆 社区贡献者榜单 (Contributors Wall)',
     contrib_wall_sub: '按通过 sharerua validate 校验并合并 PR 的社区数据集自动统计。',
     pub_pool_title: '🧭 待社区认领清洗的公开具身轨迹源',
@@ -475,7 +476,7 @@ const I18N = {
     bounties_title: 'RUA Data Wishlist (Potential Sources: Simulation + Real Robot)',
     bounties_sub: 'Scene reference: 14 simulation environments listed in starRoboEval plus real-robot tracks. Click "Claude/Codex Prompt" on any card to get a tailored conversion prompt with camera and holdout rules.',
     datasets_title: 'Registered Datasets & Interactive review.html Previews',
-    datasets_sub: 'Merging a PR under contributions/<slug>/ automatically updates dataset cards, physical contracts, and trajectory viewers here.',
+    datasets_sub: 'Merging a lightweight JSON PR under contributions/<slug>/ automatically fetches review.html from the contributor HF repo at site build time (never committed to git) and updates this hub.',
     contrib_wall_title: '🏆 Community Contributors Wall',
     contrib_wall_sub: 'Automatically aggregated from validated community PRs merged into ShareRUA.',
     pub_pool_title: '🧭 Public Embodied Datasets Ready for Community Conversion PRs',
@@ -555,7 +556,7 @@ function buildAgentPrompt(b){
 2. 严格遵守该场景的留出集防污染规则：${b.holdout_rule}
 3. 编写转换脚本生成 rollouts.jsonl + frames/ + contract.json + submission.json（hf_dataset_id 填我自己/团队的 HF 仓库 <my-hf-org>/<dataset-name>；确保 user 消息中绝不泄露 GT action 或未来成功标签）。
 4. 运行 python3 -m sharerua validate <输出目录> 直到 status 为 PASS。
-5. 运行 python3 -m sharerua pack-submission <输出目录> 生成离线 review.html 和 contributions/<slug>/ 提交文件，告诉我如何上传到我自己的 HF 仓库并只提交 contributions/<slug>/ 发起 PR。`;
+5. 运行 python3 -m sharerua pack-submission <输出目录> 生成 review.html.zip 与轻量 JSON 回执 contributions/<slug>/（严禁提交 .html 进仓库），告诉我如何将全量数据（含 review.html）上传到我自己的 HF 仓库、把 review.html.zip 拖进 PR 对话，并只提交 contributions/<slug>/ 发起 PR。`;
 }
 
 function showPromptModal(benchId){
@@ -727,6 +728,7 @@ function renderDatasets(){
           </div>
           <div class="card-actions">
             ${d.review_url ? `<button class="btn sm pri" onclick="openReviewModal('${esc(d.review_url)}','${esc(d.title)}')">🔍 预览 review.html</button>` : ''}
+            ${d.hf_review_url ? `<a class="btn sm" href="${esc(d.hf_review_url)}" target="_blank" rel="noopener">🤗 HF review.html</a>` : ''}
             ${d.contract_url ? `<a class="btn sm" href="${esc(d.contract_url)}" target="_blank" rel="noopener">📄 contract.json</a>` : ''}
             ${d.hf_dataset_id && !d.is_example ? `<a class="btn sm" href="https://huggingface.co/datasets/${esc(d.hf_dataset_id)}" target="_blank" rel="noopener">🤗 Hugging Face</a>` : ''}
           </div>

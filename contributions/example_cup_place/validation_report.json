@@ -1,7 +1,7 @@
 {
   "schema_version": "sharerua.validation.v1",
   "status": "PASS",
-  "validated_at": "2026-12-09T07:47:02Z",
+  "validated_at": "2026-12-09T08:46:18Z",
   "stats": {
     "episodes": 2,
     "messages": 14,
@@ -17,7 +17,7 @@
   "hashes": {
     "rollouts_jsonl_sha256": "ff896d031c1056b58f17ad6c698671abdf012e662a70c78f3d0bac65d49c745d",
     "contract_json_sha256": "f9bc9602f530bad093109d3f5d8371dbdc962993307ade3ad81ac84ca02b6e23",
-    "submission_json_sha256": "cf475dc793980bc4ba505c902680d7143d044b51181fd02738f59c8f4e28b773"
+    "submission_json_sha256": "dca1064f98d56a1b9431d25518afec0ec059e1a4f85e03faa149d7f89e07fb6f"
   },
   "checks": {
     "starrua_roles_and_boundaries": true,

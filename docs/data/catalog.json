@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T08:04:29Z",
+  "generated_at": "2026-12-09T08:46:41Z",
   "ecosystem_links": {
     "starRUA": "https://github.com/starVLA/starVLA/tree/main/starRUA",
     "scene_reference_starRoboEval": "https://starvla.github.io/blogs/starRoboEval/",
@@ -421,6 +421,7 @@
       "training_eligible": false,
       "is_example": true,
       "hf_dataset_id": "shareRUA/example-minimal-cup-place",
+      "hf_review_url": null,
       "in_sharerua_collection": false,
       "sharerua_collection_url": "https://huggingface.co/shareRUA",
       "source_dataset_url": "",

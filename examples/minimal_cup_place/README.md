@@ -14,7 +14,10 @@ tags:
 
 Built-in 2-episode multi-turn reference dataset demonstrating ShareRUA's physical contract, user/assistant boundary, and offline review.html viewer.
 
+Part of the **[ShareRUA Open Trajectory Ecosystem](https://github.com/shareRUA/shareRUA)** (collected under **[Hugging Face `shareRUA`](https://huggingface.co/shareRUA)**).
+
 - **Benchmark / Suite**: `libero`
+- **Contribution Type**: `new_dataset`
 - **Source Track**: `offline_demo_converted` (`cot_source: retrospective_synthetic`)
 - **Embodiment**: `franka_panda_single_arm`
 - **Contributors**: ShareRUA Maintainers

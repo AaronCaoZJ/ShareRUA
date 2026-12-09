@@ -7,9 +7,10 @@ import json
 from pathlib import Path
 import shutil
 from typing import Any
+import urllib.request
 
 
-def build_site_catalog(repo_root: Path) -> dict[str, Any]:
+def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str, Any]:
     repo_root = repo_root.resolve()
     wishlist_path = repo_root / "registry" / "wishlist.json"
     contributions_dir = repo_root / "contributions"
@@ -38,7 +39,6 @@ def build_site_catalog(repo_root: Path) -> dict[str, Any]:
             sub_file = sub_dir / "submission.json"
             val_file = sub_dir / "validation_report.json"
             con_file = sub_dir / "contract.json"
-            rev_file = sub_dir / "review.html"
             if not sub_file.exists():
                 continue
 
@@ -49,12 +49,35 @@ def build_site_catalog(repo_root: Path) -> dict[str, Any]:
             stats = report.get("stats", {})
             is_example = bool(submission.get("is_example", False))
             ctype = submission.get("contribution_type", "new_dataset")
+            hf_id = str(submission.get("hf_dataset_id", ""))
 
-            review_rel = None
-            if rev_file.exists():
-                dest_rev = reviews_dir / f"{slug}.html"
-                shutil.copy2(rev_file, dest_rev)
+            dest_rev = reviews_dir / f"{slug}.html"
+            review_rel: str | None = None
+            local_rev = sub_dir / "review.html"
+
+            if local_rev.exists():
+                shutil.copy2(local_rev, dest_rev)
                 review_rel = f"reviews/{slug}.html"
+            elif is_example and submission.get("review_html_path"):
+                example_rev = (repo_root / str(submission["review_html_path"])).resolve()
+                if example_rev.exists():
+                    shutil.copy2(example_rev, dest_rev)
+                    review_rel = f"reviews/{slug}.html"
+            elif fetch_reviews and hf_id and not is_example:
+                resolve_url = f"https://huggingface.co/datasets/{hf_id}/resolve/main/review.html"
+                try:
+                    req = urllib.request.Request(resolve_url, headers={"User-Agent": "sharerua-site-builder/0.1"})
+                    with urllib.request.urlopen(req, timeout=20) as resp:
+                        dest_rev.write_bytes(resp.read())
+                    review_rel = f"reviews/{slug}.html"
+                except Exception:
+                    review_rel = None
+
+            hf_review_url = (
+                f"https://huggingface.co/datasets/{hf_id}/blob/main/review.html"
+                if hf_id and not is_example
+                else None
+            )
 
             contract_rel = None
             if con_file.exists():
@@ -72,7 +95,8 @@ def build_site_catalog(repo_root: Path) -> dict[str, Any]:
                 "cot_source": submission.get("cot_source", "none"),
                 "training_eligible": bool(submission.get("training_eligible", True)),
                 "is_example": is_example,
-                "hf_dataset_id": submission.get("hf_dataset_id", ""),
+                "hf_dataset_id": hf_id,
+                "hf_review_url": hf_review_url,
                 "in_sharerua_collection": bool(submission.get("in_sharerua_collection", False)),
                 "sharerua_collection_url": submission.get(
                     "sharerua_collection_url", "https://huggingface.co/shareRUA"

@@ -69,16 +69,16 @@ Open `<your_output_dir>/review.html` in any browser. Verify:
 Contributors keep full ownership and credit by publishing the dataset **under their own Hugging Face user or organization namespace**, after which maintainers review the PR and collect verified datasets into the official **[Hugging Face `shareRUA` Collections](https://huggingface.co/shareRUA)**:
 
 ```bash
-# 1. Stage lightweight receipts + review.html into contributions/<slug>/ and generate HF README.md
+# 1. Stage lightweight JSON receipts into contributions/<slug>/ and build HF README.md + review.html.zip
 python3 -m sharerua pack-submission /path/to/your_converted_dataset
 
-# 2. Open-source full rollouts.jsonl + frames/ under YOUR Hugging Face user/org
+# 2. Open-source full rollouts.jsonl + frames/ + review.html under YOUR Hugging Face user/org
 hf upload <your-hf-org-or-username>/<dataset-name> /path/to/your_converted_dataset --repo-type dataset
 ```
 
-Then commit **only `contributions/<slug>/`** (`submission.json`, `contract.json`, `validation_report.json`, `review.html`) and open a Pull Request!
-- **Agent-Assisted PR Review**: Maintainers (and GitHub Actions) run `python3 -m sharerua audit-pr contributions/<slug> --verify-hf --markdown` plus [`skills/review-pr/SKILL.md`](skills/review-pr/SKILL.md) to verify your HF dataset's `rollouts.jsonl` SHA256, physical contract, holdout split, and `review.html` frames.
-- **Automatic Website & Collection Sync**: Merging the PR automatically triggers GitHub Pages to update the live ShareRUA Hub (Dataset Gallery, Benchmark Progress Bars, and Contributors Wall), and maintainers add your repo to the **[`huggingface.co/shareRUA` Collection](https://huggingface.co/shareRUA)**.
+Then commit **only `contributions/<slug>/`** (`submission.json`, `contract.json`, `validation_report.json`, and optional `converter.py` — **≤ 1 MiB, never commit `review.html`**) and open a Pull Request, **dragging & dropping `review.html.zip` into the PR description/comment** (GitHub PR comments support `.zip` attachments, keeping the Git repo lean):
+- **Agent-Assisted PR Review**: Maintainers (and GitHub Actions) run `python3 -m sharerua audit-pr contributions/<slug> --verify-hf --markdown` (or `--review-html <unzipped_path>`) plus [`skills/review-pr/SKILL.md`](skills/review-pr/SKILL.md) to verify your HF dataset's `rollouts.jsonl` SHA256, physical contract, holdout split, and `review.html` frames.
+- **Automatic Website & Collection Sync**: Merging the PR triggers GitHub Pages to fetch `review.html` from your HF repo during site build (never committed to Git) and update the live ShareRUA Hub, and maintainers add your repo to the **[`huggingface.co/shareRUA` Collection](https://huggingface.co/shareRUA)**.
 
 ---
 
@@ -95,10 +95,10 @@ shareRUA/
 │   ├── rollout_schema.md         # StarRUA dialogue format, precision & anti-leakage rules
 │   ├── contract.schema.json      # Physical observation & action contract schema
 │   └── submission.schema.json    # Dataset PR metadata schema
-├── sharerua/                     # Deterministic Python CLI (`validate`, `build-review`, `pack-submission`, `build-site`)
+├── sharerua/                     # Deterministic Python CLI (`validate`, `build-review`, `pack-submission`, `audit-pr`, `build-site`)
 ├── registry/
 │   └── wishlist.json             # Potential RUA data sources (simulation environments + real-robot tracks)
-├── contributions/                # Lightweight PR registry (submission.json + contract.json + review.html)
+├── contributions/                # Lightweight PR registry (submission.json + contract.json + validation_report.json; NO .html)
 ├── examples/
 │   └── minimal_cup_place/        # Self-contained 2-episode example ready to validate & preview
 └── docs/                         # Interactive ShareRUA Community Web Hub (GitHub Pages)
