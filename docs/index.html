@@ -280,9 +280,9 @@ footer{
         <p class="step-d" data-i18n="eco_2">Coding Agent 自动编写转换器并锁定 contract.json；sharerua CLI 卡死防泄露校验并生成离线 review.html。</p>
       </div>
       <div class="eco-card">
-        <div class="step-k">03 · OPEN CO-TRAINING</div>
-        <div class="step-t">HF shareRUA → StarRUA SFT</div>
-        <p class="step-d" data-i18n="eco_3">大数据托管于 Hugging Face shareRUA，轻量回执与检视页通过 GitHub PR 自动点亮下方社区数据地图。</p>
+        <div class="step-k">03 · DECENTRALIZED HF + SHARERUA COLLECTION</div>
+        <div class="step-t">Your HF Org → PR Review → shareRUA Collection</div>
+        <p class="step-d" data-i18n="eco_3">数据开源在贡献者自己的 HF 组织下（保留完整归属），提 PR 经 Agent 协助审查合并后自动同步至本页，并收录进官方 HF shareRUA Collection。</p>
       </div>
     </div>
 
@@ -364,8 +364,8 @@ footer{
       </div>
       <div class="wf-step">
         <div class="wf-num">4</div>
-        <h4 data-i18n="wf_s4_t">上传 HF + 提交轻量 GitHub PR</h4>
-        <p data-i18n="wf_s4_d">全量图片与 `rollouts.jsonl` 上传至 Hugging Face；`pack-submission` 自动在 `contributions/&lt;slug&gt;/` 生成回执与 `review.html` 提 PR。</p>
+        <h4 data-i18n="wf_s4_t">开源至你的 HF + 提 PR 收录</h4>
+        <p data-i18n="wf_s4_d">全量数据开源在你自己的 HF 账号/组织下；仅将 `contributions/&lt;slug&gt;/` 提 PR，经 Agent 协助审查合并后自动登榜并收入 HF `shareRUA` Collection。</p>
       </div>
     </div>
 
@@ -440,7 +440,7 @@ const I18N = {
     cta_guide: '🤖 3 步使用 Claude/Codex 贡献数据',
     eco_1: '覆盖 14 个仿真基准闭环交互轨迹与 LeRobot / HDF5 真机遥操作示教，严格隔离评测留出集（Holdout）。',
     eco_2: 'Coding Agent 自动编写转换器并锁定 contract.json；sharerua CLI 卡死防泄露校验并生成离线 review.html。',
-    eco_3: '大数据托管于 Hugging Face shareRUA，轻量回执与检视页通过 GitHub PR 自动点亮下方社区数据地图。',
+    eco_3: '数据开源在贡献者自己的 HF 组织下（保留完整归属），提 PR 经 Agent 协助审查合并后自动同步至本页，并收录进官方 HF shareRUA Collection。',
     tab_bounties: '🎯 Benchmark 数据需求与认领榜',
     tab_datasets: '📦 已贡献数据集 & 贡献者榜',
     tab_contribute: '🛠️ Claude/Codex 转换管线 & 本地自检',
@@ -468,7 +468,7 @@ const I18N = {
     cta_guide: '🤖 Contribute with Claude/Codex',
     eco_1: 'Spans 14 starRoboEval simulation benchmarks plus LeRobot / HDF5 real-robot teleop with strict evaluation holdouts.',
     eco_2: 'Coding agents write dataset adapters & contract.json; sharerua CLI enforces StarRUA schema and builds offline review.html.',
-    eco_3: 'Full media lives on Hugging Face shareRUA; lightweight receipts + review.html land via GitHub PR to update this live hub.',
+    eco_3: 'Publish under your own HF org (keep full credit); after Agent-assisted PR review & merge, this hub updates automatically and collects your repo into HF shareRUA.',
     tab_bounties: '🎯 Benchmark Wishlist & Bounties',
     tab_datasets: '📦 Contributed Datasets & Contributors',
     tab_contribute: '🛠️ Claude/Codex Pipeline & Local Checker',
@@ -553,9 +553,9 @@ function buildAgentPrompt(b){
 请严格按以下规范分步执行：
 1. 先探查原始数据的元数据与 1 条样本，核实相机视角（期望包含: ${(b.cameras_expected||[]).join(', ')}）、坐标系、单位、四元数顺序、动作控制模式与夹爪开合方向，起草 contract.json 并停下来让我确认，不要靠文件名猜测。
 2. 严格遵守该基准的留出集防污染规则：${b.holdout_rule}
-3. 编写转换脚本生成 rollouts.jsonl + frames/ + contract.json + submission.json（确保 user 消息中绝不泄露 GT action 或未来成功标签）。
+3. 编写转换脚本生成 rollouts.jsonl + frames/ + contract.json + submission.json（hf_dataset_id 填我自己/团队的 HF 仓库 <my-hf-org>/<dataset-name>；确保 user 消息中绝不泄露 GT action 或未来成功标签）。
 4. 运行 python3 -m sharerua validate <输出目录> 直到 status 为 PASS。
-5. 运行 python3 -m sharerua pack-submission <输出目录> 生成离线 review.html 和 contributions/<slug>/ 提交文件，并告诉我审阅和上传 Hugging Face 的命令。`;
+5. 运行 python3 -m sharerua pack-submission <输出目录> 生成离线 review.html 和 contributions/<slug>/ 提交文件，告诉我如何上传到我自己的 HF 仓库并只提交 contributions/<slug>/ 发起 PR。`;
 }
 
 function showPromptModal(benchId){
@@ -655,12 +655,19 @@ function closeModal(){
   document.getElementById('modalBody').innerHTML = '';
 }
 
+function contribTypeLabel(t){
+  if(t === 'public_dataset_conversion') return LANG==='zh' ? '🔄 公开源清洗对齐' : '🔄 Public Conversion';
+  if(t === 'keyframe_rationale_augmentation') return LANG==='zh' ? '🧠 关键帧 CoT 增广' : '🧠 Keyframe CoT';
+  return LANG==='zh' ? '🆕 新增采集/评测轨迹' : '🆕 New Trajectories';
+}
+
 function renderDatasetFilters(){
   const filters = [
     ['all', LANG==='zh' ? '全部已注册条目' : 'All Entries'],
     ['community', LANG==='zh' ? '社区正式贡献' : 'Community Datasets'],
     ['native_agentic', 'Track A: native_agentic'],
     ['offline_demo_converted', 'Track B: offline_demo_converted'],
+    ['public_dataset_conversion', LANG==='zh' ? '🔄 公开源清洗贡献' : '🔄 Public Conversions'],
     ['example', LANG==='zh' ? '官方规范示例 (Template)' : 'Reference Example']
   ];
   document.getElementById('datasetFilters').innerHTML = filters.map(([id, label]) =>
@@ -676,6 +683,7 @@ function renderDatasets(){
     if(datasetFilter === 'example' && !d.is_example) return false;
     if(datasetFilter === 'native_agentic' && d.source_track !== 'native_agentic') return false;
     if(datasetFilter === 'offline_demo_converted' && d.source_track !== 'offline_demo_converted') return false;
+    if(datasetFilter === 'public_dataset_conversion' && d.contribution_type !== 'public_dataset_conversion') return false;
     if(q){
       const who = (d.contributors || []).map(c => `${c.name} ${c.affiliation||''}`).join(' ');
       const hay = `${d.slug} ${d.title} ${d.benchmark_id} ${d.embodiment} ${who}`.toLowerCase();
@@ -707,10 +715,12 @@ function renderDatasets(){
           </div>
           <p class="desc">${esc(d.summary)}</p>
           <div class="meta-list">
+            <span class="pill">${contribTypeLabel(d.contribution_type)}</span>
             <span class="pill collecting">${esc(d.source_track)}</span>
             <span class="pill">CoT: ${esc(d.cot_source)}</span>
             <span class="pill">${d.episodes.toLocaleString()} eps · ${d.supervised_turns.toLocaleString()} turns</span>
             <span class="pill">📷 ${(d.cameras||[]).join(', ')}</span>
+            ${d.in_sharerua_collection ? `<a class="pill ok" href="${esc(d.sharerua_collection_url || 'https://huggingface.co/shareRUA')}" target="_blank" rel="noopener">⭐ Collected in HF shareRUA</a>` : ''}
           </div>
           <div style="font-size:12.2px;color:var(--muted)">
             👤 <strong>${esc(who || 'Community')}</strong> · License: <code>${esc(d.license)}</code>
@@ -738,13 +748,14 @@ function renderDatasets(){
     document.getElementById('contributorsBox').innerHTML = `
       <div style="overflow-x:auto">
         <table>
-          <thead><tr><th>#</th><th>Contributor</th><th>Affiliation</th><th>Datasets</th><th>Verified Episodes</th><th>Supervised Turns</th></tr></thead>
+          <thead><tr><th>#</th><th>Contributor</th><th>Affiliation</th><th>Contribution Types</th><th>Datasets</th><th>Verified Episodes</th><th>Supervised Turns</th></tr></thead>
           <tbody>
             ${contribs.map((c, idx) => `
               <tr>
                 <td><strong>${idx+1}</strong></td>
                 <td>${c.github ? `<a href="https://github.com/${esc(c.github)}" target="_blank" rel="noopener"><strong>${esc(c.name)}</strong></a>` : `<strong>${esc(c.name)}</strong>`}</td>
                 <td>${esc(c.affiliation || '-')}</td>
+                <td>${(c.contribution_types || ['new_dataset']).map(t => `<span class="pill">${contribTypeLabel(t)}</span>`).join(' ')}</td>
                 <td>${c.datasets}</td>
                 <td>${c.episodes.toLocaleString()}</td>
                 <td>${c.supervised_turns.toLocaleString()}</td>

@@ -60,10 +60,21 @@ python3 -m sharerua build-review <output_dataset_dir> --max-episodes 5
 - Fix every validation error until `validation_report.json` reports `"status": "PASS"`.
 - Direct the user to open `<output_dataset_dir>/review.html` in their browser to inspect camera synchronization, state fields, `<think>` rationales, and supervised actions.
 
-### Step 5 — Stage Submission & Upload to Hugging Face
+### Step 5 — Stage Submission & Open-Source on Contributor's Hugging Face
 Once the user approves `review.html`:
 ```bash
 python3 -m sharerua pack-submission <output_dataset_dir>
 ```
-- This generates `<output_dataset_dir>/README.md` (Hugging Face Dataset Card), stages `contributions/<slug>/` (`submission.json`, `contract.json`, `validation_report.json`, `review.html`, `converter.py`), and updates `docs/data/catalog.{json,js}`.
-- Provide the user with the exact `hf upload` command for their Hugging Face dataset repo and help them open a Pull Request to `github.com/shareRUA/shareRUA`.
+- This generates `<output_dataset_dir>/README.md` (Hugging Face Dataset Card) and stages conflict-free PR artifacts under `contributions/<slug>/` (`submission.json`, `contract.json`, `validation_report.json`, `review.html`, `converter.py`).
+- Do **not** commit `docs/data/*` in a contributor data PR (GitHub Actions rebuilds and publishes the live website automatically on merge so concurrent PRs never conflict; pass `--preview-site` only for local browser testing).
+- Guide the contributor to upload and open-source the full dataset under **their own Hugging Face user or organization namespace** (`hf upload <their-org>/<dataset-name> <output_dataset_dir> --repo-type dataset`), then open a PR adding `contributions/<slug>/` to `github.com/shareRUA/shareRUA`. Once merged, maintainers collect their dataset into the official **`https://huggingface.co/shareRUA` Collection**.
+
+---
+
+## Maintainer Workflow: Agent-Assisted PR Review
+
+When a maintainer asks you to review an incoming Pull Request or `contributions/<slug>/` directory, read and follow **[`skills/review-pr/SKILL.md`](skills/review-pr/SKILL.md)**:
+
+1. Run `python3 -m sharerua audit-pr contributions/<slug> --verify-hf --markdown` to verify PR file hygiene, `review.html` integrity, public HF accessibility, and cryptographic LFS SHA256 matching of `rollouts.jsonl` without downloading multi-GB frames.
+2. Perform semantic & visual-grounding spot checks on `contract.json` (units, coordinate frames, gripper sign) and the sampled episodes inside `contributions/<slug>/review.html` (zero GT/future leakage, honest `cot_source`, strict benchmark holdout isolation).
+3. Output a structured `APPROVE` / `REQUEST_CHANGES` verdict and remind the maintainer to add `https://huggingface.co/datasets/<hf_dataset_id>` to the official **`huggingface.co/shareRUA` Collection** after merge.

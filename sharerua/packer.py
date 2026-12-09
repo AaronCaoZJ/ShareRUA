@@ -52,7 +52,10 @@ tags:
 
 {submission.get("summary", "Multi-turn robot trajectory dataset formatted for StarRUA supervised fine-tuning.")}
 
+Part of the **[ShareRUA Open Trajectory Ecosystem](https://github.com/shareRUA/shareRUA)** (collected under **[Hugging Face `shareRUA`](https://huggingface.co/shareRUA)**).
+
 - **Benchmark / Suite**: `{submission.get("benchmark_id")}`
+- **Contribution Type**: `{submission.get("contribution_type", "new_dataset")}`
 - **Source Track**: `{submission.get("source_track")}` (`cot_source: {submission.get("cot_source")}`)
 - **Embodiment**: `{contract.get("embodiment")}`
 - **Contributors**: {contributors}
@@ -99,6 +102,7 @@ def pack_submission(
     dataset_dir: Path,
     repo_root: Path,
     max_review_episodes: int = 5,
+    rebuild_site: bool = False,
 ) -> Path:
     dataset_dir = dataset_dir.resolve()
     repo_root = repo_root.resolve()
@@ -131,7 +135,7 @@ def pack_submission(
     if (dataset_dir / "converter.py").exists():
         shutil.copy2(dataset_dir / "converter.py", contrib_dir / "converter.py")
 
-    if (repo_root / "registry" / "wishlist.json").exists():
+    if rebuild_site and (repo_root / "registry" / "wishlist.json").exists():
         build_site_catalog(repo_root)
 
     return contrib_dir

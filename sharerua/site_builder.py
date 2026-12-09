@@ -48,6 +48,7 @@ def build_site_catalog(repo_root: Path) -> dict[str, Any]:
             slug = submission.get("slug", sub_dir.name)
             stats = report.get("stats", {})
             is_example = bool(submission.get("is_example", False))
+            ctype = submission.get("contribution_type", "new_dataset")
 
             review_rel = None
             if rev_file.exists():
@@ -66,11 +67,17 @@ def build_site_catalog(repo_root: Path) -> dict[str, Any]:
                 "title": submission.get("title", slug),
                 "summary": submission.get("summary", ""),
                 "benchmark_id": submission.get("benchmark_id", "custom"),
+                "contribution_type": ctype,
                 "source_track": submission.get("source_track", "offline_demo_converted"),
                 "cot_source": submission.get("cot_source", "none"),
                 "training_eligible": bool(submission.get("training_eligible", True)),
                 "is_example": is_example,
                 "hf_dataset_id": submission.get("hf_dataset_id", ""),
+                "in_sharerua_collection": bool(submission.get("in_sharerua_collection", False)),
+                "sharerua_collection_url": submission.get(
+                    "sharerua_collection_url", "https://huggingface.co/shareRUA"
+                ),
+                "source_dataset_url": submission.get("source_dataset_url", ""),
                 "license": submission.get("license", "MIT"),
                 "holdout_verified": bool(submission.get("holdout_verified", False)),
                 "holdout_statement": submission.get("holdout_statement", ""),
@@ -112,14 +119,18 @@ def build_site_catalog(repo_root: Path) -> dict[str, Any]:
                             "datasets": 0,
                             "episodes": 0,
                             "supervised_turns": 0,
+                            "contribution_types": [],
                         },
                     )
                     rec["datasets"] += 1
                     rec["episodes"] += entry["episodes"]
                     rec["supervised_turns"] += entry["supervised_turns"]
+                    if ctype not in rec["contribution_types"]:
+                        rec["contribution_types"].append(ctype)
 
     community_datasets = [d for d in datasets if not d["is_example"]]
     covered_benchmarks = sum(1 for b in benchmarks_by_id.values() if b["contributed_datasets"] > 0)
+    collected_count = sum(1 for d in community_datasets if d["in_sharerua_collection"])
 
     catalog = {
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -128,6 +139,7 @@ def build_site_catalog(repo_root: Path) -> dict[str, Any]:
             "total_benchmarks_tracked": len(benchmarks_by_id),
             "benchmarks_with_community_data": covered_benchmarks,
             "community_datasets": len(community_datasets),
+            "collected_in_hf_sharerua": collected_count,
             "example_datasets": len(datasets) - len(community_datasets),
             "community_episodes": sum(d["episodes"] for d in community_datasets),
             "community_supervised_turns": sum(d["supervised_turns"] for d in community_datasets),

@@ -10,6 +10,7 @@ import sys
 if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from sharerua.audit_pr import audit_contribution, format_audit_markdown
 from sharerua.packer import pack_submission
 from sharerua.review_builder import build_review_html
 from sharerua.site_builder import build_site_catalog
@@ -19,7 +20,7 @@ from sharerua.validate import validate_dataset
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="sharerua",
-        description="Validate StarRUA trajectories, build offline review.html, and register ShareRUA contributions.",
+        description="Validate StarRUA trajectories, build offline review.html, audit PRs, and build the ShareRUA Hub.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -34,7 +35,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p_pack = sub.add_parser(
         "pack-submission",
-        help="Validate, generate HF README.md + review.html, and stage lightweight PR artifacts in contributions/<slug>/",
+        help="Validate, generate HF README.md + review.html, and stage conflict-free PR artifacts in contributions/<slug>/",
     )
     p_pack.add_argument("dataset_dir", type=Path, help="Validated dataset directory with submission.json")
     p_pack.add_argument(
@@ -44,6 +45,25 @@ def main(argv: list[str] | None = None) -> int:
         help="Path to the shareRUA git repository root",
     )
     p_pack.add_argument("--max-episodes", type=int, default=5, help="Episodes to embed in review.html")
+    p_pack.add_argument(
+        "--preview-site",
+        action="store_true",
+        help="Also rebuild docs/data/catalog.js locally for browser preview (do not commit docs/data/ in data PRs)",
+    )
+
+    p_aud = sub.add_parser(
+        "audit-pr",
+        help="Maintainer & CI audit of a contributions/<slug>/ PR directory (and optional remote HF repo check)",
+    )
+    p_aud.add_argument("target", type=str, help="Path to contributions/<slug> or slug name")
+    p_aud.add_argument(
+        "--repo-root",
+        type=Path,
+        default=Path(__file__).resolve().parent.parent,
+        help="Path to the shareRUA git repository root",
+    )
+    p_aud.add_argument("--verify-hf", action="store_true", help="Verify contributor HF dataset is public and matches LFS SHA256")
+    p_aud.add_argument("--markdown", action="store_true", help="Output GitHub PR review summary in Markdown")
 
     p_site = sub.add_parser("build-site", help="Rebuild docs/data/catalog.{json,js} from registry and contributions")
     p_site.add_argument(
@@ -71,6 +91,7 @@ def main(argv: list[str] | None = None) -> int:
                 args.dataset_dir,
                 repo_root=args.repo_root,
                 max_review_episodes=args.max_episodes,
+                rebuild_site=args.preview_site,
             )
         except Exception as exc:
             print(f"ERROR: {exc}", file=sys.stderr)
@@ -80,10 +101,30 @@ def main(argv: list[str] | None = None) -> int:
         )
         print(f"Staged PR submission files in: {contrib_dir}")
         print("\nNext steps:")
-        print(f"  1. Open {args.dataset_dir.resolve() / 'review.html'} in a browser to visually verify frames & actions.")
-        print(f"  2. Upload full dataset to Hugging Face:\n       hf upload {hf_id} {args.dataset_dir.resolve()} --repo-type dataset")
-        print(f"  3. Commit contributions/{contrib_dir.name}/ and open a Pull Request to github.com/shareRUA/shareRUA!")
+        print(f"  1. Visually inspect: {args.dataset_dir.resolve() / 'review.html'}")
+        print(
+            f"  2. Open-source full dataset under YOUR Hugging Face namespace ({hf_id}):\n"
+            f"       hf upload {hf_id} {args.dataset_dir.resolve()} --repo-type dataset"
+        )
+        print(
+            f"  3. Commit ONLY contributions/{contrib_dir.name}/ and open a PR to github.com/shareRUA/shareRUA.\n"
+            "     (Once merged, GitHub Pages updates automatically and maintainers collect your HF dataset into huggingface.co/shareRUA!)"
+        )
         return 0
+
+    if args.command == "audit-pr":
+        target_path = Path(args.target)
+        if not target_path.exists():
+            target_path = args.repo_root.resolve() / "contributions" / args.target
+        if not target_path.exists():
+            print(f"ERROR: Contribution directory not found: {target_path}", file=sys.stderr)
+            return 1
+        audit = audit_contribution(target_path, repo_root=args.repo_root, verify_hf=args.verify_hf)
+        if args.markdown:
+            print(format_audit_markdown(audit), end="")
+        else:
+            print(json.dumps(audit, indent=2, ensure_ascii=False))
+        return 0 if audit["status"] == "PASS" else 1
 
     if args.command == "build-site":
         catalog = build_site_catalog(args.repo_root)
@@ -99,4 +140,3 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

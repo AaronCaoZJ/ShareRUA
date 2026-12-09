@@ -29,6 +29,16 @@
       "type": "string",
       "description": "Matches an id in registry/wishlist.json or custom_<name>"
     },
+    "contribution_type": {
+      "type": "string",
+      "enum": [
+        "new_dataset",
+        "public_dataset_conversion",
+        "keyframe_rationale_augmentation"
+      ],
+      "default": "new_dataset",
+      "description": "Whether this PR shares newly collected trajectories, converts/audits an existing public dataset, or adds grounded keyframe rationales."
+    },
     "source_track": {
       "type": "string",
       "enum": ["native_agentic", "offline_demo_converted"]
@@ -61,7 +71,16 @@
     },
     "hf_dataset_id": {
       "type": "string",
-      "description": "Hugging Face dataset repo ID, e.g. shareRUA/libero-goal-agentic-v1 or username/my-starrua-data"
+      "description": "Open-source Hugging Face dataset repo ID under contributor's own user/org namespace (e.g. your-lab/robocasa-starrua-v1), to be collected into https://huggingface.co/shareRUA Collections upon PR merge."
+    },
+    "in_sharerua_collection": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set true by maintainers once added to an official huggingface.co/shareRUA Collection."
+    },
+    "sharerua_collection_url": {
+      "type": "string",
+      "description": "Optional direct URL to the huggingface.co/collections/shareRUA/... entry."
     },
     "source_dataset_url": {"type": "string"},
     "license": {"type": "string"},

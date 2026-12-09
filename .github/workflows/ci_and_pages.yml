@@ -1,4 +1,4 @@
-name: Verify Contributions & Deploy ShareRUA Hub
+name: Audit PR Contributions & Deploy ShareRUA Hub
 
 on:
   pull_request:
@@ -13,7 +13,7 @@ permissions:
   id-token: write
 
 jobs:
-  verify-and-build:
+  audit-and-build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -23,26 +23,18 @@ jobs:
       - name: Install ShareRUA CLI
         run: pip install -e .
       - name: Validate built-in minimal example
+        run: python3 -m sharerua validate examples/minimal_cup_place --no-write
+      - name: Audit all contribution PR directories & remote HF repos
         run: |
-          python3 -m sharerua validate examples/minimal_cup_place --no-write
-      - name: Check registered contributions receipts
-        run: |
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-
-          root = Path("contributions")
-          for sub in sorted(root.iterdir()):
-              if not sub.is_dir() or sub.name.startswith("_") or sub.name.startswith("."):
-                  continue
-              for req in ("submission.json", "contract.json", "validation_report.json", "review.html"):
-                  p = sub / req
-                  assert p.exists(), f"Missing {p}"
-              rep = json.loads((sub / "validation_report.json").read_text(encoding="utf-8"))
-              assert rep.get("status") == "PASS", f"{sub}: validation_report.json status is not PASS"
-              print(f"Verified contribution receipt: {sub.name}")
-          PY
-      - name: Build Community Web Hub Catalog
+          for dir in contributions/*; do
+            base="$(basename "$dir")"
+            if [ -d "$dir" ] && [ "${base#_}" = "$base" ]; then
+              echo "Auditing $dir ..."
+              python3 -m sharerua audit-pr "$dir" --verify-hf --markdown | tee -a "$GITHUB_STEP_SUMMARY"
+              echo "" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+      - name: Build Community Web Hub Catalog (docs/)
         run: python3 -m sharerua build-site
       - name: Upload Pages Artifact
         if: github.event_name != 'pull_request'
@@ -52,7 +44,7 @@ jobs:
 
   deploy-pages:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: verify-and-build
+    needs: audit-and-build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
