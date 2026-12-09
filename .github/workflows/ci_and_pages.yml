@@ -1,0 +1,62 @@
+name: Verify Contributions & Deploy ShareRUA Hub
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  verify-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install ShareRUA CLI
+        run: pip install -e .
+      - name: Validate built-in minimal example
+        run: |
+          python3 -m sharerua validate examples/minimal_cup_place --no-write
+      - name: Check registered contributions receipts
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path("contributions")
+          for sub in sorted(root.iterdir()):
+              if not sub.is_dir() or sub.name.startswith("_") or sub.name.startswith("."):
+                  continue
+              for req in ("submission.json", "contract.json", "validation_report.json", "review.html"):
+                  p = sub / req
+                  assert p.exists(), f"Missing {p}"
+              rep = json.loads((sub / "validation_report.json").read_text(encoding="utf-8"))
+              assert rep.get("status") == "PASS", f"{sub}: validation_report.json status is not PASS"
+              print(f"Verified contribution receipt: {sub.name}")
+          PY
+      - name: Build Community Web Hub Catalog
+        run: python3 -m sharerua build-site
+      - name: Upload Pages Artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy-pages:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: verify-and-build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,1 +1,107 @@
-# shareRUA
+<h1 align="center">ShareRUA: Open Robot-Use Agent Trajectory Hub</h1>
+
+<p align="center">
+  <b>Co-building audited, multi-turn multimodal robot trajectories for <a href="https://github.com/starVLA/starVLA/tree/main/starRUA">StarRUA</a> &amp; <a href="https://starvla.github.io/blogs/starRoboEval/">starRoboEval</a></b>
+</p>
+
+<p align="center">
+  <a href="https://sharerua.github.io/"><img src="https://img.shields.io/badge/Community_Hub-sharerua.github.io-2563eb?style=for-the-badge" alt="Community Hub"></a>
+  <a href="https://huggingface.co/shareRUA"><img src="https://img.shields.io/badge/Hugging_Face-shareRUA-f59e0b?style=for-the-badge&logo=huggingface" alt="Hugging Face shareRUA"></a>
+  <a href="https://github.com/starVLA/starVLA/tree/main/starRUA"><img src="https://img.shields.io/badge/Training-StarRUA-059669?style=for-the-badge" alt="StarRUA Training"></a>
+  <a href="https://starvla.github.io/blogs/starRoboEval/"><img src="https://img.shields.io/badge/Benchmarks-starRoboEval-7c3aed?style=for-the-badge" alt="starRoboEval"></a>
+</p>
+
+---
+
+**ShareRUA** is an open community hub, benchmark bounty board, and AI-assisted data conversion pipeline for **Robot-Use Agents (RUA)**.
+
+Instead of writing fragile format-wrangling scripts by hand, clone **ShareRUA** and let **Claude Code** or **Codex** convert your robot trajectories (closed-loop `starRoboEval` agent rollouts, LeRobot v2.1/v3.0 datasets, HDF5, RLDS, or real-robot teleop) into **StarRUA**-ready multi-turn dialogue datasets—guarded by deterministic validation and an offline interactive **`review.html`** trajectory viewer.
+
+---
+
+## 🌐 Community Data Hub & Benchmark Wishlist
+
+Open **[`docs/index.html`](docs/index.html)** locally (or visit **[sharerua.github.io](https://sharerua.github.io/)**) to explore:
+
+1. **🎯 Benchmark Data Wishlist (14 `starRoboEval` Suites + Real-Robot Tracks)**:
+   - See which benchmarks urgently need trajectories (`LIBERO`, `RoboCasa365`, `RoboTwin 2.0`, `SimplerEnv`, `CALVIN`, `BEHAVIOR-1K`, `RoboDojo`, `VLA-Arena`, `DOMINO`, `VLN-CE`, `Franka`, `ALOHA/AgileX`, `Unitree G1 / UMI / SO-101`, etc.), their expected camera views, and strict **evaluation holdout rules**.
+   - Click **"Claude/Codex Prompt"** on any benchmark card to copy a ready-to-run conversion prompt tailored to that benchmark.
+2. **📦 Contributed Datasets & Interactive `review.html` Previews**:
+   - Browse community-submitted trajectory datasets, inspect their `contract.json` physical semantics, preview actual multi-camera turns in `review.html`, and see the **Contributors Wall**.
+3. **🧪 Client-Side `rollouts.jsonl` Quick Checker**:
+   - Drag and drop any local `rollouts.jsonl` file in the browser to verify message roles, `supervise` indices, and anti-leakage rules without uploading data.
+
+---
+
+## 🚀 Contribute Trajectories in 4 Steps (Claude Code / Codex First)
+
+### 1. Clone & Install Guardrail CLI
+
+```bash
+git clone https://github.com/shareRUA/shareRUA.git
+cd shareRUA
+pip install -e .
+
+# Optional: 5-second smoke test on the built-in 2-episode example
+python3 -m sharerua validate examples/minimal_cup_place
+python3 -m sharerua build-review examples/minimal_cup_place
+```
+
+### 2. Launch Claude Code or Codex in `shareRUA/`
+
+`AGENTS.md`, `CLAUDE.md`, and modular [`skills/`](skills/) are built right into the repository. Launch `claude` or `codex` and prompt:
+
+> *"Read `AGENTS.md`. Convert my dataset at `/path/to/my_raw_data` into ShareRUA format for benchmark `<benchmark_id>`. First inspect the raw metadata and confirm `contract.json` with me, then convert, pass `python3 -m sharerua validate`, and generate `review.html`."*
+
+Two source tracks are supported (see [`spec/rollout_schema.md`](spec/rollout_schema.md)):
+- **Track A (`native_agentic`)**: Closed-loop policy/agent interaction logs (e.g., `starRoboEval` episodes, RL rollouts, tool-calling traces) preserving decision-time observations, `<think>` reasoning, actions, and environment feedback.
+- **Track B (`offline_demo_converted`)**: Human/scripted demonstrations or teleoperation converted into observation-to-action turns or sparse manipulation keyframes with grounded English `<think>` rationales (`skills/keyframe-rationale/SKILL.md`), strictly free of ground-truth leakage.
+
+### 3. Visually Audit `review.html`
+
+Open `<your_output_dir>/review.html` in any browser. Verify:
+- Multi-camera images match `contract.json` camera order and align with state timestamps.
+- Left panel (**`USER` · Policy Input**) contains only decision-time observations/state (no leaked GT actions or future flags).
+- Right panel (**`ASSISTANT` · Supervised Output**) shows `<think>` rationale (if applicable) and accurate structured action JSON.
+
+### 4. Upload to Hugging Face & Open a Lightweight GitHub PR
+
+```bash
+# Stages lightweight receipts + review.html into contributions/<slug>/ and generates HF README.md
+python3 -m sharerua pack-submission /path/to/your_converted_dataset
+
+# Upload full rollouts.jsonl + frames/ to Hugging Face (do NOT commit raw media to Git)
+hf upload <your-hf-username-or-shareRUA>/<dataset-name> /path/to/your_converted_dataset --repo-type dataset
+```
+
+Then commit `contributions/<slug>/` (`submission.json`, `contract.json`, `validation_report.json`, `review.html`) and open a Pull Request! Once merged, CI automatically updates the ShareRUA Community Hub and transfers/links your dataset under **[huggingface.co/shareRUA](https://huggingface.co/shareRUA)**.
+
+---
+
+## 📁 Repository Structure
+
+```text
+shareRUA/
+├── AGENTS.md / CLAUDE.md         # End-to-end instructions for Codex & Claude Code
+├── skills/                       # Step-by-step agent skills
+│   ├── inspect-contract/         # 1. Inspect raw dataset & confirm contract.json + holdouts
+│   ├── convert-rollouts/         # 2. Convert native rollouts or demos to StarRUA rollouts.jsonl
+│   └── keyframe-rationale/       # 3. Optional sparse manipulation keyframe selection & grounded CoT
+├── spec/                         # Formal schemas & rollout specification
+│   ├── rollout_schema.md         # StarRUA dialogue format, precision & anti-leakage rules
+│   ├── contract.schema.json      # Physical observation & action contract schema
+│   └── submission.schema.json    # Dataset PR metadata schema
+├── sharerua/                     # Deterministic Python CLI (`validate`, `build-review`, `pack-submission`, `build-site`)
+├── registry/
+│   └── wishlist.json             # 14 starRoboEval benchmarks + Real-Robot data bounty board
+├── contributions/                # Lightweight PR registry (submission.json + contract.json + review.html)
+├── examples/
+│   └── minimal_cup_place/        # Self-contained 2-episode example ready to validate & preview
+└── docs/                         # Interactive ShareRUA Community Web Hub (GitHub Pages)
+```
+
+---
+
+## 📜 License
+
+Released under the [MIT License](LICENSE) as part of the [StarVLA](https://github.com/starVLA/starVLA) open-source robotics ecosystem. Individual contributed datasets carry their respective licenses declared in `submission.json`.

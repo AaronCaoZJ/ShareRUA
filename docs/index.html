@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShareRUA · Open Robot-Use Agent Trajectory Hub</title>
+<meta name="description" content="Community data hub, benchmark bounty board, and AI-assisted conversion pipeline for StarRUA multi-turn robot trajectories.">
+<style>
+:root{
+  --bg:#f6f8fc;
+  --card:#ffffff;
+  --surface:#eef2f9;
+  --surface2:#f8fafd;
+  --ink:#0f172a;
+  --ink2:#334155;
+  --muted:#64748b;
+  --ring:#dde3ee;
+  --blue:#2563eb;
+  --blue-dark:#1d4ed8;
+  --blue-wash:#eff6ff;
+  --green:#059669;
+  --green-wash:#ecfdf5;
+  --amber:#d97706;
+  --amber-wash:#fffbeb;
+  --red:#dc2626;
+  --red-wash:#fef2f2;
+  --purple:#7c3aed;
+  --purple-wash:#f5f3ff;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  --shadow:0 6px 24px rgba(15,23,42,.05);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:14.5px/1.65 system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+button,input,select{font:inherit}
+button{cursor:pointer}
+
+/* Topbar */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--ring);
+}
+.topbar-inner{
+  max-width:1320px;margin:0 auto;padding:13px 24px;
+  display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--ink);text-decoration:none}
+.brand:hover{text-decoration:none}
+.brand-mark{
+  width:32px;height:32px;border-radius:9px;
+  background:linear-gradient(135deg,#2563eb,#0d9488);
+  color:#fff;display:grid;place-items:center;font:800 15px var(--mono);
+}
+.brand-tag{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--blue-wash);color:var(--blue)}
+.nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nav a,.lang-btn{
+  font-size:13px;font-weight:600;color:var(--ink2);
+  padding:6px 11px;border-radius:8px;border:1px solid transparent;background:transparent;text-decoration:none;
+}
+.nav a:hover,.lang-btn:hover{background:var(--surface);text-decoration:none}
+.lang-btn{border-color:var(--ring);background:#fff}
+
+/* Hero */
+.hero{
+  background:radial-gradient(950px 340px at 18% 0%,#dbeafe 0%,rgba(219,234,254,0) 70%),
+             radial-gradient(850px 320px at 85% 5%,#d1fae5 0%,rgba(209,250,229,0) 70%),
+             #fff;
+  border-bottom:1px solid var(--ring);
+}
+.hero-inner{max-width:1320px;margin:0 auto;padding:42px 24px 34px}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:4px 12px;border-radius:99px;background:var(--blue-wash);
+  border:1px solid #bfdbfe;color:var(--blue-dark);font-size:12.5px;font-weight:650;
+}
+.hero h1{
+  font-size:clamp(26px,3.6vw,40px);line-height:1.2;letter-spacing:-.025em;
+  margin:14px 0 12px;max-width:920px;
+}
+.hero p.lead{
+  font-size:16px;color:var(--ink2);max-width:860px;margin:0 0 22px;
+}
+.cta-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px}
+.btn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:9px 16px;border-radius:10px;font-size:13.5px;font-weight:650;
+  border:1px solid var(--ring);background:#fff;color:var(--ink);text-decoration:none;
+  transition:all .15s;
+}
+.btn:hover{border-color:var(--blue);color:var(--blue);text-decoration:none}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.pri:hover{background:var(--blue-dark);color:#fff}
+.btn.sm{padding:5px 11px;font-size:12.5px;border-radius:8px}
+
+/* Ecosystem pipeline pill strip */
+.eco-flow{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:22px;
+}
+@media(max-width:860px){.eco-flow{grid-template-columns:1fr}}
+.eco-card{
+  background:rgba(255,255,255,.88);border:1px solid var(--ring);border-radius:12px;padding:13px 16px;
+}
+.eco-card .step-k{font:700 11px var(--mono);color:var(--blue);text-transform:uppercase;letter-spacing:.05em}
+.eco-card .step-t{font-weight:750;font-size:15px;margin:2px 0 4px}
+.eco-card .step-d{font-size:12.8px;color:var(--ink2);margin:0}
+
+/* Metrics */
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.metric{background:var(--surface2);border:1px solid var(--ring);border-radius:12px;padding:13px 16px}
+.metric .num{font-size:25px;font-weight:800;color:var(--ink);line-height:1.15}
+.metric .lbl{font-size:12.2px;color:var(--muted);margin-top:3px}
+
+/* Main container & tabs */
+main{max-width:1320px;margin:0 auto;padding:26px 24px 72px}
+.tabs{
+  display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px;
+  border-bottom:1px solid var(--ring);padding-bottom:12px;
+}
+.tab-btn{
+  padding:8px 16px;border-radius:10px;border:1px solid var(--ring);
+  background:#fff;color:var(--ink2);font-weight:650;font-size:13.8px;
+}
+.tab-btn.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.section{display:none}
+.section.active{display:block}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.sec-head h2{margin:0;font-size:21px;letter-spacing:-.015em}
+.sec-head p{margin:4px 0 0;color:var(--muted);font-size:13.5px}
+
+/* Filter bar */
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.chip{
+  padding:5px 12px;border-radius:99px;border:1px solid var(--ring);
+  background:#fff;color:var(--ink2);font-size:12.5px;font-weight:600;
+}
+.chip.on{background:var(--blue-wash);border-color:var(--blue);color:var(--blue-dark)}
+.search-input{
+  padding:6px 12px;border-radius:9px;border:1px solid var(--ring);
+  background:#fff;min-width:230px;font-size:13px;
+}
+
+/* Cards grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(375px,1fr));gap:16px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+.card{
+  background:var(--card);border:1px solid var(--ring);border-radius:14px;
+  padding:17px 18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;
+}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.card h3{margin:0;font-size:16.5px;line-height:1.3}
+.sub-cat{font-size:12px;color:var(--muted);font-weight:600}
+.pill{
+  display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+  padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:650;
+  background:var(--surface);color:var(--ink2);
+}
+.pill.high{background:var(--red-wash);color:var(--red)}
+.pill.collecting{background:var(--blue-wash);color:var(--blue-dark)}
+.pill.ok{background:var(--green-wash);color:var(--green)}
+.pill.warn{background:var(--amber-wash);color:var(--amber)}
+.pill.purple{background:var(--purple-wash);color:var(--purple)}
+.desc{margin:0;font-size:13.2px;color:var(--ink2)}
+.holdout-box{
+  background:var(--amber-wash);border:1px solid #fde68a;color:#92400e;
+  border-radius:9px;padding:8px 10px;font-size:12px;line-height:1.5;
+}
+.meta-list{display:flex;gap:6px;flex-wrap:wrap}
+.prog-wrap{margin-top:2px}
+.prog-head{display:flex;justify-content:space-between;font-size:11.8px;color:var(--muted);margin-bottom:4px}
+.prog-bar{height:7px;background:var(--surface);border-radius:99px;overflow:hidden}
+.prog-bar i{display:block;height:100%;background:linear-gradient(90deg,#2563eb,#10b981);border-radius:99px}
+.card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+
+/* Tables & boards */
+.panel-box{background:var(--card);border:1px solid var(--ring);border-radius:14px;padding:18px;margin-top:22px;box-shadow:var(--shadow)}
+.panel-box h3{margin:0 0 6px;font-size:17px}
+table{width:100%;border-collapse:collapse;font-size:13.2px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--ring)}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:var(--surface2)}
+code{font-family:var(--mono);font-size:.91em;background:var(--surface);padding:2px 6px;border-radius:5px}
+pre.codeblock{
+  background:#0f172a;color:#e2e8f0;padding:14px 16px;border-radius:11px;
+  font:12.5px/1.65 var(--mono);overflow-x:auto;margin:8px 0 0;
+}
+
+/* Workflow steps */
+.wf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:20px}
+.wf-step{background:var(--card);border:1px solid var(--ring);border-radius:13px;padding:16px}
+.wf-num{
+  width:26px;height:26px;border-radius:7px;background:var(--blue-wash);color:var(--blue-dark);
+  display:inline-grid;place-items:center;font:800 13px var(--mono);margin-bottom:8px;
+}
+.wf-step h4{margin:0 0 6px;font-size:15px}
+.wf-step p{margin:0;font-size:13px;color:var(--ink2)}
+
+/* Dropzone */
+.dropzone{
+  border:2px dashed #93c5fd;background:var(--blue-wash);border-radius:13px;
+  padding:24px;text-align:center;cursor:pointer;transition:all .15s;
+}
+.dropzone:hover{border-color:var(--blue);background:#e0edff}
+
+/* Modal */
+.modal{
+  position:fixed;inset:0;background:rgba(15,23,42,.72);z-index:90;
+  display:none;place-items:center;padding:20px;
+}
+.modal.open{display:grid}
+.modal-card{
+  background:#fff;border-radius:14px;width:min(1180px,96vw);max-height:90vh;
+  display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35);
+}
+.modal-head{
+  padding:13px 18px;border-bottom:1px solid var(--ring);
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+}
+.modal-head h3{margin:0;font-size:16px}
+.modal-body{padding:18px;overflow:auto;flex:1}
+.modal-iframe{width:100%;height:78vh;border:0;background:var(--bg)}
+footer{
+  border-top:1px solid var(--ring);background:#fff;padding:24px;
+  text-align:center;color:var(--muted);font-size:13px;
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#">
+      <span class="brand-mark">R</span>
+      <span>ShareRUA</span>
+      <span class="brand-tag">StarVLA Ecosystem</span>
+    </a>
+    <nav class="nav">
+      <a href="#bounties" onclick="switchTab('bounties')" data-i18n="nav_bounties">数据需求榜 (Bounties)</a>
+      <a href="#datasets" onclick="switchTab('datasets')" data-i18n="nav_datasets">已贡献数据 (Datasets)</a>
+      <a href="#contribute" onclick="switchTab('contribute')" data-i18n="nav_contribute">Claude/Codex 贡献指南</a>
+      <a href="https://huggingface.co/shareRUA" target="_blank" rel="noopener">🤗 HF shareRUA</a>
+      <a href="https://starvla.github.io/blogs/starRoboEval/" target="_blank" rel="noopener">starRoboEval</a>
+      <a href="https://github.com/shareRUA/shareRUA" target="_blank" rel="noopener">GitHub</a>
+      <button class="lang-btn" id="langBtn" onclick="toggleLang()">EN / 中文</button>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <span class="eyebrow" data-i18n="hero_eyebrow">🤝 开放具身智能轨迹共建社区 · Co-Building Robot-Use Agent Trajectories</span>
+    <h1 data-i18n="hero_title">让每一条机器人交互与示教轨迹，都能轻松转化为可训练、可审阅的 StarRUA 多轮对话数据</h1>
+    <p class="lead" data-i18n="hero_lead">
+      ShareRUA 连接 <strong>starRoboEval</strong> 评测基准与 <strong>StarRUA</strong> 多轮具身训练。无需手写繁琐的格式清洗代码——克隆本仓库，使用 <strong>Claude Code / Codex</strong> 自动对齐物理动作契约、通过确定性校验并生成交互式 <code>review.html</code>，通过 Hugging Face + GitHub PR 与社区共建高质量轨迹库。
+    </p>
+
+    <div class="cta-row">
+      <button class="btn pri" onclick="switchTab('bounties')" data-i18n="cta_bounties">🎯 查看待认领 Benchmark 数据需求</button>
+      <button class="btn" onclick="switchTab('datasets')" data-i18n="cta_datasets">📦 浏览已收录数据与贡献者</button>
+      <button class="btn" onclick="openSampleReview()" data-i18n="cta_sample">🔍 打开交互式 review.html 样例</button>
+      <button class="btn" onclick="switchTab('contribute')" data-i18n="cta_guide">🤖 3 步使用 Claude/Codex 贡献数据</button>
+    </div>
+
+    <div class="eco-flow">
+      <div class="eco-card">
+        <div class="step-k">01 · UPSTREAM SOURCES</div>
+        <div class="step-t">starRoboEval &amp; Real Robots</div>
+        <p class="step-d" data-i18n="eco_1">覆盖 14 个仿真基准闭环交互轨迹与 LeRobot / HDF5 真机遥操作示教，严格隔离评测留出集（Holdout）。</p>
+      </div>
+      <div class="eco-card">
+        <div class="step-k">02 · SHARERUA PIPELINE</div>
+        <div class="step-t">Claude/Codex + Deterministic Audit</div>
+        <p class="step-d" data-i18n="eco_2">Coding Agent 自动编写转换器并锁定 contract.json；sharerua CLI 卡死防泄露校验并生成离线 review.html。</p>
+      </div>
+      <div class="eco-card">
+        <div class="step-k">03 · OPEN CO-TRAINING</div>
+        <div class="step-t">HF shareRUA → StarRUA SFT</div>
+        <p class="step-d" data-i18n="eco_3">大数据托管于 Hugging Face shareRUA，轻量回执与检视页通过 GitHub PR 自动点亮下方社区数据地图。</p>
+      </div>
+    </div>
+
+    <div class="metrics" id="heroMetrics"></div>
+  </div>
+</section>
+
+<main>
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" id="tabBtn-bounties" onclick="switchTab('bounties')" data-i18n="tab_bounties">🎯 Benchmark 数据需求与认领榜</button>
+    <button class="tab-btn" id="tabBtn-datasets" onclick="switchTab('datasets')" data-i18n="tab_datasets">📦 已贡献数据集 &amp; 贡献者榜</button>
+    <button class="tab-btn" id="tabBtn-contribute" onclick="switchTab('contribute')" data-i18n="tab_contribute">🛠️ Claude/Codex 转换管线 &amp; 本地自检</button>
+  </div>
+
+  <!-- TAB 1: BOUNTIES -->
+  <section class="section active" id="sec-bounties">
+    <div class="sec-head">
+      <div>
+        <h2 data-i18n="bounties_title">Benchmark 数据需求榜（对齐 starRoboEval 14 基准 + 真机赛道）</h2>
+        <p data-i18n="bounties_sub">点击任意卡片下方的「复制 Claude/Codex 转换指令」，即可在本地自动按该基准的相机与留出集规范启动数据转换。</p>
+      </div>
+      <input class="search-input" id="bountySearch" type="search" placeholder="搜索 LIBERO, RoboCasa, Franka..." oninput="renderBounties()">
+    </div>
+    <div class="filters" id="bountyFilters"></div>
+    <div class="grid" id="bountyGrid"></div>
+  </section>
+
+  <!-- TAB 2: DATASETS & LEADERBOARD -->
+  <section class="section" id="sec-datasets">
+    <div class="sec-head">
+      <div>
+        <h2 data-i18n="datasets_title">已注册数据集与 review.html 在线检视</h2>
+        <p data-i18n="datasets_sub">每次合并 `contributions/&lt;slug&gt;/` 的 Pull Request，这里会自动更新数据集卡片、物理契约和轨迹交互预览。</p>
+      </div>
+      <input class="search-input" id="datasetSearch" type="search" placeholder="搜索数据集、本体或贡献者..." oninput="renderDatasets()">
+    </div>
+    <div class="filters" id="datasetFilters"></div>
+    <div class="grid" id="datasetGrid"></div>
+
+    <div class="panel-box">
+      <h3 data-i18n="contrib_wall_title">🏆 社区贡献者榜单 (Contributors Wall)</h3>
+      <p style="margin:0 0 12px;font-size:13px;color:var(--muted)" data-i18n="contrib_wall_sub">按通过 `sharerua validate` 校验并合并 PR 的社区数据集自动统计。</p>
+      <div id="contributorsBox"></div>
+    </div>
+
+    <div class="panel-box">
+      <h3 data-i18n="pub_pool_title">🧭 待社区认领清洗的公开具身轨迹源 (Public Sources Ready for Normalization)</h3>
+      <p style="margin:0 0 12px;font-size:13px;color:var(--muted)" data-i18n="pub_pool_sub">如果你手头没有私有机器人数据，也非常欢迎认领以下公开数据集，用 Claude/Codex 转成统一契约并完成评测去重审计后提 PR！</p>
+      <div style="overflow-x:auto">
+        <table id="publicSourcesTable"></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: CONTRIBUTE & LOCAL CHECKER -->
+  <section class="section" id="sec-contribute">
+    <div class="sec-head">
+      <div>
+        <h2 data-i18n="wf_title">如何使用 Claude Code / Codex 轻松规范地分享轨迹</h2>
+        <p data-i18n="wf_sub">仓库内置 `AGENTS.md`、`CLAUDE.md` 与分步 `skills/`，Agent 会自动阅读你的原数据并调用确定性工具完成校验与网页打包。</p>
+      </div>
+    </div>
+
+    <div class="wf-grid">
+      <div class="wf-step">
+        <div class="wf-num">1</div>
+        <h4 data-i18n="wf_s1_t">Clone 仓库并启动 Agent</h4>
+        <p data-i18n="wf_s1_d">克隆 `shareRUA`，在仓库根目录启动 `claude` 或 `codex`，告诉它你的原始数据路径和目标 Benchmark。</p>
+      </div>
+      <div class="wf-step">
+        <div class="wf-num">2</div>
+        <h4 data-i18n="wf_s2_t">确认物理契约 (contract.json)</h4>
+        <p data-i18n="wf_s2_d">Agent 会自动探查源数据表头与相机视角，生成 `contract.json`（坐标系、量纲、夹爪开合定义、留出集过滤）供你确认。</p>
+      </div>
+      <div class="wf-step">
+        <div class="wf-num">3</div>
+        <h4 data-i18n="wf_s3_t">硬校验 + 生成 review.html</h4>
+        <p data-i18n="wf_s3_d">运行 `python3 -m sharerua validate` 卡死 StarRUA 训练格式与防泄露规则，并生成离线 `review.html` 供你肉眼核对画面与动作。</p>
+      </div>
+      <div class="wf-step">
+        <div class="wf-num">4</div>
+        <h4 data-i18n="wf_s4_t">上传 HF + 提交轻量 GitHub PR</h4>
+        <p data-i18n="wf_s4_d">全量图片与 `rollouts.jsonl` 上传至 Hugging Face；`pack-submission` 自动在 `contributions/&lt;slug&gt;/` 生成回执与 `review.html` 提 PR。</p>
+      </div>
+    </div>
+
+    <div class="panel-box" style="margin-top:0">
+      <h3>Quick-Start Commands</h3>
+      <pre class="codeblock">git clone https://github.com/shareRUA/shareRUA.git
+cd shareRUA
+pip install -e .
+
+# 1. 先用内置最小样例体验校验与 review.html 生成（5 秒跑通）
+python3 -m sharerua validate examples/minimal_cup_place
+python3 -m sharerua build-review examples/minimal_cup_place
+
+# 2. 启动 Claude Code 或 Codex，把你的数据交给它（也可在「数据需求榜」一键复制专属 Prompt）
+# 示例对话:
+# "请阅读 AGENTS.md，帮我将 /path/to/my_raw_data 转换为 StarRUA 格式（目标 benchmark: robocasa365），
+#  生成 contract.json 与 submission.json，跑通 sharerua validate 并打包 review.html。"
+
+# 3. 校验通过后，一键生成 HF 数据集卡片并暂存 GitHub PR 所需轻量回执
+python3 -m sharerua pack-submission /path/to/my_converted_starrua_data</pre>
+    </div>
+
+    <div class="panel-box">
+      <h3 data-i18n="checker_title">🧪 浏览器本地 `rollouts.jsonl` 快速自检器（纯前端运行，不上传任何数据）</h3>
+      <p style="margin:0 0 12px;font-size:13px;color:var(--muted)" data-i18n="checker_sub">将你转换好的 `rollouts.jsonl` 拖入下方虚线框，立即在浏览器内检查 StarRUA 消息结构、`supervise` 下标与防泄露规则。</p>
+      <label class="dropzone" id="dropzone">
+        <input type="file" id="jsonlFileInput" accept=".jsonl,.json" style="display:none" onchange="inspectLocalJsonl(this.files[0])">
+        <div style="font-weight:700;font-size:15px;color:var(--blue-dark)" data-i18n="drop_prompt">点击选择或拖拽本地 rollouts.jsonl 文件到这里</div>
+        <div style="font-size:12.5px;color:var(--muted);margin-top:4px">Checks uid uniqueness, system/user/assistant roles, user-only images, and &lt;think&gt; leakage</div>
+      </label>
+      <div id="localCheckResult" style="margin-top:14px"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Modal for review.html iframe / contract JSON / Prompt copy -->
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="modalTitle">Preview</h3>
+      <div style="display:flex;gap:8px;align-items:center">
+        <a class="btn sm" id="modalNewTab" href="#" target="_blank" rel="noopener" style="display:none">↗ 新窗口打开</a>
+        <button class="btn sm" onclick="closeModal()">✕ 关闭</button>
+      </div>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<footer>
+  ShareRUA · Open Robot-Use Agent Data Community for <a href="https://github.com/starVLA/starVLA" target="_blank" rel="noopener">StarVLA / StarRUA</a> &amp; <a href="https://starvla.github.io/blogs/starRoboEval/" target="_blank" rel="noopener">starRoboEval</a> · Hosted with <a href="https://huggingface.co/shareRUA" target="_blank" rel="noopener">Hugging Face shareRUA</a>
+</footer>
+
+<script src="data/catalog.js"></script>
+<script>
+const CATALOG = window.SHARERUA_CATALOG || {summary:{}, benchmarks:[], datasets:[], contributors:[], reference_public_sources:[]};
+let LANG = 'zh';
+let bountyFilter = 'all';
+let datasetFilter = 'all';
+
+const I18N = {
+  zh: {
+    nav_bounties: '数据需求榜',
+    nav_datasets: '已贡献数据',
+    nav_contribute: 'Claude/Codex 贡献指南',
+    hero_eyebrow: '🤝 开放具身智能轨迹共建社区 · Co-Building Robot-Use Agent Trajectories',
+    hero_title: '让每一条机器人交互与示教轨迹，都能轻松转化为可训练、可审阅的 StarRUA 多轮对话数据',
+    hero_lead: 'ShareRUA 连接 <strong>starRoboEval</strong> 评测基准与 <strong>StarRUA</strong> 多轮具身训练。无需手写繁琐的格式清洗代码——克隆本仓库，使用 <strong>Claude Code / Codex</strong> 自动对齐物理动作契约、通过确定性校验并生成交互式 <code>review.html</code>，通过 Hugging Face + GitHub PR 与社区共建高质量轨迹库。',
+    cta_bounties: '🎯 查看待认领 Benchmark 数据需求',
+    cta_datasets: '📦 浏览已收录数据与贡献者',
+    cta_sample: '🔍 打开交互式 review.html 样例',
+    cta_guide: '🤖 3 步使用 Claude/Codex 贡献数据',
+    eco_1: '覆盖 14 个仿真基准闭环交互轨迹与 LeRobot / HDF5 真机遥操作示教，严格隔离评测留出集（Holdout）。',
+    eco_2: 'Coding Agent 自动编写转换器并锁定 contract.json；sharerua CLI 卡死防泄露校验并生成离线 review.html。',
+    eco_3: '大数据托管于 Hugging Face shareRUA，轻量回执与检视页通过 GitHub PR 自动点亮下方社区数据地图。',
+    tab_bounties: '🎯 Benchmark 数据需求与认领榜',
+    tab_datasets: '📦 已贡献数据集 & 贡献者榜',
+    tab_contribute: '🛠️ Claude/Codex 转换管线 & 本地自检',
+    bounties_title: 'Benchmark 数据需求榜（对齐 starRoboEval 14 基准 + 真机赛道）',
+    bounties_sub: '点击任意卡片下方的「生成 Claude/Codex 转换指令」，即可在本地按该基准的相机与留出集规范启动数据转换。',
+    datasets_title: '已注册数据集与 review.html 在线检视',
+    datasets_sub: '每次合并 contributions/<slug>/ 的 Pull Request，这里会自动更新数据集卡片、物理契约和轨迹交互预览。',
+    contrib_wall_title: '🏆 社区贡献者榜单 (Contributors Wall)',
+    contrib_wall_sub: '按通过 sharerua validate 校验并合并 PR 的社区数据集自动统计。',
+    pub_pool_title: '🧭 待社区认领清洗的公开具身轨迹源',
+    pub_pool_sub: '如果你手头没有私有机器人数据，也非常欢迎认领以下公开数据集，用 Claude/Codex 转成统一契约并完成评测去重审计后提 PR！',
+    wf_title: '如何使用 Claude Code / Codex 轻松规范地分享轨迹',
+    wf_sub: '仓库内置 AGENTS.md、CLAUDE.md 与分步 skills/，Agent 会自动阅读你的原数据并调用确定性工具完成校验与网页打包。'
+  },
+  en: {
+    nav_bounties: 'Data Bounties',
+    nav_datasets: 'Datasets',
+    nav_contribute: 'Claude/Codex Guide',
+    hero_eyebrow: '🤝 Open Embodied Trajectory Community · Co-Building Robot-Use Agent Data',
+    hero_title: 'Turn Any Robot Rollout or Demonstration into Audited, Trainable StarRUA Multi-Turn Dialogues',
+    hero_lead: 'ShareRUA bridges <strong>starRoboEval</strong> benchmarks and <strong>StarRUA</strong> multi-turn SFT. Clone this repo and let <strong>Claude Code / Codex</strong> lock physical contracts, pass deterministic anti-leakage checks, build an offline <code>review.html</code> viewer, and share via Hugging Face + GitHub PR.',
+    cta_bounties: '🎯 Explore Benchmark Bounties',
+    cta_datasets: '📦 Browse Contributed Datasets',
+    cta_sample: '🔍 Open Sample review.html',
+    cta_guide: '🤖 Contribute with Claude/Codex',
+    eco_1: 'Spans 14 starRoboEval simulation benchmarks plus LeRobot / HDF5 real-robot teleop with strict evaluation holdouts.',
+    eco_2: 'Coding agents write dataset adapters & contract.json; sharerua CLI enforces StarRUA schema and builds offline review.html.',
+    eco_3: 'Full media lives on Hugging Face shareRUA; lightweight receipts + review.html land via GitHub PR to update this live hub.',
+    tab_bounties: '🎯 Benchmark Wishlist & Bounties',
+    tab_datasets: '📦 Contributed Datasets & Contributors',
+    tab_contribute: '🛠️ Claude/Codex Pipeline & Local Checker',
+    bounties_title: 'Benchmark Data Wishlist (14 starRoboEval Suites + Real-Robot Tracks)',
+    bounties_sub: 'Click "Claude/Codex Prompt" on any benchmark card to get a tailored conversion prompt with camera and holdout rules.',
+    datasets_title: 'Registered Datasets & Interactive review.html Previews',
+    datasets_sub: 'Merging a PR under contributions/<slug>/ automatically updates dataset cards, physical contracts, and trajectory viewers here.',
+    contrib_wall_title: '🏆 Community Contributors Wall',
+    contrib_wall_sub: 'Automatically aggregated from validated community PRs merged into ShareRUA.',
+    pub_pool_title: '🧭 Public Embodied Datasets Ready for Community Conversion PRs',
+    pub_pool_sub: 'No private robot lab required — claim one of these public trajectory sources, normalize its contract & holdout split with Claude/Codex, and open a PR!',
+    wf_title: '4-Step AI-Assisted Contribution Workflow (Claude Code / Codex)',
+    wf_sub: 'Built-in AGENTS.md, CLAUDE.md, and skills/ guide your coding agent from raw dataset inspection to HF upload and PR.'
+  }
+};
+
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+function toggleLang(){
+  LANG = LANG === 'zh' ? 'en' : 'zh';
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if(I18N[LANG][k]) el.innerHTML = I18N[LANG][k];
+  });
+  renderHeroMetrics();
+  renderBounties();
+  renderDatasets();
+}
+
+function switchTab(name){
+  ['bounties','datasets','contribute'].forEach(t => {
+    document.getElementById('tabBtn-' + t).classList.toggle('active', t === name);
+    document.getElementById('sec-' + t).classList.toggle('active', t === name);
+  });
+}
+
+function renderHeroMetrics(){
+  const s = CATALOG.summary || {};
+  const items = LANG === 'zh' ? [
+    [s.total_benchmarks_tracked || 0, '追踪基准与真机赛道 (starRoboEval + Real)'],
+    [`${s.community_datasets || 0} (+${s.example_datasets || 0} 示例)`, '已注册数据集 (Community + Reference)'],
+    [(s.community_episodes || 0).toLocaleString(), '社区已验证成功轨迹 (Episodes)'],
+    [(s.community_supervised_turns || 0).toLocaleString(), '已验证监督决策轮次 (Supervised Turns)'],
+    [s.contributors_count || 0, '共建贡献者 / 团队 (Contributors)']
+  ] : [
+    [s.total_benchmarks_tracked || 0, 'Tracked Benchmarks & Real-Robot Tracks'],
+    [`${s.community_datasets || 0} (+${s.example_datasets || 0} demo)`, 'Registered Datasets'],
+    [(s.community_episodes || 0).toLocaleString(), 'Verified Community Episodes'],
+    [(s.community_supervised_turns || 0).toLocaleString(), 'Verified Supervised Turns'],
+    [s.contributors_count || 0, 'Community Contributors']
+  ];
+  document.getElementById('heroMetrics').innerHTML = items.map(([v,k]) =>
+    `<div class="metric"><div class="num">${esc(v)}</div><div class="lbl">${esc(k)}</div></div>`
+  ).join('');
+}
+
+function renderBountyFilters(){
+  const filters = [
+    ['all', LANG==='zh' ? '全部赛道' : 'All Tracks'],
+    ['high', LANG==='zh' ? '🔥 高优先级急需' : '🔥 High Priority'],
+    ['starRoboEval', 'starRoboEval Sim (14)'],
+    ['RealWorld', LANG==='zh' ? '🦾 真机数据 (Real Robot)' : '🦾 Real Robot'],
+    ['wanted', LANG==='zh' ? '待首份认领 (0 数据)' : 'Awaiting First PR'],
+    ['collecting', LANG==='zh' ? '持续扩充中' : 'Collecting']
+  ];
+  document.getElementById('bountyFilters').innerHTML = filters.map(([id, label]) =>
+    `<button class="chip ${bountyFilter===id?'on':''}" onclick="bountyFilter='${id}';renderBounties()">${esc(label)}</button>`
+  ).join('');
+}
+
+function statusPill(b){
+  if(b.status === 'eval_holdout') return `<span class="pill purple">🛡️ ${LANG==='zh'?'纯评测留出':'Eval Holdout'}</span>`;
+  if(b.priority === 'high' && b.contributed_datasets === 0) return `<span class="pill high">🔥 ${LANG==='zh'?'急需首份贡献':'High Priority Wanted'}</span>`;
+  if(b.status === 'collecting' || b.contributed_datasets > 0) return `<span class="pill collecting">🟡 ${LANG==='zh'?'持续征集中':'Collecting'}</span>`;
+  return `<span class="pill warn">🎯 ${LANG==='zh'?'待认领':'Wanted'}</span>`;
+}
+
+function buildAgentPrompt(b){
+  return `请先完整阅读仓库根目录的 AGENTS.md 和 spec/rollout_schema.md。
+我想把本地路径 <替换为你的原始数据路径> 的机器人轨迹数据转换为 ShareRUA / StarRUA 标准格式，用于贡献到 "${b.name}" (benchmark_id: "${b.id}")。
+
+请严格按以下规范分步执行：
+1. 先探查原始数据的元数据与 1 条样本，核实相机视角（期望包含: ${(b.cameras_expected||[]).join(', ')}）、坐标系、单位、四元数顺序、动作控制模式与夹爪开合方向，起草 contract.json 并停下来让我确认，不要靠文件名猜测。
+2. 严格遵守该基准的留出集防污染规则：${b.holdout_rule}
+3. 编写转换脚本生成 rollouts.jsonl + frames/ + contract.json + submission.json（确保 user 消息中绝不泄露 GT action 或未来成功标签）。
+4. 运行 python3 -m sharerua validate <输出目录> 直到 status 为 PASS。
+5. 运行 python3 -m sharerua pack-submission <输出目录> 生成离线 review.html 和 contributions/<slug>/ 提交文件，并告诉我审阅和上传 Hugging Face 的命令。`;
+}
+
+function showPromptModal(benchId){
+  const b = (CATALOG.benchmarks || []).find(x => x.id === benchId);
+  if(!b) return;
+  const prompt = buildAgentPrompt(b);
+  document.getElementById('modalTitle').textContent = `🤖 Claude Code / Codex 一键转换指令 · ${b.name}`;
+  document.getElementById('modalNewTab').style.display = 'none';
+  document.getElementById('modalBody').innerHTML = `
+    <p style="margin:0 0 10px;color:var(--ink2);font-size:13.5px">在克隆好的 <code>shareRUA</code> 仓库目录下打开 <strong>Claude Code</strong> 或 <strong>Codex</strong>，复制粘贴以下指令（把路径替换成你的本地数据路径）：</p>
+    <pre class="codeblock" id="promptText">${esc(prompt)}</pre>
+    <div style="margin-top:12px;display:flex;gap:10px;align-items:center">
+      <button class="btn pri" onclick="navigator.clipboard.writeText(document.getElementById('promptText').textContent);this.textContent='✓ 已复制到剪贴板!'">📋 复制指令 (Copy Prompt)</button>
+      <span style="font-size:12.5px;color:var(--muted)">Agent 会自动调用 <code>sharerua validate</code> 与 <code>sharerua build-review</code> 完成闭环。</span>
+    </div>
+  `;
+  document.getElementById('modal').classList.add('open');
+}
+
+function renderBounties(){
+  renderBountyFilters();
+  const q = (document.getElementById('bountySearch').value || '').trim().toLowerCase();
+  const list = (CATALOG.benchmarks || []).filter(b => {
+    if(bountyFilter === 'high' && b.priority !== 'high') return false;
+    if(bountyFilter === 'starRoboEval' && b.source_suite !== 'starRoboEval') return false;
+    if(bountyFilter === 'RealWorld' && b.source_suite !== 'RealWorld') return false;
+    if(bountyFilter === 'wanted' && (b.contributed_datasets > 0 || b.status === 'eval_holdout')) return false;
+    if(bountyFilter === 'collecting' && b.status !== 'collecting' && b.contributed_datasets === 0) return false;
+    if(q){
+      const hay = `${b.id} ${b.name} ${b.category} ${b.wanted_description}`.toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById('bountyGrid').innerHTML = list.map(b => {
+    const target = b.target_episodes || 0;
+    const cur = b.contributed_episodes || 0;
+    const pct = target > 0 ? Math.min(100, Math.round((cur / target) * 100)) : 0;
+    const progHtml = target > 0 ? `
+      <div class="prog-wrap">
+        <div class="prog-head">
+          <span>${LANG==='zh'?'社区已贡献':'Contributed'}: <strong>${cur.toLocaleString()}</strong> / ${target.toLocaleString()} eps (${b.contributed_datasets || 0} datasets)</span>
+          <span>${pct}%</span>
+        </div>
+        <div class="prog-bar"><i style="width:${pct}%"></i></div>
+      </div>
+    ` : '';
+
+    return `
+      <article class="card">
+        <div class="card-top">
+          <div>
+            <div class="sub-cat">${esc(b.source_suite)} · ${esc(b.category)}</div>
+            <h3>${esc(b.name)}</h3>
+          </div>
+          ${statusPill(b)}
+        </div>
+        <p class="desc">${esc(b.wanted_description)}</p>
+        <div class="meta-list">
+          ${(b.cameras_expected||[]).map(c => `<span class="pill">📷 ${esc(c)}</span>`).join('')}
+          ${(b.preferred_tracks||[]).map(t => `<span class="pill">${esc(t)}</span>`).join('')}
+        </div>
+        <div class="holdout-box">⚠️ <strong>Holdout:</strong> ${esc(b.holdout_rule)}</div>
+        ${progHtml}
+        <div class="card-actions">
+          <button class="btn sm pri" onclick="showPromptModal('${esc(b.id)}')">🤖 ${LANG==='zh'?'复制 Claude/Codex 转换指令':'Claude/Codex Prompt'}</button>
+          ${b.eval_doc_url ? `<a class="btn sm" href="${esc(b.eval_doc_url)}" target="_blank" rel="noopener">↗ Benchmark Docs</a>` : ''}
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+function openReviewModal(url, title){
+  document.getElementById('modalTitle').textContent = `🔍 ${title} · Interactive Trajectory Review`;
+  const nt = document.getElementById('modalNewTab');
+  nt.href = url;
+  nt.style.display = 'inline-flex';
+  document.getElementById('modalBody').style.padding = '0';
+  document.getElementById('modalBody').innerHTML = `<iframe class="modal-iframe" src="${esc(url)}"></iframe>`;
+  document.getElementById('modal').classList.add('open');
+}
+
+function openSampleReview(){
+  const demo = (CATALOG.datasets || []).find(d => d.review_url);
+  if(demo){
+    openReviewModal(demo.review_url, demo.title);
+  } else {
+    switchTab('datasets');
+  }
+}
+
+function closeModal(){
+  document.getElementById('modal').classList.remove('open');
+  document.getElementById('modalBody').style.padding = '18px';
+  document.getElementById('modalBody').innerHTML = '';
+}
+
+function renderDatasetFilters(){
+  const filters = [
+    ['all', LANG==='zh' ? '全部已注册条目' : 'All Entries'],
+    ['community', LANG==='zh' ? '社区正式贡献' : 'Community Datasets'],
+    ['native_agentic', 'Track A: native_agentic'],
+    ['offline_demo_converted', 'Track B: offline_demo_converted'],
+    ['example', LANG==='zh' ? '官方规范示例 (Template)' : 'Reference Example']
+  ];
+  document.getElementById('datasetFilters').innerHTML = filters.map(([id, label]) =>
+    `<button class="chip ${datasetFilter===id?'on':''}" onclick="datasetFilter='${id}';renderDatasets()">${esc(label)}</button>`
+  ).join('');
+}
+
+function renderDatasets(){
+  renderDatasetFilters();
+  const q = (document.getElementById('datasetSearch').value || '').trim().toLowerCase();
+  const list = (CATALOG.datasets || []).filter(d => {
+    if(datasetFilter === 'community' && d.is_example) return false;
+    if(datasetFilter === 'example' && !d.is_example) return false;
+    if(datasetFilter === 'native_agentic' && d.source_track !== 'native_agentic') return false;
+    if(datasetFilter === 'offline_demo_converted' && d.source_track !== 'offline_demo_converted') return false;
+    if(q){
+      const who = (d.contributors || []).map(c => `${c.name} ${c.affiliation||''}`).join(' ');
+      const hay = `${d.slug} ${d.title} ${d.benchmark_id} ${d.embodiment} ${who}`.toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if(!list.length){
+    document.getElementById('datasetGrid').innerHTML = `
+      <div class="panel-box" style="grid-column:1/-1;margin-top:0;text-align:center">
+        <h3>${LANG==='zh'?'等待第一份社区 PR 点亮此筛选分类！':'Waiting for the first community PR in this category!'}</h3>
+        <p style="color:var(--muted);margin:6px 0 14px">${LANG==='zh'?'前往「数据需求榜」复制 Claude/Codex 指令，提交你的第一份轨迹数据。':'Head to the Data Bounties tab, copy a Claude/Codex prompt, and submit your first trajectory PR.'}</p>
+        <button class="btn pri" onclick="switchTab('bounties')">🎯 ${LANG==='zh'?'去认领 Benchmark':'Claim a Benchmark Bounty'}</button>
+      </div>`;
+  } else {
+    document.getElementById('datasetGrid').innerHTML = list.map(d => {
+      const who = (d.contributors || []).map(c => c.affiliation ? `${c.name} (${c.affiliation})` : c.name).join(', ');
+      return `
+        <article class="card">
+          <div class="card-top">
+            <div>
+              <div class="sub-cat">${esc(d.benchmark_id)} · ${esc(d.embodiment)}</div>
+              <h3>${esc(d.title)}</h3>
+            </div>
+            ${d.is_example
+              ? `<span class="pill purple">Template Demo</span>`
+              : `<span class="pill ok">✓ ${esc(d.validation_status)}</span>`}
+          </div>
+          <p class="desc">${esc(d.summary)}</p>
+          <div class="meta-list">
+            <span class="pill collecting">${esc(d.source_track)}</span>
+            <span class="pill">CoT: ${esc(d.cot_source)}</span>
+            <span class="pill">${d.episodes.toLocaleString()} eps · ${d.supervised_turns.toLocaleString()} turns</span>
+            <span class="pill">📷 ${(d.cameras||[]).join(', ')}</span>
+          </div>
+          <div style="font-size:12.2px;color:var(--muted)">
+            👤 <strong>${esc(who || 'Community')}</strong> · License: <code>${esc(d.license)}</code>
+          </div>
+          <div class="card-actions">
+            ${d.review_url ? `<button class="btn sm pri" onclick="openReviewModal('${esc(d.review_url)}','${esc(d.title)}')">🔍 预览 review.html</button>` : ''}
+            ${d.contract_url ? `<a class="btn sm" href="${esc(d.contract_url)}" target="_blank" rel="noopener">📄 contract.json</a>` : ''}
+            ${d.hf_dataset_id && !d.is_example ? `<a class="btn sm" href="https://huggingface.co/datasets/${esc(d.hf_dataset_id)}" target="_blank" rel="noopener">🤗 Hugging Face</a>` : ''}
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  // Contributors leaderboard
+  const contribs = CATALOG.contributors || [];
+  if(!contribs.length){
+    document.getElementById('contributorsBox').innerHTML = `
+      <div style="padding:14px;background:var(--surface2);border-radius:10px;color:var(--ink2);font-size:13.3px">
+        🌱 ${LANG==='zh'
+          ? '社区贡献者榜单已就绪！首个向 <code>contributions/&lt;slug&gt;/</code> 提交正式数据集 PR 的个人或实验室将在此自动登榜。'
+          : 'Contributor leaderboard is live! Merge your first dataset PR under <code>contributions/&lt;slug&gt;/</code> to appear here.'}
+      </div>`;
+  } else {
+    document.getElementById('contributorsBox').innerHTML = `
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>#</th><th>Contributor</th><th>Affiliation</th><th>Datasets</th><th>Verified Episodes</th><th>Supervised Turns</th></tr></thead>
+          <tbody>
+            ${contribs.map((c, idx) => `
+              <tr>
+                <td><strong>${idx+1}</strong></td>
+                <td>${c.github ? `<a href="https://github.com/${esc(c.github)}" target="_blank" rel="noopener"><strong>${esc(c.name)}</strong></a>` : `<strong>${esc(c.name)}</strong>`}</td>
+                <td>${esc(c.affiliation || '-')}</td>
+                <td>${c.datasets}</td>
+                <td>${c.episodes.toLocaleString()}</td>
+                <td>${c.supervised_turns.toLocaleString()}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  }
+
+  // Public sources pool
+  const pubs = CATALOG.reference_public_sources || [];
+  document.getElementById('publicSourcesTable').innerHTML = `
+    <thead><tr><th>Dataset</th><th>Hugging Face Source</th><th>Target Benchmarks</th><th>Track</th><th>Normalization Note</th></tr></thead>
+    <tbody>
+      ${pubs.map(p => `
+        <tr>
+          <td><strong>${esc(p.name)}</strong></td>
+          <td><a href="https://huggingface.co/datasets/${esc(p.hf_repo)}" target="_blank" rel="noopener"><code>${esc(p.hf_repo)}</code></a></td>
+          <td>${(p.benchmarks||[]).map(b => `<span class="pill">${esc(b)}</span>`).join(' ')}</td>
+          <td><code>${esc(p.track)}</code></td>
+          <td>${esc(p.note)}</td>
+        </tr>
+      `).join('')}
+    </tbody>
+  `;
+}
+
+// Drag & drop local rollouts.jsonl checker
+const dz = document.getElementById('dropzone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.style.borderColor = '#1d4ed8'; });
+dz.addEventListener('dragleave', () => { dz.style.borderColor = '#93c5fd'; });
+dz.addEventListener('drop', e => {
+  e.preventDefault();
+  dz.style.borderColor = '#93c5fd';
+  if(e.dataTransfer.files && e.dataTransfer.files[0]) inspectLocalJsonl(e.dataTransfer.files[0]);
+});
+
+async function inspectLocalJsonl(file){
+  if(!file) return;
+  const text = await file.text();
+  const lines = text.split(/\r?\n/).filter(l => l.trim());
+  const errors = [];
+  const uids = new Set();
+  let totalTurns = 0, totalImgs = 0;
+
+  lines.forEach((line, idx) => {
+    const ln = idx + 1;
+    let row;
+    try { row = JSON.parse(line); } catch(err){ errors.push(`Line ${ln}: Invalid JSON (${err.message})`); return; }
+    if(!row.uid || typeof row.uid !== 'string'){ errors.push(`Line ${ln}: Missing string 'uid'`); }
+    else if(uids.has(row.uid)){ errors.push(`Line ${ln}: Duplicate uid '${row.uid}'`); }
+    else uids.add(row.uid);
+
+    const msgs = row.messages;
+    if(!Array.isArray(msgs) || !msgs.length){ errors.push(`Line ${ln}: Empty 'messages'`); return; }
+    const assts = [];
+    msgs.forEach((m, mi) => {
+      if(!['system','user','assistant'].includes(m.role)) errors.push(`Line ${ln} msg ${mi}: Invalid role '${m.role}'`);
+      if(m.role === 'assistant'){
+        assts.push(mi);
+        if(typeof m.content !== 'string' || !m.content.trim()) errors.push(`Line ${ln} msg ${mi}: Empty assistant content`);
+      }
+      if(Array.isArray(m.content)){
+        m.content.forEach(b => {
+          if(b.type === 'image'){
+            if(m.role !== 'user') errors.push(`Line ${ln} msg ${mi}: Image block only allowed in 'user' role`);
+            if(typeof b.image === 'string' && (b.image.startsWith('/') || b.image.includes('..')))
+              errors.push(`Line ${ln} msg ${mi}: Image path '${b.image}' must be clean & relative`);
+            totalImgs++;
+          }
+          if(m.role === 'user' && b.type === 'text' && /<think>/i.test(b.text || ''))
+            errors.push(`Line ${ln} msg ${mi}: <think> leakage inside user message!`);
+        });
+      } else if(m.role === 'user' && typeof m.content === 'string' && /<think>/i.test(m.content)){
+        errors.push(`Line ${ln} msg ${mi}: <think> leakage inside user message!`);
+      }
+    });
+    const sup = row.supervise ?? assts;
+    if(!Array.isArray(sup) || !sup.length || sup.some(i => !assts.includes(i))){
+      errors.push(`Line ${ln}: Invalid 'supervise' indices`);
+    } else {
+      totalTurns += sup.length;
+    }
+  });
+
+  const ok = errors.length === 0 && lines.length > 0;
+  document.getElementById('localCheckResult').innerHTML = `
+    <div style="padding:14px 16px;border-radius:11px;border:1px solid ${ok?'#a7f3d0':'#fecaca'};background:${ok?'var(--green-wash)':'var(--red-wash)'}">
+      <div style="font-weight:750;color:${ok?'var(--green)':'var(--red)'}">
+        ${ok ? '✓ Structure Check PASSED (请在终端运行 python3 -m sharerua validate 完成实际图像解码与 SHA256 签名)' : `✕ Found ${errors.length} issue(s)`}
+      </div>
+      <div style="font-size:13px;margin-top:4px;color:var(--ink2)">
+        File: <code>${esc(file.name)}</code> · Episodes: <strong>${lines.length}</strong> · Supervised Turns: <strong>${totalTurns}</strong> · Image Refs: <strong>${totalImgs}</strong>
+      </div>
+      ${errors.length ? `<pre class="codeblock" style="margin-top:10px;max-height:180px">${esc(errors.slice(0,25).join('\n'))}</pre>` : ''}
+    </div>
+  `;
+}
+
+renderHeroMetrics();
+renderBounties();
+renderDatasets();
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ShareRUA Dataset Submission Manifest",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "slug",
+    "title",
+    "benchmark_id",
+    "source_track",
+    "cot_source",
+    "contributors",
+    "hf_dataset_id",
+    "license",
+    "holdout_verified"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "sharerua.submission.v1"
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{2,63}$"
+    },
+    "title": {"type": "string", "minLength": 3},
+    "summary": {"type": "string"},
+    "benchmark_id": {
+      "type": "string",
+      "description": "Matches an id in registry/wishlist.json or custom_<name>"
+    },
+    "source_track": {
+      "type": "string",
+      "enum": ["native_agentic", "offline_demo_converted"]
+    },
+    "cot_source": {
+      "type": "string",
+      "enum": ["native", "retrospective_synthetic", "none"]
+    },
+    "training_eligible": {
+      "type": "boolean",
+      "default": true
+    },
+    "is_example": {
+      "type": "boolean",
+      "default": false
+    },
+    "contributors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {"type": "string"},
+          "github": {"type": "string"},
+          "hf": {"type": "string"},
+          "affiliation": {"type": "string"}
+        }
+      }
+    },
+    "hf_dataset_id": {
+      "type": "string",
+      "description": "Hugging Face dataset repo ID, e.g. shareRUA/libero-goal-agentic-v1 or username/my-starrua-data"
+    },
+    "source_dataset_url": {"type": "string"},
+    "license": {"type": "string"},
+    "holdout_verified": {"type": "boolean"},
+    "holdout_statement": {"type": "string"},
+    "submitted_at": {"type": "string"}
+  }
+}

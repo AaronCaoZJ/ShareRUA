@@ -1,0 +1,391 @@
+"""Deterministic validator aligned with StarRUA's AgenticRolloutDataset."""
+
+from __future__ import annotations
+
+from datetime import datetime, timezone
+import hashlib
+import json
+from pathlib import Path
+import re
+import struct
+from typing import Any
+
+THINK_RE = re.compile(r"<think>(.*?)</think>", re.DOTALL)
+LEAKAGE_PATTERNS = (
+    re.compile(r"<think>", re.IGNORECASE),
+    re.compile(r'"ground_truth_action"\s*:', re.IGNORECASE),
+    re.compile(r'"gt_action"\s*:', re.IGNORECASE),
+    re.compile(r'"future_success"\s*:', re.IGNORECASE),
+)
+LIBERO_HOLDOUT_MARKERS = ("libero_10", "libero-10", "libero_long", "libero-long", "libero_90", "libero-90")
+
+
+def file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def inspect_image(path: Path) -> tuple[int, int, str]:
+    """Decode and verify an image, returning (width, height, format)."""
+    try:
+        from PIL import Image
+
+        with Image.open(path) as img:
+            fmt = (img.format or path.suffix.lstrip(".")).upper()
+            width, height = img.size
+            img.load()
+            return width, height, fmt
+    except ImportError:
+        data = path.read_bytes()
+        if data.startswith(b"\x89PNG\r\n\x1a\n") and len(data) >= 24:
+            width, height = struct.unpack(">II", data[16:24])
+            return int(width), int(height), "PNG"
+        if data.startswith(b"\xff\xd8"):
+            i = 2
+            while i < len(data) - 9:
+                if data[i] != 0xFF:
+                    i += 1
+                    continue
+                marker = data[i + 1]
+                if marker in {0xC0, 0xC1, 0xC2}:
+                    height, width = struct.unpack(">HH", data[i + 5 : i + 9])
+                    return int(width), int(height), "JPEG"
+                if marker in {0xD8, 0xD9}:
+                    i += 2
+                else:
+                    seg_len = struct.unpack(">H", data[i + 2 : i + 4])[0]
+                    i += 2 + seg_len
+        raise ValueError(f"Cannot decode image header without Pillow: {path}")
+
+
+def split_assistant_content(content: str) -> tuple[str | None, str]:
+    """Extract (<think> rationale, action payload) from an assistant turn."""
+    match = THINK_RE.search(content)
+    if not match:
+        return None, content.strip()
+    rationale = match.group(1).strip()
+    remainder = (content[: match.start()] + content[match.end() :]).strip()
+    return rationale, remainder
+
+
+def validate_contract(contract: dict[str, Any], errors: list[str], warnings: list[str]) -> list[str]:
+    if contract.get("schema_version") != "sharerua.contract.v1":
+        errors.append("contract.json: schema_version must be 'sharerua.contract.v1'")
+    if not isinstance(contract.get("embodiment"), str) or not contract["embodiment"].strip():
+        errors.append("contract.json: non-empty string 'embodiment' is required")
+    cameras = contract.get("cameras")
+    camera_ids: list[str] = []
+    if not isinstance(cameras, list) or not cameras:
+        errors.append("contract.json: 'cameras' must be a non-empty list")
+    else:
+        for idx, cam in enumerate(cameras):
+            if not isinstance(cam, dict) or not cam.get("id") or not cam.get("role"):
+                errors.append(f"contract.json: cameras[{idx}] requires 'id' and 'role'")
+            else:
+                camera_ids.append(str(cam["id"]))
+    for key in ("state_spec", "action_spec"):
+        section = contract.get(key)
+        if not isinstance(section, dict):
+            errors.append(f"contract.json: missing object '{key}'")
+            continue
+        if not section.get("coordinate_frame"):
+            errors.append(f"contract.json: {key}.coordinate_frame is required")
+        if not isinstance(section.get("fields"), list) or not section["fields"]:
+            warnings.append(f"contract.json: {key}.fields is empty; named fields are strongly recommended")
+    if isinstance(contract.get("action_spec"), dict) and not contract["action_spec"].get("control_mode"):
+        errors.append("contract.json: action_spec.control_mode is required")
+    return camera_ids
+
+
+def validate_submission(submission: dict[str, Any], errors: list[str], warnings: list[str]) -> None:
+    if submission.get("schema_version") != "sharerua.submission.v1":
+        errors.append("submission.json: schema_version must be 'sharerua.submission.v1'")
+    slug = submission.get("slug", "")
+    if not isinstance(slug, str) or not re.fullmatch(r"[a-z0-9][a-z0-9_-]{2,63}", slug):
+        errors.append("submission.json: 'slug' must match ^[a-z0-9][a-z0-9_-]{2,63}$")
+    for field in ("title", "benchmark_id", "hf_dataset_id", "license"):
+        if not isinstance(submission.get(field), str) or not submission[field].strip():
+            errors.append(f"submission.json: non-empty '{field}' is required")
+    if submission.get("source_track") not in {"native_agentic", "offline_demo_converted"}:
+        errors.append("submission.json: source_track must be 'native_agentic' or 'offline_demo_converted'")
+    if submission.get("cot_source") not in {"native", "retrospective_synthetic", "none"}:
+        errors.append("submission.json: cot_source must be 'native', 'retrospective_synthetic', or 'none'")
+    contributors = submission.get("contributors")
+    if not isinstance(contributors, list) or not contributors or not all(
+        isinstance(c, dict) and c.get("name") for c in contributors
+    ):
+        errors.append("submission.json: 'contributors' must list at least one object with 'name'")
+    if submission.get("holdout_verified") is not True:
+        errors.append("submission.json: 'holdout_verified' must be true after verifying evaluation split isolation")
+    if submission.get("benchmark_id") == "libero_plus" and submission.get("training_eligible", True):
+        errors.append("submission.json: libero_plus / pro is strictly held out; set training_eligible=false")
+    if not submission.get("holdout_statement"):
+        warnings.append("submission.json: adding a clear 'holdout_statement' helps PR reviewers verify split hygiene")
+
+
+def validate_dataset(dataset_dir: Path, write_report: bool = True) -> dict[str, Any]:
+    """Validate a ShareRUA dataset directory and return the report dict."""
+    dataset_dir = dataset_dir.resolve()
+    errors: list[str] = []
+    warnings: list[str] = []
+
+    rollouts_path = dataset_dir / "rollouts.jsonl"
+    contract_path = dataset_dir / "contract.json"
+    submission_path = dataset_dir / "submission.json"
+
+    contract: dict[str, Any] = {}
+    submission: dict[str, Any] = {}
+    declared_cameras: list[str] = []
+
+    if not contract_path.exists():
+        errors.append("Missing required file: contract.json")
+    else:
+        try:
+            contract = json.loads(contract_path.read_text(encoding="utf-8"))
+            declared_cameras = validate_contract(contract, errors, warnings)
+        except json.JSONDecodeError as exc:
+            errors.append(f"contract.json: invalid JSON ({exc})")
+
+    if not submission_path.exists():
+        warnings.append("submission.json not found yet (required before running pack-submission / opening a PR)")
+    else:
+        try:
+            submission = json.loads(submission_path.read_text(encoding="utf-8"))
+            validate_submission(submission, errors, warnings)
+        except json.JSONDecodeError as exc:
+            errors.append(f"submission.json: invalid JSON ({exc})")
+
+    if not rollouts_path.exists():
+        errors.append("Missing required file: rollouts.jsonl")
+
+    seen_uids: set[str] = set()
+    verified_images: dict[str, tuple[int, int, str]] = {}
+    total_episodes = 0
+    total_messages = 0
+    total_assistant_turns = 0
+    total_supervised_turns = 0
+    total_image_refs = 0
+    rationale_word_counts: list[int] = []
+    parsed_json_actions = 0
+    benchmark_id = str(submission.get("benchmark_id", "")).lower()
+    training_eligible = bool(submission.get("training_eligible", True))
+
+    if rollouts_path.exists():
+        with rollouts_path.open("r", encoding="utf-8") as stream:
+            for line_no, raw_line in enumerate(stream, 1):
+                stripped = raw_line.strip()
+                if not stripped:
+                    continue
+                total_episodes += 1
+                try:
+                    row = json.loads(stripped)
+                except json.JSONDecodeError as exc:
+                    errors.append(f"rollouts.jsonl:{line_no}: invalid JSON ({exc})")
+                    continue
+
+                uid = row.get("uid")
+                if not isinstance(uid, str) or not uid.strip():
+                    errors.append(f"rollouts.jsonl:{line_no}: expected non-empty string 'uid'")
+                    continue
+                if uid in seen_uids:
+                    errors.append(f"rollouts.jsonl:{line_no}: duplicate uid '{uid}'")
+                seen_uids.add(uid)
+
+                if benchmark_id == "libero" and training_eligible:
+                    haystack = (uid + " " + json.dumps(row.get("meta", {}), ensure_ascii=False)).lower()
+                    if any(marker in haystack for marker in LIBERO_HOLDOUT_MARKERS):
+                        errors.append(
+                            f"rollouts.jsonl:{line_no} ({uid}): contains held-out LIBERO-Long/90 marker while training_eligible=true"
+                        )
+
+                messages = row.get("messages")
+                if not isinstance(messages, list) or not messages:
+                    errors.append(f"rollouts.jsonl:{line_no} ({uid}): 'messages' must be a non-empty list")
+                    continue
+
+                assistant_indices = [
+                    idx for idx, msg in enumerate(messages) if isinstance(msg, dict) and msg.get("role") == "assistant"
+                ]
+                if not assistant_indices:
+                    errors.append(f"rollouts.jsonl:{line_no} ({uid}): rollout contains no assistant messages")
+                    continue
+
+                targets = row.get("supervise", assistant_indices)
+                if (
+                    not isinstance(targets, list)
+                    or not targets
+                    or any(type(i) is not int for i in targets)
+                    or len(set(targets)) != len(targets)
+                    or not set(targets).issubset(set(assistant_indices))
+                ):
+                    errors.append(
+                        f"rollouts.jsonl:{line_no} ({uid}): 'supervise' must contain distinct zero-based assistant indices"
+                    )
+                    continue
+
+                total_messages += len(messages)
+                total_assistant_turns += len(assistant_indices)
+                total_supervised_turns += len(targets)
+                episode_images = 0
+
+                for msg_idx, msg in enumerate(messages):
+                    if not isinstance(msg, dict):
+                        errors.append(f"rollouts.jsonl:{line_no} ({uid}): message {msg_idx} is not an object")
+                        continue
+                    role = msg.get("role")
+                    if role not in {"system", "user", "assistant"}:
+                        errors.append(
+                            f"rollouts.jsonl:{line_no} ({uid}): unsupported role {role!r} at message {msg_idx} (StarRUA accepts system/user/assistant)"
+                        )
+                        continue
+                    content = msg.get("content")
+                    if role == "assistant":
+                        if not isinstance(content, str) or not content.strip():
+                            errors.append(
+                                f"rollouts.jsonl:{line_no} ({uid}): assistant message {msg_idx} must be a non-empty string"
+                            )
+                            continue
+                        rationale, action_body = split_assistant_content(content)
+                        if rationale:
+                            rationale_word_counts.append(len(rationale.split()))
+                        if not action_body:
+                            errors.append(
+                                f"rollouts.jsonl:{line_no} ({uid}): assistant message {msg_idx} has empty action payload outside <think>"
+                            )
+                        else:
+                            try:
+                                parsed = json.loads(action_body)
+                                if isinstance(parsed, dict):
+                                    parsed_json_actions += 1
+                            except json.JSONDecodeError:
+                                pass
+                    elif isinstance(content, str):
+                        if role == "user":
+                            for pat in LEAKAGE_PATTERNS:
+                                if pat.search(content):
+                                    errors.append(
+                                        f"rollouts.jsonl:{line_no} ({uid}): potential target/CoT leakage ({pat.pattern}) in user message {msg_idx}"
+                                    )
+                    elif isinstance(content, list):
+                        turn_images = 0
+                        for blk_idx, block in enumerate(content):
+                            if not isinstance(block, dict) or "type" not in block:
+                                errors.append(
+                                    f"rollouts.jsonl:{line_no} ({uid}): invalid content block at message {msg_idx}[{blk_idx}]"
+                                )
+                                continue
+                            btype = block["type"]
+                            if btype == "text":
+                                text_val = block.get("text", "")
+                                if not isinstance(text_val, str):
+                                    errors.append(
+                                        f"rollouts.jsonl:{line_no} ({uid}): text block must have string 'text'"
+                                    )
+                                elif role == "user":
+                                    for pat in LEAKAGE_PATTERNS:
+                                        if pat.search(text_val):
+                                            errors.append(
+                                                f"rollouts.jsonl:{line_no} ({uid}): potential target/CoT leakage ({pat.pattern}) in user message {msg_idx}"
+                                            )
+                            elif btype == "image":
+                                if role != "user":
+                                    errors.append(
+                                        f"rollouts.jsonl:{line_no} ({uid}): image blocks are only permitted in 'user' messages"
+                                    )
+                                    continue
+                                img_rel = block.get("image")
+                                if not isinstance(img_rel, str) or not img_rel.strip():
+                                    errors.append(
+                                        f"rollouts.jsonl:{line_no} ({uid}): image block missing relative path string"
+                                    )
+                                    continue
+                                rel_path = Path(img_rel)
+                                if rel_path.is_absolute() or ".." in rel_path.parts:
+                                    errors.append(
+                                        f"rollouts.jsonl:{line_no} ({uid}): image path {img_rel!r} must be clean and relative to dataset dir"
+                                    )
+                                    continue
+                                full_img = dataset_dir / rel_path
+                                if not full_img.exists():
+                                    errors.append(
+                                        f"rollouts.jsonl:{line_no} ({uid}): missing image file {img_rel!r}"
+                                    )
+                                    continue
+                                if img_rel not in verified_images:
+                                    try:
+                                        verified_images[img_rel] = inspect_image(full_img)
+                                    except Exception as exc:
+                                        errors.append(
+                                            f"rollouts.jsonl:{line_no} ({uid}): corrupt image {img_rel!r} ({exc})"
+                                        )
+                                        continue
+                                turn_images += 1
+                                episode_images += 1
+                                total_image_refs += 1
+                            else:
+                                errors.append(
+                                    f"rollouts.jsonl:{line_no} ({uid}): unsupported block type {btype!r}"
+                                )
+                        if declared_cameras and turn_images not in {0, len(declared_cameras)}:
+                            warnings.append(
+                                f"rollouts.jsonl:{line_no} ({uid}): user message {msg_idx} has {turn_images} images, while contract.json declares {len(declared_cameras)} cameras"
+                            )
+                    else:
+                        errors.append(
+                            f"rollouts.jsonl:{line_no} ({uid}): message {msg_idx} content must be str or list"
+                        )
+
+                if episode_images == 0:
+                    errors.append(f"rollouts.jsonl:{line_no} ({uid}): rollout contains zero visible user images")
+
+        if total_episodes == 0:
+            errors.append("rollouts.jsonl: file contains 0 episodes")
+
+    avg_cot_words = (
+        round(sum(rationale_word_counts) / len(rationale_word_counts), 1)
+        if rationale_word_counts
+        else 0.0
+    )
+
+    status = "PASS" if not errors else "FAIL"
+    report: dict[str, Any] = {
+        "schema_version": "sharerua.validation.v1",
+        "status": status,
+        "validated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "stats": {
+            "episodes": total_episodes,
+            "messages": total_messages,
+            "assistant_turns": total_assistant_turns,
+            "supervised_turns": total_supervised_turns,
+            "image_references": total_image_refs,
+            "unique_images_decoded": len(verified_images),
+            "cameras_declared": len(declared_cameras),
+            "turns_with_think_rationale": len(rationale_word_counts),
+            "avg_rationale_words": avg_cot_words,
+            "json_structured_action_turns": parsed_json_actions,
+        },
+        "hashes": {
+            "rollouts_jsonl_sha256": file_sha256(rollouts_path) if rollouts_path.exists() else None,
+            "contract_json_sha256": file_sha256(contract_path) if contract_path.exists() else None,
+            "submission_json_sha256": file_sha256(submission_path) if submission_path.exists() else None,
+        },
+        "checks": {
+            "starrua_roles_and_boundaries": status == "PASS",
+            "all_referenced_images_decoded": status == "PASS" and len(verified_images) > 0,
+            "causal_user_anti_leakage": not any("leakage" in e for e in errors),
+            "holdout_split_check": not any("held-out" in e for e in errors),
+        },
+        "errors": errors[:100],
+        "error_count": len(errors),
+        "warnings": warnings[:50],
+        "warning_count": len(warnings),
+    }
+
+    if write_report:
+        out_path = dataset_dir / "validation_report.json"
+        out_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    return report

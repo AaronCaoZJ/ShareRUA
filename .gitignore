@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+
+# macOS / Editor
+.DS_Store
+.vscode/
+.idea/
+
+# Local raw data & staging workspaces (upload large datasets to Hugging Face, not Git)
+workspace/
+local_data/
+staging/
+*.tar
+*.tar.gz
+*.zip
+*.mp4
+*.hdf5
+*.h5
+*.parquet

@@ -1,0 +1,23 @@
+---
+name: inspect-contract
+description: Inspect a raw robot or embodied-agent dataset, verify split holdouts, and draft contract.json and submission.json with human confirmation.
+---
+
+# Step 1: Inspect Source Dataset & Lock Physical Contract
+
+1. **Locate Metadata & Sample Records**:
+   - For **LeRobot v2.1 / v3.0**: Read `meta/info.json`, `meta/tasks.jsonl`, `meta/episodes.jsonl`, plus any `modality.json` or `extras/dataset_meta.json`. Read row 0 and a mid-episode row of one Parquet chunk, and decode 1 frame from each MP4 camera stream to verify resolution and PTS alignment.
+   - For **`starRoboEval` Interaction Logs**: Read `run_manifest.json`, benchmark `EVALUATION_PROTOCOL.md`, and `episodes/<id>/events.jsonl` (`episode_start`, `observation`, `policy_decision`, `environment_step`, `episode_end`).
+   - For **HDF5 / RLDS / Custom JSONL**: List keys/features, shapes, dtypes, attributes, and decode 1 sample image per camera.
+
+2. **Check Evaluation Holdouts**:
+   - Match the dataset against `registry/wishlist.json`.
+   - Confirm how successful episodes are identified (`reward == 1`, `done == True`, native evaluator receipt, or human curation) and verify zero overlap with held-out benchmarks/splits (e.g., `libero_10` / `LIBERO-Long`, `VLN-CE val_unseen`, `starRoboEval` test seeds).
+
+3. **Draft `contract.json` & Pause for User Confirmation**:
+   - Write `contract.json` matching `spec/contract.schema.json`.
+   - Explicitly show the user:
+     - Camera ordering (`[cam_0, cam_1, ...]`)
+     - State coordinate frame, units, and quaternion convention
+     - Action control mode (`delta` vs `absolute`, scaling factors, gripper open vs close values)
+   - Proceed to bulk conversion only after the user confirms or clarifies ambiguous fields.
