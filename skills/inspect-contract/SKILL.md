@@ -16,6 +16,7 @@ description: Inspect a raw robot or embodied-agent dataset, verify split holdout
 
 3. **Draft `contract.json` & `submission.json` (`dataset_meta`), then Pause for User Confirmation**:
    - Write `contract.json` matching `spec/contract.schema.json`.
+   - Fill `submission.json -> contributors` (`name`, `github`, `hf`, `affiliation`) accurately with the user—all valid contributors are listed on the public Contributors Wall and invited to co-author the final **ShareRUA Technical Report**.
    - Fill `submission.json -> dataset_meta` (drives the ShareRUA Data Dashboard):
      - `data_origin` (**required**): `evaluation_rollout` | `rl_rollout` | `teleop_demo` | `scripted_demo` | `public_dataset_conversion` | `other`
      - Recommended fields: `harness`, `policy_or_agent`, `environment`, `task_families`, `success_filter` (`success_only` | `includes_failures` | `recovery_branches` | `unfiltered`), `collection_period`, `language`, `notes`.

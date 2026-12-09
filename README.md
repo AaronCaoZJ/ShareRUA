@@ -1,7 +1,7 @@
 <h1 align="center">ShareRUA: Open Robot-Use Agent Trajectory Hub</h1>
 
 <p align="center">
-  <b>Open community hub collecting audited, multi-turn trajectory datasets for RUA / VLA supervised fine-tuning (SFT)</b>
+  <b>Open community hub collecting, validating, and sharing multi-turn robot &amp; embodied-agent trajectories</b>
 </p>
 
 <p align="center">
@@ -13,13 +13,20 @@
 
 ---
 
-**ShareRUA** is an open community hub, data wishlist, and AI-assisted conversion pipeline collecting multi-turn robot trajectory datasets for **RUA / VLA supervised fine-tuning (SFT)**.
+**ShareRUA** is an open community hub, trajectory wishlist, and AI-assisted conversion pipeline for collecting and sharing multi-turn robot &amp; embodied-agent trajectories.
 
-Whether your trajectories come from a robot harness or RUA workflow—**evaluation rollouts, RL rollouts**, teleoperation/scripted demonstrations, or curated public datasets (LeRobot v2.1/v3.0, HDF5, RLDS, custom logs)—clone **ShareRUA** and let **Claude Code** or **Codex** standardize them into clean multi-turn `rollouts.jsonl` datasets, guarded by deterministic validation and an offline interactive **`review.html`** viewer.
+Whether your trajectories come from any robot harness or RUA workflow—**evaluation rollouts, RL rollouts**, teleoperation/scripted demonstrations, or curated public datasets (LeRobot v2.1/v3.0, HDF5, RLDS, custom logs)—clone **ShareRUA** and let **Claude Code** or **Codex** standardize them into clean multi-turn `rollouts.jsonl` datasets, guarded by deterministic validation and an offline interactive **`review.html`** viewer.
+
+## 🏆 Contributor Incentives & Report Co-Authorship
+
+Every valid, merged trajectory contribution (new rollouts/demos, public dataset normalization, or grounded keyframe CoT augmentation) receives full community recognition:
+- **Public Contributors Wall**: Featured on the ShareRUA homepage with your name, affiliation, GitHub/HF links, contribution types, and verified trajectory volume.
+- **Full HF Ownership + Official Collection**: Publish under **your own Hugging Face user/organization** (keeping full downloads and citations), while verified datasets are collected into official **[Hugging Face `shareRUA`](https://huggingface.co/shareRUA)** Collections.
+- **Technical Report Co-Authorship**: When the community publishes the **ShareRUA Technical Report**, **all valid contributors are invited as co-authors** (tracked via `submission.json -> contributors`).
 
 ---
 
-## 🌐 Community Data Hub & RUA / VLA Data Wishlist
+## 🌐 Community Data Hub & Trajectory Wishlist
 
 Open **[`docs/index.html`](docs/index.html)** locally (or visit **[sharerua.github.io](https://sharerua.github.io/)**) to explore:
 

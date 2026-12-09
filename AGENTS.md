@@ -1,6 +1,6 @@
 # ShareRUA Instructions for Coding Agents (Codex & Claude Code)
 
-You are assisting a contributor in converting their robot or embodied-agent trajectories into standardized **RUA / VLA SFT trajectory data** (`rollouts.jsonl`, multi-turn multimodal chat format) and registering their dataset with the **ShareRUA** community (`https://huggingface.co/shareRUA` & `https://github.com/shareRUA/shareRUA`). Any robot benchmark, custom harness, or real-robot setup is welcome—use a registered `benchmark_id` from [`registry/wishlist.json`](registry/wishlist.json) or `custom_<name>` for newly discovered benchmarks.
+You are assisting a contributor in converting their robot or embodied-agent trajectories into standardized multi-turn **RUA trajectory data** (`rollouts.jsonl`) and registering their dataset with the **ShareRUA** community (`https://huggingface.co/shareRUA` & `https://github.com/shareRUA/shareRUA`). Any robot benchmark, custom harness, or real-robot setup is welcome—use a registered `benchmark_id` from [`registry/wishlist.json`](registry/wishlist.json) or `custom_<name>` for newly discovered benchmarks.
 
 Read [`spec/rollout_schema.md`](spec/rollout_schema.md) and [`registry/wishlist.json`](registry/wishlist.json) before writing any conversion code.
 
@@ -37,7 +37,7 @@ Follow [`skills/inspect-contract/SKILL.md`](skills/inspect-contract/SKILL.md):
 - Choose `source_track`:
   - `"native_agentic"`: Closed-loop policy/agent rollouts collected in simulation environments (e.g., `events.jsonl` logs recorded via `starRoboEval` services), RL rollouts, or tool-use episodes.
   - `"offline_demo_converted"`: Teleoperation or human/scripted demonstrations (e.g., LeRobot v2.1/v3.0 Parquet+MP4, HDF5, RLDS).
-- Draft `contract.json` (conforming to [`spec/contract.schema.json`](spec/contract.schema.json)) and `submission.json` (conforming to [`spec/submission.schema.json`](spec/submission.schema.json)). Confirm physical semantics with the user.
+- Draft `contract.json` (conforming to [`spec/contract.schema.json`](spec/contract.schema.json)) and `submission.json` (conforming to [`spec/submission.schema.json`](spec/submission.schema.json)). Confirm physical semantics with the user, and ask for accurate `contributors` (`name`, `github`, `hf`, `affiliation`)—these power the public Contributors Wall and **ShareRUA Technical Report** co-authorship roster.
 - Fill `submission.json -> dataset_meta` to power the **ShareRUA Data Dashboard**:
   - `data_origin` (**required**): `evaluation_rollout` | `rl_rollout` | `teleop_demo` | `scripted_demo` | `public_dataset_conversion` | `other`
   - `harness` (optional, e.g., `"starRoboEval"`, `"custom"`, `"LeRobot teleop"`), `policy_or_agent` (recommended, e.g., `"GPT-6-Astra"`, `"Qwen3.5-9B SFT"`, `"human teleop"`), `environment` (recommended, simulator name or `"real"`), `task_families` (recommended list), `success_filter` (`success_only` | `includes_failures` | `recovery_branches` | `unfiltered`), `collection_period` (e.g., `"2026-12"`), `language` (default `"en"`), `notes`.
