@@ -179,6 +179,8 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                     "sharerua_collection_url", "https://huggingface.co/shareRUA"
                 ),
                 "source_dataset_url": submission.get("source_dataset_url", ""),
+                "supersedes": submission.get("supersedes") if ctype == "replacement_dataset" else None,
+                "superseded_by": submission.get("superseded_by", ""),
                 "license": submission.get("license", "MIT"),
                 "holdout_verified": bool(submission.get("holdout_verified", False)),
                 "holdout_statement": submission.get("holdout_statement", ""),
@@ -200,37 +202,52 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
             }
             datasets.append(entry)
 
-            if not is_example and entry["validation_status"] == "PASS":
-                if bid in benchmarks_by_id:
-                    b = benchmarks_by_id[bid]
-                    b["contributed_datasets"] += 1
-                    b["contributed_episodes"] += entry["episodes"]
-                    b["contributed_supervised_turns"] += entry["supervised_turns"]
-                    if b["status"] == "wanted":
-                        b["status"] = "collecting"
+    # A superseded version stays on the record, but its episodes must not be
+    # counted twice once a replacement has been merged.
+    superseded_slugs = {
+        d["slug"] for d in datasets if not d["is_example"] and str(d.get("superseded_by", "")).strip()
+    }
+    for d in datasets:
+        d["is_superseded"] = d["slug"] in superseded_slugs
+        if d["is_superseded"]:
+            d["in_sharerua_collection"] = False
+            d["sharerua_collection_url"] = ""
 
-                for person in entry["contributors"]:
-                    key = (person.get("github") or person.get("hf") or person.get("name", "")).strip()
-                    if not key:
-                        continue
-                    rec = contributor_board.setdefault(
-                        key,
-                        {
-                            "name": person.get("name", key),
-                            "github": person.get("github", ""),
-                            "hf": person.get("hf", ""),
-                            "affiliation": person.get("affiliation", ""),
-                            "datasets": 0,
-                            "episodes": 0,
-                            "supervised_turns": 0,
-                            "contribution_types": [],
-                        },
-                    )
-                    rec["datasets"] += 1
-                    rec["episodes"] += entry["episodes"]
-                    rec["supervised_turns"] += entry["supervised_turns"]
-                    if ctype not in rec["contribution_types"]:
-                        rec["contribution_types"].append(ctype)
+    for entry in datasets:
+        is_example = entry["is_example"]
+        bid = entry["benchmark_id"]
+        ctype = entry["contribution_type"]
+        if not is_example and entry["validation_status"] == "PASS":
+            if bid in benchmarks_by_id and not entry["is_superseded"]:
+                b = benchmarks_by_id[bid]
+                b["contributed_datasets"] += 1
+                b["contributed_episodes"] += entry["episodes"]
+                b["contributed_supervised_turns"] += entry["supervised_turns"]
+                if b["status"] == "wanted":
+                    b["status"] = "collecting"
+
+            for person in entry["contributors"]:
+                key = (person.get("github") or person.get("hf") or person.get("name", "")).strip()
+                if not key:
+                    continue
+                rec = contributor_board.setdefault(
+                    key,
+                    {
+                        "name": person.get("name", key),
+                        "github": person.get("github", ""),
+                        "hf": person.get("hf", ""),
+                        "affiliation": person.get("affiliation", ""),
+                        "datasets": 0,
+                        "episodes": 0,
+                        "supervised_turns": 0,
+                        "contribution_types": [],
+                    },
+                )
+                rec["datasets"] += 1
+                rec["episodes"] += entry["episodes"]
+                rec["supervised_turns"] += entry["supervised_turns"]
+                if ctype not in rec["contribution_types"]:
+                    rec["contribution_types"].append(ctype)
 
     community_datasets = [d for d in datasets if not d["is_example"]]
     covered_benchmarks = sum(1 for b in benchmarks_by_id.values() if b["contributed_datasets"] > 0)
