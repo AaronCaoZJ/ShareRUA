@@ -511,6 +511,10 @@ footer{
           <h4 data-i18n="rw_3_t">3. 项目 Technical Report 共同署名</h4>
           <p data-i18n="rw_3_d">项目阶段性发布 <strong>ShareRUA 技术报告</strong>时，所有有效贡献者均可作为共同作者署名（请在 <code>submission.json</code> 中准确填写姓名与单位）。</p>
         </div>
+        <div class="reward-card">
+          <h4 data-i18n="rw_4_t">4. 可以提交替换版本</h4>
+          <p data-i18n="rw_4_d">发现已有贡献存在契约、CoT 或留出集问题？用 <code>contribution_type: "replacement_dataset"</code> 加 <code>supersedes</code> 提交更高质量的版本即可。原作者的 HF 仓库与署名保留，是否替换由 maintainer 在三方 PR 讨论后决定。</p>
+        </div>
       </div>
     </div>
 
@@ -643,6 +647,8 @@ const I18N = {
     rw_2_d: '全量数据开源在你自己的 Hugging Face 账号/组织下，下载量与引用都归你所有；审核通过后，我们会把它加入 shareRUA 的 Hugging Face Collection。',
     rw_3_t: '3. 项目 Technical Report 共同署名',
     rw_3_d: '项目阶段性发布 <strong>ShareRUA 技术报告</strong>时，所有有效贡献者均可作为共同作者署名（请在 <code>submission.json</code> 中准确填写姓名与单位）。',
+    rw_4_t: '4. 可以提交替换版本',
+    rw_4_d: '发现已有贡献存在契约、CoT 或留出集问题？用 <code>contribution_type: "replacement_dataset"</code> 加 <code>supersedes</code> 提交更高质量的版本即可。原作者的 HF 仓库与署名保留，是否替换由 maintainer 在三方 PR 讨论后决定。',
     wf_title: '3 步用 Claude Code / Codex 贡献轨迹',
     wf_sub: '仓库内置 <code>AGENTS.md</code>、<code>CLAUDE.md</code> 与 <code>skills/</code>，把数据交给 Coding Agent 即可跑通闭环。',
     wf_1_t: 'Clone 并让 Agent 对齐契约',
@@ -701,6 +707,8 @@ const I18N = {
     rw_2_d: 'Publish under your own Hugging Face user or organization so downloads and citations stay yours; once the submission is approved, we add it to the shareRUA Hugging Face Collection.',
     rw_3_t: '3. ShareRUA Technical Report Co-Authorship',
     rw_3_d: 'All valid contributors are invited as co-authors on the final <strong>ShareRUA Technical Report</strong> (tracked via <code>submission.json -&gt; contributors</code>).',
+    rw_4_t: '4. Replacement versions are welcome',
+    rw_4_d: 'Found a contract, CoT, or holdout problem in an existing contribution? Submit a better version with <code>contribution_type: "replacement_dataset"</code> and a <code>supersedes</code> block. The original HF repository and authorship stay intact; whether to replace is decided by the maintainer after a three-party PR discussion.',
     wf_title: 'Contribute in 3 Steps with Claude Code / Codex',
     wf_sub: 'Built-in <code>AGENTS.md</code>, <code>CLAUDE.md</code>, and <code>skills/</code> guide your coding agent end to end.',
     wf_1_t: 'Clone &amp; Align Contract',
@@ -754,6 +762,7 @@ function originLabel(key){
 function contribTypeLabel(t){
   if(t === 'public_dataset_conversion') return LANG==='zh' ? '🔄 公开源整理' : '🔄 Public Conversion';
   if(t === 'keyframe_rationale_augmentation') return LANG==='zh' ? '🧠 关键帧 CoT' : '🧠 Keyframe CoT';
+  if(t === 'replacement_dataset') return LANG==='zh' ? '♻️ 替换升级' : '♻️ Replacement';
   return LANG==='zh' ? '🆕 新增轨迹' : '🆕 New Trajectories';
 }
 
@@ -950,7 +959,7 @@ function renderDatasets(){
               <div class="sub-muted">${esc(d.benchmark_id)} · ${esc(d.embodiment)}</div>
               <h3>${esc(d.title)}</h3>
             </div>
-            ${d.is_example ? `<span class="pill purple">Example</span>` : `<span class="pill green">✓ ${esc(d.validation_status)}</span>`}
+            ${d.is_example ? `<span class="pill purple">Example</span>` : d.is_superseded ? `<span class="pill amber">♻️ ${LANG==='zh'?'已替换':'Superseded'}</span>` : `<span class="pill green">✓ ${esc(d.validation_status)}</span>`}
           </div>
           <p class="desc">${esc(d.summary)}</p>
           <div class="meta-list">
