@@ -81,4 +81,14 @@ When a maintainer asks you to review an incoming Pull Request or `contributions/
 
 1. Run `python3 -m sharerua audit-pr contributions/<slug> --verify-hf --markdown` (or download & unzip `review.html.zip` from the PR conversation and pass `--review-html <path>`) to verify PR file hygiene (≤ 1 MiB, no `.html`), `review.html` integrity, public HF accessibility, and cryptographic LFS SHA256 matching of `rollouts.jsonl` without downloading multi-GB frames.
 2. Perform semantic & visual-grounding spot checks on `contract.json` (units, coordinate frames, gripper sign) and the sampled episodes inside `review.html` (from the PR attachment or HF repo: zero GT/future leakage, honest `cot_source`, strict benchmark holdout isolation).
-3. Output a structured `APPROVE` / `REQUEST_CHANGES` verdict and remind the maintainer to add `https://huggingface.co/datasets/<hf_dataset_id>` to the official **`huggingface.co/shareRUA` Collection** after merge.
+3. Output a structured `APPROVE` / `REQUEST_CHANGES` / `REPLACE` verdict and remind the maintainer to add `https://huggingface.co/datasets/<hf_dataset_id>` to the official **`huggingface.co/shareRUA` Collection** after merge.
+
+### Replacement PRs
+
+A contributor may submit a higher-quality version of an already merged dataset with `contribution_type: "replacement_dataset"` and a `supersedes` object naming the old slug, the `quality_issue`, an evidence-based `reason`, and a `discussion_url`. They must still only touch their own `contributions/<new_slug>/`.
+
+For a replacement PR, follow section 5 of [`skills/review-pr/SKILL.md`](skills/review-pr/SKILL.md):
+1. Verify the replacement does not regress contract correctness, holdout isolation, `<think>` grounding, `cot_source` honesty, or coverage against the original.
+2. Notify the original contributor in the PR and record the thread in `supersedes.discussion_url`. The maintainer holds the final decision on evidence; silence after the stated window does not block it, but the notification itself must be verifiable.
+3. After merge, maintainers set `superseded_by` on the old submission and remove the old dataset from the HF Collection while leaving its repository online, so authorship and citations stay with its author.
+

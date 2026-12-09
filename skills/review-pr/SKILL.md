@@ -57,7 +57,55 @@ Deterministic checks cannot catch physical sign flips or hallucinated rationales
 ## 4. Produce Structured Maintainer Review Output
 
 Output a concise review report with:
-- **Verdict**: `APPROVE` or `REQUEST_CHANGES`
+- **Verdict**: `APPROVE`, `REQUEST_CHANGES`, or `REPLACE`
 - **Automated Audit Summary**: Output of `sharerua audit-pr`
 - **Physical & Visual Spot-Check Findings**: Specific observations on `contract.json`, gripper/axis consistency, `<think>` quality, and holdout safety
 - **Post-Merge Collection Step**: Remind the maintainer to add `https://huggingface.co/datasets/<hf_dataset_id>` into the official **`https://huggingface.co/shareRUA` Collection** once merged!
+
+### Verdict definitions
+
+| Verdict | Meaning |
+|---|---|
+| `APPROVE` | The submission is sound as it stands. |
+| `REQUEST_CHANGES` | Fixable defects; the contributor revises the same submission. |
+| `REPLACE` | The defects are structural — wrong physical contract throughout, pervasive CoT leakage, contaminated holdout, or a dataset that a higher-quality version already supersedes. The submission should be retired rather than patched. |
+
+---
+
+## 5. Replacement PRs (`contribution_type: replacement_dataset`)
+
+A contributor may submit a higher-quality version of an already-merged dataset instead of trying to repair someone else's directory. Audit it like any other PR, then add the checks below.
+
+### 5.1 Validate the declaration
+
+`sharerua audit-pr` already enforces that `supersedes` names a different slug, carries a `quality_issue` from the allowed set, and includes an evidence-based `reason`. Read that reason critically:
+
+- Does it name concrete, checkable evidence (affected episodes, measured unit mismatch, a failing deterministic check), or is it a vague quality claim?
+- Is `quality_issue` the *root cause*? "Low coverage" cannot justify replacing data whose contract is simply wrong.
+- Point to the concrete defect inside the original `review.html` when you can. A replacement justified only by the replacer's opinion is grounds for `REQUEST_CHANGES`.
+
+### 5.2 Confirm the replacement is actually better
+
+Run the same audit against the original contribution and compare. A replacement must not regress any of: physical contract correctness, holdout isolation, `<think>` grounding, `cot_source` honesty, or episode/turn coverage. Improving one dimension while silently losing another is a regression, not a replacement.
+
+### 5.3 Drive the three-party discussion
+
+A replacement is never merged on the replacer's word alone.
+
+1. **Notify the original contributor.** Post the concrete findings in the PR and @-mention the original author recorded in the superseded `submission.json -> contributors`. Give them a stated window (default **7 days**) to respond with a rebuttal or a self-fix.
+2. **Record the outcome in the PR.** Either the original author agrees, or they rebut and the maintainer adjudicates on evidence. Silence after the window does not block the decision, but the notification itself must be verifiable in the thread — link it in `supersedes.discussion_url`.
+3. **Maintainer decides.** The maintainer holds the final call and must state the evidence they relied on. Do not present a replacement as approved because nobody objected.
+
+If the original author offers to fix the defect themselves, prefer `REQUEST_CHANGES` on the original over a replacement — it keeps attribution and history clean.
+
+### 5.4 Merge checklist for a replacement
+
+After the PR merges, the maintainer (not the contributor) must:
+
+1. Set `superseded_by: "<new_slug>"` in `contributions/<old_slug>/submission.json`. This is what removes the old version's episodes from benchmark totals and its collection flag.
+2. Set `in_sharerua_collection: false` on the old submission and remove the old dataset from the `huggingface.co/shareRUA` Collection. **Leave the Hugging Face repo itself online** — ownership and citations stay with its author.
+3. Add the new `https://huggingface.co/datasets/<new_hf_dataset_id>` to the Collection.
+4. Confirm the old entry still appears on the Contributors Wall with its historical episode count, marked as replaced.
+
+Never let a contributor's PR write `superseded_by` into another contributor's directory. The audit flags `contributions/<other-slug>/` modifications for exactly this reason.
+
