@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T13:36:42Z",
+  "generated_at": "2026-12-09T14:23:29Z",
   "wave1_policy": {
     "wave_name": "Wave 1",
     "contributor_cap": 50,
@@ -2154,7 +2154,7 @@
         "wrist"
       ],
       "control_mode": "delta_eef_pose",
-      "action_dim": 3,
+      "action_dim": 7,
       "action_frame": "robot_base",
       "validation_status": "PASS",
       "episodes": 2,

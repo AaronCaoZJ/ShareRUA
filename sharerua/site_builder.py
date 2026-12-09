@@ -10,7 +10,7 @@ import shutil
 from typing import Any
 import urllib.request
 
-from sharerua.validate import TURN_HIST_BUCKETS
+from sharerua.validate import TURN_HIST_BUCKETS, compute_action_dim
 
 
 def _aggregate_dashboard(items: list[dict[str, Any]]) -> dict[str, Any]:
@@ -196,7 +196,7 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                 "embodiment": contract.get("embodiment", "unknown"),
                 "cameras": [c.get("id") for c in contract.get("cameras", []) if isinstance(c, dict)],
                 "control_mode": contract.get("action_spec", {}).get("control_mode", ""),
-                "action_dim": len(contract.get("action_spec", {}).get("fields") or []),
+                "action_dim": compute_action_dim(contract),
                 "action_frame": contract.get("action_spec", {}).get("coordinate_frame", ""),
                 "validation_status": report.get("status", "UNVALIDATED"),
                 "episodes": int(stats.get("episodes", 0)),

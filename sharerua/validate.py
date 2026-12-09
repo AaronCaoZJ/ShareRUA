@@ -145,6 +145,29 @@ def split_assistant_content(content: str) -> tuple[str | None, str]:
     return rationale, remainder
 
 
+def compute_action_dim(contract: dict[str, Any]) -> int:
+    """Compute total action DoF from contract.json action_spec.fields shapes."""
+    action_spec = contract.get("action_spec")
+    if not isinstance(action_spec, dict):
+        return 0
+    fields = action_spec.get("fields")
+    if not isinstance(fields, list) or not fields:
+        return 0
+    total = 0
+    for field in fields:
+        if not isinstance(field, dict):
+            continue
+        shape = field.get("shape")
+        if isinstance(shape, list) and shape and all(isinstance(d, int) and d > 0 for d in shape):
+            prod = 1
+            for d in shape:
+                prod *= d
+            total += prod
+        else:
+            total += 1
+    return total
+
+
 def validate_contract(contract: dict[str, Any], errors: list[str], warnings: list[str]) -> list[str]:
     if contract.get("schema_version") != "sharerua.contract.v1":
         errors.append("contract.json: schema_version must be 'sharerua.contract.v1'")
@@ -328,6 +351,7 @@ def validate_dataset(
     episode_image_counts: list[int] = []
     task_keys: set[str] = set()
     layout_counts: dict[str, int] = {}
+    explicit_layout_counts: dict[str, int] = {}
     episodes_with_layout_id = 0
     success_episodes = 0
     outcome_tier_counts: dict[str, int] = {
@@ -475,8 +499,13 @@ def validate_dataset(
                         episodes_with_layout_id += 1
                         break
                 t_norm = task_key.strip() if isinstance(task_key, str) and task_key.strip() else "default_task"
-                l_key = f"{t_norm}::layout={raw_layout}" if raw_layout is not None else f"{t_norm}::default"
-                layout_counts[l_key] = layout_counts.get(l_key, 0) + 1
+                if raw_layout is not None:
+                    l_key = f"{t_norm}::layout={raw_layout}"
+                    explicit_layout_counts[l_key] = explicit_layout_counts.get(l_key, 0) + 1
+                    layout_counts[l_key] = layout_counts.get(l_key, 0) + 1
+                else:
+                    l_key = f"{t_norm}::unlabeled"
+                    layout_counts[l_key] = layout_counts.get(l_key, 0) + 1
                 episode_images = 0
 
                 for msg_idx, msg in enumerate(messages):
@@ -613,12 +642,18 @@ def validate_dataset(
         if episode_image_counts
         else 0.0
     )
-    unique_layouts = len(layout_counts)
-    max_episodes_per_layout = max(layout_counts.values()) if layout_counts else 0
+    episodes_missing_layout_id = max(0, total_episodes - episodes_with_layout_id)
+    unique_layouts = len(explicit_layout_counts) if explicit_layout_counts else len(layout_counts)
+    max_episodes_per_layout = max(explicit_layout_counts.values()) if explicit_layout_counts else 0
     over_cap_items = sorted(
-        ((k, v) for k, v in layout_counts.items() if max_per_layout > 0 and v > max_per_layout),
+        ((k, v) for k, v in explicit_layout_counts.items() if max_per_layout > 0 and v > max_per_layout),
         key=lambda kv: (-kv[1], kv[0]),
     )
+    if episodes_missing_layout_id > 0 and total_episodes > 2 and not submission.get("is_example", False):
+        warnings.append(
+            f"rollouts.jsonl: {episodes_missing_layout_id}/{total_episodes} episode(s) lack meta.layout_id "
+            f"(or initial_state_id/scene_id/instance_id/seed); record layout_id so per-layout diversity (<= {max_per_layout}/layout) can be verified"
+        )
     if over_cap_items:
         sample_str = ", ".join(f"{k} ({v})" for k, v in over_cap_items[:5])
         msg = (
@@ -649,6 +684,7 @@ def validate_dataset(
             "unique_tasks": len(task_keys),
             "unique_layouts": unique_layouts,
             "episodes_with_layout_id": episodes_with_layout_id,
+            "episodes_missing_layout_id": episodes_missing_layout_id,
             "max_episodes_per_layout": max_episodes_per_layout,
             "layout_cap_limit": max_per_layout,
             "layouts_over_cap": len(over_cap_items),

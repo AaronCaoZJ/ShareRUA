@@ -21,16 +21,33 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install ShareRUA CLI
-        run: pip install -e .
+        run: pip install -e ".[preview]"
+      - name: Run ShareRUA unit test suite
+        run: python3 -m unittest discover -s tests -v
       - name: Validate built-in minimal example
         run: python3 -m sharerua validate examples/minimal_cup_place --no-write
-      - name: Guard repo size (no HTML or >1MB files in contributions/)
+      - name: Guard PR scope & repo size (no HTML/ZIP or manual docs/data edits in data PRs)
         run: |
-          bad_files=$(find contributions -type f \( -name '*.html' -o -size +1M \) -not -path 'contributions/_template/*')
+          bad_files=$(find contributions -type f \( -name '*.html' -o -name '*.zip' -o -size +1M \) -not -path 'contributions/_template/*')
           if [ -n "$bad_files" ]; then
-            echo "ERROR: Do not commit review.html or >1 MiB files into contributions/. Attach review.html.zip in the PR conversation and upload review.html to your Hugging Face dataset repo."
+            echo "ERROR: Do not commit review.html, .zip, or >1 MiB files into contributions/. Attach review.html.zip in the PR conversation and upload review.html to your Hugging Face dataset repo."
             echo "$bad_files"
             exit 1
+          fi
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git fetch origin "${{ github.base_ref }}" --depth=1
+            changed=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+            if echo "$changed" | grep -q '^contributions/'; then
+              if echo "$changed" | grep -qE '^docs/(data|reviews)/'; then
+                echo "ERROR: Data PRs must NOT manually edit docs/data/ or docs/reviews/. GitHub Actions rebuilds the site automatically on merge."
+                exit 1
+              fi
+              slug_count=$(echo "$changed" | awk -F/ '/^contributions\// && $2 != "_template" {print $2}' | sort -u | wc -l)
+              if [ "$slug_count" -gt 1 ]; then
+                echo "ERROR: A dataset contribution PR should only touch one contributions/<slug>/ directory (found $slug_count). Never edit another contributor's directory."
+                exit 1
+              fi
+            fi
           fi
       - name: Audit all contribution PR directories & remote HF repos
         run: |

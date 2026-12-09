@@ -126,20 +126,31 @@ def main(argv: list[str] | None = None) -> int:
         hf_id = json.loads((args.dataset_dir / "submission.json").read_text(encoding="utf-8")).get(
             "hf_dataset_id", "<your-hf-org>/<dataset-name>"
         )
+        preflight = audit_contribution(
+            contrib_dir,
+            repo_root=args.repo_root,
+            verify_hf=False,
+            review_html_path=args.dataset_dir.resolve() / "review.html",
+        )
         print(f"Staged lightweight PR submission files in: {contrib_dir}")
+        print(f"Local preflight audit: {preflight['status']} (errors={len(preflight['errors'])}, warnings={len(preflight['warnings'])})")
+        w1 = preflight.get("coexistence_and_quota") or {}
+        if w1.get("status"):
+            print(f"Wave-1 coexistence status: {w1['status']}")
+        print(f"Generated PR description template: {args.dataset_dir.resolve() / 'PR_DESCRIPTION.md'}")
         print("\nNext steps:")
         print(f"  1. Visually inspect: {args.dataset_dir.resolve() / 'review.html'}")
         print(
             f"  2. Open-source full dataset (including review.html) under YOUR Hugging Face namespace ({hf_id}):\n"
-            f"       hf upload {hf_id} {args.dataset_dir.resolve()} --repo-type dataset"
+            f"       hf auth login   # once\n"
+            f"       hf repo create {hf_id} --repo-type dataset --exist-ok\n"
+            f"       hf upload {hf_id} {args.dataset_dir.resolve()} --repo-type dataset\n"
+            "     (For older huggingface_hub installs, replace `hf` with `huggingface-cli`.)"
         )
         print(
-            f"  3. Drag & drop {args.dataset_dir.resolve() / 'review.html.zip'} into the GitHub PR description/comment\n"
-            "     (GitHub PR comments accept .zip attachments, not raw .html)."
-        )
-        print(
-            f"  4. Commit ONLY contributions/{contrib_dir.name}/ (JSON receipts + optional converter.py, NO .html files) "
-            "and open a PR to github.com/shareRUA/shareRUA."
+            f"  3. Open a PR committing ONLY contributions/{contrib_dir.name}/ (NO .html / .zip / docs/data/),\n"
+            f"     paste {args.dataset_dir.resolve() / 'PR_DESCRIPTION.md'}, and drag & drop\n"
+            f"     {args.dataset_dir.resolve() / 'review.html.zip'} into the PR description or comment."
         )
         return 0
 

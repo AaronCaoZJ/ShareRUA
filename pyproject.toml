@@ -12,11 +12,19 @@ license = {text = "MIT"}
 authors = [
   {name = "ShareRUA & StarVLA Community"}
 ]
-dependencies = [
-  "Pillow>=10.0.0",
-]
+dependencies = []
 
 [project.optional-dependencies]
+preview = [
+  "Pillow>=10.0.0",
+]
+hf = [
+  "huggingface_hub>=0.25.0",
+]
+all = [
+  "Pillow>=10.0.0",
+  "huggingface_hub>=0.25.0",
+]
 tokenizer = [
   "transformers>=4.45.0",
 ]

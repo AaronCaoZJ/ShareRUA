@@ -8,9 +8,10 @@ import shutil
 from typing import Any
 import zipfile
 
+from sharerua.audit_pr import audit_contribution, format_audit_markdown
 from sharerua.review_builder import build_review_html
 from sharerua.site_builder import build_site_catalog
-from sharerua.validate import validate_dataset
+from sharerua.validate import compute_action_dim, validate_dataset
 
 
 def render_hf_dataset_card(
@@ -22,6 +23,13 @@ def render_hf_dataset_card(
     cameras = contract.get("cameras", [])
     state_fields = contract.get("state_spec", {}).get("fields", [])
     action_fields = contract.get("action_spec", {}).get("fields", [])
+    action_dim = compute_action_dim(contract)
+    dmeta = submission.get("dataset_meta") if isinstance(submission.get("dataset_meta"), dict) else {}
+    training_eligible = bool(submission.get("training_eligible", True))
+    dataset_split = str(
+        submission.get("dataset_split")
+        or ("example" if submission.get("is_example") else ("train" if training_eligible else "eval"))
+    )
     license_id = submission.get("license", "mit").lower()
     contributors = ", ".join(c.get("name", "") for c in submission.get("contributors", []) if c.get("name"))
 
@@ -37,6 +45,23 @@ def render_hf_dataset_card(
         for f in action_fields
     ) or "| - | - | - | - |"
 
+    extra_lines: list[str] = []
+    if dmeta.get("data_origin"):
+        extra_lines.append(f"- **Data Origin**: `{dmeta['data_origin']}`")
+    if dmeta.get("rollout_method"):
+        extra_lines.append(f"- **Rollout / Collection Method**: `{dmeta['rollout_method']}`")
+    if dmeta.get("cot_pattern"):
+        extra_lines.append(f"- **CoT Pattern**: `{dmeta['cot_pattern']}` (`cot_source: {submission.get('cot_source')}`)")
+    if dmeta.get("outcome_tier"):
+        extra_lines.append(f"- **Outcome Tier**: `{dmeta['outcome_tier']}`")
+    extra_block = "\n".join(extra_lines)
+    if extra_block:
+        extra_block += "\n"
+
+    action_summary = f"`{contract.get('action_spec', {}).get('control_mode', 'custom')}`"
+    if action_dim > 0:
+        action_summary += f" ({action_dim} DoF, frame `{contract.get('action_spec', {}).get('coordinate_frame', 'base')}`)"
+
     return f"""---
 license: {license_id}
 task_categories:
@@ -51,21 +76,22 @@ tags:
 
 # {submission.get("title", submission.get("slug", "ShareRUA Dataset"))}
 
-{submission.get("summary", "Multi-turn Robot-Use Agent (RUA) trajectory dataset for RUA / VLA supervised fine-tuning (SFT).")}
+{submission.get("summary", "Multi-turn Robot-Use Agent (RUA) trajectory dataset standardized with ShareRUA.")}
 
-Part of the **[ShareRUA Open Trajectory Ecosystem](https://github.com/shareRUA/shareRUA)** (collected under **[Hugging Face `shareRUA`](https://huggingface.co/shareRUA)**).
+Part of the **[ShareRUA Open Robot Interaction Data Hub](https://github.com/shareRUA/shareRUA)** (collected under **[Hugging Face `shareRUA`](https://huggingface.co/shareRUA)**).
 
-- **Benchmark / Suite**: `{submission.get("benchmark_id")}`
+- **Benchmark / Scene**: `{submission.get("benchmark_id")}`
+- **Dataset Split**: `{dataset_split}` (`training_eligible: {training_eligible}`)
 - **Contribution Type**: `{submission.get("contribution_type", "new_dataset")}`
-- **Source Track**: `{submission.get("source_track")}` (`cot_source: {submission.get("cot_source")}`)
-- **Embodiment**: `{contract.get("embodiment")}`
+- **Source Track**: `{submission.get("source_track")}`
+{extra_block}- **Embodiment & Action Space**: `{contract.get("embodiment")}` / {action_summary}
 - **Contributors**: {contributors}
-- **ShareRUA Validation**: `{report.get("status")}` (`episodes={stats.get("episodes", 0)}`, `supervised_turns={stats.get("supervised_turns", 0)}`)
-- **Evaluation Holdout Verified**: `{submission.get("holdout_verified")}` — {submission.get("holdout_statement", "Verified clean of held-out evaluation seeds.")}
+- **ShareRUA Validation**: `{report.get("status")}` (`episodes={stats.get("episodes", 0)}`, `supervised_turns={stats.get("supervised_turns", 0)}`, `unique_layouts={stats.get("unique_layouts", 0)}`, `max_per_layout={stats.get("max_episodes_per_layout", 0)}`)
+- **Train / Eval Split Hygiene**: `holdout_verified={submission.get("holdout_verified")}` ({submission.get("holdout_statement", "Verified clean train/eval split separation.")})
 
 ## Visual Trajectory Inspection
 
-Open **`review.html`** in this repository locally in any browser to inspect multi-camera observations, physical states, `<think>` rationales, and supervised actions turn-by-turn.
+Open **`review.html`** in this repository locally in any browser to inspect synchronized multi-camera observations, physical states, `<think>` rationales, and supervised actions turn-by-turn.
 
 ## Physical Observation & Action Contract (`contract.json`)
 
@@ -81,24 +107,85 @@ Open **`review.html`** in this repository locally in any browser to inspect mult
 | --- | --- | --- | --- |
 {state_rows}
 
-### Action Specification (`{contract.get("action_spec", {}).get("control_mode", "action")}`, frame `{contract.get("action_spec", {}).get("coordinate_frame", "base")}`)
+### Action Specification (`{contract.get("action_spec", {}).get("control_mode", "action")}`, {action_dim} DoF, frame `{contract.get("action_spec", {}).get("coordinate_frame", "base")}`)
 
 | Field | Shape | Unit | Description |
 | --- | --- | --- | --- |
 {action_rows}
 
-## Example SFT Usage
+## Loading `rollouts.jsonl`
 
-`rollouts.jsonl` follows a standard multi-turn multimodal chat format for RUA / VLA supervised fine-tuning (SFT). Example launch with [StarRUA](https://github.com/starVLA/starVLA/tree/main/starRUA):
+`rollouts.jsonl` uses a standard multi-turn multimodal chat JSONL format (`uid`, `messages` with `system`/`user`/`assistant`, optional zero-based `supervise`, and `meta`) compatible with standard VLM SFT / RL frameworks (for example, [StarRUA](https://github.com/starVLA/starVLA/tree/main/starRUA)):
 
-```bash
-export STARVLM_MODEL=./models/Qwen3.5-9B
-export ROLLOUT_JSONL=/path/to/{submission.get("slug", "dataset")}/rollouts.jsonl
+```python
+import json
+from pathlib import Path
 
-torchrun --standalone --nproc-per-node=1 --module starVLA.training.train_starRUA \\
-  --config_yaml starRUA/train_files/config/qwen35.yaml
+with Path("rollouts.jsonl").open("r", encoding="utf-8") as f:
+    first_episode = json.loads(f.readline())
+print(first_episode["uid"], len(first_episode["messages"]), first_episode.get("meta"))
 ```
 """
+
+
+def render_pr_description(
+    submission: dict[str, Any],
+    contract: dict[str, Any],
+    report: dict[str, Any],
+    audit: dict[str, Any] | None = None,
+) -> str:
+    slug = submission.get("slug", "dataset")
+    hf_id = submission.get("hf_dataset_id", "<your-hf-org>/<dataset-name>")
+    stats = report.get("stats", {})
+    hashes = report.get("hashes", {})
+    dmeta = submission.get("dataset_meta") if isinstance(submission.get("dataset_meta"), dict) else {}
+    action_dim = compute_action_dim(contract)
+    action_mode = contract.get("action_spec", {}).get("control_mode", "custom")
+    action_frame = contract.get("action_spec", {}).get("coordinate_frame", "base")
+    training_eligible = bool(submission.get("training_eligible", True))
+    dataset_split = str(submission.get("dataset_split") or ("train" if training_eligible else "eval"))
+    contributors = ", ".join(
+        f"{c.get('name', '')}" + (f" (@{c['github']})" if c.get("github") else "")
+        for c in submission.get("contributors", [])
+        if c.get("name")
+    )
+
+    lines = [
+        f"## ShareRUA Dataset Contribution: `{slug}`",
+        "",
+        f"- **Title**: {submission.get('title', slug)}",
+        f"- **Benchmark**: `{submission.get('benchmark_id')}`",
+        f"- **Hugging Face Dataset**: https://huggingface.co/datasets/{hf_id}",
+        f"- **Contributors (Wall & Technical Report Co-Authorship)**: {contributors}",
+        f"- **Dataset Split**: `{dataset_split}` (`training_eligible={training_eligible}`)",
+        f"- **Method & CoT Lane**: `data_origin={dmeta.get('data_origin', '-')}`, `rollout_method={dmeta.get('rollout_method', '-')}`, `cot_pattern={dmeta.get('cot_pattern', '-')}`",
+    ]
+    if dmeta.get("outcome_tier"):
+        lines.append(f"- **Outcome Tier**: `{dmeta['outcome_tier']}`")
+    lines.extend(
+        [
+            f"- **Declared Action Space**: `{action_mode}` ({action_dim} DoF, frame `{action_frame}`)",
+            f"- **Validated Stats**: `{stats.get('episodes', 0)}` episodes, `{stats.get('supervised_turns', 0)}` supervised turns, `{stats.get('unique_layouts', 0)}` unique layouts (`max={stats.get('max_episodes_per_layout', 0)}/layout`)",
+            f"- **`rollouts.jsonl` SHA256**: `{hashes.get('rollouts_jsonl_sha256')}`",
+            "",
+            "### Contributor Checklist",
+            "- [ ] Uploaded full dataset (`rollouts.jsonl`, `frames/`, `review.html`, `README.md`, `contract.json`, `submission.json`) to my public Hugging Face repository above.",
+            "- [ ] Dragged & dropped `review.html.zip` into this PR description or comment (NOT committed to Git).",
+            f"- [ ] Committed ONLY lightweight files under `contributions/{slug}/` (<= 1 MiB, zero `.html` / `.zip`, no edits to `docs/data/`).",
+            "- [ ] Confirmed `train` vs `eval` split isolation and (for real robots) strict `success_complete` vs `goal_directed_partial` separation.",
+            "- [ ] Verified contributor names and affiliations in `submission.json` for the Contributors Wall and ShareRUA Technical Report.",
+            "",
+            "### Interactive Review Attachment",
+            "<!-- Drag and drop workspace/<slug>/review.html.zip right below this line -->",
+            "",
+        ]
+    )
+    if audit is not None:
+        lines.append("### Local Preflight Audit (`sharerua audit-pr`)")
+        lines.append("")
+        lines.append(format_audit_markdown(audit).strip())
+        lines.append("")
+    return "\n".join(lines)
 
 
 def pack_submission(
@@ -145,6 +232,15 @@ def pack_submission(
 
     if (dataset_dir / "converter.py").exists():
         shutil.copy2(dataset_dir / "converter.py", contrib_dir / "converter.py")
+
+    preflight_audit = audit_contribution(
+        contrib_dir,
+        repo_root=repo_root,
+        verify_hf=False,
+        review_html_path=review_path,
+    )
+    pr_md = render_pr_description(submission, contract, report, audit=preflight_audit)
+    (dataset_dir / "PR_DESCRIPTION.md").write_text(pr_md, encoding="utf-8")
 
     if rebuild_site and (repo_root / "registry" / "wishlist.json").exists():
         build_site_catalog(repo_root)

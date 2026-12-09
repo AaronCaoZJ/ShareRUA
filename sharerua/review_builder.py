@@ -9,7 +9,7 @@ import mimetypes
 from pathlib import Path
 from typing import Any
 
-from sharerua.validate import split_assistant_content
+from sharerua.validate import compute_action_dim, split_assistant_content
 
 
 def encode_preview_image(image_path: Path, max_side: int = 560, quality: int = 84) -> str:
@@ -278,19 +278,30 @@ function initHeader(){
   $('docTitle').textContent = m.title + ' · ShareRUA 轨迹检视面板';
   $('docSub').textContent = `Benchmark: ${m.benchmark_id} · Embodiment: ${m.embodiment} · 仅展示模型真实输入与监督输出（不含任何未来信息泄露）`;
   const valCls = m.validation_status === 'PASS' ? 'ok' : (m.validation_status === 'FAIL' ? 'bad' : 'warn');
+  const splitCls = m.dataset_split === 'eval' ? 'warn' : (m.dataset_split === 'train' ? 'ok' : 'blue');
+  const tierBadge = m.outcome_tier === 'success_complete'
+    ? '<span class="badge ok">✅ success_complete</span>'
+    : m.outcome_tier === 'goal_directed_partial'
+      ? '<span class="badge warn">🎯 goal_directed_partial</span>'
+      : m.outcome_tier === 'split_by_episode_meta'
+        ? '<span class="badge blue">🔀 outcome_tier: per-episode</span>'
+        : '';
   $('hdrBadges').innerHTML = [
     `<span class="badge ${valCls}">Validation: ${esc(m.validation_status)}</span>`,
-    `<span class="badge blue">${esc(m.source_track)}</span>`,
-    `<span class="badge">CoT: ${esc(m.cot_source)}</span>`,
+    `<span class="badge ${splitCls}">Split: ${esc(m.dataset_split || (m.training_eligible ? 'train' : 'eval'))}</span>`,
+    tierBadge,
+    m.rollout_method ? `<span class="badge">Method: ${esc(m.rollout_method)}</span>` : '',
+    m.cot_pattern ? `<span class="badge">CoT: ${esc(m.cot_pattern)}</span>` : `<span class="badge">CoT: ${esc(m.cot_source)}</span>`,
     m.hf_dataset_id ? `<a class="badge" style="text-decoration:none" href="https://huggingface.co/datasets/${esc(m.hf_dataset_id)}" target="_blank" rel="noopener">🤗 ${esc(m.hf_dataset_id)}</a>` : ''
   ].join('');
 
   const s = PAYLOAD.stats;
+  const dofStr = m.action_dim > 0 ? `${m.action_dim} DoF · ` : '';
   const tiles = [
-    [`${PAYLOAD.episodes.length} / ${s.total_episodes}`, '当前抽样 / 数据集总轨迹'],
+    [`${PAYLOAD.episodes.length} / ${s.total_episodes}`, `抽样 / 总轨迹${s.unique_layouts ? ` (${s.unique_layouts} layouts)` : ''}`],
     [s.total_supervised_turns.toLocaleString(), '总监督决策轮次 (Supervised Turns)'],
     [`${s.cameras_declared} 路`, `声明相机 (${(m.cameras || []).join(', ') || '-'})`],
-    [m.control_mode || '-', `动作空间 (${m.action_frame || 'base'})`],
+    [m.control_mode || '-', `动作空间 (${dofStr}${m.action_frame || 'base'})`],
     [s.avg_rationale_words ? `${s.avg_rationale_words} words` : 'None', '平均 <think> 英文依据词数']
   ];
   $('statsGrid').innerHTML = tiles.map(([v,k]) => `<div class="tile"><div class="v">${esc(v)}</div><div class="k">${esc(k)}</div></div>`).join('');
@@ -298,13 +309,21 @@ function initHeader(){
 }
 
 function renderEpList(){
-  $('epList').innerHTML = PAYLOAD.episodes.map((ep, i) => `
+  $('epList').innerHTML = PAYLOAD.episodes.map((ep, i) => {
+    const em = ep.meta || {};
+    const layoutTag = em.layout_id || em.initial_state_id || em.scene_id || em.seed || '';
+    const bits = [];
+    if(em.outcome_tier) bits.push(em.outcome_tier === 'success_complete' ? '✅ complete' : '🎯 partial');
+    else bits.push(em.success === true ? '✓ success' : (em.success === false ? 'partial/unsolved' : 'rollout'));
+    if(em.split) bits.push(`split:${em.split}`);
+    if(layoutTag) bits.push(`layout:${layoutTag}`);
+    return `
     <button class="ecard ${i===epIdx?'on':''}" onclick="selectEp(${i})">
       <div class="top"><span>#${i+1} · ${esc(ep.uid)}</span><span>${ep.supervised_turns}/${ep.num_turns} turns</span></div>
       <span class="title">${esc(ep.task)}</span>
-      <div class="meta">${ep.meta && ep.meta.success === true ? '✓ Terminated with success' : 'Recorded rollout'}</div>
-    </button>
-  `).join('');
+      <div class="meta">${esc(bits.join(' · '))}</div>
+    </button>`;
+  }).join('');
 }
 
 function stopPlay(){
@@ -343,10 +362,15 @@ function selectTurn(k){
   turnIdx = Math.max(0, Math.min(ep.turns.length - 1, k));
   const t = ep.turns[turnIdx];
 
+  const em = ep.meta || {};
+  const layoutTag = em.layout_id || em.initial_state_id || em.scene_id || em.seed || '';
   $('epBadges').innerHTML = [
     `<span class="badge blue">${esc(ep.uid)}</span>`,
     `<span class="badge">轮次 ${turnIdx + 1} / ${ep.turns.length} (msg #${t.assistant_msg_index})</span>`,
-    ep.meta && ep.meta.success_evidence ? `<span class="badge ok">${esc(ep.meta.success_evidence)}</span>` : ''
+    layoutTag ? `<span class="badge">layout: ${esc(layoutTag)}</span>` : '',
+    em.split ? `<span class="badge ${em.split === 'eval' ? 'warn' : 'ok'}">split: ${esc(em.split)}</span>` : '',
+    em.outcome_tier ? `<span class="badge ${em.outcome_tier === 'success_complete' ? 'ok' : 'warn'}">${esc(em.outcome_tier)}</span>` : '',
+    em.success_evidence ? `<span class="badge ok">${esc(em.success_evidence)}</span>` : ''
   ].join('');
 
   $('prevBtn').disabled = turnIdx === 0;
@@ -436,6 +460,12 @@ def build_review_html(
 
     title = submission.get("title") or dataset_dir.name
     action_spec = contract.get("action_spec", {})
+    dmeta = submission.get("dataset_meta") if isinstance(submission.get("dataset_meta"), dict) else {}
+    training_eligible = bool(submission.get("training_eligible", True))
+    dataset_split = str(
+        submission.get("dataset_split")
+        or ("example" if submission.get("is_example") else ("train" if training_eligible else "eval"))
+    )
     payload = {
         "meta": {
             "title": title,
@@ -443,10 +473,16 @@ def build_review_html(
             "benchmark_id": submission.get("benchmark_id", "custom"),
             "source_track": submission.get("source_track", "unspecified"),
             "cot_source": submission.get("cot_source", "unspecified"),
+            "dataset_split": dataset_split,
+            "training_eligible": training_eligible,
+            "rollout_method": str(dmeta.get("rollout_method") or ""),
+            "cot_pattern": str(dmeta.get("cot_pattern") or ""),
+            "outcome_tier": str(dmeta.get("outcome_tier") or ""),
             "hf_dataset_id": submission.get("hf_dataset_id", ""),
             "embodiment": contract.get("embodiment", "unknown"),
             "cameras": camera_names,
             "control_mode": action_spec.get("control_mode", ""),
+            "action_dim": compute_action_dim(contract),
             "action_frame": action_spec.get("coordinate_frame", ""),
             "validation_status": report.get("status", "UNVALIDATED"),
         },
@@ -455,6 +491,7 @@ def build_review_html(
             "total_supervised_turns": rep_stats.get(
                 "supervised_turns", sum(ep["supervised_turns"] for ep in episodes)
             ),
+            "unique_layouts": rep_stats.get("unique_layouts", 0),
             "cameras_declared": len(camera_names),
             "avg_rationale_words": rep_stats.get("avg_rationale_words", 0.0),
         },
