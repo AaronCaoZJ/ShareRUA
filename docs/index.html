@@ -133,7 +133,8 @@ main{max-width:1240px;margin:0 auto;padding:20px 24px 64px}
 .tab-btn:hover{color:var(--ink)}
 .tab-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
 .section{display:none}
-.section.active{display:block}
+.section.active{display:block;animation:fadeLift .28s cubic-bezier(.22,1,.36,1)}
+@keyframes fadeLift{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
 /* Shared Cards & Panels */
 .panel{
@@ -251,23 +252,98 @@ tr:last-child td{border-bottom:0}
 .wish-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
 @media(max-width:520px){.wish-grid{grid-template-columns:1fr}}
 .wish-card{
-  background:#fff;border:1px solid var(--border);border-radius:12px;padding:15px 16px;
-  display:flex;flex-direction:column;gap:9px;transition:border-color .14s,box-shadow .14s;
+  perspective:1200px;
+  cursor:pointer;
+  transition:transform .24s cubic-bezier(.22,1,.36,1);
 }
-.wish-card:hover{border-color:#93c5fd;box-shadow:var(--shadow)}
+.wish-card:hover{transform:translateY(-3px)}
+.wish-card-inner{
+  display:grid;height:100%;
+  transform-style:preserve-3d;
+  transition:transform .56s cubic-bezier(.22,1,.36,1);
+}
+.wish-card.flipped .wish-card-inner{transform:rotateY(180deg)}
+.wish-face{
+  grid-area:1/1;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  background:#fff;border:1px solid var(--border);border-radius:13px;padding:15px 16px;
+  display:flex;flex-direction:column;gap:9px;
+  transition:border-color .2s ease,box-shadow .24s ease;
+}
+.wish-card:hover .wish-face.front{border-color:#93c5fd;box-shadow:0 10px 26px rgba(37,99,235,.08)}
+.wish-face.back{
+  transform:rotateY(180deg);
+  background:linear-gradient(160deg,#ffffff 0%,#f8fafc 100%);
+  border-color:#93c5fd;
+  box-shadow:0 12px 30px rgba(37,99,235,.11);
+  pointer-events:none;
+}
+.wish-card.flipped .wish-face.front{pointer-events:none}
+.wish-card.flipped .wish-face.back{pointer-events:auto}
 .wish-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .wish-card h3{margin:2px 0 0;font-size:15.5px;line-height:1.3}
 .wish-card .desc{margin:0;font-size:13px;color:var(--ink2);line-height:1.55}
+.wish-card .desc-clamp{
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.holdout-pill{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 9px;border-radius:99px;font-size:11.6px;font-weight:650;
+  background:var(--amber-wash);border:1px solid var(--amber-ring);color:var(--amber);
+  transition:background .16s ease,border-color .16s ease,transform .16s ease;
+}
+.holdout-pill:hover,.holdout-pill:focus-visible{
+  background:#fef3c7;border-color:#f59e0b;transform:translateY(-1px);outline:none;
+}
 .holdout-box{
   background:var(--amber-wash);border:1px solid var(--amber-ring);color:var(--amber);
-  border-radius:9px;padding:8px 10px;font-size:12px;line-height:1.5;
+  border-radius:9px;padding:8px 10px;font-size:12px;line-height:1.52;
+}
+.back-sec-lbl{
+  font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;
+  margin-bottom:4px;
 }
 .prog-wrap{margin-top:auto}
 .prog-head{display:flex;justify-content:space-between;gap:8px;font-size:11.8px;color:var(--muted);margin-bottom:4px}
 .prog-bar{height:7px;background:var(--surface);border-radius:99px;overflow:hidden}
 .prog-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--green));border-radius:99px}
-.wish-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.wish-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center;padding-top:4px}
+.flip-hint{margin-left:auto;font-size:11.8px;color:var(--muted);display:inline-flex;align-items:center;gap:4px}
 .scene-note{font-size:12.5px;color:var(--muted);margin:12px 2px 0;line-height:1.6}
+
+/* Floating Holdout Hover Popover */
+.holdout-popover{
+  position:fixed;left:0;top:0;z-index:85;
+  width:min(360px,calc(100vw - 24px));
+  background:rgba(255,255,255,.97);
+  backdrop-filter:blur(10px);
+  border:1px solid var(--amber-ring);
+  border-left:4px solid #f59e0b;
+  border-radius:11px;
+  padding:11px 13px;
+  box-shadow:0 16px 38px rgba(15,23,42,.15),0 2px 8px rgba(180,83,9,.08);
+  pointer-events:none;
+  opacity:0;
+  transform:translateY(8px) scale(.97);
+  transition:opacity .18s ease,transform .22s cubic-bezier(.22,1,.36,1);
+}
+.holdout-popover.show{
+  opacity:1;
+  transform:translateY(0) scale(1);
+}
+.holdout-popover .hp-title{
+  font-size:11.8px;font-weight:750;color:var(--amber);margin-bottom:4px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.holdout-popover .hp-body{font-size:12.6px;line-height:1.55;color:var(--ink)}
+.holdout-popover .hp-foot{
+  margin-top:7px;padding-top:6px;border-top:1px dashed var(--border);
+  font-size:11.4px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;
+}
+@media(prefers-reduced-motion:reduce){
+  .wish-card,.wish-card-inner,.holdout-popover,.section.active,.modal-card{transition:none!important;animation:none!important}
+}
 
 /* Contribute Tab */
 .reward-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
@@ -301,11 +377,14 @@ pre.codeblock{
   position:fixed;inset:0;background:rgba(15,23,42,.68);z-index:90;
   display:none;place-items:center;padding:20px;
 }
-.modal.open{display:grid}
+.modal.open{display:grid;animation:fadeModal .2s ease}
+@keyframes fadeModal{from{opacity:0}to{opacity:1}}
 .modal-card{
   background:#fff;border-radius:14px;width:min(1160px,96vw);max-height:90vh;
   display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.3);
+  animation:popCard .24s cubic-bezier(.22,1,.36,1);
 }
+@keyframes popCard{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
 .modal-head{
   padding:12px 18px;border-bottom:1px solid var(--border);
   display:flex;justify-content:space-between;align-items:center;gap:12px;
@@ -587,6 +666,8 @@ hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; /path/to/my_converted_rua_dat
   </div>
 </div>
 
+<div class="holdout-popover" id="holdoutPopover" role="tooltip" aria-hidden="true"></div>
+
 <footer>
   ShareRUA · Open Robot Trajectory Hub · <a href="https://huggingface.co/shareRUA" target="_blank" rel="noopener">Hugging Face shareRUA</a> · <a href="https://github.com/shareRUA/shareRUA" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/starVLA/starVLA" target="_blank" rel="noopener">StarVLA Ecosystem</a>
 </footer>
@@ -599,6 +680,7 @@ let bountyFilter = 'all';
 let datasetFilter = 'all';
 let dashScope = ((CATALOG.dashboard && CATALOG.dashboard.community && CATALOG.dashboard.community.totals && CATALOG.dashboard.community.totals.datasets) > 0) ? 'community' : 'all';
 let dashDonutMode = 'track';
+const flippedWishCards = new Set();
 
 const I18N = {
   zh: {
@@ -1065,7 +1147,56 @@ function openPromptDialog(title, prompt){
   document.getElementById('modal').classList.add('open');
 }
 
+function showHoldoutTip(ev, benchId){
+  const b = (CATALOG.benchmarks || []).find(x => x.id === benchId);
+  const pop = document.getElementById('holdoutPopover');
+  if(!b || !pop) return;
+  const target = ev.currentTarget || ev.target;
+  const rect = target.getBoundingClientRect();
+  pop.innerHTML = `
+    <div class="hp-title">
+      <span>⚠️ ${LANG==='zh'?'收集与留出要求 (Holdout)':'Collection & Holdout Rule'}</span>
+      <code>${esc(b.id)}</code>
+    </div>
+    <div class="hp-body">${esc(b.holdout_rule)}</div>
+    <div class="hp-foot">
+      <span>📷 ${(b.cameras_expected||[]).length} ${LANG==='zh'?'路期望相机':'cameras'}</span>
+      <span>${LANG==='zh'?'点击卡片翻转看完整详情 ↻':'Click card to flip for details ↻'}</span>
+    </div>`;
+  pop.style.left = '-9999px';
+  pop.style.top = '-9999px';
+  pop.classList.add('show');
+  pop.setAttribute('aria-hidden', 'false');
+  const pw = pop.offsetWidth || 340;
+  const ph = pop.offsetHeight || 110;
+  let left = rect.left + rect.width / 2 - pw / 2;
+  left = Math.max(12, Math.min(window.innerWidth - pw - 12, left));
+  let top = rect.top - ph - 10;
+  if(top < 12) top = rect.bottom + 10;
+  pop.style.left = `${Math.round(left)}px`;
+  pop.style.top = `${Math.round(top)}px`;
+}
+
+function hideHoldoutTip(){
+  const pop = document.getElementById('holdoutPopover');
+  if(!pop) return;
+  pop.classList.remove('show');
+  pop.setAttribute('aria-hidden', 'true');
+}
+
+function toggleWishFlip(benchId, ev){
+  if(ev) ev.stopPropagation();
+  hideHoldoutTip();
+  if(flippedWishCards.has(benchId)) flippedWishCards.delete(benchId);
+  else flippedWishCards.add(benchId);
+  const el = document.getElementById('wcard-' + benchId);
+  if(el) el.classList.toggle('flipped', flippedWishCards.has(benchId));
+}
+
+window.addEventListener('scroll', hideHoldoutTip, {passive:true});
+
 function renderBounties(){
+  hideHoldoutTip();
   const allB = CATALOG.benchmarks || [];
   const simN = allB.filter(b => b.source_suite === 'Simulation').length;
   const realN = allB.filter(b => b.source_suite === 'RealWorld').length;
@@ -1094,6 +1225,7 @@ function renderBounties(){
     const target = b.target_episodes || 0;
     const cur = b.contributed_episodes || 0;
     const pct = target > 0 ? Math.min(100, Math.round((cur / target) * 100)) : 0;
+    const isFlipped = flippedWishCards.has(b.id);
     const prog = target > 0 ? `
       <div class="prog-wrap">
         <div class="prog-head">
@@ -1103,28 +1235,61 @@ function renderBounties(){
         <div class="prog-bar"><i style="width:${pct}%"></i></div>
       </div>` : '';
     const refLink = (b.eval_doc_url && !b.eval_doc_url.includes('starRoboEval'))
-      ? `<a class="btn sm" href="${esc(b.eval_doc_url)}" target="_blank" rel="noopener">↗ ${LANG==='zh'?'参考文档':'Docs'}</a>`
+      ? `<a class="btn sm" href="${esc(b.eval_doc_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">↗ ${LANG==='zh'?'参考文档':'Docs'}</a>`
       : '';
+    const camCount = (b.cameras_expected || []).length;
     return `
-      <article class="wish-card">
-        <div class="wish-card-top">
-          <div>
-            <div class="sub-muted">${esc(b.source_suite)} · ${esc(b.category)}</div>
-            <h3>${esc(b.name)}</h3>
+      <article class="wish-card ${isFlipped?'flipped':''}" id="wcard-${esc(b.id)}" onclick="toggleWishFlip('${esc(b.id)}')">
+        <div class="wish-card-inner">
+          <div class="wish-face front">
+            <div class="wish-card-top">
+              <div>
+                <div class="sub-muted">${esc(b.source_suite)} · ${esc(b.category)}</div>
+                <h3>${esc(b.name)}</h3>
+              </div>
+              ${statusPill(b)}
+            </div>
+            <p class="desc desc-clamp">${esc(b.wanted_description)}</p>
+            <div class="meta-list">
+              <button type="button" class="holdout-pill"
+                onmouseenter="showHoldoutTip(event,'${esc(b.id)}')"
+                onmouseleave="hideHoldoutTip()"
+                onfocus="showHoldoutTip(event,'${esc(b.id)}')"
+                onblur="hideHoldoutTip()"
+                onclick="toggleWishFlip('${esc(b.id)}',event)">⚠️ ${LANG==='zh'?'收集要求 (悬浮查看)':'Holdout Rule (hover)'}</button>
+              <span class="pill">📷 ${camCount} ${LANG==='zh'?'路相机':'cams'}</span>
+              ${(b.preferred_tracks||[]).map(t => `<span class="pill blue">${esc(t)}</span>`).join('')}
+            </div>
+            ${prog}
+            <div class="wish-actions">
+              <button class="btn sm pri" onclick="event.stopPropagation();showPromptModal('${esc(b.id)}')">🤖 ${LANG==='zh'?'复制指令':'Prompt'}</button>
+              <button class="btn sm" onclick="toggleWishFlip('${esc(b.id)}',event)">↻ ${LANG==='zh'?'翻转详情':'Details'}</button>
+              ${refLink}
+            </div>
           </div>
-          ${statusPill(b)}
-        </div>
-        <p class="desc">${esc(b.wanted_description)}</p>
-        <div class="meta-list">
-          ${(b.cameras_expected||[]).map(c => `<span class="pill">📷 ${esc(c)}</span>`).join('')}
-          ${(b.preferred_tracks||[]).map(t => `<span class="pill blue">${esc(t)}</span>`).join('')}
-        </div>
-        <div class="holdout-box">⚠️ <strong>Holdout:</strong> ${esc(b.holdout_rule)}</div>
-        ${prog}
-        <div class="wish-actions">
-          <button class="btn sm pri" onclick="showPromptModal('${esc(b.id)}')">🤖 ${LANG==='zh'?'复制 Claude/Codex 指令':'Claude/Codex Prompt'}</button>
-          ${refLink}
-          <span class="sub-muted" style="align-self:center"><code>${esc(b.id)}</code></span>
+
+          <div class="wish-face back">
+            <div class="wish-card-top">
+              <div>
+                <div class="sub-muted">${LANG==='zh'?'收集细则与规格':'Collection Specs'} · <code>${esc(b.id)}</code></div>
+                <h3>${esc(b.name)}</h3>
+              </div>
+              <button class="btn sm" onclick="toggleWishFlip('${esc(b.id)}',event)">↩ ${LANG==='zh'?'正面':'Front'}</button>
+            </div>
+            <div class="holdout-box">⚠️ <strong>Holdout:</strong> ${esc(b.holdout_rule)}</div>
+            <div>
+              <div class="back-sec-lbl">${LANG==='zh'?'期望相机与轨道':'Cameras & Tracks'}</div>
+              <div class="meta-list">
+                ${(b.cameras_expected||[]).map(c => `<span class="pill">📷 ${esc(c)}</span>`).join('')}
+                ${(b.preferred_tracks||[]).map(t => `<span class="pill blue">${esc(t)}</span>`).join('')}
+              </div>
+            </div>
+            <p class="desc" style="font-size:12.4px">${esc(b.wanted_description)}</p>
+            <div class="wish-actions" style="margin-top:auto">
+              <button class="btn sm pri" onclick="event.stopPropagation();showPromptModal('${esc(b.id)}')">🤖 ${LANG==='zh'?'复制 Claude/Codex 指令':'Claude/Codex Prompt'}</button>
+              ${refLink}
+            </div>
+          </div>
         </div>
       </article>`;
   }).join('');
