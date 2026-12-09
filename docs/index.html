@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ShareRUA · Open Robot Trajectory Hub</title>
+<title>ShareRUA · Open RUA Trajectory Hub</title>
+<link rel="icon" type="image/svg+xml" href="assets/sharerua-logo.svg">
 <meta name="description" content="Open community hub collecting, validating, and sharing multi-turn robot and embodied-agent trajectories.">
 <style>
 :root{
@@ -62,9 +63,7 @@ code{font-family:var(--mono);font-size:.88em;background:var(--surface);padding:2
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;color:var(--ink);text-decoration:none}
 .brand:hover{text-decoration:none}
 .brand-mark{
-  width:30px;height:30px;border-radius:8px;
-  background:linear-gradient(135deg,#2563eb,#0d9488);
-  color:#fff;display:grid;place-items:center;font:800 14px var(--mono);
+  width:30px;height:30px;display:block;flex-shrink:0;
 }
 .brand-sub{font-size:12px;font-weight:500;color:var(--muted)}
 .nav{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
@@ -404,7 +403,7 @@ footer{
 <header class="topbar">
   <div class="topbar-inner">
     <a class="brand" href="#explore" onclick="switchTab('explore')">
-      <span class="brand-mark">R</span>
+      <img class="brand-mark" src="assets/sharerua-logo.svg" width="30" height="30" alt="">
       <span>ShareRUA</span>
       <span class="brand-sub" data-i18n="brand_sub">开放机器人轨迹共享社区</span>
     </a>
@@ -669,7 +668,7 @@ hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; /path/to/my_converted_rua_dat
 <div class="holdout-popover" id="holdoutPopover" role="tooltip" aria-hidden="true"></div>
 
 <footer>
-  ShareRUA · Open Robot Trajectory Hub · <a href="https://huggingface.co/shareRUA" target="_blank" rel="noopener">Hugging Face shareRUA</a> · <a href="https://github.com/shareRUA/shareRUA" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/starVLA/starVLA" target="_blank" rel="noopener">StarVLA Ecosystem</a>
+  ShareRUA · Open RUA Trajectory Hub · <a href="https://huggingface.co/shareRUA" target="_blank" rel="noopener">Hugging Face shareRUA</a> · <a href="https://github.com/shareRUA/shareRUA" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/starVLA/starVLA" target="_blank" rel="noopener">StarVLA Ecosystem</a>
 </footer>
 
 <script src="data/catalog.js"></script>
@@ -744,11 +743,11 @@ const I18N = {
     drop_prompt: '点击选择或拖拽本地 rollouts.jsonl 到这里'
   },
   en: {
-    brand_sub: 'Open Robot Trajectory Hub',
+    brand_sub: 'Open RUA Trajectory Hub',
     nav_explore: 'Explore',
     nav_wishlist: 'Wishlist',
     nav_contribute: 'Contribute',
-    hero_title: 'ShareRUA · Open Robot Trajectory Hub',
+    hero_title: 'ShareRUA · Open RUA Trajectory Hub',
     hero_lead: 'An open community collecting multi-turn robot trajectories from any robot harness, RUA evaluation/RL rollouts, teleop demos, and public datasets. Use <strong>Claude Code / Codex</strong> to align contracts, validate deterministically, build an offline <code>review.html</code>, publish under your own Hugging Face, and share via GitHub PR.',
     cta_contribute: '🚀 Contribute (Claude / Codex)',
     cta_sample: '🔍 Preview Sample Viewer',
