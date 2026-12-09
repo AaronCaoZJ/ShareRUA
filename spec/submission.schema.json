@@ -34,10 +34,51 @@
       "enum": [
         "new_dataset",
         "public_dataset_conversion",
-        "keyframe_rationale_augmentation"
+        "keyframe_rationale_augmentation",
+        "replacement_dataset"
       ],
       "default": "new_dataset",
-      "description": "Whether this PR shares newly collected trajectories, converts/audits an existing public dataset, or adds grounded keyframe rationales."
+      "description": "Whether this PR shares newly collected trajectories, converts/audits an existing public dataset, adds grounded keyframe rationales, or supersedes an already-merged contribution with a higher-quality version."
+    },
+    "supersedes": {
+      "type": "object",
+      "description": "Required when contribution_type is replacement_dataset. Declares which existing contribution this one replaces. The contributor never edits the superseded directory; maintainers record the other side of the link after the PR discussion.",
+      "required": ["slug", "quality_issue", "reason"],
+      "properties": {
+        "slug": {
+          "type": "string",
+          "description": "Slug of the existing contributions/<slug>/ being replaced."
+        },
+        "hf_dataset_id": {
+          "type": "string",
+          "description": "Hugging Face dataset ID of the version being replaced. Keep the old repo online so the original author retains ownership and citations."
+        },
+        "quality_issue": {
+          "type": "string",
+          "enum": [
+            "physical_contract_errors",
+            "cot_leakage",
+            "holdout_contamination",
+            "wrong_action_units",
+            "fabricated_rationales",
+            "low_coverage",
+            "other"
+          ],
+          "description": "Category of the defect found in the existing contribution."
+        },
+        "reason": {
+          "type": "string",
+          "description": "Concrete, evidence-based explanation of the defect: affected episodes, measured mismatch, or failing check. Vague claims are not accepted."
+        },
+        "discussion_url": {
+          "type": "string",
+          "description": "Link to the issue or PR thread where the replace/keep decision was discussed with the original contributor and maintainers."
+        }
+      }
+    },
+    "superseded_by": {
+      "type": "string",
+      "description": "Set by maintainers on the older submission after a replacement is merged. The contributor of a replacement PR must not edit another contributor's directory."
     },
     "source_track": {
       "type": "string",

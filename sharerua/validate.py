@@ -26,6 +26,21 @@ SUCCESS_FILTER_VALUES = (
     "recovery_branches",
     "unfiltered",
 )
+CONTRIBUTION_TYPE_VALUES = (
+    "new_dataset",
+    "public_dataset_conversion",
+    "keyframe_rationale_augmentation",
+    "replacement_dataset",
+)
+QUALITY_ISSUE_VALUES = (
+    "physical_contract_errors",
+    "cot_leakage",
+    "holdout_contamination",
+    "wrong_action_units",
+    "fabricated_rationales",
+    "low_coverage",
+    "other",
+)
 TURN_HIST_BUCKETS = ("1", "2-5", "6-10", "11-20", "21-50", "51+")
 
 
@@ -154,6 +169,30 @@ def validate_submission(submission: dict[str, Any], errors: list[str], warnings:
         errors.append("submission.json: libero_plus / pro is strictly held out; set training_eligible=false")
     if not submission.get("holdout_statement"):
         warnings.append("submission.json: adding a clear 'holdout_statement' helps PR reviewers verify split hygiene")
+
+    ctype = submission.get("contribution_type", "new_dataset")
+    if ctype not in CONTRIBUTION_TYPE_VALUES:
+        errors.append(f"submission.json: contribution_type must be one of {', '.join(CONTRIBUTION_TYPE_VALUES)}")
+    if ctype == "replacement_dataset":
+        sup = submission.get("supersedes")
+        if not isinstance(sup, dict):
+            errors.append(
+                "submission.json: contribution_type 'replacement_dataset' requires a 'supersedes' object"
+            )
+        else:
+            for field in ("slug", "quality_issue", "reason"):
+                if not isinstance(sup.get(field), str) or not sup[field].strip():
+                    errors.append(f"submission.json: supersedes.{field} is required for a replacement PR")
+            if sup.get("quality_issue") and sup["quality_issue"] not in QUALITY_ISSUE_VALUES:
+                errors.append(f"submission.json: supersedes.quality_issue must be one of {', '.join(QUALITY_ISSUE_VALUES)}")
+            if isinstance(sup.get("slug"), str) and sup["slug"] == slug:
+                errors.append("submission.json: supersedes.slug must differ from this submission's own slug")
+            if not sup.get("discussion_url"):
+                warnings.append(
+                    "submission.json: add supersedes.discussion_url so the replace/keep thread stays traceable"
+                )
+    elif submission.get("supersedes") is not None:
+        warnings.append("submission.json: 'supersedes' is only meaningful when contribution_type is 'replacement_dataset'")
 
     dmeta = submission.get("dataset_meta")
     if not isinstance(dmeta, dict) or dmeta.get("data_origin") not in DATA_ORIGIN_VALUES:
