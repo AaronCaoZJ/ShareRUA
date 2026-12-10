@@ -1,0 +1,90 @@
+{
+  "version": "2026.12",
+  "wave1_policy": {
+    "wave_name": "Wave 1",
+    "contributor_cap": 50,
+    "max_episodes_per_layout": 10,
+    "coexistence_rule": "distinct_method_or_cot_pattern",
+    "summary_zh": "第一波征集约 50 位有效贡献者/团队；单基准设第一波总量上限，单方法 × 单 CoT 模式每 layout 最多 10 条轨迹，不同 rollout 方法或不同 CoT 模式独立计额、互不冲突。",
+    "summary_en": "Wave 1 targets ~50 curated contributors/teams with per-benchmark episode caps. Each distinct (rollout_method x cot_pattern) lane gets an independent <= 10 trajectories/layout quota without conflicting with other methods on the same benchmark.",
+    "total_wave1_episode_budget": 301000,
+    "real_robot_policy": {
+      "relaxed_max_episodes_per_layout": 20,
+      "outcome_tiers": [
+        "success_complete",
+        "goal_directed_partial"
+      ],
+      "strict_separation": true,
+      "summary_zh": "真机需求更大、单场景约束更宽松（每物理 setup 建议 ≤20 条），同时收录「成功完成目标的高质量轨迹 (success_complete)」与「正确接近目标的过程有效轨迹 (goal_directed_partial)」，两类必须严格分开标注或分集提交。",
+      "summary_en": "Real-robot tracks carry higher Wave-1 demand and relaxed setup caps (<=20 eps/setup), welcoming both verified goal-completion trajectories (success_complete) and goal-directed partial-progress trajectories (goal_directed_partial), strictly separated."
+    }
+  },
+  "ecosystem_links": {
+    "reference_trainer_starRUA": "https://github.com/starVLA/starVLA/tree/main/starRUA",
+    "scene_reference_starRoboEval": "https://starvla.github.io/blogs/starRoboEval/",
+    "huggingface_org": "https://huggingface.co/shareRUA",
+    "github_repo": "https://github.com/shareRUA/shareRUA"
+  },
+  "reference_public_sources": [
+    {
+      "name": "Agent-as-Policy Sim",
+      "hf_repo": "Agent-as-Policy/agent-as-policy-sim",
+      "benchmarks": [
+        "robotwin",
+        "robocasa365",
+        "vla_arena"
+      ],
+      "track": "native_agentic",
+      "note": "Public tool-use & visual feedback episodes across RoboTwin, RoboCasa, and VLA-Arena (3,816 source-marked successful episodes; needs contract normalization & holdout audit PR)."
+    },
+    {
+      "name": "CaPtain SFT Data (Agent Subset)",
+      "hf_repo": "YijiaFan/CaPtain-SFT-Data",
+      "benchmarks": [
+        "libero"
+      ],
+      "track": "native_agentic",
+      "note": "Iterative code-execution and receipt-reading episodes on LIBERO Goal/Spatial/Object (filter out LIBERO-Long)."
+    },
+    {
+      "name": "Guava-4B SFT Data",
+      "hf_repo": "AIcell/Guava-4B-SFT-data",
+      "benchmarks": [
+        "libero"
+      ],
+      "track": "native_agentic",
+      "note": "Includes main trajectories plus perturbation recovery branches (keep parent and branch in same split)."
+    },
+    {
+      "name": "RoboDojo SFT EEF JSON",
+      "hf_repo": "SMARK2023/robodojo-sft-eef-json",
+      "benchmarks": [
+        "robodojo"
+      ],
+      "track": "native_agentic",
+      "note": "Multi-turn EEF JSON trajectories for RoboDojo manipulation tasks."
+    }
+  ],
+  "benchmark_order": [
+    "libero",
+    "robocasa365",
+    "robotwin",
+    "simplerenv",
+    "calvin",
+    "vla_arena",
+    "robodojo",
+    "robolab",
+    "robowild",
+    "robouniverse_10k",
+    "behavior",
+    "domino",
+    "vln_ce",
+    "metaworld",
+    "robocasa_tabletop",
+    "simple_humanoid",
+    "libero_plus",
+    "real_franka",
+    "real_bimanual",
+    "real_humanoid_umi"
+  ]
+}

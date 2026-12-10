@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ShareRUA · Open Robot Interaction Data Hub</title>
+<title>ShareRUA · Open Robot-Use Data Hub</title>
 <link rel="icon" type="image/svg+xml" href="assets/sharerua-logo.svg">
 <meta name="description" content="Open community hub collecting, validating, and sharing multi-turn robot and embodied-agent trajectories.">
 <style>
@@ -406,7 +406,7 @@ tr:last-child td{border-bottom:0}
   font-size:11.4px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;
 }
 @media(prefers-reduced-motion:reduce){
-  .wish-card,.wish-card-inner,.holdout-popover,.section.active,.modal-card{transition:none!important;animation:none!important}
+  .wish-card,.wish-card-inner,.holdout-popover,.section.active,.modal-card,.side-nav-btn,.side-nav-tip,.grid-page-anim,.grid-slide-next,.grid-slide-prev{transition:none!important;animation:none!important}
 }
 
 /* Contributors Page */
@@ -452,6 +452,86 @@ tr:last-child td{border-bottom:0}
 .report-aff-line sup{font-size:10px;color:var(--blue-dark);margin-right:2px}
 .policy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(max-width:780px){.policy-grid{grid-template-columns:1fr}}
+
+/* Card Grid Pagination */
+.pager-bar{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  margin-top:14px;padding-top:12px;border-top:1px solid var(--border);
+}
+.pager-info{font-size:12.4px;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pager-kbd-hint{font-size:11.6px;color:var(--muted);display:inline-flex;align-items:center;gap:3px}
+.pager-kbd-hint kbd,.side-nav-tip kbd{
+  font:600 10.5px var(--mono);padding:1px 5px;border-radius:4px;line-height:1.35;
+}
+.pager-kbd-hint kbd{background:var(--bg);border:1px solid var(--border);color:var(--ink2)}
+.side-nav-tip kbd{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);color:#fff;margin-left:5px}
+@media(max-width:760px){.pager-kbd-hint{display:none}}
+.pager-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pager-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  min-width:32px;height:30px;padding:0 10px;border-radius:8px;
+  border:1px solid var(--border);background:#fff;color:var(--ink2);
+  font-size:12.3px;font-weight:600;cursor:pointer;white-space:nowrap;
+  transition:border-color .14s ease,background .14s ease,color .14s ease;
+}
+.pager-btn:hover:not(:disabled){border-color:#93c5fd;color:var(--blue-dark);background:#f8fbff}
+.pager-btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.pager-btn:disabled{opacity:.42;cursor:not-allowed}
+.pager-dots{padding:0 4px;color:var(--muted);font-size:12px;user-select:none}
+.pager-toggle{margin-left:4px;color:var(--muted);font-weight:500}
+@keyframes pagerFade{from{opacity:.55;transform:translateY(3px)}to{opacity:1;transform:none}}
+@keyframes slideNext{from{opacity:.5;transform:translateX(14px)}to{opacity:1;transform:none}}
+@keyframes slidePrev{from{opacity:.5;transform:translateX(-14px)}to{opacity:1;transform:none}}
+.grid-page-anim{animation:pagerFade .18s ease}
+.grid-slide-next{animation:slideNext .22s cubic-bezier(.22,1,.36,1)}
+.grid-slide-prev{animation:slidePrev .22s cubic-bezier(.22,1,.36,1)}
+
+/* Side Edge Floating Page Switchers */
+.paged-stage{position:relative}
+.paged-rail{
+  position:absolute;top:0;bottom:0;width:54px;z-index:20;
+  pointer-events:none;display:flex;flex-direction:column;align-items:center;
+}
+.paged-rail.left{left:-64px}
+.paged-rail.right{right:-64px}
+@media(max-width:1360px){
+  .paged-rail.left{left:-28px}
+  .paged-rail.right{right:-28px}
+}
+@media(max-width:760px){.paged-rail{display:none}}
+.side-nav-anchor{
+  position:sticky;top:50vh;transform:translateY(-50%);
+  display:flex;align-items:center;pointer-events:auto;padding:10px 4px;
+}
+.side-nav-btn{
+  position:relative;width:40px;height:40px;border-radius:999px;
+  border:1px solid var(--border);background:rgba(255,255,255,.92);
+  color:var(--ink2);font-size:22px;line-height:1;font-weight:500;
+  display:grid;place-items:center;cursor:pointer;
+  box-shadow:0 4px 14px rgba(15,23,42,.08);backdrop-filter:blur(6px);
+  opacity:.46;transition:opacity .18s ease,transform .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.paged-stage:hover .side-nav-btn{opacity:.82}
+.side-nav-anchor:hover .side-nav-btn,
+.side-nav-btn:focus-visible{
+  opacity:1;border-color:#93c5fd;color:var(--blue-dark);background:#fff;
+  box-shadow:0 8px 22px rgba(37,99,235,.15);outline:none;
+}
+.paged-rail.left .side-nav-anchor:hover .side-nav-btn{transform:translateX(-2px)}
+.paged-rail.right .side-nav-anchor:hover .side-nav-btn{transform:translateX(2px)}
+.side-nav-tip{
+  position:absolute;top:50%;transform:translateY(-50%);
+  padding:5px 10px;border-radius:8px;white-space:nowrap;pointer-events:none;
+  background:var(--ink);color:#fff;font-size:11.8px;font-weight:600;letter-spacing:.01em;
+  box-shadow:0 6px 18px rgba(15,23,42,.18);
+  opacity:0;transition:opacity .16s ease,transform .16s ease;
+}
+.paged-rail.left .side-nav-tip{left:calc(100% + 10px);transform:translate(-4px,-50%)}
+.paged-rail.right .side-nav-tip{right:calc(100% + 10px);transform:translate(4px,-50%)}
+.side-nav-anchor:hover .side-nav-tip,
+.side-nav-btn:focus-visible + .side-nav-tip{
+  opacity:1;transform:translate(0,-50%);
+}
 
 /* Contribute Tab */
 .reward-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
@@ -665,12 +745,16 @@ footer{
           <h2 data-i18n="datasets_title">已收录轨迹数据集</h2>
           <p data-i18n="datasets_sub">合并 <code>contributions/&lt;slug&gt;/</code> PR 后自动上线；预览页在网站构建时从贡献者 HF 仓库拉取。</p>
         </div>
-        <input class="search-input" id="datasetSearch" type="search" placeholder="搜索数据集、场景、模型或贡献者..." oninput="renderDatasets()">
+        <input class="search-input" id="datasetSearch" type="search" placeholder="搜索数据集、场景、模型或贡献者..." oninput="cardPager.datasets.page=1;renderDatasets()">
       </div>
       <div class="toolbar">
         <div class="chip-row" id="datasetFilters"></div>
       </div>
-      <div class="ds-grid" id="datasetGrid"></div>
+      <div class="paged-stage">
+        <div id="datasetSideNav"></div>
+        <div class="ds-grid" id="datasetGrid"></div>
+      </div>
+      <div id="datasetPager"></div>
       <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
         <span class="sub-muted" data-i18n="explore_contrib_hint">🏆 所有有效贡献者均会登上「贡献者与署名」页面，并纳入 ShareRUA Technical Report 共同署名名单。</span>
         <button class="btn sm" onclick="switchTab('contributors')" data-i18n="btn_view_contributors">查看贡献者榜单 →</button>
@@ -690,14 +774,18 @@ footer{
 
     <div class="panel">
       <div class="quota-strip" id="wave1QuotaStrip" data-i18n="wave1_quota_strip">
-        <span>💡 同一场景欢迎多位贡献者用不同方法或不同 CoT 模式并行贡献，互不冲突；真机同时欢迎「成功完成」与「正确接近目标」两类（分开提交）。完整配额与分轨细则见仓库 <a href="https://github.com/shareRUA/shareRUA/blob/main/spec/wave1_collection_guide.md" target="_blank" rel="noopener">征集说明文档</a>。</span>
+        <span>💡 同一场景欢迎多位贡献者用不同方法或不同 CoT 模式并行贡献，互不冲突；真机同时欢迎「成功完成」与「正确接近目标」两类（分开提交）。完整配额与分轨细则见仓库 <a href="https://github.com/shareRUA/shareRUA/blob/main/docs/collection-policy.md" target="_blank" rel="noopener">征集说明文档</a>。</span>
       </div>
       <div class="toolbar">
         <div class="chip-row" id="bountyFilters"></div>
-        <input class="search-input" id="bountySearch" type="search" placeholder="搜索 LIBERO, RoboLab, RoboWild, RoboUniverse..." oninput="renderBounties()">
+        <input class="search-input" id="bountySearch" type="search" placeholder="搜索 LIBERO, RoboLab, RoboWild, RoboUniverse..." oninput="cardPager.bounties.page=1;renderBounties()">
       </div>
 
-      <div class="wish-grid" id="bountyGrid"></div>
+      <div class="paged-stage">
+        <div id="bountySideNav"></div>
+        <div class="wish-grid" id="bountyGrid"></div>
+      </div>
+      <div id="bountyPager"></div>
       <p class="scene-note" data-i18n="scene_note">场景参考：部分仿真场景参考了 <a href="https://starvla.github.io/blogs/starRoboEval/" target="_blank" rel="noopener">starRoboEval</a> 已接入的环境，以及 RoboLab、RoboWild、RoboUniverse-10K 与真机赛道；列表持续开放扩展，欢迎通过 PR 提议或直接贡献新场景。</p>
     </div>
 
@@ -850,7 +938,7 @@ hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; /path/to/my_converted_rua_dat
 <div class="holdout-popover" id="holdoutPopover" role="tooltip" aria-hidden="true"></div>
 
 <footer>
-  ShareRUA · Open Robot Interaction Data Hub · <a href="https://huggingface.co/shareRUA" target="_blank" rel="noopener">Hugging Face shareRUA</a> · <a href="https://github.com/shareRUA/shareRUA" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/starVLA/starVLA" target="_blank" rel="noopener">StarVLA Ecosystem</a>
+  ShareRUA · Open Robot-Use Data Hub · <a href="https://huggingface.co/shareRUA" target="_blank" rel="noopener">Hugging Face shareRUA</a> · <a href="https://github.com/shareRUA/shareRUA" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/starVLA/starVLA" target="_blank" rel="noopener">StarVLA Ecosystem</a>
 </footer>
 
 <script src="data/catalog.js"></script>
@@ -863,6 +951,135 @@ let dashScope = ((CATALOG.dashboard && CATALOG.dashboard.community && CATALOG.da
 let dashDonutMode = 'track';
 let contribScope = ((CATALOG.contributors || []).length > 0) ? 'real' : 'preview';
 const flippedWishCards = new Set();
+const CARD_PAGE_SIZE = 12;
+const cardPager = {
+  datasets: { page: 1, showAll: false, totalPages: 1 },
+  bounties: { page: 1, showAll: false, totalPages: 1 },
+  contributors: { page: 1, showAll: false, totalPages: 1 }
+};
+
+function paginateCards(key, items){
+  const st = cardPager[key];
+  const total = items.length;
+  const totalPages = Math.max(1, Math.ceil(total / CARD_PAGE_SIZE));
+  st.totalPages = totalPages;
+  if(st.page > totalPages) st.page = totalPages;
+  if(st.page < 1) st.page = 1;
+  if(total <= CARD_PAGE_SIZE || st.showAll){
+    return { visible: items, total, totalPages, page: st.page, start: total ? 1 : 0, end: total, showAll: st.showAll };
+  }
+  const offset = (st.page - 1) * CARD_PAGE_SIZE;
+  const visible = items.slice(offset, offset + CARD_PAGE_SIZE);
+  return { visible, total, totalPages, page: st.page, start: offset + 1, end: offset + visible.length, showAll: false };
+}
+
+function buildPageNumbers(current, total){
+  if(total <= 7) return Array.from({length: total}, (_, i) => i + 1);
+  const pages = [1];
+  const left = Math.max(2, current - 1);
+  const right = Math.min(total - 1, current + 1);
+  if(left > 2) pages.push('...');
+  for(let p = left; p <= right; p++) pages.push(p);
+  if(right < total - 1) pages.push('...');
+  pages.push(total);
+  return pages;
+}
+
+function renderPagerHtml(key, pg){
+  if(pg.total <= CARD_PAGE_SIZE) return '';
+  const infoText = pg.showAll
+    ? (LANG==='zh' ? `已展开全部 ${pg.total} 项` : `Showing all ${pg.total} items`)
+    : (LANG==='zh' ? `第 ${pg.start}-${pg.end} 项，共 ${pg.total} 项（第 ${pg.page}/${pg.totalPages} 页）` : `Showing ${pg.start}-${pg.end} of ${pg.total} (Page ${pg.page}/${pg.totalPages})`);
+  const prevLbl = LANG==='zh' ? '← 上一页' : '← Prev';
+  const nextLbl = LANG==='zh' ? '下一页 →' : 'Next →';
+  const toggleLbl = pg.showAll
+    ? (LANG==='zh' ? '收起分页' : 'Paginate')
+    : (LANG==='zh' ? '展开全部' : 'Show all');
+  const navHtml = pg.showAll ? '' : `
+    <button type="button" class="pager-btn" ${pg.page<=1?'disabled':''} onclick="setCardPage('${key}', ${pg.page-1}, false)">${prevLbl}</button>
+    ${buildPageNumbers(pg.page, pg.totalPages).map(p => p === '...'
+      ? `<span class="pager-dots">…</span>`
+      : `<button type="button" class="pager-btn ${p===pg.page?'active':''}" onclick="setCardPage('${key}', ${p}, false)">${p}</button>`
+    ).join('')}
+    <button type="button" class="pager-btn" ${pg.page>=pg.totalPages?'disabled':''} onclick="setCardPage('${key}', ${pg.page+1}, false)">${nextLbl}</button>`;
+  const kbdHint = pg.showAll ? '' : `<span class="pager-kbd-hint">· ${LANG==='zh'?'快捷键':'Keys'} <kbd>←</kbd><kbd>→</kbd></span>`;
+  return `
+    <div class="pager-bar" role="navigation" aria-label="${LANG==='zh'?'卡片分页':'Card pagination'}">
+      <span class="pager-info"><span>${infoText}</span>${kbdHint}</span>
+      <div class="pager-controls">
+        ${navHtml}
+        <button type="button" class="pager-btn pager-toggle" onclick="setCardPage('${key}', 1, ${!pg.showAll})">${toggleLbl}</button>
+      </div>
+    </div>`;
+}
+
+function renderSideNavHtml(key, pg){
+  if(pg.total <= CARD_PAGE_SIZE || pg.showAll) return '';
+  const hasPrev = pg.page > 1;
+  const hasNext = pg.page < pg.totalPages;
+  const prevTip = LANG==='zh' ? `上一页 · 第 ${pg.page-1}/${pg.totalPages} 页` : `Prev · Page ${pg.page-1}/${pg.totalPages}`;
+  const nextTip = LANG==='zh' ? `下一页 · 第 ${pg.page+1}/${pg.totalPages} 页` : `Next · Page ${pg.page+1}/${pg.totalPages}`;
+  return `
+    ${hasPrev ? `
+      <div class="paged-rail left">
+        <div class="side-nav-anchor">
+          <button type="button" class="side-nav-btn" onclick="setCardPage('${key}', ${pg.page-1}, false)" aria-label="${esc(prevTip)}">‹</button>
+          <span class="side-nav-tip">${esc(prevTip)}<kbd>←</kbd></span>
+        </div>
+      </div>` : ''}
+    ${hasNext ? `
+      <div class="paged-rail right">
+        <div class="side-nav-anchor">
+          <button type="button" class="side-nav-btn" onclick="setCardPage('${key}', ${pg.page+1}, false)" aria-label="${esc(nextTip)}">›</button>
+          <span class="side-nav-tip">${esc(nextTip)}<kbd>→</kbd></span>
+        </div>
+      </div>` : ''}`;
+}
+
+window.addEventListener('keydown', e => {
+  if(e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+  if(e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const tag = (document.activeElement && document.activeElement.tagName || '').toUpperCase();
+  if(tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (document.activeElement && document.activeElement.isContentEditable)) return;
+  if(document.querySelector('.modal.open')) return;
+  const activeSec = document.querySelector('.section.active');
+  if(!activeSec) return;
+  const key = activeSec.id === 'sec-wishlist' ? 'bounties'
+    : activeSec.id === 'sec-explore' ? 'datasets'
+    : activeSec.id === 'sec-contributors' ? 'contributors' : '';
+  if(!key) return;
+  const st = cardPager[key];
+  if(!st || st.showAll || st.totalPages <= 1) return;
+  if(e.key === 'ArrowLeft' && st.page > 1){
+    e.preventDefault();
+    setCardPage(key, st.page - 1, false);
+  } else if(e.key === 'ArrowRight' && st.page < st.totalPages){
+    e.preventDefault();
+    setCardPage(key, st.page + 1, false);
+  }
+});
+
+function setCardPage(key, page, showAll){
+  const prevPage = cardPager[key].page;
+  cardPager[key].page = page;
+  cardPager[key].showAll = !!showAll;
+  const animCls = showAll ? 'grid-page-anim' : (page > prevPage ? 'grid-slide-next' : (page < prevPage ? 'grid-slide-prev' : 'grid-page-anim'));
+  const targetId = key === 'datasets' ? 'datasetGrid' : key === 'bounties' ? 'bountyGrid' : 'contributorsBox';
+  if(key === 'datasets') renderDatasets();
+  else if(key === 'bounties') renderBounties();
+  else if(key === 'contributors') renderContributors();
+  const el = document.getElementById(targetId);
+  if(el){
+    el.classList.remove('grid-page-anim', 'grid-slide-next', 'grid-slide-prev');
+    void el.offsetWidth;
+    el.classList.add(animCls);
+    const panel = el.closest('.panel') || el;
+    const top = panel.getBoundingClientRect().top;
+    if(top < 64){
+      window.scrollTo({ top: window.scrollY + top - 76, behavior: 'smooth' });
+    }
+  }
+}
 
 const SAMPLE_CONTRIBUTORS = [
   {
@@ -1184,7 +1401,7 @@ const I18N = {
     wish_banner_t: '不限于下方列表，欢迎发掘并贡献任何新的 Benchmark、Robot Harness 或真机轨迹！',
     wish_banner_d: '无论你的多轮轨迹来自评测 rollout、RL rollout、遥操作/脚本示教，还是公开数据集整理，都可以直接用 <code>custom_&lt;name&gt;</code> 提交，或通过 PR 提议新场景。',
     wish_custom_btn: '✨ 贡献列表外新场景（复制指令）',
-    wave1_quota_strip: '<span>💡 同一场景支持多位贡献者按不同方法 / CoT 并行贡献；评测集轨迹同样欢迎，只需按 train / eval 分组提交；真机两类轨迹分开。细则与动作空间规范见仓库 <a href="https://github.com/shareRUA/shareRUA/blob/main/spec/wave1_collection_guide.md" target="_blank" rel="noopener">征集说明文档</a>。</span>',
+    wave1_quota_strip: '<span>💡 同一场景支持多位贡献者按不同方法 / CoT 并行贡献；评测集轨迹同样欢迎，只需按 train / eval 分组提交；真机两类轨迹分开。细则与动作空间规范见仓库 <a href="https://github.com/shareRUA/shareRUA/blob/main/docs/collection-policy.md" target="_blank" rel="noopener">征集说明文档</a>。</span>',
     th_scene: '场景 / Benchmark',
     th_cat: '类型',
     th_status: '状态',
@@ -1214,12 +1431,12 @@ const I18N = {
     drop_prompt: '点击选择或拖拽本地 rollouts.jsonl 到这里'
   },
   en: {
-    brand_sub: 'Open Robot Interaction Data Hub',
+    brand_sub: 'Open Robot-Use Data Hub',
     nav_explore: 'Explore',
     nav_wishlist: 'Wishlist',
     nav_contributors: 'Contributors',
     nav_contribute: 'Contribute',
-    hero_title: 'ShareRUA · Open Robot Interaction Data Hub',
+    hero_title: 'ShareRUA · Open Robot-Use Data Hub',
     hero_lead: 'We believe rich and diverse RUA interaction trajectories are vital data for training general embodied intelligence, yet vast numbers of evaluation, RL rollout, and interaction trajectories produced while researching RoboHarness, RoboRSI, and RUA sit unused on lab hard drives after experiments end, rarely reused across platforms. <strong>ShareRUA</strong> aims to change that by pooling multi-turn simulation and real-robot trajectories into an open shared commons. You keep full open-source ownership, while unified specs and validation ensure every trajectory is genuinely reusable.',
     cta_contribute: '🚀 Contribute Trajectories',
     cta_sample: '🔍 Preview Sample Viewer',
@@ -1255,7 +1472,7 @@ const I18N = {
     wish_banner_t: 'Not limited to this list: discover and contribute any benchmark, robot harness, or real-robot setup!',
     wish_banner_d: 'Evaluation rollouts, RL rollouts, teleop/scripted demos, and cleaned public datasets are all welcome. Submit directly with <code>custom_&lt;name&gt;</code> or propose new scenes via PR.',
     wish_custom_btn: '✨ Contribute New Scene (Copy Prompt)',
-    wave1_quota_strip: '<span>💡 Multiple contributors can share the same scene across distinct methods or CoT patterns; eval-split trajectories are also welcome when explicitly tagged into the eval split; real-robot success and partial tiers stay separate. See the repo <a href="https://github.com/shareRUA/shareRUA/blob/main/spec/wave1_collection_guide.md" target="_blank" rel="noopener">Collection Guide</a> for full rules.</span>',
+    wave1_quota_strip: '<span>💡 Multiple contributors can share the same scene across distinct methods or CoT patterns; eval-split trajectories are also welcome when explicitly tagged into the eval split; real-robot success and partial tiers stay separate. See the repo <a href="https://github.com/shareRUA/shareRUA/blob/main/docs/collection-policy.md" target="_blank" rel="noopener">Collection Guide</a> for full rules.</span>',
     th_scene: 'Scene / Benchmark',
     th_cat: 'Category',
     th_status: 'Status',
@@ -1313,6 +1530,9 @@ function switchTab(name){
     document.getElementById('tabBtn-' + t).classList.toggle('active', t === name);
     document.getElementById('sec-' + t).classList.toggle('active', t === name);
   });
+  if(window.location.hash !== '#' + name){
+    try{ history.replaceState(null, '', '#' + name); }catch(_){}
+  }
 }
 
 function hasRealCommunityData(){
@@ -1595,7 +1815,7 @@ function renderDatasets(){
     ['example', LANG==='zh'?'内置样例':'Template']
   ];
   document.getElementById('datasetFilters').innerHTML = filters.map(([id, lbl]) =>
-    `<button class="chip ${datasetFilter===id?'on':''}" onclick="datasetFilter='${id}';renderDatasets()">${esc(lbl)}</button>`
+    `<button class="chip ${datasetFilter===id?'on':''}" onclick="datasetFilter='${id}';cardPager.datasets.page=1;renderDatasets()">${esc(lbl)}</button>`
   ).join('');
 
   const q = (document.getElementById('datasetSearch').value || '').trim().toLowerCase();
@@ -1619,6 +1839,7 @@ function renderDatasets(){
     return true;
   });
 
+  const dsPg = paginateCards('datasets', list);
   if(!list.length){
     document.getElementById('datasetGrid').innerHTML = `
       <div class="empty-state" style="grid-column:1/-1;padding:26px">
@@ -1626,8 +1847,10 @@ function renderDatasets(){
         <div style="margin-bottom:12px">${LANG==='zh'?'所有有效贡献者均会登上贡献者榜，并共同署名最终的 ShareRUA 技术报告。':'All valid contributors appear on the Contributors Wall and co-author the final ShareRUA Technical Report.'}</div>
         <button class="btn sm pri" onclick="switchTab('wishlist')">🎯 ${LANG==='zh'?'查看征集方向或贡献新场景':'Browse Wishlist or Submit New Scene'}</button>
       </div>`;
+    document.getElementById('datasetSideNav').innerHTML = '';
+    document.getElementById('datasetPager').innerHTML = '';
   } else {
-    document.getElementById('datasetGrid').innerHTML = list.map(d => {
+    document.getElementById('datasetGrid').innerHTML = dsPg.visible.map(d => {
       const who = (d.contributors || []).map(c => c.affiliation ? `${c.name} (${c.affiliation})` : c.name).join(', ');
       const hfHref = d.is_preview ? (d.hf_org_url || 'https://huggingface.co/shareRUA') : `https://huggingface.co/datasets/${d.hf_dataset_id}`;
       return `
@@ -1658,6 +1881,8 @@ function renderDatasets(){
           </div>
         </article>`;
     }).join('');
+    document.getElementById('datasetSideNav').innerHTML = renderSideNavHtml('datasets', dsPg);
+    document.getElementById('datasetPager').innerHTML = renderPagerHtml('datasets', dsPg);
   }
 
   renderContributors();
@@ -1666,6 +1891,9 @@ function renderDatasets(){
 function setContribScope(scope){
   contribScope = scope;
   dashScope = (scope === 'preview') ? 'all' : 'community';
+  cardPager.datasets.page = 1;
+  cardPager.bounties.page = 1;
+  cardPager.contributors.page = 1;
   renderDashboard();
   renderDatasets();
   renderBounties();
@@ -1734,7 +1962,8 @@ function renderContributors(){
       <button class="btn sm" onclick="setContribScope('real')">${LANG==='zh'?'查看真实空态':'View Live Only'}</button>
     </div>` : '';
 
-  const cardsHtml = `<div class="contrib-grid">${contribs.map(c => {
+  const contribPg = paginateCards('contributors', contribs);
+  const cardsHtml = `<div class="contrib-grid">${contribPg.visible.map(c => {
     const initials = c.initials || (c.name || '?').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
     const k = (c.github || c.hf || c.name || '').trim().toLowerCase();
     const scenes = c.benchmarks || Array.from(benchByAuthor[k] || []);
@@ -1804,7 +2033,10 @@ function renderContributors(){
       </table>
     </div>`;
 
-  document.getElementById('contributorsBox').innerHTML = previewBanner + cardsHtml + reportHtml + tableHtml;
+  const contribPagerHtml = renderPagerHtml('contributors', contribPg);
+  const contribSideNav = renderSideNavHtml('contributors', contribPg);
+  const contribStageHtml = `<div class="paged-stage">${contribSideNav}${cardsHtml}</div>`;
+  document.getElementById('contributorsBox').innerHTML = previewBanner + contribStageHtml + (contribPagerHtml ? `<div style="margin-bottom:16px">${contribPagerHtml}</div>` : '') + reportHtml + tableHtml;
 }
 
 /* Wishlist Cards + 3D Flip Contributors Back */
@@ -1821,11 +2053,11 @@ function buildAgentPrompt(b){
   const quotaLine = isReal
     ? '- 真机数据需求更大、单物理场景 setup 更宽松（每 setup 建议 ≤ 20 条）；请先与我确认本批轨迹属于「成功完成目标 (outcome_tier: "success_complete", meta.success=true)」还是「正确接近目标 (outcome_tier: "goal_directed_partial", meta.success=false)」，两类必须严格分开提交或设 outcome_tier="split_by_episode_meta" 并逐条写 meta.outcome_tier，严禁混标'
     : '- 每条 episode 的 meta 尽量记录 layout_id（如 initial_state_id / layout_id / seed），单方法 × 单 CoT 模式每 layout 最多保留 10 条轨迹（不同方法或不同 CoT 模式独立计额、与已有贡献不冲突）';
-  return `请先完整阅读仓库根目录的 AGENTS.md、spec/rollout_schema.md 和 spec/wave1_collection_guide.md。
+  return `请先完整阅读仓库根目录的 AGENTS.md、docs/data-format.md 和 docs/collection-policy.md。
 我想把本地路径 <替换为你的原始数据路径> 的机器人轨迹数据转换为 ShareRUA 标准 RUA 轨迹格式，用于贡献 "${b.name}" 场景的数据 (benchmark_id: "${b.id}")。
 
 请严格按以下规范分步执行：
-1. 先探查原始数据的元数据与 1 条样本，核实相机视角（期望参考: ${(b.cameras_expected||[]).join(', ')}）、坐标系、单位、四元数顺序、动作空间与控制模式、夹爪开合方向，按 spec/rollout_schema.md 规范起草 contract.json 并停下来让我确认（征集页里的动作空间仅为示例参考，可按源数据如实声明自己的动作空间）。
+1. 先探查原始数据的元数据与 1 条样本，核实相机视角（期望参考: ${(b.cameras_expected||[]).join(', ')}）、坐标系、单位、四元数顺序、动作空间与控制模式、夹爪开合方向，按 docs/physical-contract.md 规范起草 contract.json 并停下来让我确认（征集页里的动作空间仅为示例参考，可按源数据如实声明自己的动作空间）。
 2. 按该场景的 train / eval 分组规则处理划分：${b.holdout_rule}（评测集轨迹同样欢迎，请显式标注 dataset_split="eval" 且 training_eligible=false，不要混入 train 分组）。
 3. 编写转换脚本生成 rollouts.jsonl + frames/ + contract.json + submission.json：
    - hf_dataset_id 填我自己/团队的 HF 仓库 <my-hf-org>/<dataset-name>
@@ -1992,7 +2224,7 @@ function renderBounties(){
     filters.push(['contributed', LANG==='zh' ? `✅ 已有贡献 (${contributedN})` : `✅ Contributed (${contributedN})`]);
   }
   document.getElementById('bountyFilters').innerHTML = filters.map(([id, lbl]) =>
-    `<button class="chip ${bountyFilter===id?'on':''}" onclick="bountyFilter='${id}';renderBounties()">${esc(lbl)}</button>`
+    `<button class="chip ${bountyFilter===id?'on':''}" onclick="bountyFilter='${id}';cardPager.bounties.page=1;renderBounties()">${esc(lbl)}</button>`
   ).join('');
 
   const q = (document.getElementById('bountySearch').value || '').trim().toLowerCase();
@@ -2007,7 +2239,8 @@ function renderBounties(){
     return true;
   });
 
-  document.getElementById('bountyGrid').innerHTML = list.map(b => {
+  const bountyPg = paginateCards('bounties', list);
+  document.getElementById('bountyGrid').innerHTML = bountyPg.visible.map(b => {
     const bucket = dsByBench[b.id] || { comm: [], ex: [] };
     const commDs = [...bucket.comm].sort((a, x) => (x.episodes || 0) - (a.episodes || 0));
     const exDs = bucket.ex;
@@ -2171,6 +2404,8 @@ function renderBounties(){
         </div>
       </article>`;
   }).join('');
+  document.getElementById('bountySideNav').innerHTML = renderSideNavHtml('bounties', bountyPg);
+  document.getElementById('bountyPager').innerHTML = renderPagerHtml('bounties', bountyPg);
 
   const pubs = CATALOG.reference_public_sources || [];
   document.getElementById('publicSourcesTable').innerHTML = `
@@ -2345,7 +2580,7 @@ function openWishDetailModal(benchId){
     <div class="wd-sec">
       <div class="wd-sec-head">
         <h4>⚙️ ${LANG==='zh'?'参考物理契约 (非强制，支持自定义声明)':'Example Physical Contract (Reference Only)'}</h4>
-        <a class="sub-muted" href="https://github.com/shareRUA/shareRUA/blob/main/spec/rollout_schema.md#4-contractjson-physical-observation--action-contract" target="_blank" rel="noopener">${LANG==='zh'?'契约与动作空间规范见仓库文档 →':'Action space & contract spec in repo →'}</a>
+        <a class="sub-muted" href="https://github.com/shareRUA/shareRUA/blob/main/docs/physical-contract.md#2-action-space-recommendation-custom-allowed" target="_blank" rel="noopener">${LANG==='zh'?'契约与动作空间规范见仓库文档 →':'Action space & contract spec in repo →'}</a>
       </div>
       <div class="wd-contract-box">
         <div class="meta-list">
@@ -2384,7 +2619,7 @@ function openWishDetailModal(benchId){
 
   const footerHtml = `
     <div class="wd-footer">
-      <a class="sub-muted" href="https://github.com/shareRUA/shareRUA/blob/main/spec/wave1_collection_guide.md" target="_blank" rel="noopener">📖 ${LANG==='zh'?'查看仓库完整配额与分轨规范 (spec/wave1_collection_guide.md)':'Full quota & split rules in repo (spec/wave1_collection_guide.md)'}</a>
+      <a class="sub-muted" href="https://github.com/shareRUA/shareRUA/blob/main/docs/collection-policy.md" target="_blank" rel="noopener">📖 ${LANG==='zh'?'查看仓库完整配额与分轨规范 (docs/collection-policy.md)':'Full quota & split rules in repo (docs/collection-policy.md)'}</a>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn pri" onclick="showPromptModal('${esc(b.id)}')">🤖 ${LANG==='zh'?'复制 Code Agent 转换指令':'Copy Code Agent Prompt'}</button>
         <button class="btn" onclick="closeModal()">${LANG==='zh'?'关闭':'Close'}</button>
@@ -2483,8 +2718,12 @@ async function inspectLocalJsonl(file){
 renderDashboard();
 renderDatasets();
 renderBounties();
-const initHash = (window.location.hash || '').replace('#', '');
-if(['explore','wishlist','contributors','contribute'].includes(initHash)) switchTab(initHash);
+function syncTabFromHash(){
+  const h = (window.location.hash || '').replace('#', '');
+  if(['explore','wishlist','contributors','contribute'].includes(h)) switchTab(h);
+}
+window.addEventListener('hashchange', syncTabFromHash);
+syncTabFromHash();
 </script>
 </body>
 </html>

@@ -1,0 +1,85 @@
+{
+  "id": "behavior",
+  "name": "BEHAVIOR-1K",
+  "category": "Household & Mobile",
+  "source_suite": "Simulation",
+  "priority": "high",
+  "status": "wanted",
+  "target_episodes": 20000,
+  "preferred_tracks": [
+    "native_agentic",
+    "offline_demo_converted"
+  ],
+  "cameras_expected": [
+    "head_rgb",
+    "left_wrist_rgb",
+    "right_wrist_rgb"
+  ],
+  "wanted_description": "Full BEHAVIOR-1K benchmark: 1,000 everyday household activities across 50 interactive OmniGibson scenes (including the 50 flagship 2025 BEHAVIOR Challenge tasks) with long-horizon mobile manipulation and subtask progress tracking.",
+  "holdout_rule": "EVAL SPLIT SEPARATION: Separate official BEHAVIOR Challenge held-out evaluation instances into the eval split (dataset_split='eval', training_eligible=false); keep training instances in train.",
+  "eval_doc_url": "https://starvla.github.io/blogs/starRoboEval/",
+  "collection_details": {
+    "eval_scope": "Full official BEHAVIOR-1K: 1,000 household activities across 50 OmniGibson scenes (including 2025 BEHAVIOR Challenge 50 flagship tasks / 10,000 official demos)",
+    "total_tasks": 1000,
+    "layouts_or_seeds": "50 interactive OmniGibson scenes across 1,000 activities; separate official BEHAVIOR Challenge evaluation instances into eval split",
+    "scores_anchor": "https://starvla.github.io/blogs/starRoboEval/scores.html#behavior",
+    "contract_ref": {
+      "embodiment": "R1Pro Mobile Bimanual (23-DoF Base+Torso+Dual-Arm)",
+      "action_mode": "behavior_r1pro_native23",
+      "action_dim": 23,
+      "action_channels": [
+        "base_vx_normalized",
+        "base_vy_normalized",
+        "base_wz_normalized",
+        "torso_joint1_rad",
+        "torso_joint2_rad",
+        "torso_joint3_rad",
+        "torso_joint4_rad",
+        "left_arm_joint1_rad",
+        "left_arm_joint2_rad",
+        "left_arm_joint3_rad",
+        "left_arm_joint4_rad",
+        "left_arm_joint5_rad",
+        "left_arm_joint6_rad",
+        "left_arm_joint7_rad",
+        "left_gripper_normalized",
+        "right_arm_joint1_rad",
+        "right_arm_joint2_rad",
+        "right_arm_joint3_rad",
+        "right_arm_joint4_rad",
+        "right_arm_joint5_rad",
+        "right_arm_joint6_rad",
+        "right_arm_joint7_rad",
+        "right_gripper_normalized"
+      ]
+    },
+    "groups": [
+      {
+        "name": "BEHAVIOR Challenge 50 Flagship Tasks (Train)",
+        "tasks": 50,
+        "per_method_scale": "≤ 2.5k-5k eps",
+        "collection_policy": "open",
+        "note": "50 official 2025 BEHAVIOR Challenge long-horizon household tasks on OmniGibson (R1Pro mobile bimanual)."
+      },
+      {
+        "name": "Full BEHAVIOR-1K Activities (950 Additional Tasks)",
+        "tasks": 950,
+        "per_method_scale": "≤ 5k-10k eps",
+        "collection_policy": "open",
+        "note": "Broader 950 official everyday household activities across 50 interactive scenes (cooking, cleaning, organizing, etc.)."
+      },
+      {
+        "name": "BEHAVIOR Challenge Official Eval Instances",
+        "tasks": 50,
+        "per_method_scale": "≤ 500-1k eps (eval split)",
+        "collection_policy": "holdout",
+        "note": "Official held-out challenge evaluation instances; welcome when separated into eval split (training_eligible=false)."
+      }
+    ],
+    "task_lists": [],
+    "max_episodes_per_layout": 10,
+    "native_layout_universe": "1,000 official BEHAVIOR-1K activities across 50 interactive scenes (including 2025 BEHAVIOR Challenge 50 flagship tasks with 10,000 official demos)",
+    "cap_formula": "1,000 official B1K activities & 50 Challenge tasks (Wave 1 <= 3 lanes, 20k cap)"
+  },
+  "wave1_max_lanes": 3
+}

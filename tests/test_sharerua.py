@@ -10,6 +10,7 @@ import unittest
 
 from sharerua.audit_pr import audit_contribution
 from sharerua.packer import pack_submission
+from sharerua.registry import load_registry
 from sharerua.validate import compute_action_dim, validate_dataset
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -49,6 +50,31 @@ class ShareRUATestSuite(unittest.TestCase):
             rows = [row_fn(i, row) for i, row in enumerate(rows)]
             _write_jsonl(rows, dst / "rollouts.jsonl")
         return dst
+
+    def test_registry_loads_per_benchmark_files(self) -> None:
+        reg = load_registry(REPO_ROOT)
+        ids = [b["id"] for b in reg["benchmarks"]]
+        self.assertEqual(len(ids), 20)
+        self.assertEqual(len(set(ids)), len(ids))
+        self.assertEqual(ids[0], "libero")
+        self.assertIn("wave1_policy", reg)
+        self.assertNotIn("benchmark_order", reg)
+
+        with tempfile.TemporaryDirectory(prefix="sharerua_test_reg_") as td:
+            fake_repo = Path(td)
+            shutil.copytree(REPO_ROOT / "registry", fake_repo / "registry")
+            new_bench = {"id": "custom_new_bench", "name": "New Bench", "source_suite": "Simulation"}
+            (fake_repo / "registry" / "benchmarks" / "custom_new_bench.json").write_text(
+                json.dumps(new_bench), encoding="utf-8"
+            )
+            ids2 = [b["id"] for b in load_registry(fake_repo)["benchmarks"]]
+            self.assertEqual(ids2[-1], "custom_new_bench")
+
+            (fake_repo / "registry" / "benchmarks" / "mismatch.json").write_text(
+                json.dumps({"id": "other_id"}), encoding="utf-8"
+            )
+            with self.assertRaises(ValueError):
+                load_registry(fake_repo)
 
     def test_compute_action_dim_sums_field_shapes(self) -> None:
         contract = json.loads((EXAMPLE_DIR / "contract.json").read_text(encoding="utf-8"))
@@ -174,9 +200,8 @@ class ShareRUATestSuite(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="sharerua_test_e2e_") as td:
             td_p = Path(td)
             fake_repo = td_p / "repo"
-            (fake_repo / "registry").mkdir(parents=True)
             (fake_repo / "contributions").mkdir(parents=True)
-            shutil.copy2(REPO_ROOT / "registry" / "wishlist.json", fake_repo / "registry" / "wishlist.json")
+            shutil.copytree(REPO_ROOT / "registry", fake_repo / "registry")
 
             ds = self._clone_example(
                 td_p,
@@ -194,27 +219,227 @@ class ShareRUATestSuite(unittest.TestCase):
                     },
                 },
             )
-            contrib_dir = pack_submission(ds, repo_root=fake_repo, max_review_episodes=2)
+            # Arrange as canonical workspace/<slug>/hf_dataset/ + workspace/<slug>/pr_attachments/
+            slug_root = td_p / "pack_demo"
+            hf_dir = slug_root / "hf_dataset"
+            shutil.move(str(ds), str(hf_dir))
+
+            # Passing either workspace/<slug> or workspace/<slug>/hf_dataset auto-resolves hf_dataset/
+            contrib_dir = pack_submission(slug_root, repo_root=fake_repo, max_review_episodes=2)
+            pr_dir = slug_root / "pr_attachments"
             self.assertTrue((contrib_dir / "submission.json").exists())
             self.assertTrue((contrib_dir / "contract.json").exists())
             self.assertTrue((contrib_dir / "validation_report.json").exists())
             self.assertFalse((contrib_dir / "review.html").exists())
-            self.assertTrue((ds / "review.html").exists())
-            self.assertTrue((ds / "review.html.zip").exists())
-            self.assertTrue((ds / "PR_DESCRIPTION.md").exists())
+            self.assertTrue((hf_dir / "review.html").exists())
+            # PR helper files live in workspace/<slug>/pr_attachments/ so hf_dataset/ stays pure for HF upload
+            self.assertFalse((hf_dir / "review.html.zip").exists())
+            self.assertFalse((hf_dir / "PR_DESCRIPTION.md").exists())
+            self.assertTrue((pr_dir / "review.html.zip").exists())
+            self.assertTrue((pr_dir / "PR_DESCRIPTION.md").exists())
 
-            hf_card = (ds / "README.md").read_text(encoding="utf-8")
+            hf_card = (hf_dir / "README.md").read_text(encoding="utf-8")
             self.assertIn("7 DoF", hf_card)
             self.assertIn("stepwise_visual_cot", hf_card)
             self.assertIn("`train`", hf_card)
 
-            rev_html = (ds / "review.html").read_text(encoding="utf-8")
+            rev_html = (hf_dir / "review.html").read_text(encoding="utf-8")
             self.assertIn('"action_dim": 7', rev_html)
             self.assertIn('"dataset_split": "train"', rev_html)
 
-            audit = audit_contribution(contrib_dir, repo_root=fake_repo, verify_hf=False, review_html_path=ds / "review.html")
+            audit = audit_contribution(contrib_dir, repo_root=fake_repo, verify_hf=False, review_html_path=hf_dir / "review.html")
             self.assertEqual(audit["status"], "PASS", audit)
             self.assertEqual(audit["coexistence_and_quota"]["status"], "PARALLEL_NON_CONFLICTING")
+
+    def test_placeholder_metadata_rejected(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="sharerua_test_ph_") as td:
+            td_p = Path(td)
+            d_todo = self._clone_example(
+                td_p,
+                "bad_placeholder",
+                {
+                    "is_example": False,
+                    "hf_dataset_id": "<your-hf-org>/libero-v1",
+                    "contributors": [{"name": "TODO_Your_Name"}],
+                },
+            )
+            rep = validate_dataset(d_todo, write_report=False)
+            self.assertEqual(rep["status"], "FAIL")
+            self.assertTrue(any("placeholder" in e for e in rep["errors"]), rep["errors"])
+
+            d_no_slash = self._clone_example(
+                td_p,
+                "bad_hf_id",
+                {"is_example": False, "hf_dataset_id": "invalid_repo_without_org"},
+            )
+            rep2 = validate_dataset(d_no_slash, write_report=False)
+            self.assertEqual(rep2["status"], "FAIL")
+            self.assertTrue(any("hf_dataset_id" in e for e in rep2["errors"]), rep2["errors"])
+
+    def test_high_turn_count_emits_granularity_warning(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="sharerua_test_long_") as td:
+            td_p = Path(td)
+            d_long = self._clone_example(td_p, "long_ep", {"is_example": False, "training_eligible": True})
+            rows = [json.loads(l) for l in (d_long / "rollouts.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+            base = rows[0]
+            sys_msg = base["messages"][0]
+            u_msg = base["messages"][1]
+            a_msg = base["messages"][2]
+            msgs = [sys_msg]
+            sup = []
+            for _ in range(55):
+                msgs.append(u_msg)
+                msgs.append(a_msg)
+                sup.append(len(msgs) - 1)
+            base["messages"] = msgs
+            base["supervise"] = sup
+            _write_jsonl([base], d_long / "rollouts.jsonl")
+            rep = validate_dataset(d_long, write_report=False)
+            self.assertEqual(rep["status"], "PASS", rep)
+            self.assertTrue(any("horizon_steps_per_turn" in w for w in rep["warnings"]), rep["warnings"])
+
+    def test_image_check_independent_of_unrelated_errors(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="sharerua_test_indep_") as td:
+            d = self._clone_example(
+                Path(td),
+                "indep_checks",
+                {"is_example": False, "hf_dataset_id": "<your-hf-org>/bad"},
+            )
+            rep = validate_dataset(d, write_report=False)
+            self.assertEqual(rep["status"], "FAIL")
+            self.assertTrue(rep["checks"]["all_referenced_images_decoded"])
+            self.assertTrue(rep["checks"]["chat_roles_and_boundaries"])
+
+    def test_stratified_review_sampling_includes_both_outcome_tiers(self) -> None:
+        from sharerua.review_builder import _select_review_episodes
+
+        rows = [
+            {"uid": f"succ_{i}", "meta": {"split": "train", "outcome_tier": "success_complete", "suite_or_task": f"t{i%2}"}}
+            for i in range(8)
+        ] + [
+            {"uid": f"part_{i}", "meta": {"split": "train", "outcome_tier": "goal_directed_partial", "suite_or_task": "t0"}}
+            for i in range(2)
+        ]
+        sampled = _select_review_episodes(rows, max_episodes=5)
+        self.assertEqual(len(sampled), 5)
+        tiers = {r["meta"]["outcome_tier"] for r in sampled}
+        self.assertEqual(tiers, {"success_complete", "goal_directed_partial"})
+
+    def test_symbolic_action_space_label_and_audit_markdown(self) -> None:
+        from sharerua.audit_pr import format_audit_markdown
+        from sharerua.packer import _format_action_space_detail
+
+        sym_contract = {
+            "action_spec": {
+                "control_mode": "python_tool_calls",
+                "coordinate_frame": "robot_base",
+                "fields": [{"name": "code", "shape": [1], "unit": "python_code_string", "description": "tool"}],
+            }
+        }
+        self.assertEqual(_format_action_space_detail(sym_contract), "code/tool, frame `robot_base`")
+
+        md = format_audit_markdown(
+            {
+                "status": "PASS",
+                "slug": "demo_yam",
+                "title": "Demo YAM",
+                "benchmark_id": "real_bimanual",
+                "source_track": "native_agentic",
+                "contribution_type": "public_dataset_conversion",
+                "dataset_split": "train",
+                "outcome_tier": "split_by_episode_meta",
+                "outcome_tier_counts": {"success_complete": 8, "goal_directed_partial": 2, "unlabeled": 0},
+                "hf_dataset_id": "org/demo",
+                "reported_episodes": 10,
+                "reported_supervised_turns": 78,
+                "size_mib": 0.01,
+                "errors": [],
+                "warnings": [],
+            }
+        )
+        self.assertNotIn("—", md)
+        self.assertIn("Split**: `train`", md)
+        self.assertIn("success_complete=8", md)
+        self.assertIn("goal_directed_partial=2", md)
+
+    def test_maintainer_only_certification_in_verified_registry(self) -> None:
+        from sharerua.site_builder import build_site_catalog
+
+        with tempfile.TemporaryDirectory(prefix="sharerua_test_cert_") as td:
+            td_p = Path(td)
+            fake_repo = td_p / "repo"
+            shutil.copytree(REPO_ROOT / "registry", fake_repo / "registry")
+            (fake_repo / "contributions").mkdir()
+            (fake_repo / "site").mkdir()
+
+            # 1. Contributor trying to self-certify in submission.json must be rejected by audit-pr
+            ds_bad = self._clone_example(
+                td_p,
+                "self_cert_attempt",
+                {
+                    "slug": "self_cert_attempt",
+                    "is_example": False,
+                    "review_html_path": "",
+                    "hf_dataset_id": "community/self-cert",
+                    "in_sharerua_collection": True,
+                },
+            )
+            contrib_bad = pack_submission(ds_bad, repo_root=fake_repo, max_review_episodes=2)
+            audit_bad = audit_contribution(
+                contrib_bad, repo_root=fake_repo, verify_hf=False, review_html_path=ds_bad / "review.html"
+            )
+            self.assertEqual(audit_bad["status"], "FAIL")
+            self.assertTrue(any("in_sharerua_collection" in e for e in audit_bad["errors"]), audit_bad["errors"])
+
+            # 2. Clean contributor PR passes audit-pr and stays uncertified until maintainer adds it to registry/verified.json
+            ds_clean = self._clone_example(
+                td_p,
+                "clean_contrib",
+                {
+                    "slug": "clean_contrib",
+                    "is_example": False,
+                    "review_html_path": "",
+                    "hf_dataset_id": "community/clean-contrib",
+                },
+            )
+            contrib_clean = pack_submission(ds_clean, repo_root=fake_repo, max_review_episodes=2)
+            audit_clean = audit_contribution(
+                contrib_clean, repo_root=fake_repo, verify_hf=False, review_html_path=ds_clean / "review.html"
+            )
+            self.assertEqual(audit_clean["status"], "PASS", audit_clean)
+
+            # Remove bad submission so catalog checks clean behavior
+            shutil.rmtree(contrib_bad)
+            cat_before = build_site_catalog(fake_repo, fetch_reviews=False)
+            d_before = next(d for d in cat_before["datasets"] if d["slug"] == "clean_contrib")
+            self.assertFalse(d_before["maintainer_verified"])
+            self.assertFalse(d_before["in_sharerua_collection"])
+            self.assertEqual(cat_before["summary"]["collected_in_hf_sharerua"], 0)
+
+            # 3. Maintainer certifies in registry/verified.json without touching contributions/clean_contrib/submission.json
+            (fake_repo / "registry" / "verified.json").write_text(
+                json.dumps(
+                    {
+                        "schema_version": "sharerua.verified.v1",
+                        "collection_url": "https://huggingface.co/shareRUA",
+                        "entries": {
+                            "clean_contrib": {
+                                "in_sharerua_collection": True,
+                                "verified_at": "2026-12-10",
+                                "verified_by": "JinhuiYE",
+                            }
+                        },
+                    },
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
+            cat_after = build_site_catalog(fake_repo, fetch_reviews=False)
+            d_after = next(d for d in cat_after["datasets"] if d["slug"] == "clean_contrib")
+            self.assertTrue(d_after["maintainer_verified"])
+            self.assertTrue(d_after["in_sharerua_collection"])
+            self.assertEqual(d_after["verified_by"], "JinhuiYE")
+            self.assertEqual(cat_after["summary"]["collected_in_hf_sharerua"], 1)
 
 
 if __name__ == "__main__":

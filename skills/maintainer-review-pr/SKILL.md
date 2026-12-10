@@ -1,0 +1,71 @@
+---
+name: maintainer-review-pr
+description: Maintainer mode. Audit an incoming ShareRUA Pull Request (contributions/<slug>/), verify the external Hugging Face dataset and review.html, and produce a structured verdict.
+---
+
+# Maintainer: Review a Pull Request
+
+Policies being enforced: [submission.md](../../docs/submission.md) (PR scope, verdicts, replacements), [collection-policy.md](../../docs/collection-policy.md) (lanes, caps, splits, tiers), [physical-contract.md](../../docs/physical-contract.md), [data-format.md](../../docs/data-format.md).
+
+## 1. Check PR Scope
+
+Run `git diff --name-status origin/main...HEAD` (or read the PR file list).
+- A data PR adds or updates exactly one `contributions/<slug>/` with `submission.json`, `contract.json`, `validation_report.json`, and optional `converter.py` / `README.md`.
+- Flag anything else: `.html` / `.zip` / media, changes under `site/`, `registry/`, `sharerua/`, `.github/`, `docs/`, or another contributor's folder.
+- A benchmark proposal PR adds exactly one `registry/benchmarks/<id>.json` whose file name equals its `id`, and touches nothing in `contributions/`.
+
+## 2. Run the Automated Audit
+
+```bash
+python3 -m sharerua audit-pr contributions/<slug> --verify-hf --markdown
+# also audit the review.html attached to the PR (unzipped):
+python3 -m sharerua audit-pr contributions/<slug> --verify-hf --review-html /tmp/review.html --markdown
+```
+
+Read the lane status (`PARALLEL_NON_CONFLICTING` or `POTENTIAL_OVERLAP`), Wave-1 cap projections, HF visibility and SHA256 match, and any errors or warnings.
+
+## 3. Spot-Check by Eye
+
+Open `review.html` and look at 2-3 episodes:
+1. **Contract**: frame, units, quaternion order, control mode explicit and plausible; gripper values match what the images show. Custom action spaces are fine if declared truthfully.
+2. **Grounding**: images follow the declared camera order; `<think>` (if present) describes what is visible at that step and does not use future knowledge; `cot_source` and `cot_pattern` are honest.
+3. **Splits**: nothing from the benchmark's eval split (see its `holdout_rule`) appears in a train split.
+4. **Real-robot tiers**: complete vs partial trajectories are labeled consistently with the final frames.
+
+## 4. Write the Verdict & Certify on Merge (One-Step Maintainer Action)
+
+Report:
+- **Verdict**: `APPROVE`, `REQUEST_CHANGES`, or `REPLACE` (definitions in [submission.md](../../docs/submission.md#4-review)).
+- **Audit summary**: the `audit-pr` output including lane status.
+- **Spot-check findings**: concrete observations.
+
+When the maintainer approves (one-step certification before merging):
+1. Add `https://huggingface.co/datasets/<hf_dataset_id>` to the official `huggingface.co/shareRUA` Collection.
+2. Add an entry for `<slug>` in maintainer-only `registry/verified.json` (leaving `contributions/<slug>/submission.json` untouched so its SHA256 stays immutable):
+   ```json
+   "<slug>": {
+     "in_sharerua_collection": true,
+     "verified_at": "YYYY-MM-DD",
+     "verified_by": "<maintainer-github>",
+     "collection_url": "https://huggingface.co/shareRUA",
+     "superseded_by": "",
+     "note": "Spot-checked review.html and added to official shareRUA Collection."
+   }
+   ```
+3. Run `python3 -m unittest discover -s tests -v` and `python3 -m sharerua build-site` if checking locally, then merge into `main` so GitHub Actions publishes the updated portal. (Future option: automate steps 1-2 via a label-triggered GitHub Action.)
+
+## 5. Replacement PRs
+
+For `contribution_type: "replacement_dataset"` (policy in [submission.md](../../docs/submission.md#5-replacing-an-existing-submission)):
+
+1. **Check the claim**: the `reason` must cite concrete evidence (affected episodes, measured mismatch, failing check), and `quality_issue` must be the root cause. Find the defect in the original `review.html` if you can.
+2. **Compare**: run the same audit on the original. The replacement must not regress contract correctness, split isolation, CoT grounding, `cot_source` honesty, or coverage.
+3. **Discuss**: post findings in the PR, @-mention the original author, give a stated window (default 7 days), and link the thread in `supersedes.discussion_url`. Silence does not block a decision, but the notification must be visible. Prefer letting the original author fix their own data if they offer.
+4. **Decide** and state the evidence you relied on.
+5. **When merging a replacement** (maintainer only, one step via `registry/verified.json`):
+   - leave the original contributor's `contributions/<old_slug>/` directory untouched;
+   - in `registry/verified.json`, set `"superseded_by": "<new_slug>"` and `"in_sharerua_collection": false` on `<old_slug>`, and add the new `<new_slug>` entry with `"in_sharerua_collection": true`;
+   - remove the old dataset from the HF Collection (leaving its HF repo online) and add the new dataset to the Collection;
+   - confirm the old entry still shows on the Contributors Wall, marked as replaced.
+
+A contributor's PR must never write into another contributor's folder.

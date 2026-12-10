@@ -1,0 +1,82 @@
+{
+  "id": "vla_arena",
+  "name": "VLA-Arena",
+  "category": "Generalist Manipulation",
+  "source_suite": "Simulation",
+  "priority": "medium",
+  "status": "wanted",
+  "target_episodes": 9000,
+  "preferred_tracks": [
+    "native_agentic",
+    "offline_demo_converted"
+  ],
+  "cameras_expected": [
+    "agentview",
+    "wrist"
+  ],
+  "wanted_description": "Successful trajectories across L0-L2 task difficulty tiers with explicit hazard/distractor reasoning.",
+  "holdout_rule": "Exclude official 170x5 test cases.",
+  "eval_doc_url": "https://starvla.github.io/blogs/starRoboEval/",
+  "collection_details": {
+    "eval_scope": "Full official VLA-Arena: 170 tasks across 4 capability dimensions (Safety, Distractor, Extrapolation, Long Horizon) x L0-L2",
+    "total_tasks": 170,
+    "layouts_or_seeds": "L0 (60 tasks) / L1 (55 tasks) / L2 (55 tasks) × 5 test episodes; exclude official 170×5 test cases",
+    "scores_anchor": "https://starvla.github.io/blogs/starRoboEval/scores.html#vla_arena",
+    "contract_ref": {
+      "embodiment": "Single-Arm OSC Pose (7-DoF Delta XYZ + RotVec + Gripper)",
+      "action_mode": "vla_arena_native_osc_pose",
+      "action_dim": 7,
+      "action_channels": [
+        "delta_x",
+        "delta_y",
+        "delta_z",
+        "rotvec_x",
+        "rotvec_y",
+        "rotvec_z",
+        "gripper"
+      ]
+    },
+    "groups": [
+      {
+        "name": "Safety (L0-L2)",
+        "tasks": 75,
+        "per_method_scale": "≤ 3.7k eps",
+        "collection_policy": "open",
+        "note": "Constraint-aware safe manipulation across L0-L2 difficulty."
+      },
+      {
+        "name": "Distractor (L0-L2)",
+        "tasks": 30,
+        "per_method_scale": "≤ 1.5k eps",
+        "collection_policy": "open",
+        "note": "Visual and object distractor robustness."
+      },
+      {
+        "name": "Extrapolation (L0-L2)",
+        "tasks": 45,
+        "per_method_scale": "≤ 2.2k eps",
+        "collection_policy": "open",
+        "note": "Out-of-distribution spatial and object generalization."
+      },
+      {
+        "name": "Long Horizon (L0-L2)",
+        "tasks": 20,
+        "per_method_scale": "≤ 1k eps",
+        "collection_policy": "open",
+        "note": "Multi-stage long-horizon manipulation sequences."
+      },
+      {
+        "name": "Official Eval Test Cases",
+        "tasks": 170,
+        "per_method_scale": "≤ 850 eps (eval split)",
+        "collection_policy": "holdout",
+        "note": "Official test seeds separated into eval split (training_eligible=false)."
+      }
+    ],
+    "task_lists": [],
+    "max_episodes_per_layout": 10,
+    "native_layout_universe": "170 tasks (L0–L2) × 10 trials per task (fast eval uses initial states 0–4)",
+    "cap_formula": "170 tasks × 5 train trials × ≤10/layout = 8.5k → 9k cap (Wave 1 ≤ 2 lanes)"
+  },
+  "wave1_max_lanes": 2
+}

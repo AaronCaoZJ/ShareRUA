@@ -92,6 +92,12 @@ LEAKAGE_PATTERNS = (
     re.compile(r'"future_success"\s*:', re.IGNORECASE),
 )
 LIBERO_HOLDOUT_MARKERS = ("libero_10", "libero-10", "libero_long", "libero-long")
+PLACEHOLDER_RE = re.compile(
+    r"(?:^|\b)(?:todo(?:_[a-z0-9]+)?|your[-_](?:hf[-_])?org|your[-_]name|my[-_]hf[-_]org|example[-_]org)(?:\b|$)|<[^>]+>",
+    re.IGNORECASE,
+)
+HIGH_TURN_WARN_THRESHOLD = 50
+HIGH_IMAGE_WARN_THRESHOLD = 100
 
 
 def file_sha256(path: Path) -> str:
@@ -204,8 +210,19 @@ def validate_submission(submission: dict[str, Any], errors: list[str], warnings:
     if not isinstance(slug, str) or not re.fullmatch(r"[a-z0-9][a-z0-9_-]{2,63}", slug):
         errors.append("submission.json: 'slug' must match ^[a-z0-9][a-z0-9_-]{2,63}$")
     for field in ("title", "benchmark_id", "hf_dataset_id", "license"):
-        if not isinstance(submission.get(field), str) or not submission[field].strip():
+        val = submission.get(field)
+        if not isinstance(val, str) or not val.strip():
             errors.append(f"submission.json: non-empty '{field}' is required")
+        elif not submission.get("is_example", False) and PLACEHOLDER_RE.search(val):
+            errors.append(
+                f"submission.json: '{field}' appears to contain an unfinished placeholder ({val!r}); fill in real metadata before validating"
+            )
+    hf_id = submission.get("hf_dataset_id", "")
+    if isinstance(hf_id, str) and hf_id.strip() and not submission.get("is_example", False):
+        if "/" not in hf_id.strip() or any(ch.isspace() for ch in hf_id.strip()):
+            errors.append(
+                f"submission.json: 'hf_dataset_id' must be a valid '<org-or-user>/<dataset-name>' repo ID (got {hf_id!r})"
+            )
     if submission.get("source_track") not in {"native_agentic", "offline_demo_converted"}:
         errors.append("submission.json: source_track must be 'native_agentic' or 'offline_demo_converted'")
     if submission.get("cot_source") not in {"native", "retrospective_synthetic", "none"}:
@@ -215,6 +232,13 @@ def validate_submission(submission: dict[str, Any], errors: list[str], warnings:
         isinstance(c, dict) and c.get("name") for c in contributors
     ):
         errors.append("submission.json: 'contributors' must list at least one object with 'name'")
+    elif not submission.get("is_example", False):
+        for idx, person in enumerate(contributors):
+            cname = str(person.get("name", ""))
+            if PLACEHOLDER_RE.search(cname):
+                errors.append(
+                    f"submission.json: contributors[{idx}].name contains an unfinished placeholder ({cname!r})"
+                )
     if submission.get("holdout_verified") is not True:
         errors.append("submission.json: 'holdout_verified' must be true after verifying train/eval split separation")
     dataset_split = submission.get("dataset_split")
@@ -298,6 +322,15 @@ def validate_submission(submission: dict[str, Any], errors: list[str], warnings:
                 )
 
 
+def resolve_dataset_dir(dataset_dir: Path) -> Path:
+    """Resolve workspace/<slug> to workspace/<slug>/hf_dataset when the split layout is used."""
+    resolved = dataset_dir.resolve()
+    hf_sub = resolved / "hf_dataset"
+    if hf_sub.is_dir() and not (resolved / "rollouts.jsonl").exists():
+        return hf_sub
+    return resolved
+
+
 def validate_dataset(
     dataset_dir: Path,
     write_report: bool = True,
@@ -305,7 +338,7 @@ def validate_dataset(
     strict_layout_cap: bool = False,
 ) -> dict[str, Any]:
     """Validate a ShareRUA dataset directory and return the report dict."""
-    dataset_dir = dataset_dir.resolve()
+    dataset_dir = resolve_dataset_dir(dataset_dir)
     errors: list[str] = []
     warnings: list[str] = []
 
@@ -621,6 +654,15 @@ def validate_dataset(
 
         if total_episodes == 0:
             errors.append("rollouts.jsonl: file contains 0 episodes")
+        else:
+            high_turn_eps = sum(1 for c in episode_turn_counts if c > HIGH_TURN_WARN_THRESHOLD)
+            high_img_eps = sum(1 for c in episode_image_counts if c > HIGH_IMAGE_WARN_THRESHOLD)
+            if high_turn_eps > 0 or high_img_eps > 0:
+                warnings.append(
+                    f"rollouts.jsonl: {high_turn_eps} episode(s) exceed {HIGH_TURN_WARN_THRESHOLD} turns and "
+                    f"{high_img_eps} episode(s) exceed {HIGH_IMAGE_WARN_THRESHOLD} images; if converting high-frequency "
+                    f"teleop (20-50Hz), consider sparse manipulation keyframes or action-chunked turns (horizon_steps_per_turn)"
+                )
 
     avg_cot_words = (
         round(sum(rationale_word_counts) / len(rationale_word_counts), 1)
@@ -666,6 +708,19 @@ def validate_dataset(
             warnings.append(msg)
 
     status = "PASS" if not errors else "FAIL"
+    image_error_markers = ("missing image file", "corrupt image", "image path", "image block", "image blocks")
+    chat_error_markers = (
+        "unsupported role",
+        "must be a non-empty string",
+        "empty action payload",
+        "'supervise'",
+        "no assistant messages",
+        "'messages' must be a non-empty list",
+        "content must be str or list",
+        "is not an object",
+        "unsupported block type",
+        "invalid content block",
+    )
     report: dict[str, Any] = {
         "schema_version": "sharerua.validation.v1",
         "status": status,
@@ -702,8 +757,8 @@ def validate_dataset(
             "submission_json_sha256": file_sha256(submission_path) if submission_path.exists() else None,
         },
         "checks": {
-            "chat_roles_and_boundaries": status == "PASS",
-            "all_referenced_images_decoded": status == "PASS" and len(verified_images) > 0,
+            "chat_roles_and_boundaries": total_episodes > 0 and not any(any(m in e for m in chat_error_markers) for e in errors),
+            "all_referenced_images_decoded": len(verified_images) > 0 and not any(any(m in e for m in image_error_markers) for e in errors),
             "causal_user_anti_leakage": not any("leakage" in e for e in errors),
             "holdout_split_check": not any(("held-out" in e or "eval split" in e or "dataset_split" in e or "meta.split" in e) for e in errors),
             "layout_diversity_cap_ok": len(over_cap_items) == 0,

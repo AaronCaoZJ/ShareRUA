@@ -1,0 +1,79 @@
+{
+  "id": "vln_ce",
+  "name": "VLN-CE",
+  "category": "Embodied Navigation",
+  "source_suite": "Simulation",
+  "priority": "medium",
+  "status": "wanted",
+  "target_episodes": 10000,
+  "preferred_tracks": [
+    "native_agentic",
+    "offline_demo_converted"
+  ],
+  "cameras_expected": [
+    "egocentric_forward_rgb"
+  ],
+  "wanted_description": "Continuous-environment vision-and-language navigation trajectories (R2R / RxR train splits) with landmark grounding and turn-by-turn waypoint/action decisions.",
+  "holdout_rule": "EVAL SPLIT SEPARATION: Separate val_unseen (11 scenes, 373 episodes) and test splits into the eval split (dataset_split='eval', training_eligible=false); keep R2R/RxR train splits clean.",
+  "eval_doc_url": "https://starvla.github.io/blogs/starRoboEval/",
+  "collection_details": {
+    "eval_scope": "Full official VLN-CE (R2R / RxR): 90 Matterport3D scenes (61 train / 10,819 routes, 53 val_seen / 778, 11 val_unseen / 1,839, 18 test / 3,408)",
+    "total_tasks": 90,
+    "layouts_or_seeds": "Put R2R / RxR train scenes in train split; separate the 11 val_unseen scenes & test splits into eval split",
+    "scores_anchor": "https://starvla.github.io/blogs/starRoboEval/scores.html#vln_ce",
+    "contract_ref": {
+      "embodiment": "Habitat Continuous Agent (Discrete Navigation Actions)",
+      "action_mode": "habitat_discrete_navigation_v0",
+      "action_dim": 1,
+      "action_channels": [
+        "0 stop · 1 forward 0.25 m · 2 left 15° · 3 right 15°"
+      ]
+    },
+    "groups": [
+      {
+        "name": "R2R / RxR Train Splits (61 Scenes · 10,819 Routes)",
+        "tasks": 61,
+        "per_method_scale": "≤ 5k-10k eps",
+        "collection_policy": "open",
+        "note": "Multi-turn egocentric navigation with landmark grounding and waypoint/action decisions."
+      },
+      {
+        "name": "R2R val_seen (53 Scenes · 778 Routes)",
+        "tasks": 53,
+        "per_method_scale": "≤ 800 eps (eval split)",
+        "collection_policy": "holdout",
+        "note": "Seen-scene validation split; separate into eval split (training_eligible=false)."
+      },
+      {
+        "name": "R2R val_unseen & Test (11 Unseen + 18 Test Scenes)",
+        "tasks": 29,
+        "per_method_scale": "≤ 1.8k eps (eval split)",
+        "collection_policy": "holdout",
+        "note": "Welcome in eval split: separate val_unseen (11 scenes, 1,839 routes) and test into dataset_split='eval' (training_eligible=false)."
+      }
+    ],
+    "task_lists": [
+      {
+        "group": "11 Strictly Held-Out val_unseen Scene IDs",
+        "count": 11,
+        "tasks": [
+          "x8F5xyUWy9e (34 routes)",
+          "QUCTc6BB5sX (40 routes)",
+          "2azQ1b91cZZ (40 routes)",
+          "TbHJrupSAjP (40 routes)",
+          "oLBMNvg9in8 (40 routes)",
+          "X7HyMhZNoso (40 routes)",
+          "EU6Fwq7SyZv (40 routes)",
+          "zsNo4HB9uLZ (40 routes)",
+          "8194nk5LbLH (13 routes)",
+          "Z6MFQCViBuw (40 routes)",
+          "pLe4wQe7qrG (6 routes)"
+        ]
+      }
+    ],
+    "max_episodes_per_layout": 10,
+    "native_layout_universe": "90 Matterport3D scenes: 61 train scenes (10,819 R2R routes + RxR) in train split; val_seen (778), val_unseen (11 scenes / 1,839 routes), and test (18 scenes / 3,408 routes) separated into eval split",
+    "cap_formula": "61 R2R train scenes × ~15 routes × ≤10/layout = 9.2k → 10k cap (Wave 1 ≤ 2 lanes)"
+  },
+  "wave1_max_lanes": 2
+}

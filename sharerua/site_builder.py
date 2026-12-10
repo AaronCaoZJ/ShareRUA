@@ -1,4 +1,4 @@
-"""Compile registry/wishlist.json + contributions/* into docs/data/catalog.{json,js}."""
+"""Compile registry/ + contributions/* into site/data/catalog.{json,js}."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ import shutil
 from typing import Any
 import urllib.request
 
+from sharerua.registry import load_registry, load_verified_registry
 from sharerua.validate import TURN_HIST_BUCKETS, compute_action_dim
 
 
@@ -80,17 +81,19 @@ def _aggregate_dashboard(items: list[dict[str, Any]]) -> dict[str, Any]:
 
 def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str, Any]:
     repo_root = repo_root.resolve()
-    wishlist_path = repo_root / "registry" / "wishlist.json"
     contributions_dir = repo_root / "contributions"
-    docs_dir = repo_root / "docs"
-    data_dir = docs_dir / "data"
-    reviews_dir = docs_dir / "reviews"
-    contracts_dir = docs_dir / "contracts"
+    site_dir = repo_root / "site"
+    data_dir = site_dir / "data"
+    reviews_dir = site_dir / "reviews"
+    contracts_dir = site_dir / "contracts"
 
     for d in (data_dir, reviews_dir, contracts_dir):
         d.mkdir(parents=True, exist_ok=True)
 
-    wishlist = json.loads(wishlist_path.read_text(encoding="utf-8"))
+    wishlist = load_registry(repo_root)
+    verified_reg = load_verified_registry(repo_root)
+    verified_entries = verified_reg.get("entries", {})
+    default_collection_url = verified_reg.get("collection_url", "https://huggingface.co/shareRUA")
     benchmarks_by_id = {b["id"]: dict(b) for b in wishlist.get("benchmarks", [])}
     for b in benchmarks_by_id.values():
         b["contributed_datasets"] = 0
@@ -143,6 +146,21 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                     review_rel = f"reviews/{slug}.html"
                 except Exception:
                     review_rel = None
+            elif not fetch_reviews and not is_example:
+                ws_rev = next(
+                    (
+                        p
+                        for p in (
+                            repo_root / "workspace" / slug / "hf_dataset" / "review.html",
+                            repo_root / "workspace" / slug / "review.html",
+                        )
+                        if p.exists()
+                    ),
+                    None,
+                )
+                if ws_rev is not None:
+                    shutil.copy2(ws_rev, dest_rev)
+                    review_rel = f"reviews/{slug}.html"
 
             hf_review_url = (
                 f"https://huggingface.co/datasets/{hf_id}/blob/main/review.html"
@@ -158,6 +176,11 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
 
             raw_hist = stats.get("turn_histogram") if isinstance(stats.get("turn_histogram"), dict) else {}
             turn_hist = {bucket: int(raw_hist.get(bucket, 0)) for bucket in TURN_HIST_BUCKETS}
+
+            cert = verified_entries.get(slug) if isinstance(verified_entries.get(slug), dict) else {}
+            in_collection = bool(cert.get("in_sharerua_collection", False)) and not is_example
+            collection_url = str(cert.get("collection_url") or default_collection_url) if in_collection else ""
+            superseded_by = str(cert.get("superseded_by") or "").strip() if not is_example else ""
 
             entry = {
                 "slug": slug,
@@ -181,13 +204,14 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                 "is_example": is_example,
                 "hf_dataset_id": hf_id,
                 "hf_review_url": hf_review_url,
-                "in_sharerua_collection": bool(submission.get("in_sharerua_collection", False)),
-                "sharerua_collection_url": submission.get(
-                    "sharerua_collection_url", "https://huggingface.co/shareRUA"
-                ),
+                "maintainer_verified": bool(cert) and not is_example,
+                "verified_at": str(cert.get("verified_at") or ""),
+                "verified_by": str(cert.get("verified_by") or ""),
+                "in_sharerua_collection": in_collection,
+                "sharerua_collection_url": collection_url,
                 "source_dataset_url": submission.get("source_dataset_url", ""),
                 "supersedes": submission.get("supersedes") if ctype == "replacement_dataset" else None,
-                "superseded_by": submission.get("superseded_by", ""),
+                "superseded_by": superseded_by,
                 "license": submission.get("license", "MIT"),
                 "holdout_verified": bool(submission.get("holdout_verified", False)),
                 "holdout_statement": submission.get("holdout_statement", ""),

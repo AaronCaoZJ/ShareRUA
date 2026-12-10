@@ -1,0 +1,63 @@
+{
+  "id": "robowild",
+  "name": "RoboWild",
+  "category": "Cross-Embodiment In-the-Wild",
+  "source_suite": "Simulation",
+  "priority": "high",
+  "status": "wanted",
+  "target_episodes": 18000,
+  "preferred_tracks": [
+    "native_agentic",
+    "offline_demo_converted"
+  ],
+  "cameras_expected": [
+    "head_ego_rgb",
+    "left_wrist_rgb",
+    "right_wrist_rgb"
+  ],
+  "wanted_description": "Open-ended physical interaction rollouts across 341 tasks and 38 richly furnished scenes (Dexmate Vega-1, Mobile ALOHA, Franka Mobile, Unitree G1), covering obstacle avoidance, bimanual coordination, and articulated/deformable manipulation.",
+  "holdout_rule": "Separate held-out RoboWild evaluation tasks and document embodiment & action space explicitly in contract.json.",
+  "eval_doc_url": "",
+  "collection_details": {
+    "eval_scope": "XLANG Lab (Isaac Sim/Lab): 341 tasks × 38 furnished scenes × 4,480 interactive objects across 4 embodiments",
+    "total_tasks": 341,
+    "layouts_or_seeds": "38 realistic scenes × cross-embodiment rollouts; hold out official evaluation tasks",
+    "scores_anchor": "",
+    "contract_ref": {
+      "embodiment": "4 Embodiments: Dexmate Vega-1, Mobile ALOHA, Franka Mobile, Unitree G1 (Dex3 hands)",
+      "action_mode": "embodiment_specific_react_control (document explicitly in contract.json)",
+      "action_dim": 14,
+      "action_channels": [
+        "Document exact arm / mobile base / dexterous hand channels per embodiment in contract.json"
+      ]
+    },
+    "groups": [
+      {
+        "name": "Dexmate Vega-1 (Full 341-Task Coverage)",
+        "tasks": 341,
+        "per_method_scale": "≤ 6k-10k eps",
+        "collection_policy": "open",
+        "note": "Full 341-task coverage across 38 richly furnished scenes and 4,480 objects."
+      },
+      {
+        "name": "Mobile ALOHA / Franka Mobile",
+        "tasks": 120,
+        "per_method_scale": "≤ 3k-5k eps",
+        "collection_policy": "open",
+        "note": "Cross-embodiment mobile manipulation trajectories."
+      },
+      {
+        "name": "Unitree G1 (Dex3 Hands)",
+        "tasks": 120,
+        "per_method_scale": "≤ 3k-5k eps",
+        "collection_policy": "open",
+        "note": "Humanoid mobile dexterous manipulation trajectories."
+      }
+    ],
+    "task_lists": [],
+    "max_episodes_per_layout": 10,
+    "native_layout_universe": "341 tasks across 38 richly furnished scenes (4,480 interactive objects, 4 embodiments: Vega-1, Mobile ALOHA, Franka Mobile, Unitree G1)",
+    "cap_formula": "341 tasks × ~5 scene setups × ≤10/layout = 17.1k → 18k cap (Wave 1 ≤ 3 lanes)"
+  },
+  "wave1_max_lanes": 2
+}

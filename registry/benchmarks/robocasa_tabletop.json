@@ -1,0 +1,160 @@
+{
+  "id": "robocasa_tabletop",
+  "name": "RoboCasa Tabletop",
+  "category": "Tabletop Manipulation",
+  "source_suite": "Simulation",
+  "priority": "medium",
+  "status": "wanted",
+  "target_episodes": 2000,
+  "preferred_tracks": [
+    "offline_demo_converted",
+    "native_agentic"
+  ],
+  "cameras_expected": [
+    "left_external",
+    "right_external",
+    "wrist"
+  ],
+  "wanted_description": "24-task tabletop manipulation episodes with high-precision placement and articulated fixture control.",
+  "holdout_rule": "Exclude official 24x2 evaluation seeds.",
+  "eval_doc_url": "https://starvla.github.io/blogs/starRoboEval/",
+  "collection_details": {
+    "eval_scope": "Full official GR-1 RoboCasa Tabletop: 24 humanoid bimanual tabletop tasks (5 families)",
+    "total_tasks": 24,
+    "layouts_or_seeds": "24 humanoid tabletop tasks × 2 official eval seeds (holdout); collect distinct layouts/seeds",
+    "scores_anchor": "https://starvla.github.io/blogs/starRoboEval/scores.html#robocasa_tabletop",
+    "contract_ref": {
+      "embodiment": "Fourier GR-1 Upper-Body Humanoid (29-DoF Absolute Joint Positions)",
+      "action_mode": "absolute_joint_position",
+      "action_dim": 29,
+      "action_channels": [
+        "robot0_l_shoulder_pitch",
+        "robot0_l_shoulder_roll",
+        "robot0_l_shoulder_yaw",
+        "robot0_l_elbow_pitch",
+        "robot0_l_wrist_yaw",
+        "robot0_l_wrist_roll",
+        "robot0_l_wrist_pitch",
+        "robot0_r_shoulder_pitch",
+        "robot0_r_shoulder_roll",
+        "robot0_r_shoulder_yaw",
+        "robot0_r_elbow_pitch",
+        "robot0_r_wrist_yaw",
+        "robot0_r_wrist_roll",
+        "robot0_r_wrist_pitch",
+        "gripper0_left_L_pinky_intermediate_joint+gripper0_left_L_pinky_proximal_joint",
+        "gripper0_left_L_ring_intermediate_joint+gripper0_left_L_ring_proximal_joint",
+        "gripper0_left_L_middle_intermediate_joint+gripper0_left_L_middle_proximal_joint",
+        "gripper0_left_L_index_intermediate_joint+gripper0_left_L_index_proximal_joint",
+        "gripper0_left_L_thumb_distal_joint+gripper0_left_L_thumb_proximal_pitch_joint",
+        "gripper0_left_L_thumb_proximal_yaw_joint",
+        "gripper0_right_R_pinky_intermediate_joint+gripper0_right_R_pinky_proximal_joint",
+        "gripper0_right_R_ring_intermediate_joint+gripper0_right_R_ring_proximal_joint",
+        "gripper0_right_R_middle_intermediate_joint+gripper0_right_R_middle_proximal_joint",
+        "gripper0_right_R_index_intermediate_joint+gripper0_right_R_index_proximal_joint",
+        "gripper0_right_R_thumb_distal_joint+gripper0_right_R_thumb_proximal_pitch_joint",
+        "gripper0_right_R_thumb_proximal_yaw_joint",
+        "robot0_torso_waist_yaw",
+        "robot0_torso_waist_pitch",
+        "robot0_torso_waist_roll"
+      ]
+    },
+    "groups": [
+      {
+        "name": "Pick, place and close",
+        "tasks": 6,
+        "per_method_scale": "≤ 480 eps",
+        "collection_policy": "open",
+        "note": "6 articulated container pick-place-close tasks."
+      },
+      {
+        "name": "From cutting board",
+        "tasks": 5,
+        "per_method_scale": "≤ 400 eps",
+        "collection_policy": "open",
+        "note": "5 novel cutting-board transfer tasks."
+      },
+      {
+        "name": "From placemat",
+        "tasks": 4,
+        "per_method_scale": "≤ 320 eps",
+        "collection_policy": "open",
+        "note": "4 novel placemat transfer tasks."
+      },
+      {
+        "name": "From plate",
+        "tasks": 4,
+        "per_method_scale": "≤ 320 eps",
+        "collection_policy": "open",
+        "note": "4 novel plate transfer tasks."
+      },
+      {
+        "name": "From tray",
+        "tasks": 5,
+        "per_method_scale": "≤ 400 eps",
+        "collection_policy": "open",
+        "note": "5 novel tray transfer tasks."
+      }
+    ],
+    "task_lists": [
+      {
+        "group": "Pick, place and close",
+        "count": 6,
+        "tasks": [
+          "PnPCupToDrawerClose",
+          "PnPPotatoToMicrowaveClose",
+          "PnPMilkToMicrowaveClose",
+          "PnPBottleToCabinetClose",
+          "PnPWineToCabinetClose",
+          "PnPCanToDrawerClose"
+        ]
+      },
+      {
+        "group": "From cutting board",
+        "count": 5,
+        "tasks": [
+          "PosttrainPnPNovelFromCuttingboardToBasketSplitA",
+          "PosttrainPnPNovelFromCuttingboardToCardboardboxSplitA",
+          "PosttrainPnPNovelFromCuttingboardToPanSplitA",
+          "PosttrainPnPNovelFromCuttingboardToPotSplitA",
+          "PosttrainPnPNovelFromCuttingboardToTieredbasketSplitA"
+        ]
+      },
+      {
+        "group": "From placemat",
+        "count": 4,
+        "tasks": [
+          "PosttrainPnPNovelFromPlacematToBasketSplitA",
+          "PosttrainPnPNovelFromPlacematToBowlSplitA",
+          "PosttrainPnPNovelFromPlacematToPlateSplitA",
+          "PosttrainPnPNovelFromPlacematToTieredshelfSplitA"
+        ]
+      },
+      {
+        "group": "From plate",
+        "count": 4,
+        "tasks": [
+          "PosttrainPnPNovelFromPlateToBowlSplitA",
+          "PosttrainPnPNovelFromPlateToCardboardboxSplitA",
+          "PosttrainPnPNovelFromPlateToPanSplitA",
+          "PosttrainPnPNovelFromPlateToPlateSplitA"
+        ]
+      },
+      {
+        "group": "From tray",
+        "count": 5,
+        "tasks": [
+          "PosttrainPnPNovelFromTrayToCardboardboxSplitA",
+          "PosttrainPnPNovelFromTrayToPlateSplitA",
+          "PosttrainPnPNovelFromTrayToPotSplitA",
+          "PosttrainPnPNovelFromTrayToTieredbasketSplitA",
+          "PosttrainPnPNovelFromTrayToTieredshelfSplitA"
+        ]
+      }
+    ],
+    "max_episodes_per_layout": 10,
+    "native_layout_universe": "24 humanoid tabletop tasks × 10 native seeds each (fast eval uses 2 seeds; 720-control cap)",
+    "cap_formula": "24 humanoid tasks × 8 train seeds × ≤10/layout = 1.92k → 2k cap (Wave 1 ≤ 1 lane)"
+  },
+  "wave1_max_lanes": 1
+}

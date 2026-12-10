@@ -1,0 +1,62 @@
+{
+  "id": "robouniverse_10k",
+  "name": "RoboUniverse-10K",
+  "category": "Large-Scale Real2Sim Agentic",
+  "source_suite": "Simulation",
+  "priority": "high",
+  "status": "wanted",
+  "target_episodes": 50000,
+  "preferred_tracks": [
+    "native_agentic",
+    "offline_demo_converted"
+  ],
+  "cameras_expected": [
+    "external_rgb",
+    "wrist_rgb"
+  ],
+  "wanted_description": "Multi-turn agentic trajectories across the 10,807 interactive Real2Sim physics environments (programmatic control, visual feedback, and error recovery) for scaling RUA / VLA SFT.",
+  "holdout_rule": "EVAL SPLIT SEPARATION: Separate the 500 expert-verified RoboUniverse-Verified zero-shot evaluation tasks into the eval split (dataset_split='eval', training_eligible=false); keep train splits clean.",
+  "eval_doc_url": "",
+  "collection_details": {
+    "eval_scope": "10,807 interactive Real2Sim environments (4,132 Franka + 6,675 AgileX Piper; 500 Verified holdout)",
+    "total_tasks": 10807,
+    "layouts_or_seeds": "10,307 training Real2Sim scenes open; 500 expert-verified tasks strictly held out",
+    "scores_anchor": "",
+    "contract_ref": {
+      "embodiment": "Single-Arm Franka (4,132 envs) & Dual-Arm AgileX Piper (6,675 envs)",
+      "action_mode": "agentic_eef_or_programmatic_control (specify in contract.json)",
+      "action_dim": 14,
+      "action_channels": [
+        "Franka 7-DoF EEF+gripper OR Dual AgileX Piper 14-DoF (declare exact channels in contract.json)"
+      ]
+    },
+    "groups": [
+      {
+        "name": "Single-Arm Franka Real2Sim Envs",
+        "tasks": 4132,
+        "per_method_scale": "≤ 10k-20k eps",
+        "collection_policy": "open",
+        "note": "Resettable, predicate-verified single-arm Real2Sim tasks."
+      },
+      {
+        "name": "Dual-Arm AgileX Piper Real2Sim Envs",
+        "tasks": 6675,
+        "per_method_scale": "≤ 15k-30k eps",
+        "collection_policy": "open",
+        "note": "Dual-arm bimanual Real2Sim tasks with visual feedback and recovery traces."
+      },
+      {
+        "name": "RoboUniverse-Verified (Zero-Shot Eval)",
+        "tasks": 500,
+        "per_method_scale": "≤ 500-2.5k eps (eval split)",
+        "collection_policy": "holdout",
+        "note": "Welcome in eval split: separate all 500 RoboUniverse-Verified tasks into dataset_split='eval' (training_eligible=false)."
+      }
+    ],
+    "task_lists": [],
+    "max_episodes_per_layout": 10,
+    "native_layout_universe": "10,807 interactive Real2Sim environments (4,132 single-arm Franka + 6,675 dual-arm AgileX Piper; 500 RoboUniverse-Verified held out)",
+    "cap_formula": "10,307 open Real2Sim scenes (up to 5k scenes × ≤10/scene) → 50k cap (Wave 1 ≤ 3 lanes)"
+  },
+  "wave1_max_lanes": 3
+}

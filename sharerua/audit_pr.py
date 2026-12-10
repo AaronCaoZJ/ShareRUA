@@ -9,6 +9,7 @@ from typing import Any
 import urllib.error
 import urllib.request
 
+from sharerua.registry import load_registry, load_verified_registry, registry_exists
 from sharerua.validate import LEAKAGE_PATTERNS, validate_contract, validate_submission
 
 PAYLOAD_RE = re.compile(r"const\s+PAYLOAD\s*=\s*(\{.*?\});\s*\n\s*const\s+\$", re.DOTALL)
@@ -185,6 +186,17 @@ def audit_contribution(
                 errors.append(
                     "submission.json: 'review_html_path' is only permitted for official examples (is_example: true)"
                 )
+            if not submission.get("is_example", False):
+                if submission.get("in_sharerua_collection") is True:
+                    errors.append(
+                        "submission.json: 'in_sharerua_collection' is a maintainer-only status recorded in "
+                        "registry/verified.json on merge; remove it from your PR submission"
+                    )
+                if str(submission.get("superseded_by") or "").strip():
+                    errors.append(
+                        "submission.json: 'superseded_by' is a maintainer-only status recorded in "
+                        "registry/verified.json on merge; remove it from your PR submission"
+                    )
         except json.JSONDecodeError as exc:
             errors.append(f"submission.json: invalid JSON ({exc})")
 
@@ -206,14 +218,13 @@ def audit_contribution(
         except json.JSONDecodeError as exc:
             errors.append(f"validation_report.json: invalid JSON ({exc})")
 
-    # Cross-check against registry/wishlist.json & existing contributions (Wave-1 cap + parallel lane coexistence)
-    wishlist_path = repo_root / "registry" / "wishlist.json"
+    # Cross-check against registry/ & existing contributions (Wave-1 cap + parallel lane coexistence)
     wishlist: dict[str, Any] = {}
     bench_target_episodes = 0
     bench_max_lanes = 0
     wave1_policy: dict[str, Any] = {"contributor_cap": 50, "max_episodes_per_layout": 10}
-    if wishlist_path.exists():
-        wishlist = json.loads(wishlist_path.read_text(encoding="utf-8"))
+    if registry_exists(repo_root):
+        wishlist = load_registry(repo_root)
         if isinstance(wishlist.get("wave1_policy"), dict):
             wave1_policy = {**wave1_policy, **wishlist["wave1_policy"]}
         benchmarks_by_id = {b["id"]: b for b in wishlist.get("benchmarks", [])}
@@ -226,7 +237,7 @@ def audit_contribution(
                 wave1_policy["max_episodes_per_layout"] = int(b_cd["max_episodes_per_layout"])
         elif bid and not bid.startswith("custom_"):
             warnings.append(
-                f"benchmark_id '{bid}' is not in registry/wishlist.json (use a registered ID or 'custom_<name>')"
+                f"benchmark_id '{bid}' is not in registry/benchmarks/ (use a registered ID or 'custom_<name>')"
             )
 
     def _lane_key(sub: dict[str, Any]) -> tuple[str, str, str, str]:
@@ -245,6 +256,7 @@ def audit_contribution(
     overlapping_peers: list[dict[str, Any]] = []
     existing_bench_eps = 0
     existing_wave1_contributors: set[str] = set()
+    verified_entries = load_verified_registry(repo_root).get("entries", {})
     contribs_root = repo_root / "contributions"
     if contribs_root.exists():
         for peer_dir in sorted(contribs_root.iterdir()):
@@ -259,7 +271,9 @@ def audit_contribution(
                 p_sub = json.loads(p_sub_file.read_text(encoding="utf-8"))
             except json.JSONDecodeError:
                 continue
-            if p_sub.get("is_example", False) or str(p_sub.get("superseded_by", "")).strip():
+            p_slug = str(p_sub.get("slug") or peer_dir.name)
+            p_cert = verified_entries.get(p_slug) if isinstance(verified_entries.get(p_slug), dict) else {}
+            if p_sub.get("is_example", False) or str(p_cert.get("superseded_by") or "").strip():
                 continue
             p_rep_file = peer_dir / "validation_report.json"
             p_eps = 0
@@ -392,6 +406,9 @@ def audit_contribution(
         "benchmark_id": submission.get("benchmark_id"),
         "contribution_type": submission.get("contribution_type", "new_dataset"),
         "source_track": submission.get("source_track"),
+        "dataset_split": submission.get("dataset_split") or ("example" if is_example else ("train" if submission.get("training_eligible", True) else "eval")),
+        "outcome_tier": str((submission.get("dataset_meta") or {}).get("outcome_tier") or ""),
+        "outcome_tier_counts": (report.get("stats") or {}).get("outcome_tier_counts") or {},
         "hf_dataset_id": hf_id,
         "hf_review_url": hf_review_url,
         "size_mib": round(total_bytes / (1024 * 1024), 3),
@@ -410,12 +427,18 @@ def format_audit_markdown(audit: dict[str, Any]) -> str:
     hf_id = audit.get("hf_dataset_id") or "-"
     hf_review_url = audit.get("hf_review_url")
     lines = [
-        f"### {icon} ShareRUA PR Audit: `{audit['slug']}` — **{audit['status']}**",
+        f"### {icon} ShareRUA PR Audit: `{audit['slug']}` ({audit['status']})",
         "",
         f"- **Title**: {audit.get('title')}",
-        f"- **Benchmark**: `{audit.get('benchmark_id')}` · **Track**: `{audit.get('source_track')}` · **Type**: `{audit.get('contribution_type')}`",
+        f"- **Benchmark**: `{audit.get('benchmark_id')}` · **Track**: `{audit.get('source_track')}` · **Type**: `{audit.get('contribution_type')}` · **Split**: `{audit.get('dataset_split', '-')}`",
         f"- **Contributor HF Repo**: [`{hf_id}`](https://huggingface.co/datasets/{hf_id})",
     ]
+    if audit.get("outcome_tier"):
+        ot_counts = audit.get("outcome_tier_counts") or {}
+        ot_detail = ""
+        if ot_counts.get("success_complete") or ot_counts.get("goal_directed_partial"):
+            ot_detail = f" (`success_complete={ot_counts.get('success_complete', 0)}`, `goal_directed_partial={ot_counts.get('goal_directed_partial', 0)}`)"
+        lines.append(f"- **Outcome Tier**: `{audit['outcome_tier']}`{ot_detail}")
     if hf_review_url:
         lines.append(f"- **HF `review.html`**: [`blob/main/review.html`]({hf_review_url})")
     lines.extend(

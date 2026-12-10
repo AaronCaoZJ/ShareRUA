@@ -9,9 +9,28 @@ from typing import Any
 import zipfile
 
 from sharerua.audit_pr import audit_contribution, format_audit_markdown
+from sharerua.registry import registry_exists
 from sharerua.review_builder import build_review_html
 from sharerua.site_builder import build_site_catalog
-from sharerua.validate import compute_action_dim, validate_dataset
+from sharerua.validate import compute_action_dim, resolve_dataset_dir, validate_dataset
+
+
+def _format_action_space_detail(contract: dict[str, Any]) -> str:
+    action_spec = contract.get("action_spec") if isinstance(contract.get("action_spec"), dict) else {}
+    fields = action_spec.get("fields") if isinstance(action_spec.get("fields"), list) else []
+    action_frame = action_spec.get("coordinate_frame", "base")
+    action_dim = compute_action_dim(contract)
+    non_numeric_hints = ("code", "string", "tool", "text", "command", "skill")
+    is_symbolic = bool(fields) and all(
+        any(h in str(f.get("unit", "")).lower() for h in non_numeric_hints)
+        for f in fields
+        if isinstance(f, dict)
+    )
+    if is_symbolic:
+        return f"code/tool, frame `{action_frame}`"
+    if action_dim > 0:
+        return f"{action_dim} DoF, frame `{action_frame}`"
+    return f"frame `{action_frame}`"
 
 
 def render_hf_dataset_card(
@@ -58,9 +77,8 @@ def render_hf_dataset_card(
     if extra_block:
         extra_block += "\n"
 
-    action_summary = f"`{contract.get('action_spec', {}).get('control_mode', 'custom')}`"
-    if action_dim > 0:
-        action_summary += f" ({action_dim} DoF, frame `{contract.get('action_spec', {}).get('coordinate_frame', 'base')}`)"
+    action_detail = _format_action_space_detail(contract)
+    action_summary = f"`{contract.get('action_spec', {}).get('control_mode', 'custom')}` ({action_detail})"
 
     return f"""---
 license: {license_id}
@@ -107,7 +125,7 @@ Open **`review.html`** in this repository locally in any browser to inspect sync
 | --- | --- | --- | --- |
 {state_rows}
 
-### Action Specification (`{contract.get("action_spec", {}).get("control_mode", "action")}`, {action_dim} DoF, frame `{contract.get("action_spec", {}).get("coordinate_frame", "base")}`)
+### Action Specification (`{contract.get("action_spec", {}).get("control_mode", "action")}`, {action_detail})
 
 | Field | Shape | Unit | Description |
 | --- | --- | --- | --- |
@@ -139,9 +157,8 @@ def render_pr_description(
     stats = report.get("stats", {})
     hashes = report.get("hashes", {})
     dmeta = submission.get("dataset_meta") if isinstance(submission.get("dataset_meta"), dict) else {}
-    action_dim = compute_action_dim(contract)
     action_mode = contract.get("action_spec", {}).get("control_mode", "custom")
-    action_frame = contract.get("action_spec", {}).get("coordinate_frame", "base")
+    action_detail = _format_action_space_detail(contract)
     training_eligible = bool(submission.get("training_eligible", True))
     dataset_split = str(submission.get("dataset_split") or ("train" if training_eligible else "eval"))
     contributors = ", ".join(
@@ -164,19 +181,19 @@ def render_pr_description(
         lines.append(f"- **Outcome Tier**: `{dmeta['outcome_tier']}`")
     lines.extend(
         [
-            f"- **Declared Action Space**: `{action_mode}` ({action_dim} DoF, frame `{action_frame}`)",
+            f"- **Declared Action Space**: `{action_mode}` ({action_detail})",
             f"- **Validated Stats**: `{stats.get('episodes', 0)}` episodes, `{stats.get('supervised_turns', 0)}` supervised turns, `{stats.get('unique_layouts', 0)}` unique layouts (`max={stats.get('max_episodes_per_layout', 0)}/layout`)",
             f"- **`rollouts.jsonl` SHA256**: `{hashes.get('rollouts_jsonl_sha256')}`",
             "",
             "### Contributor Checklist",
             "- [ ] Uploaded full dataset (`rollouts.jsonl`, `frames/`, `review.html`, `README.md`, `contract.json`, `submission.json`) to my public Hugging Face repository above.",
             "- [ ] Dragged & dropped `review.html.zip` into this PR description or comment (NOT committed to Git).",
-            f"- [ ] Committed ONLY lightweight files under `contributions/{slug}/` (<= 1 MiB, zero `.html` / `.zip`, no edits to `docs/data/`).",
+            f"- [ ] Committed ONLY lightweight files under `contributions/{slug}/` (<= 1 MiB, zero `.html` / `.zip`, no edits to `site/data/`).",
             "- [ ] Confirmed `train` vs `eval` split isolation and (for real robots) strict `success_complete` vs `goal_directed_partial` separation.",
             "- [ ] Verified contributor names and affiliations in `submission.json` for the Contributors Wall and ShareRUA Technical Report.",
             "",
             "### Interactive Review Attachment",
-            "<!-- Drag and drop workspace/<slug>/review.html.zip right below this line -->",
+            f"<!-- Drag and drop workspace/{slug}/pr_attachments/review.html.zip right below this line -->",
             "",
         ]
     )
@@ -188,13 +205,21 @@ def render_pr_description(
     return "\n".join(lines)
 
 
+def pr_attachments_dir(dataset_dir: Path, slug: str) -> Path:
+    """Return workspace/<slug>/pr_attachments (sibling of hf_dataset/) so the HF upload folder stays pure."""
+    hf_dir = resolve_dataset_dir(dataset_dir)
+    if hf_dir.name == "hf_dataset":
+        return hf_dir.parent / "pr_attachments"
+    return hf_dir.parent / f"{slug}_pr_attachments"
+
+
 def pack_submission(
     dataset_dir: Path,
     repo_root: Path,
     max_review_episodes: int = 5,
     rebuild_site: bool = False,
 ) -> Path:
-    dataset_dir = dataset_dir.resolve()
+    dataset_dir = resolve_dataset_dir(dataset_dir)
     repo_root = repo_root.resolve()
 
     report = validate_dataset(dataset_dir, write_report=True)
@@ -206,7 +231,7 @@ def pack_submission(
     submission_path = dataset_dir / "submission.json"
     if not submission_path.exists():
         raise FileNotFoundError(
-            f"Missing {submission_path}. Create submission.json (see spec/submission.schema.json) before packing."
+            f"Missing {submission_path}. Create submission.json (see docs/submission.md) before packing."
         )
 
     submission = json.loads(submission_path.read_text(encoding="utf-8"))
@@ -214,9 +239,19 @@ def pack_submission(
     slug = submission["slug"]
 
     review_path = build_review_html(dataset_dir, max_episodes=max_review_episodes)
-    review_zip_path = dataset_dir / "review.html.zip"
+
+    # Keep PR helper files outside dataset_dir so dataset_dir can be uploaded directly to Hugging Face
+    pr_dir = pr_attachments_dir(dataset_dir, slug)
+    pr_dir.mkdir(parents=True, exist_ok=True)
+    review_zip_path = pr_dir / "review.html.zip"
     with zipfile.ZipFile(review_zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         zf.write(review_path, arcname="review.html")
+
+    # Remove any legacy PR helper files inside dataset_dir so HF upload stays clean
+    for legacy_name in ("review.html.zip", "PR_DESCRIPTION.md"):
+        legacy_path = dataset_dir / legacy_name
+        if legacy_path.exists():
+            legacy_path.unlink()
 
     hf_card = render_hf_dataset_card(submission, contract, report)
     (dataset_dir / "README.md").write_text(hf_card, encoding="utf-8")
@@ -240,9 +275,9 @@ def pack_submission(
         review_html_path=review_path,
     )
     pr_md = render_pr_description(submission, contract, report, audit=preflight_audit)
-    (dataset_dir / "PR_DESCRIPTION.md").write_text(pr_md, encoding="utf-8")
+    (pr_dir / "PR_DESCRIPTION.md").write_text(pr_md, encoding="utf-8")
 
-    if rebuild_site and (repo_root / "registry" / "wishlist.json").exists():
+    if rebuild_site and registry_exists(repo_root) and (repo_root / "site").is_dir():
         build_site_catalog(repo_root)
 
     return contrib_dir

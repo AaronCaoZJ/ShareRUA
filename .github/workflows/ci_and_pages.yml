@@ -26,7 +26,7 @@ jobs:
         run: python3 -m unittest discover -s tests -v
       - name: Validate built-in minimal example
         run: python3 -m sharerua validate examples/minimal_cup_place --no-write
-      - name: Guard PR scope & repo size (no HTML/ZIP or manual docs/data edits in data PRs)
+      - name: Guard PR scope & repo size (no HTML/ZIP or manual site/data edits in data PRs)
         run: |
           bad_files=$(find contributions -type f \( -name '*.html' -o -name '*.zip' -o -size +1M \) -not -path 'contributions/_template/*')
           if [ -n "$bad_files" ]; then
@@ -38,8 +38,12 @@ jobs:
             git fetch origin "${{ github.base_ref }}" --depth=1
             changed=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
             if echo "$changed" | grep -q '^contributions/'; then
-              if echo "$changed" | grep -qE '^docs/(data|reviews)/'; then
-                echo "ERROR: Data PRs must NOT manually edit docs/data/ or docs/reviews/. GitHub Actions rebuilds the site automatically on merge."
+              if echo "$changed" | grep -qE '^site/(data|reviews|contracts)/'; then
+                echo "ERROR: Data PRs must NOT manually edit site/data/, site/reviews/, or site/contracts/. GitHub Actions rebuilds the site automatically on merge."
+                exit 1
+              fi
+              if echo "$changed" | grep -q '^registry/verified\.json$' && [ "${{ github.event.pull_request.head.repo.full_name }}" != "${{ github.repository }}" ]; then
+                echo "ERROR: registry/verified.json is maintainer-only (updated during official certification on merge)."
                 exit 1
               fi
               slug_count=$(echo "$changed" | awk -F/ '/^contributions\// && $2 != "_template" {print $2}' | sort -u | wc -l)
@@ -59,13 +63,13 @@ jobs:
               echo "" >> "$GITHUB_STEP_SUMMARY"
             fi
           done
-      - name: Build Community Web Hub Catalog (docs/ with HF review.html previews)
+      - name: Build Community Web Hub Catalog (site/ with HF review.html previews)
         run: python3 -m sharerua build-site --fetch-reviews
       - name: Upload Pages Artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
-          path: docs
+          path: site
 
   deploy-pages:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

@@ -27,7 +27,7 @@
     "summary": {"type": "string"},
     "benchmark_id": {
       "type": "string",
-      "description": "Matches an id in registry/wishlist.json or custom_<name>"
+      "description": "Matches a registry/benchmarks/<id>.json file id or custom_<name>"
     },
     "contribution_type": {
       "type": "string",

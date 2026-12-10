@@ -1,0 +1,110 @@
+{
+  "id": "domino",
+  "name": "DOMINO",
+  "category": "Dynamic Manipulation",
+  "source_suite": "Simulation",
+  "priority": "medium",
+  "status": "wanted",
+  "target_episodes": 18000,
+  "preferred_tracks": [
+    "native_agentic",
+    "offline_demo_converted"
+  ],
+  "cameras_expected": [
+    "third_person",
+    "wrist"
+  ],
+  "wanted_description": "Dynamic and moving-object manipulation episodes requiring temporal timing and replanning feedback.",
+  "holdout_rule": "Exclude official 35x5 selected evaluation cases.",
+  "eval_doc_url": "https://starvla.github.io/blogs/starRoboEval/",
+  "collection_details": {
+    "eval_scope": "Full official DOMINO: 35 dynamic & mobile bimanual tasks x 100 screened entries",
+    "total_tasks": 35,
+    "layouts_or_seeds": "35 dynamic/mobile tasks × 5 eval episodes (holdout); collect distinct training seeds",
+    "scores_anchor": "https://starvla.github.io/blogs/starRoboEval/scores.html#domino",
+    "contract_ref": {
+      "embodiment": "ALOHA Dual-Arm (14-DoF Absolute Joint Targets)",
+      "action_mode": "domino_aloha_absolute_joint_targets",
+      "action_dim": 14,
+      "action_channels": [
+        "fl_joint1",
+        "fl_joint2",
+        "fl_joint3",
+        "fl_joint4",
+        "fl_joint5",
+        "fl_joint6",
+        "left_gripper",
+        "fr_joint1",
+        "fr_joint2",
+        "fr_joint3",
+        "fr_joint4",
+        "fr_joint5",
+        "fr_joint6",
+        "right_gripper"
+      ]
+    },
+    "groups": [
+      {
+        "name": "35 Dynamic & Mobile Bimanual Tasks (Train)",
+        "tasks": 35,
+        "per_method_scale": "≤ 5k-10k eps",
+        "collection_policy": "open",
+        "note": "Dynamic object interaction requiring temporal coordination and replanning."
+      },
+      {
+        "name": "Official Eval Entries",
+        "tasks": 35,
+        "per_method_scale": "≤ 500-1k eps (eval split)",
+        "collection_policy": "holdout",
+        "note": "Official eval cases separated into eval split (training_eligible=false)."
+      }
+    ],
+    "task_lists": [
+      {
+        "group": "All 35 DOMINO Tasks",
+        "count": 35,
+        "tasks": [
+          "adjust_bottle",
+          "beat_block_hammer",
+          "click_alarmclock",
+          "click_bell",
+          "dump_bin_bigbin",
+          "grab_roller",
+          "handover_block",
+          "handover_mic",
+          "hanging_mug",
+          "move_can_pot",
+          "move_pillbottle_pad",
+          "move_playingcard_away",
+          "move_stapler_pad",
+          "place_a2b_left",
+          "place_a2b_right",
+          "place_bread_basket",
+          "place_bread_skillet",
+          "place_can_basket",
+          "place_container_plate",
+          "place_empty_cup",
+          "place_fan",
+          "place_mouse_pad",
+          "place_object_basket",
+          "place_object_scale",
+          "place_object_stand",
+          "place_phone_stand",
+          "place_shoe",
+          "press_stapler",
+          "put_bottles_dustbin",
+          "put_object_cabinet",
+          "rotate_qrcode",
+          "scan_object",
+          "shake_bottle",
+          "shake_bottle_horizontally",
+          "stamp_seal"
+        ]
+      }
+    ],
+    "max_episodes_per_layout": 10,
+    "native_layout_universe": "35 dynamic tasks × 100 native screened manifest entries (fast eval uses first 5)",
+    "cap_formula": "35 dynamic tasks × 50 train entries (of 95) × ≤10/layout = 17.5k → 18k cap (Wave 1 ≤ 2 lanes)"
+  },
+  "wave1_max_lanes": 2
+}

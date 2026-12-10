@@ -1,0 +1,60 @@
+{
+  "id": "real_bimanual",
+  "name": "Real-Robot: ALOHA / AgileX / Bimanual",
+  "category": "Real Robot",
+  "source_suite": "RealWorld",
+  "priority": "high",
+  "status": "collecting",
+  "target_episodes": 15000,
+  "preferred_tracks": [
+    "offline_demo_converted",
+    "native_agentic"
+  ],
+  "cameras_expected": [
+    "high_cam",
+    "left_wrist",
+    "right_wrist"
+  ],
+  "wanted_description": "Real-world bimanual manipulation (cloth folding, assembly, handover, RoboChallenge Table30) with synchronized 3-camera keyframes and explicit left/right hand phase rationales.",
+  "holdout_rule": "Exclude official RoboChallenge online test configurations.",
+  "eval_doc_url": "https://github.com/starVLA/starVLA/tree/main/examples/realRobots/RoboChallenge_table30v2",
+  "collection_details": {
+    "eval_scope": "Real-world bimanual manipulation (ALOHA / AgileX / RoboChallenge Table30)",
+    "total_tasks": 30,
+    "layouts_or_seeds": "Synchronized 3-camera keyframes; exclude official RoboChallenge online test configs",
+    "scores_anchor": "",
+    "contract_ref": {
+      "embodiment": "ALOHA / AgileX Cobot Magic / Bimanual (14-DoF)",
+      "action_mode": "dual_arm_joint_or_eef_targets (verify in contract.json)",
+      "action_dim": 14,
+      "action_channels": [
+        "left_arm_6dof",
+        "left_gripper",
+        "right_arm_6dof",
+        "right_gripper"
+      ]
+    },
+    "groups": [
+      {
+        "name": "Tier 1 · 成功完成目标 (success_complete)",
+        "tasks": 30,
+        "collection_policy": "open",
+        "note": "双臂折叠、装配、交接及 Table30 等完整成功轨迹（meta.success=true, meta.outcome_tier=\"success_complete\"），排除官方在线测试配置。",
+        "per_method_scale": "~500-3k eps (≤20/setup)"
+      },
+      {
+        "name": "Tier 2 · 正确接近目标 (goal_directed_partial)",
+        "tasks": 30,
+        "collection_policy": "open",
+        "note": "包含正确双手对齐、抓取接近、部分阶段推进或纠错尝试的真机轨迹（meta.outcome_tier=\"goal_directed_partial\"），必须与成功集严格分开。",
+        "per_method_scale": "~500-2k eps (≤20/setup)"
+      }
+    ],
+    "task_lists": [],
+    "max_episodes_per_layout": 20,
+    "native_layout_universe": "真机物理场景更开放宽松（每物理 setup 建议 ≤20 条，不强制仿真固定 seed 网格）；按 success_complete（成功完成）与 goal_directed_partial（正确接近目标）两类严格分开收录。",
+    "cap_formula": "~1,000 bimanual/Table30 setups × ≤10/layout = 10k cap (Wave 1 ≤ 2 lanes)",
+    "real_robot_two_tier": true
+  },
+  "wave1_max_lanes": 4
+}

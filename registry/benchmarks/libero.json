@@ -1,0 +1,82 @@
+{
+  "id": "libero",
+  "name": "LIBERO",
+  "category": "Tabletop Manipulation",
+  "source_suite": "Simulation",
+  "priority": "high",
+  "status": "collecting",
+  "target_episodes": 25000,
+  "preferred_tracks": [
+    "native_agentic",
+    "offline_demo_converted"
+  ],
+  "cameras_expected": [
+    "agentview",
+    "eye_in_hand (wrist)"
+  ],
+  "wanted_description": "Multi-turn closed-loop rollouts and recovery branches on LIBERO Spatial, Object, and Goal suites with explicit gripper/arm JSON actions.",
+  "holdout_rule": "EVAL SPLIT SEPARATION: Separate libero_10 (LIBERO-Long) and official evaluation initial states into the eval split (dataset_split='eval', training_eligible=false); LIBERO-Spatial / Object / Goal / 90 belong in train.",
+  "eval_doc_url": "https://starvla.github.io/blogs/starRoboEval/",
+  "collection_details": {
+    "eval_scope": "Full official LIBERO: 130 tasks across 5 suites (Spatial 10, Object 10, Goal 10, LIBERO-90 90, LIBERO-10 10; 50 initial states/task)",
+    "total_tasks": 130,
+    "layouts_or_seeds": "5 initial states / task (eval); collect diverse train initial states",
+    "scores_anchor": "https://starvla.github.io/blogs/starRoboEval/scores.html#libero",
+    "contract_ref": {
+      "embodiment": "Franka Panda Single-Arm (7-DoF OSC Delta Pose)",
+      "action_mode": "normalized_osc_delta_pose",
+      "action_dim": 7,
+      "action_channels": [
+        "dx_scaled",
+        "dy_scaled",
+        "dz_scaled",
+        "rx_scaled",
+        "ry_scaled",
+        "rz_scaled",
+        "gripper"
+      ]
+    },
+    "groups": [
+      {
+        "name": "LIBERO-Spatial",
+        "tasks": 10,
+        "per_method_scale": "≤ 4.5k eps",
+        "collection_policy": "open",
+        "note": "Same objects in varied spatial layouts; welcome closed-loop rollouts & recovery branches."
+      },
+      {
+        "name": "LIBERO-Object",
+        "tasks": 10,
+        "per_method_scale": "≤ 4.5k eps",
+        "collection_policy": "open",
+        "note": "Diverse target object pick-and-place generalization."
+      },
+      {
+        "name": "LIBERO-Goal",
+        "tasks": 10,
+        "per_method_scale": "≤ 4.5k eps",
+        "collection_policy": "open",
+        "note": "Same scene layout with diverse goal-conditioned manipulation tasks."
+      },
+      {
+        "name": "LIBERO-90 (Pretraining Suite)",
+        "tasks": 90,
+        "per_method_scale": "≤ 5k–10k eps",
+        "collection_policy": "open",
+        "note": "Official 90-task short-horizon pretraining suite from LIBERO-100."
+      },
+      {
+        "name": "LIBERO-Long (LIBERO-10)",
+        "tasks": 10,
+        "per_method_scale": "≤ 500 eps (eval split)",
+        "collection_policy": "holdout",
+        "note": "Welcome in eval split: separate into dataset_split='eval' (training_eligible=false) instead of mixing into train."
+      }
+    ],
+    "task_lists": [],
+    "max_episodes_per_layout": 10,
+    "native_layout_universe": "130 official tasks x 50 initial states/task (Spatial 10, Object 10, Goal 10, LIBERO-90 90 in train; LIBERO-10 10 & official eval states in eval split)",
+    "cap_formula": "30 open tasks × 45 train initial states × ≤10/layout = 13.5k → 15k cap (Wave 1 ≤ 5 lanes)"
+  },
+  "wave1_max_lanes": 4
+}

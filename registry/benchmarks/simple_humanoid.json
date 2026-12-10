@@ -1,0 +1,109 @@
+{
+  "id": "simple_humanoid",
+  "name": "SIMPLE",
+  "category": "Whole-Body & Humanoid",
+  "source_suite": "Simulation",
+  "priority": "medium",
+  "status": "wanted",
+  "target_episodes": 3000,
+  "preferred_tracks": [
+    "native_agentic",
+    "offline_demo_converted"
+  ],
+  "cameras_expected": [
+    "head_ego",
+    "third_person"
+  ],
+  "wanted_description": "Whole-body manipulation and locomotion-manipulation coupling trajectories across 12 tasks.",
+  "holdout_rule": "Exclude official 12x5 evaluation episodes.",
+  "eval_doc_url": "https://starvla.github.io/blogs/starRoboEval/",
+  "collection_details": {
+    "eval_scope": "Full official SIMPLE: 12 Unitree G1 whole-body manipulation tasks across DR0-DR2",
+    "total_tasks": 12,
+    "layouts_or_seeds": "12 G1 whole-body tasks × 5 official eval episodes (holdout); locomotion-manipulation tasks urgently needed",
+    "scores_anchor": "https://starvla.github.io/blogs/starRoboEval/scores.html#simple_humanoid",
+    "contract_ref": {
+      "embodiment": "Unitree G1 Whole-Body (36-DoF Hands+Arms+Waist+Locomotion)",
+      "action_mode": "simple_sonic_physical_joint_nav_36",
+      "action_dim": 36,
+      "action_channels": [
+        "left_hand_thumb_0_joint",
+        "left_hand_thumb_1_joint",
+        "left_hand_thumb_2_joint",
+        "left_hand_middle_0_joint",
+        "left_hand_middle_1_joint",
+        "left_hand_index_0_joint",
+        "left_hand_index_1_joint",
+        "right_hand_thumb_0_joint",
+        "right_hand_thumb_1_joint",
+        "right_hand_thumb_2_joint",
+        "right_hand_index_0_joint",
+        "right_hand_index_1_joint",
+        "right_hand_middle_0_joint",
+        "right_hand_middle_1_joint",
+        "left_shoulder_pitch_joint",
+        "left_shoulder_roll_joint",
+        "left_shoulder_yaw_joint",
+        "left_elbow_joint",
+        "left_wrist_roll_joint",
+        "left_wrist_pitch_joint",
+        "left_wrist_yaw_joint",
+        "right_shoulder_pitch_joint",
+        "right_shoulder_roll_joint",
+        "right_shoulder_yaw_joint",
+        "right_elbow_joint",
+        "right_wrist_roll_joint",
+        "right_wrist_pitch_joint",
+        "right_wrist_yaw_joint",
+        "waist_roll_joint",
+        "waist_pitch_joint",
+        "waist_yaw_joint",
+        "base_height_m",
+        "forward_velocity_m_s",
+        "lateral_velocity_m_s",
+        "turning_gate",
+        "target_yaw_rad"
+      ]
+    },
+    "groups": [
+      {
+        "name": "Stationary & Fixture Interaction (6 Tasks)",
+        "tasks": 6,
+        "per_method_scale": "≤ 1.5k eps",
+        "collection_policy": "open",
+        "note": "Tabletop grasping, articulated fixture, and dual-arm bimanual tasks."
+      },
+      {
+        "name": "Whole-Body Bend / Walk / Handover (6 Tasks)",
+        "tasks": 6,
+        "per_method_scale": "≤ 1.5k eps",
+        "collection_policy": "open",
+        "note": "Whole-body coordination requiring bending, walking, or handover."
+      }
+    ],
+    "task_lists": [
+      {
+        "group": "All 12 SIMPLE G1 Whole-Body Tasks",
+        "count": 12,
+        "tasks": [
+          "Tabletop grasp",
+          "Close door",
+          "Open faucet",
+          "Open oven",
+          "Push office chair",
+          "Open trash can",
+          "Bend and pick",
+          "Walk and pick between tables",
+          "Move and pick",
+          "Move, bend and pick",
+          "Hand over",
+          "Pick, place and hug a container"
+        ]
+      }
+    ],
+    "max_episodes_per_layout": 10,
+    "native_layout_universe": "12 Unitree G1 whole-body tasks × 30 episodes (DR0–DR2 × 0–9; fast eval uses DR0 0–4)",
+    "cap_formula": "12 G1 tasks × 25 train setups (DR0–DR2) × ≤10/layout = 3k cap (Wave 1 ≤ 1 lane)"
+  },
+  "wave1_max_lanes": 1
+}

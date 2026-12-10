@@ -1,0 +1,36 @@
+---
+name: 2-convert-rollouts
+description: Step 2. Write a reproducible converter that turns native agent logs or robot demonstrations into rollouts.jsonl and frames/, avoiding the common real-world conversion pitfalls.
+---
+
+# Step 2: Convert to `rollouts.jsonl`
+
+Rules: [data-format.md](../../docs/data-format.md) (format, anti-leakage, precision, granularity) and [collection-policy.md](../../docs/collection-policy.md) (layout, split, and tier labels).
+
+## 1. Converter Setup
+
+- Write `workspace/<slug>/hf_dataset/converter.py`, self-contained and reproducible.
+- Support `--limit N` so the first run converts only 2-3 episodes for the visual check.
+- Write frames under `workspace/<slug>/hf_dataset/frames/` and reference them with relative paths (`frames/...`).
+
+## 2. Per-Episode Checklist
+
+- One JSONL line per episode; images and current state in `user`, reasoning and action in `assistant`, cameras in contract order.
+- `meta` carries `layout_id` (or the benchmark's equivalent), `success`, and when applicable `split` and `outcome_tier`.
+- Respect the per-layout cap of your lane while selecting episodes.
+
+## 3. Closed-Loop Rollouts (`native_agentic`)
+
+- Keep the policy's original decision-time reasoning and action payload unchanged; tool calls, code, and discrete actions are valid payloads.
+- Tool-calling traces (`role="tool"`, `assistant.tool_calls`): map tool execution outputs (and returned camera frames) into `role="user"` feedback turns, and serialize `tool_calls` into the `assistant` `content` string. If a final assistant message has no `tool_calls` (a completion summary), keep it as plain visible text rather than wrapping it in `<think>` alone.
+- Text-only feedback turns between camera turns are fine.
+- If an episode has an unsupervised prefix (e.g. an error before a teacher recovery), list only the supervised `assistant` indices in `supervise`.
+- Keep `review.html.zip` under 10 MiB for GitHub PR attachment (thumbnails are auto-compressed when Pillow or macOS `sips` is available; otherwise pass `--max-episodes 3`).
+
+## 4. Demonstrations (`offline_demo_converted`): Common Pitfalls
+
+1. **Too many turns**: pick sparse keyframes or action chunks instead of one turn per frame ([data-format.md](../../docs/data-format.md#6-turn-granularity-for-high-frequency-data)).
+2. **LeRobot shared-video offsets**: when episodes share an MP4, `frame_index` is not the video frame index. Use each episode's timestamp / PTS, and decode the first and last frame of the first two episodes to confirm alignment before bulk extraction.
+3. **Axis and gripper signs**: verify on one episode by comparing two frames with the recorded values ([physical-contract.md](../../docs/physical-contract.md#1-never-guess-physical-semantics)).
+4. **Precision**: round as specified in [data-format.md](../../docs/data-format.md#5-numeric-precision); do not renormalize or shift actions.
+5. **Named keys**: write state and action with the same field names as `contract.json`.

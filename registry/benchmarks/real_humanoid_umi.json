@@ -1,0 +1,55 @@
+{
+  "id": "real_humanoid_umi",
+  "name": "Real-Robot: Unitree G1 / UMI / SO-101",
+  "category": "Real Robot",
+  "source_suite": "RealWorld",
+  "priority": "high",
+  "status": "collecting",
+  "target_episodes": 15000,
+  "preferred_tracks": [
+    "offline_demo_converted",
+    "native_agentic"
+  ],
+  "cameras_expected": [
+    "ego_or_wrist_rgb"
+  ],
+  "wanted_description": "Community low-cost arms (LeRobot SO-100/SO-101), handheld UMI grippers, and Unitree G1 whole-body teleop converted with clear action-frame semantics.",
+  "holdout_rule": "Provide clear hardware & lens calibration notes in contract.json.",
+  "eval_doc_url": "https://github.com/starVLA/starVLA/tree/main/examples/realRobots/UnitreeG1_WholeBody",
+  "collection_details": {
+    "eval_scope": "Low-cost community arms (SO-100/SO-101), handheld UMI, and Unitree G1 whole-body teleop",
+    "total_tasks": 0,
+    "layouts_or_seeds": "Document camera lens/extrinsics and action-frame conventions explicitly in contract.json",
+    "scores_anchor": "",
+    "contract_ref": {
+      "embodiment": "Unitree G1 / Handheld UMI / LeRobot SO-101",
+      "action_mode": "hardware_specific (verify in contract.json)",
+      "action_dim": 7,
+      "action_channels": [
+        "Document exact joint/pose/gripper semantics in contract.json"
+      ]
+    },
+    "groups": [
+      {
+        "name": "Tier 1 · 成功完成目标 (success_complete)",
+        "tasks": 0,
+        "collection_policy": "open",
+        "note": "SO-100/SO-101、手持 UMI、Unitree G1 完整成功轨迹（meta.success=true, meta.outcome_tier=\"success_complete\"），附清晰相机与动作坐标系说明。",
+        "per_method_scale": "~500-3k eps (≤20/setup)"
+      },
+      {
+        "name": "Tier 2 · 正确接近目标 (goal_directed_partial)",
+        "tasks": 0,
+        "collection_policy": "open",
+        "note": "正确接近目标、有效交互或局部子任务推进的真机轨迹（meta.outcome_tier=\"goal_directed_partial\"），必须与成功集严格分开。",
+        "per_method_scale": "~500-2k eps (≤20/setup)"
+      }
+    ],
+    "task_lists": [],
+    "max_episodes_per_layout": 20,
+    "native_layout_universe": "真机物理场景更开放宽松（每物理 setup 建议 ≤20 条，不强制仿真固定 seed 网格）；按 success_complete（成功完成）与 goal_directed_partial（正确接近目标）两类严格分开收录。",
+    "cap_formula": "~1,000 G1/UMI/SO-101 setups × ≤10/layout = 10k cap (Wave 1 ≤ 2 lanes)",
+    "real_robot_two_tier": true
+  },
+  "wave1_max_lanes": 4
+}

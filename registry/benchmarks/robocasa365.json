@@ -1,0 +1,143 @@
+{
+  "id": "robocasa365",
+  "name": "RoboCasa365",
+  "category": "Household & Kitchen",
+  "source_suite": "Simulation",
+  "priority": "high",
+  "status": "collecting",
+  "target_episodes": 30000,
+  "preferred_tracks": [
+    "offline_demo_converted",
+    "native_agentic"
+  ],
+  "cameras_expected": [
+    "left_external",
+    "right_external",
+    "wrist"
+  ],
+  "wanted_description": "Atomic and composite kitchen tasks (PandaOmron Action12 / State16) with sparse manipulation keyframe rationales or closed-loop agent rollouts.",
+  "holdout_rule": "Exclude the 50-task unseen target evaluation episodes and official 50x5 evaluation seeds.",
+  "eval_doc_url": "https://starvla.github.io/blogs/starRoboEval/",
+  "collection_details": {
+    "eval_scope": "Full official RoboCasa365: 365 everyday kitchen tasks (65 Atomic + 300 Composite) across 2,500 kitchen environments",
+    "total_tasks": 365,
+    "layouts_or_seeds": "50 target tasks × 5 eval seeds (holdout); 300+ kitchen tasks & varied layouts open for training",
+    "scores_anchor": "https://starvla.github.io/blogs/starRoboEval/scores.html#robocasa365",
+    "contract_ref": {
+      "embodiment": "PandaOmron Mobile Manipulator (12-DoF Hybrid Arm+Base)",
+      "action_mode": "robocasa365.pandaomron.hybrid_mobile_base.native12/v1",
+      "action_dim": 12,
+      "action_channels": [
+        "eef_dx",
+        "eef_dy",
+        "eef_dz",
+        "eef_drx",
+        "eef_dry",
+        "eef_drz",
+        "gripper_close",
+        "base_forward",
+        "base_side",
+        "base_yaw",
+        "torso_delta",
+        "base_mode"
+      ]
+    },
+    "groups": [
+      {
+        "name": "Atomic Tasks (Full 65 Tasks)",
+        "tasks": 65,
+        "per_method_scale": "≤ 5k eps",
+        "collection_policy": "open",
+        "note": "65 official single-skill atomic tasks (doors, drawers, pick-and-place, appliances)."
+      },
+      {
+        "name": "Composite Tasks (Train / Seen · 284 Tasks)",
+        "tasks": 284,
+        "per_method_scale": "≤ 15k eps",
+        "collection_policy": "open",
+        "note": "Official multi-step composite kitchen tasks (235 pretraining + seen target composite tasks)."
+      },
+      {
+        "name": "Composite-Unseen Official Eval (16 Tasks)",
+        "tasks": 16,
+        "per_method_scale": "≤ 800 eps (eval split)",
+        "collection_policy": "holdout",
+        "note": "16 zero-shot unseen composite eval tasks; welcome when separated into eval split (training_eligible=false)."
+      }
+    ],
+    "task_lists": [
+      {
+        "group": "Atomic (seen)",
+        "count": 18,
+        "tasks": [
+          "CloseBlenderLid",
+          "CloseFridge",
+          "CloseToasterOvenDoor",
+          "CoffeeSetupMug",
+          "NavigateKitchen",
+          "OpenCabinet",
+          "OpenDrawer",
+          "OpenStandMixerHead",
+          "PickPlaceCounterToCabinet",
+          "PickPlaceCounterToStove",
+          "PickPlaceDrawerToCounter",
+          "PickPlaceSinkToCounter",
+          "PickPlaceToasterToCounter",
+          "SlideDishwasherRack",
+          "TurnOffStove",
+          "TurnOnElectricKettle",
+          "TurnOnMicrowave",
+          "TurnOnSinkFaucet"
+        ]
+      },
+      {
+        "group": "Composite (seen)",
+        "count": 16,
+        "tasks": [
+          "DeliverStraw",
+          "GetToastedBread",
+          "KettleBoiling",
+          "LoadDishwasher",
+          "PackIdenticalLunches",
+          "PreSoakPan",
+          "PrepareCoffee",
+          "RinseSinkBasin",
+          "ScrubCuttingBoard",
+          "SearingMeat",
+          "SetUpCuttingStation",
+          "StackBowlsCabinet",
+          "SteamInMicrowave",
+          "StirVegetables",
+          "StoreLeftoversInBowl",
+          "WashLettuce"
+        ]
+      },
+      {
+        "group": "Composite (unseen)",
+        "count": 16,
+        "tasks": [
+          "ArrangeBreadBasket",
+          "ArrangeTea",
+          "BreadSelection",
+          "CategorizeCondiments",
+          "CuttingToolSelection",
+          "GarnishPancake",
+          "GatherTableware",
+          "HeatKebabSandwich",
+          "MakeIceLemonade",
+          "PanTransfer",
+          "PortionHotDogs",
+          "RecycleBottlesByType",
+          "SeparateFreezerRack",
+          "WaffleReheat",
+          "WashFruitColander",
+          "WeighIngredients"
+        ]
+      }
+    ],
+    "max_episodes_per_layout": 10,
+    "native_layout_universe": "365 official kitchen tasks across 2,500 environments (50 layouts x 50 styles); 16 Composite-Unseen target eval tasks separated into eval split",
+    "cap_formula": "315 open kitchen tasks (50 target × 45 train seeds ≈ 22.5k + broader tasks) → 30k cap (Wave 1 ≤ 4 lanes)"
+  },
+  "wave1_max_lanes": 4
+}

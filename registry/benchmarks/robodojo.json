@@ -1,0 +1,119 @@
+{
+  "id": "robodojo",
+  "name": "RoboDojo",
+  "category": "Tabletop Manipulation",
+  "source_suite": "Simulation",
+  "priority": "high",
+  "status": "collecting",
+  "target_episodes": 20000,
+  "preferred_tracks": [
+    "native_agentic",
+    "offline_demo_converted"
+  ],
+  "cameras_expected": [
+    "external_rgb",
+    "wrist_rgb"
+  ],
+  "wanted_description": "Multi-layout manipulation trajectories (42 tasks) with explicit EEF JSON commands and layout-generalizable spatial reasoning.",
+  "holdout_rule": "Exclude official 42x5 held-out evaluation layouts.",
+  "eval_doc_url": "https://starvla.github.io/blogs/starRoboEval/",
+  "collection_details": {
+    "eval_scope": "Full official RoboDojo: 42 multi-layout manipulation tasks x 50+ reset-stable layouts",
+    "total_tasks": 42,
+    "layouts_or_seeds": "42 tasks × 5 held-out eval layouts; generate non-overlapping training layouts per task",
+    "scores_anchor": "https://starvla.github.io/blogs/starRoboEval/scores.html#robodojo",
+    "contract_ref": {
+      "embodiment": "Dual-Arm X5 Bimanual (16-DoF World EEF Target + Grippers)",
+      "action_mode": "robodojo_dual_x5_world_eef_target_16",
+      "action_dim": 16,
+      "action_channels": [
+        "left_eef_x_m",
+        "left_eef_y_m",
+        "left_eef_z_m",
+        "left_eef_qw",
+        "left_eef_qx",
+        "left_eef_qy",
+        "left_eef_qz",
+        "left_gripper_open_01",
+        "right_eef_x_m",
+        "right_eef_y_m",
+        "right_eef_z_m",
+        "right_eef_qw",
+        "right_eef_qx",
+        "right_eef_qy",
+        "right_eef_qz",
+        "right_gripper_open_01"
+      ]
+    },
+    "groups": [
+      {
+        "name": "42 Multi-Layout Tasks (Train Layouts)",
+        "tasks": 42,
+        "per_method_scale": "≤ 5k-10k eps",
+        "collection_policy": "open",
+        "note": "Closed-loop bimanual & single-arm rollouts across non-eval layouts."
+      },
+      {
+        "name": "Official Eval Layouts",
+        "tasks": 42,
+        "per_method_scale": "≤ 500-1k eps (eval split)",
+        "collection_policy": "holdout",
+        "note": "Official eval layouts separated into eval split (training_eligible=false)."
+      }
+    ],
+    "task_lists": [
+      {
+        "group": "All 42 RoboDojo Tasks (5 Layouts Each)",
+        "count": 42,
+        "tasks": [
+          "match_and_pick_from_conveyor",
+          "general_pickup",
+          "align_blocks",
+          "stack_blocks",
+          "stack_blocks_by_language",
+          "classify_objects_by_language",
+          "stack_bowls",
+          "swap_T",
+          "cover_blocks",
+          "solve_equation",
+          "arrange_largest_number",
+          "fold_clothes",
+          "pick_from_conveyor_by_image",
+          "play_Xylophone",
+          "put_bottles_into_dustbin",
+          "fasten_screws",
+          "pour_balls_into_vase",
+          "classify_objects",
+          "build_tower",
+          "deposit_coin",
+          "fill_egg_holder",
+          "fill_pen_holder",
+          "hang_mugs",
+          "imitate_sorting_sequence",
+          "insert_key",
+          "insert_tubes",
+          "make_kong",
+          "make_toast",
+          "organize_table",
+          "pack_objects_into_box",
+          "play_stacking_toy",
+          "play_tic_tac_toe",
+          "plug_in_charger",
+          "pour_by_language",
+          "pour_liquid_into_cup",
+          "press_by_number",
+          "push_T",
+          "sort_nesting_dolls_by_size",
+          "store_laptop_and_headphones",
+          "store_tools_in_toolbox",
+          "swap_blocks",
+          "sweep_blocks"
+        ]
+      }
+    ],
+    "max_episodes_per_layout": 10,
+    "native_layout_universe": "42 tasks × 50 reset-stable layouts (from layouts 0–54; fast eval uses layouts 0–4)",
+    "cap_formula": "42 tasks × 45 train reset-stable layouts × ≤10/layout = 18.9k → 20k cap (Wave 1 ≤ 4 lanes)"
+  },
+  "wave1_max_lanes": 3
+}

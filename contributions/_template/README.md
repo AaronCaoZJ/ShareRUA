@@ -6,7 +6,8 @@ Instead:
 1. Convert and validate your dataset locally in an untracked folder (e.g. `workspace/<slug>/`).
 2. Run `python3 -m sharerua pack-submission workspace/<slug>`.
    This automatically creates:
-   - `workspace/<slug>/README.md` (Hugging Face Dataset Card) & `workspace/<slug>/review.html.zip` (to attach to the PR conversation)
+   - `workspace/<slug>/hf_dataset/` (pure HF upload directory including `README.md` and `review.html`)
+   - `workspace/<slug>/pr_attachments/` (`PR_DESCRIPTION.md` & `review.html.zip` for attaching to the PR conversation)
    - `contributions/<slug>/` with ONLY lightweight files:
      - `submission.json` (metadata, contributor attribution, your Hugging Face dataset repo ID, holdout statement)
      - `contract.json` (physical camera, state, and action semantics)

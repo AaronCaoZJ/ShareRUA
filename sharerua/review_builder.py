@@ -6,14 +6,19 @@ import base64
 import io
 import json
 import mimetypes
+import shutil
+import subprocess
+import tempfile
 from pathlib import Path
 from typing import Any
 
-from sharerua.validate import compute_action_dim, split_assistant_content
+from sharerua.validate import compute_action_dim, resolve_dataset_dir, split_assistant_content
+
+_SIPS_BIN = shutil.which("sips")
 
 
-def encode_preview_image(image_path: Path, max_side: int = 560, quality: int = 84) -> str:
-    """Encode an image as a compact data URI for offline HTML review."""
+def encode_preview_image(image_path: Path, max_side: int = 560, quality: int = 82) -> str:
+    """Encode an image as a compact JPEG data URI for offline HTML review."""
     try:
         from PIL import Image
 
@@ -28,10 +33,93 @@ def encode_preview_image(image_path: Path, max_side: int = 560, quality: int = 8
             b64 = base64.b64encode(buf.getvalue()).decode("ascii")
             return f"data:image/jpeg;base64,{b64}"
     except ImportError:
-        mime, _ = mimetypes.guess_type(str(image_path))
-        mime = mime or "image/jpeg"
-        b64 = base64.b64encode(image_path.read_bytes()).decode("ascii")
-        return f"data:{mime};base64,{b64}"
+        pass
+
+    # Zero-dependency macOS fallback using built-in `sips` so HD PNGs do not bloat review.html.zip
+    if _SIPS_BIN and image_path.stat().st_size > 40_000:
+        try:
+            with tempfile.TemporaryDirectory() as tmpdir:
+                out_jpg = Path(tmpdir) / "thumb.jpg"
+                proc = subprocess.run(
+                    [
+                        _SIPS_BIN,
+                        "-Z",
+                        str(max_side),
+                        "-s",
+                        "format",
+                        "jpeg",
+                        "-s",
+                        "formatOptions",
+                        str(quality),
+                        str(image_path),
+                        "--out",
+                        str(out_jpg),
+                    ],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=15,
+                    check=False,
+                )
+                if proc.returncode == 0 and out_jpg.exists() and out_jpg.stat().st_size > 0:
+                    b64 = base64.b64encode(out_jpg.read_bytes()).decode("ascii")
+                    return f"data:image/jpeg;base64,{b64}"
+        except Exception:
+            pass
+
+    mime, _ = mimetypes.guess_type(str(image_path))
+    mime = mime or "image/jpeg"
+    b64 = base64.b64encode(image_path.read_bytes()).decode("ascii")
+    return f"data:{mime};base64,{b64}"
+
+
+def _select_review_episodes(raw_rows: list[dict[str, Any]], max_episodes: int) -> list[dict[str, Any]]:
+    """Deterministically sample up to max_episodes across distinct (split, outcome_tier, task) strata."""
+    if len(raw_rows) <= max_episodes:
+        return raw_rows
+
+    # Preserve first-seen stratum order, then round-robin across strata so mixed tiers/splits/tasks appear
+    strata: dict[tuple[str, str, str], list[int]] = {}
+    for idx, row in enumerate(raw_rows):
+        meta = row.get("meta") if isinstance(row.get("meta"), dict) else {}
+        key = (
+            str(meta.get("split") or ""),
+            str(meta.get("outcome_tier") or ""),
+            str(meta.get("suite_or_task") or meta.get("task") or ""),
+        )
+        strata.setdefault(key, []).append(idx)
+
+    # First ensure every distinct (split, outcome_tier) pair gets represented even when there are many tasks
+    picked: list[int] = []
+    picked_set: set[int] = set()
+    tier_buckets: dict[tuple[str, str], list[int]] = {}
+    for (sp, ot, _), idxs in strata.items():
+        tier_buckets.setdefault((sp, ot), []).extend(idxs)
+    if len(tier_buckets) > 1:
+        for idxs in tier_buckets.values():
+            if len(picked) < max_episodes and idxs[0] not in picked_set:
+                picked.append(idxs[0])
+                picked_set.add(idxs[0])
+
+    # Then round-robin across full (split, outcome_tier, task) strata
+    cursors = {k: 0 for k in strata}
+    while len(picked) < max_episodes:
+        progressed = False
+        for k, idxs in strata.items():
+            while cursors[k] < len(idxs) and idxs[cursors[k]] in picked_set:
+                cursors[k] += 1
+            if cursors[k] < len(idxs):
+                idx = idxs[cursors[k]]
+                cursors[k] += 1
+                picked.append(idx)
+                picked_set.add(idx)
+                progressed = True
+                if len(picked) >= max_episodes:
+                    break
+        if not progressed:
+            break
+
+    picked.sort()
+    return [raw_rows[i] for i in picked]
 
 
 def extract_episode_payload(
@@ -168,7 +256,17 @@ main{max-width:1440px;margin:0 auto;padding:20px 26px 56px}
 .ecard{border:1px solid var(--ring);background:#fff;border-radius:10px;padding:10px 12px;text-align:left;transition:all .14s;width:100%}
 .ecard:hover{border-color:var(--blue)}
 .ecard.on{background:var(--blue-wash);border-color:var(--blue)}
-.ecard .top{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;font-family:var(--mono)}
+.ecard .top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;font-family:var(--mono)}
+.ecard .ep-uid{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ecard .ep-turns{flex-shrink:0;white-space:nowrap}
+#epUidPop{
+  position:fixed;z-index:60;display:none;max-width:min(560px,88vw);
+  padding:6px 10px;border-radius:8px;background:#fff;border:1px solid #93c5fd;
+  box-shadow:0 8px 24px rgba(15,23,42,.14);color:var(--ink);
+  font:600 11.8px/1.45 var(--mono);word-break:break-all;
+  user-select:text;-webkit-user-select:text;cursor:text;
+}
+#epUidPop.open{display:block}
 .ecard .title{font-size:13px;font-weight:650;color:var(--ink);display:block;margin-bottom:3px;word-break:break-word}
 .ecard .meta{font-size:11.5px;color:var(--ink2)}
 .viewer{background:var(--card);border:1px solid var(--ring);border-radius:13px;padding:18px;min-width:0}
@@ -262,11 +360,45 @@ details.drawer pre{margin-top:10px;max-height:300px;overflow:auto}
   </div>
 </main>
 <div id="lightbox" onclick="this.classList.remove('open')"><img id="lightboxImg" alt="Zoomed camera frame"></div>
+<div id="epUidPop" role="tooltip" onmouseenter="cancelUidPopHide()" onmouseleave="scheduleUidPopHide()"></div>
 <script>
 const PAYLOAD = __PAYLOAD_JSON__;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-let epIdx = 0, turnIdx = 0, timer = null;
+let epIdx = 0, turnIdx = 0, timer = null, uidPopTimer = null;
+
+function showUidPop(el, idx){
+  if(!el || el.scrollWidth <= el.clientWidth + 1) return;
+  cancelUidPopHide();
+  const ep = PAYLOAD.episodes[idx];
+  if(!ep) return;
+  const pop = $('epUidPop');
+  pop.textContent = ep.uid;
+  pop.classList.add('open');
+  const r = el.getBoundingClientRect();
+  const pw = pop.offsetWidth || 320;
+  const ph = pop.offsetHeight || 30;
+  const left = Math.max(12, Math.min(r.left, window.innerWidth - pw - 12));
+  const top = Math.max(12, Math.min(r.top - 5, window.innerHeight - ph - 12));
+  pop.style.left = left + 'px';
+  pop.style.top = top + 'px';
+}
+
+function cancelUidPopHide(){
+  if(uidPopTimer !== null){ clearTimeout(uidPopTimer); uidPopTimer = null; }
+}
+
+function scheduleUidPopHide(){
+  cancelUidPopHide();
+  uidPopTimer = setTimeout(() => {
+    const sel = window.getSelection ? window.getSelection() : null;
+    const pop = $('epUidPop');
+    if(sel && !sel.isCollapsed && pop && pop.contains(sel.anchorNode)) return;
+    pop.classList.remove('open');
+  }, 160);
+}
+
+window.addEventListener('scroll', () => { $('epUidPop').classList.remove('open'); }, true);
 
 function zoomImg(src){
   $('lightboxImg').src = src;
@@ -319,7 +451,7 @@ function renderEpList(){
     if(layoutTag) bits.push(`layout:${layoutTag}`);
     return `
     <button class="ecard ${i===epIdx?'on':''}" onclick="selectEp(${i})">
-      <div class="top"><span>#${i+1} · ${esc(ep.uid)}</span><span>${ep.supervised_turns}/${ep.num_turns} turns</span></div>
+      <div class="top"><span class="ep-uid" onmouseenter="showUidPop(this,${i})" onmouseleave="scheduleUidPopHide()">#${i+1} · ${esc(ep.uid)}</span><span class="ep-turns">${ep.supervised_turns}/${ep.num_turns} turns</span></div>
       <span class="title">${esc(ep.task)}</span>
       <div class="meta">${esc(bits.join(' · '))}</div>
     </button>`;
@@ -427,7 +559,7 @@ def build_review_html(
     max_episodes: int = 5,
 ) -> Path:
     """Build standalone offline review.html for up to max_episodes rollouts."""
-    dataset_dir = dataset_dir.resolve()
+    dataset_dir = resolve_dataset_dir(dataset_dir)
     rollouts_path = dataset_dir / "rollouts.jsonl"
     contract_path = dataset_dir / "contract.json"
     submission_path = dataset_dir / "submission.json"
@@ -448,12 +580,7 @@ def build_review_html(
     if not raw_rows:
         raise ValueError(f"No episodes found in {rollouts_path}")
 
-    if len(raw_rows) <= max_episodes:
-        selected_rows = raw_rows
-    else:
-        step = (len(raw_rows) - 1) / float(max(1, max_episodes - 1))
-        indices = sorted({round(i * step) for i in range(max_episodes)})
-        selected_rows = [raw_rows[i] for i in indices]
+    selected_rows = _select_review_episodes(raw_rows, max_episodes)
 
     episodes = [extract_episode_payload(r, dataset_dir, camera_names) for r in selected_rows]
     rep_stats = report.get("stats", {})

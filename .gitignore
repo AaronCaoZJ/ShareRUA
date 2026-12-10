@@ -25,7 +25,9 @@ staging/
 *.parquet
 
 # Keep review.html out of git (attached as review.html.zip in PR conversation & hosted on HF)
-docs/reviews/
+site/reviews/
+site/data/
+site/contracts/
 contributions/*/*.html
 
 # Local personal working notes & progress tracking (not tracked by git)

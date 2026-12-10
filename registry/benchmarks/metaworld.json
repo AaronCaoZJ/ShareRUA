@@ -1,0 +1,71 @@
+{
+  "id": "metaworld",
+  "name": "MetaWorld",
+  "category": "Tabletop Manipulation",
+  "source_suite": "Simulation",
+  "priority": "low",
+  "status": "wanted",
+  "target_episodes": 23000,
+  "preferred_tracks": [
+    "native_agentic",
+    "offline_demo_converted"
+  ],
+  "cameras_expected": [
+    "corner_rgb"
+  ],
+  "wanted_description": "MT50 diverse primitive skill trajectories converted to unified 4-DoF EEF + gripper JSON dialogue.",
+  "holdout_rule": "Exclude official 50x5 evaluation seeds.",
+  "eval_doc_url": "https://starvla.github.io/blogs/starRoboEval/",
+  "collection_details": {
+    "eval_scope": "Full official Meta-World MT50: 50 tasks x 50 goals (2,500 distinct task-goal configurations)",
+    "total_tasks": 50,
+    "layouts_or_seeds": "MT50 tasks × 5 official eval seeds (holdout); collect training seeds across Easy/Medium/Hard/Very hard",
+    "scores_anchor": "https://starvla.github.io/blogs/starRoboEval/scores.html#metaworld",
+    "contract_ref": {
+      "embodiment": "Sawyer Single-Arm (4-DoF Mocap Delta XYZ + Gripper)",
+      "action_mode": "metaworld_mocap_delta_xyz_gripper",
+      "action_dim": 4,
+      "action_channels": [
+        "delta_x",
+        "delta_y",
+        "delta_z",
+        "gripper_effort"
+      ]
+    },
+    "groups": [
+      {
+        "name": "Easy (MT50)",
+        "tasks": 28,
+        "per_method_scale": "≤ 5k-10k eps",
+        "collection_policy": "open",
+        "note": "28 Easy tier MT50 manipulation tasks."
+      },
+      {
+        "name": "Medium (MT50)",
+        "tasks": 11,
+        "per_method_scale": "≤ 2k-5k eps",
+        "collection_policy": "open",
+        "note": "11 Medium tier MT50 tasks."
+      },
+      {
+        "name": "Hard (MT50)",
+        "tasks": 6,
+        "per_method_scale": "≤ 1k-2.5k eps",
+        "collection_policy": "open",
+        "note": "6 Hard tier MT50 tasks."
+      },
+      {
+        "name": "Very Hard (MT50)",
+        "tasks": 5,
+        "per_method_scale": "≤ 1k-2k eps",
+        "collection_policy": "open",
+        "note": "5 Very Hard tier MT50 tasks."
+      }
+    ],
+    "task_lists": [],
+    "max_episodes_per_layout": 10,
+    "native_layout_universe": "50 MT50 tasks × 50 native goals each (goal-pool seed 4042, 2,500 episodes; fast eval uses 5 trials)",
+    "cap_formula": "50 MT50 tasks × 45 train goals × ≤10/layout = 22.5k → 23k cap (Wave 1 ≤ 1 lane)"
+  },
+  "wave1_max_lanes": 1
+}

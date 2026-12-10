@@ -1,0 +1,74 @@
+{
+  "id": "libero_plus",
+  "name": "LIBERO-Plus / Pro (Eval Split)",
+  "category": "Robustness & OOD",
+  "source_suite": "Simulation",
+  "priority": "low",
+  "status": "eval_holdout",
+  "target_episodes": 5000,
+  "preferred_tracks": [
+    "native_agentic"
+  ],
+  "cameras_expected": [
+    "agentview",
+    "wrist"
+  ],
+  "wanted_description": "OOD robustness suites (7 perturbation categories). Eval rollout trajectories are welcome here, explicitly separated into the eval split (dataset_split='eval', training_eligible=false) so they never mix into train.",
+  "holdout_rule": "EVAL SPLIT SEPARATION: Trajectories from LIBERO-Plus / Pro are welcome, but must be tagged into the eval split (dataset_split='eval', training_eligible=false) and separated from train.",
+  "eval_doc_url": "https://starvla.github.io/blogs/starRoboEval/",
+  "collection_details": {
+    "eval_scope": "40 tasks × 7 perturbation types × 5 variants (1,396 eval episodes)",
+    "total_tasks": 40,
+    "layouts_or_seeds": "Welcome eval rollout traces across all 7 OOD axes; tag dataset_split='eval' and training_eligible=false",
+    "scores_anchor": "https://starvla.github.io/blogs/starRoboEval/scores.html#libero_plus",
+    "contract_ref": {
+      "embodiment": "Franka Panda Single-Arm (7-DoF OSC Delta Pose)",
+      "action_mode": "normalized_osc_delta_pose",
+      "action_dim": 7,
+      "action_channels": [
+        "dx_scaled",
+        "dy_scaled",
+        "dz_scaled",
+        "rx_scaled",
+        "ry_scaled",
+        "rz_scaled",
+        "gripper"
+      ]
+    },
+    "groups": [
+      {
+        "name": "7 OOD Perturbation Axes",
+        "tasks": 40,
+        "per_method_scale": "≤ 1.4k-2.5k eps (eval split)",
+        "collection_policy": "holdout",
+        "note": "Background texture, Camera viewpoint, Language instruction, Lighting, Object layout, Robot initial state, Sensor noise (separate into eval split)."
+      },
+      {
+        "name": "4 Underlying Suites (Spatial / Object / Goal / 10)",
+        "tasks": 40,
+        "per_method_scale": "≤ 1.4k-2.5k eps (eval split)",
+        "collection_policy": "holdout",
+        "note": "All 4 underlying LIBERO suites under OOD perturbations; welcome in eval split (training_eligible=false)."
+      }
+    ],
+    "task_lists": [
+      {
+        "group": "7 Perturbation Categories (Eval Split)",
+        "count": 7,
+        "tasks": [
+          "Background texture (200 eps)",
+          "Camera viewpoint (200 eps)",
+          "Language instruction (200 eps)",
+          "Lighting (196 eps)",
+          "Object layout (200 eps)",
+          "Robot initial state (200 eps)",
+          "Sensor noise (200 eps)"
+        ]
+      }
+    ],
+    "max_episodes_per_layout": 10,
+    "native_layout_universe": "40 tasks × 7 perturbation categories × 5 variants (1,396 eval episodes; collect into eval split)",
+    "cap_formula": "Eval split collection (Wave 1 ≤ 2 lanes, 5k cap)"
+  },
+  "wave1_max_lanes": 2
+}

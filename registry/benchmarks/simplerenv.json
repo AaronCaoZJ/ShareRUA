@@ -1,0 +1,89 @@
+{
+  "id": "simplerenv",
+  "name": "SimplerEnv",
+  "category": "Real-to-Sim Manipulation",
+  "source_suite": "Simulation",
+  "priority": "high",
+  "status": "wanted",
+  "target_episodes": 8000,
+  "preferred_tracks": [
+    "native_agentic",
+    "offline_demo_converted"
+  ],
+  "cameras_expected": [
+    "overhead_or_third_person"
+  ],
+  "wanted_description": "Google Robot & WidowX Bridge visual-matching and variant-aggregation successful interaction rollouts.",
+  "holdout_rule": "Exclude official 15x5 evaluation episodes.",
+  "eval_doc_url": "https://starvla.github.io/blogs/starRoboEval/",
+  "collection_details": {
+    "eval_scope": "Full official SimplerEnv: 15 real-to-sim tasks (Google Robot Visual Matching & Variant Aggregation + WidowX/Bridge)",
+    "total_tasks": 15,
+    "layouts_or_seeds": "15 tasks × 5 eval episodes (holdout); visual-matching & variant-aggregation rollouts welcome",
+    "scores_anchor": "https://starvla.github.io/blogs/starRoboEval/scores.html#simpler_env",
+    "contract_ref": {
+      "embodiment": "Google Robot / WidowX Bridge (7-DoF EEF Delta Pose)",
+      "action_mode": "ee_delta_pose",
+      "action_dim": 7,
+      "action_channels": [
+        "dx_m",
+        "dy_m",
+        "dz_m",
+        "rx_rad",
+        "ry_rad",
+        "rz_rad",
+        "gripper"
+      ]
+    },
+    "groups": [
+      {
+        "name": "Google Robot (Visual Matching & Variant Aggregation)",
+        "tasks": 11,
+        "per_method_scale": "≤ 3k eps",
+        "collection_policy": "open",
+        "note": "Coke can, move near, drawer open/close, place apple in drawer."
+      },
+      {
+        "name": "WidowX / Bridge (4 Families)",
+        "tasks": 4,
+        "per_method_scale": "≤ 1k eps",
+        "collection_policy": "open",
+        "note": "Carrot on plate, spoon on towel, stack green on yellow cube, eggplant in basket."
+      },
+      {
+        "name": "Official Eval Resets",
+        "tasks": 15,
+        "per_method_scale": "≤ 500-1k eps (eval split)",
+        "collection_policy": "holdout",
+        "note": "Official benchmark eval resets separated into eval split (training_eligible=false)."
+      }
+    ],
+    "task_lists": [
+      {
+        "group": "Google Robot Task Families",
+        "count": 5,
+        "tasks": [
+          "Pick coke can",
+          "Move near",
+          "Open drawer",
+          "Close drawer",
+          "Put apple into drawer"
+        ]
+      },
+      {
+        "group": "WidowX (Bridge) Task Families",
+        "count": 4,
+        "tasks": [
+          "Spoon on towel",
+          "Carrot on plate",
+          "Stack green block on yellow",
+          "Eggplant into basket"
+        ]
+      }
+    ],
+    "max_episodes_per_layout": 10,
+    "native_layout_universe": "15 tasks: visual matching 960 episodes + Google Robot variant aggregation 1,992 episodes (fast eval: 5 seeded resets)",
+    "cap_formula": "15 tasks × ~50 setups × ≤10/layout = 7.5k → 8k cap (Wave 1 ≤ 3 lanes)"
+  },
+  "wave1_max_lanes": 2
+}

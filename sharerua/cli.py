@@ -11,10 +11,10 @@ if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from sharerua.audit_pr import audit_contribution, format_audit_markdown
-from sharerua.packer import pack_submission
+from sharerua.packer import pack_submission, pr_attachments_dir
 from sharerua.review_builder import build_review_html
 from sharerua.site_builder import build_site_catalog
-from sharerua.validate import validate_dataset
+from sharerua.validate import resolve_dataset_dir, validate_dataset
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -59,7 +59,12 @@ def main(argv: list[str] | None = None) -> int:
     p_pack.add_argument(
         "--preview-site",
         action="store_true",
-        help="Also rebuild docs/data/catalog.js locally for browser preview (do not commit docs/data/ in data PRs)",
+        help="(Default enabled) Rebuild git-ignored site/ preview files so you can preview your card locally",
+    )
+    p_pack.add_argument(
+        "--no-preview-site",
+        action="store_true",
+        help="Skip rebuilding the local git-ignored site/ preview",
     )
 
     p_aud = sub.add_parser(
@@ -82,7 +87,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     p_aud.add_argument("--markdown", action="store_true", help="Output GitHub PR review summary in Markdown")
 
-    p_site = sub.add_parser("build-site", help="Rebuild docs/data/catalog.{json,js} from registry and contributions")
+    p_site = sub.add_parser("build-site", help="Rebuild site/data/catalog.{json,js} from registry and contributions")
     p_site.add_argument(
         "--repo-root",
         type=Path,
@@ -92,7 +97,7 @@ def main(argv: list[str] | None = None) -> int:
     p_site.add_argument(
         "--fetch-reviews",
         action="store_true",
-        help="Fetch review.html from each contributor's public Hugging Face repo into docs/reviews/ (for GitHub Pages build)",
+        help="Fetch review.html from each contributor's public Hugging Face repo into site/reviews/ (for GitHub Pages build)",
     )
 
     args = parser.parse_args(argv)
@@ -118,39 +123,58 @@ def main(argv: list[str] | None = None) -> int:
                 args.dataset_dir,
                 repo_root=args.repo_root,
                 max_review_episodes=args.max_episodes,
-                rebuild_site=args.preview_site,
+                rebuild_site=not args.no_preview_site,
             )
         except Exception as exc:
             print(f"ERROR: {exc}", file=sys.stderr)
             return 1
-        hf_id = json.loads((args.dataset_dir / "submission.json").read_text(encoding="utf-8")).get(
+        hf_dir = resolve_dataset_dir(args.dataset_dir)
+        hf_id = json.loads((hf_dir / "submission.json").read_text(encoding="utf-8")).get(
             "hf_dataset_id", "<your-hf-org>/<dataset-name>"
         )
         preflight = audit_contribution(
             contrib_dir,
             repo_root=args.repo_root,
             verify_hf=False,
-            review_html_path=args.dataset_dir.resolve() / "review.html",
+            review_html_path=hf_dir / "review.html",
         )
+        pr_dir = pr_attachments_dir(hf_dir, contrib_dir.name)
         print(f"Staged lightweight PR submission files in: {contrib_dir}")
+        print(f"HF upload folder (pure dataset files):     {hf_dir}")
+        print(f"PR attachments folder (description + zip): {pr_dir}")
         print(f"Local preflight audit: {preflight['status']} (errors={len(preflight['errors'])}, warnings={len(preflight['warnings'])})")
         w1 = preflight.get("coexistence_and_quota") or {}
         if w1.get("status"):
             print(f"Wave-1 coexistence status: {w1['status']}")
-        print(f"Generated PR description template: {args.dataset_dir.resolve() / 'PR_DESCRIPTION.md'}")
+        review_html_file = hf_dir / "review.html"
+        review_zip_file = pr_dir / "review.html.zip"
+        if review_html_file.exists() and review_zip_file.exists():
+            html_mib = review_html_file.stat().st_size / (1024 * 1024)
+            zip_mib = review_zip_file.stat().st_size / (1024 * 1024)
+            print(f"Review viewer size: review.html={html_mib:.2f} MiB, review.html.zip={zip_mib:.2f} MiB")
+            if zip_mib > 10.0:
+                print(
+                    f"WARNING: review.html.zip is {zip_mib:.2f} MiB (> 10 MiB GitHub PR attachment comfort limit). "
+                    "Install Pillow or re-run with --max-episodes 3 so PR drag-and-drop succeeds."
+                )
         print("\nNext steps:")
-        print(f"  1. Visually inspect: {args.dataset_dir.resolve() / 'review.html'}")
+        print(f"  1. Visually inspect trajectory viewer: {review_html_file}")
+        if not args.no_preview_site:
+            print(
+                "     Optional local portal preview (git-ignored, never enters PR):\n"
+                "       python3 -m http.server 8765 -d site   # open http://127.0.0.1:8765/"
+            )
         print(
-            f"  2. Open-source full dataset (including review.html) under YOUR Hugging Face namespace ({hf_id}):\n"
+            f"  2. Open-source full dataset folder under YOUR Hugging Face namespace ({hf_id}):\n"
             f"       hf auth login   # once\n"
             f"       hf repo create {hf_id} --repo-type dataset --exist-ok\n"
-            f"       hf upload {hf_id} {args.dataset_dir.resolve()} --repo-type dataset\n"
+            f"       hf upload {hf_id} {hf_dir} --repo-type dataset\n"
             "     (For older huggingface_hub installs, replace `hf` with `huggingface-cli`.)"
         )
         print(
-            f"  3. Open a PR committing ONLY contributions/{contrib_dir.name}/ (NO .html / .zip / docs/data/),\n"
-            f"     paste {args.dataset_dir.resolve() / 'PR_DESCRIPTION.md'}, and drag & drop\n"
-            f"     {args.dataset_dir.resolve() / 'review.html.zip'} into the PR description or comment."
+            f"  3. Open a PR committing ONLY contributions/{contrib_dir.name}/ (NO .html / .zip / site/data/),\n"
+            f"     paste {pr_dir / 'PR_DESCRIPTION.md'}, and drag & drop\n"
+            f"     {review_zip_file} into the PR description or comment."
         )
         return 0
 
