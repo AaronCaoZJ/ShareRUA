@@ -15,8 +15,8 @@
     "wrist_rgb"
   ],
   "wanted_description": "Isaac Lab / Isaac Sim manipulation rollouts across RoboLab-120 (visual, procedural, and relational competencies) and RoboLab-Long / RoboVoLo scenes, capturing multi-step reasoning and predicate-verified task completion.",
-  "holdout_rule": "Keep official RoboLab-120 / RoboLab-Long evaluation splits separated from SFT training sets.",
-  "eval_doc_url": "",
+  "holdout_rule": "Separate official RoboLab-120 / RoboLab-Long evaluation splits into the eval split (dataset_split='eval', training_eligible=false); keep training rollouts in train.",
+  "eval_doc_url": "https://github.com/NVlabs/RoboLab",
   "collection_details": {
     "eval_scope": "NVIDIA Isaac Lab / Isaac Sim: 120 tabletop tasks (Visual / Procedural / Relational × Simple / Moderate / Complex)",
     "total_tasks": 120,

@@ -16,7 +16,7 @@
     "wrist"
   ],
   "wanted_description": "24-task tabletop manipulation episodes with high-precision placement and articulated fixture control.",
-  "holdout_rule": "Exclude official 24x2 evaluation seeds.",
+  "holdout_rule": "Separate official 24x2 evaluation seeds into the eval split (dataset_split='eval', training_eligible=false); keep training seeds in train.",
   "eval_doc_url": "https://starvla.github.io/blogs/starRoboEval/",
   "collection_details": {
     "eval_scope": "Full official GR-1 RoboCasa Tabletop: 24 humanoid bimanual tabletop tasks (5 families)",

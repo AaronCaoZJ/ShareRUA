@@ -16,8 +16,8 @@
     "right_wrist_rgb"
   ],
   "wanted_description": "Open-ended physical interaction rollouts across 341 tasks and 38 richly furnished scenes (Dexmate Vega-1, Mobile ALOHA, Franka Mobile, Unitree G1), covering obstacle avoidance, bimanual coordination, and articulated/deformable manipulation.",
-  "holdout_rule": "Separate held-out RoboWild evaluation tasks and document embodiment & action space explicitly in contract.json.",
-  "eval_doc_url": "",
+  "holdout_rule": "Separate held-out RoboWild evaluation tasks into the eval split (dataset_split='eval', training_eligible=false) and document embodiment & action space explicitly in contract.json.",
+  "eval_doc_url": "https://github.com/xlang-ai/RoboWild",
   "collection_details": {
     "eval_scope": "XLANG Lab (Isaac Sim/Lab): 341 tasks × 38 furnished scenes × 4,480 interactive objects across 4 embodiments",
     "total_tasks": 341,

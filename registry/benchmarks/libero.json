@@ -15,7 +15,7 @@
     "eye_in_hand (wrist)"
   ],
   "wanted_description": "Multi-turn closed-loop rollouts and recovery branches on LIBERO Spatial, Object, and Goal suites with explicit gripper/arm JSON actions.",
-  "holdout_rule": "EVAL SPLIT SEPARATION: Separate libero_10 (LIBERO-Long) and official evaluation initial states into the eval split (dataset_split='eval', training_eligible=false); LIBERO-Spatial / Object / Goal / 90 belong in train.",
+  "holdout_rule": "Separate libero_10 (LIBERO-Long) and official evaluation initial states into the eval split (dataset_split='eval', training_eligible=false); LIBERO-Spatial / Object / Goal / 90 belong in train.",
   "eval_doc_url": "https://starvla.github.io/blogs/starRoboEval/",
   "collection_details": {
     "eval_scope": "Full official LIBERO: 130 tasks across 5 suites (Spatial 10, Object 10, Goal 10, LIBERO-90 90, LIBERO-10 10; 50 initial states/task)",

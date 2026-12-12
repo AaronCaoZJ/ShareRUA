@@ -16,7 +16,7 @@
     "right_wrist_rgb"
   ],
   "wanted_description": "Full BEHAVIOR-1K benchmark: 1,000 everyday household activities across 50 interactive OmniGibson scenes (including the 50 flagship 2025 BEHAVIOR Challenge tasks) with long-horizon mobile manipulation and subtask progress tracking.",
-  "holdout_rule": "EVAL SPLIT SEPARATION: Separate official BEHAVIOR Challenge held-out evaluation instances into the eval split (dataset_split='eval', training_eligible=false); keep training instances in train.",
+  "holdout_rule": "Separate official BEHAVIOR Challenge held-out evaluation instances into the eval split (dataset_split='eval', training_eligible=false); keep training instances in train.",
   "eval_doc_url": "https://starvla.github.io/blogs/starRoboEval/",
   "collection_details": {
     "eval_scope": "Full official BEHAVIOR-1K: 1,000 household activities across 50 OmniGibson scenes (including 2025 BEHAVIOR Challenge 50 flagship tasks / 10,000 official demos)",

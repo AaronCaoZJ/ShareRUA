@@ -15,7 +15,7 @@
     "wrist"
   ],
   "wanted_description": "Successful trajectories across L0-L2 task difficulty tiers with explicit hazard/distractor reasoning.",
-  "holdout_rule": "Exclude official 170x5 test cases.",
+  "holdout_rule": "Separate official 170x5 test cases into the eval split (dataset_split='eval', training_eligible=false); keep training episodes in train.",
   "eval_doc_url": "https://starvla.github.io/blogs/starRoboEval/",
   "collection_details": {
     "eval_scope": "Full official VLA-Arena: 170 tasks across 4 capability dimensions (Safety, Distractor, Extrapolation, Long Horizon) x L0-L2",

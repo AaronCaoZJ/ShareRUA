@@ -15,7 +15,7 @@
     "wrist"
   ],
   "wanted_description": "Dynamic and moving-object manipulation episodes requiring temporal timing and replanning feedback.",
-  "holdout_rule": "Exclude official 35x5 selected evaluation cases.",
+  "holdout_rule": "Separate official 35x5 selected evaluation cases into the eval split (dataset_split='eval', training_eligible=false); keep training layouts in train.",
   "eval_doc_url": "https://starvla.github.io/blogs/starRoboEval/",
   "collection_details": {
     "eval_scope": "Full official DOMINO: 35 dynamic & mobile bimanual tasks x 100 screened entries",

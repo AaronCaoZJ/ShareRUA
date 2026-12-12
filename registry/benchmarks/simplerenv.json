@@ -14,7 +14,7 @@
     "overhead_or_third_person"
   ],
   "wanted_description": "Google Robot & WidowX Bridge visual-matching and variant-aggregation successful interaction rollouts.",
-  "holdout_rule": "Exclude official 15x5 evaluation episodes.",
+  "holdout_rule": "Separate official 15x5 evaluation episodes into the eval split (dataset_split='eval', training_eligible=false); keep training rollouts in train.",
   "eval_doc_url": "https://starvla.github.io/blogs/starRoboEval/",
   "collection_details": {
     "eval_scope": "Full official SimplerEnv: 15 real-to-sim tasks (Google Robot Visual Matching & Variant Aggregation + WidowX/Bridge)",

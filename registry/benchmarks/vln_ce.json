@@ -14,7 +14,7 @@
     "egocentric_forward_rgb"
   ],
   "wanted_description": "Continuous-environment vision-and-language navigation trajectories (R2R / RxR train splits) with landmark grounding and turn-by-turn waypoint/action decisions.",
-  "holdout_rule": "EVAL SPLIT SEPARATION: Separate val_unseen (11 scenes, 373 episodes) and test splits into the eval split (dataset_split='eval', training_eligible=false); keep R2R/RxR train splits clean.",
+  "holdout_rule": "Separate val_unseen (11 scenes, 373 episodes) and test splits into the eval split (dataset_split='eval', training_eligible=false); keep R2R/RxR train splits clean.",
   "eval_doc_url": "https://starvla.github.io/blogs/starRoboEval/",
   "collection_details": {
     "eval_scope": "Full official VLN-CE (R2R / RxR): 90 Matterport3D scenes (61 train / 10,819 routes, 53 val_seen / 778, 11 val_unseen / 1,839, 18 test / 3,408)",

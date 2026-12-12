@@ -14,7 +14,7 @@
     "wrist"
   ],
   "wanted_description": "OOD robustness suites (7 perturbation categories). Eval rollout trajectories are welcome here, explicitly separated into the eval split (dataset_split='eval', training_eligible=false) so they never mix into train.",
-  "holdout_rule": "EVAL SPLIT SEPARATION: Trajectories from LIBERO-Plus / Pro are welcome, but must be tagged into the eval split (dataset_split='eval', training_eligible=false) and separated from train.",
+  "holdout_rule": "Trajectories from LIBERO-Plus / Pro are welcome, tagged into the eval split (dataset_split='eval', training_eligible=false) and kept separate from train.",
   "eval_doc_url": "https://starvla.github.io/blogs/starRoboEval/",
   "collection_details": {
     "eval_scope": "40 tasks × 7 perturbation types × 5 variants (1,396 eval episodes)",

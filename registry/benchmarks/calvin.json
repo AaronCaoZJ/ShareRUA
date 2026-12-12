@@ -15,7 +15,7 @@
     "gripper_rgb"
   ],
   "wanted_description": "Language-conditioned multi-step desk manipulation chains (ABC->D / D->D) with grounded state transitions across consecutive subtasks.",
-  "holdout_rule": "Hold out Env D official validation/evaluation sequences (34x5).",
+  "holdout_rule": "Separate official Env D validation/evaluation sequences (34x5) into the eval split (dataset_split='eval', training_eligible=false); keep ABC->D training sequences in train.",
   "eval_doc_url": "https://starvla.github.io/blogs/starRoboEval/",
   "collection_details": {
     "eval_scope": "Full official CALVIN: 34 language-conditioned tasks across 4 environments (Env A/B/C train + Env D / 1,000 five-subtask chains eval)",

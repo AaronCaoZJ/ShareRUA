@@ -15,7 +15,7 @@
     "wrist_rgb"
   ],
   "wanted_description": "Multi-layout manipulation trajectories (42 tasks) with explicit EEF JSON commands and layout-generalizable spatial reasoning.",
-  "holdout_rule": "Exclude official 42x5 held-out evaluation layouts.",
+  "holdout_rule": "Separate official 42x5 held-out evaluation layouts into the eval split (dataset_split='eval', training_eligible=false); keep training layouts in train.",
   "eval_doc_url": "https://starvla.github.io/blogs/starRoboEval/",
   "collection_details": {
     "eval_scope": "Full official RoboDojo: 42 multi-layout manipulation tasks x 50+ reset-stable layouts",

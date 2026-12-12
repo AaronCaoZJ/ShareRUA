@@ -282,11 +282,19 @@ details.cov-drawer summary::-webkit-details-marker{display:none}
 }
 .ds-meta-line{
   font-size:12px;color:var(--muted);line-height:1.45;
-  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  display:flex;align-items:center;gap:6px;min-width:0;
+}
+.ds-meta-line .ds-author{
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;
 }
 .meta-list{display:flex;gap:6px;flex-wrap:wrap}
-.ds-actions{display:flex;gap:7px;flex-wrap:nowrap;margin-top:auto;padding-top:6px;border-top:1px solid #f1f5f9}
-.ds-actions .btn.sm{white-space:nowrap}
+.ds-actions{display:flex;gap:6px;flex-wrap:nowrap;margin-top:auto;padding-top:6px;border-top:1px solid #f1f5f9}
+.ds-actions .btn.sm{white-space:nowrap;padding:5px 8.5px;font-size:12px;gap:4.5px}
+@media(max-width:1180px) and (min-width:1041px){
+  .ds-card{padding:16px 14px 14px}
+  .ds-actions{gap:5px}
+  .ds-actions .btn.sm{padding:4.5px 7px;font-size:11.6px}
+}
 
 /* Dataset Field-Test Verification & Author Q&A Modal */
 .fb-meta-strip{
@@ -425,7 +433,8 @@ tr:last-child td{border-bottom:0}
 .wish-card.flipped .wish-face.back{pointer-events:auto}
 .wish-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .wish-badges{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0}
-.wish-card h3{margin:2px 0 0;font-size:15.5px;line-height:1.3}
+.wish-card h3{margin:2px 0 0;font-size:15.5px;line-height:1.3;transition:color .14s}
+.wish-card:hover .wish-face.front h3{color:var(--blue-dark)}
 .wish-card .desc{margin:0;font-size:13px;color:var(--ink2);line-height:1.55}
 .wish-card .desc-clamp{
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
@@ -537,14 +546,23 @@ tr:last-child td{border-bottom:0}
 /* Contributors Page */
 .contrib-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
 @media(max-width:720px){.contrib-stats{grid-template-columns:1fr}}
-.contrib-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
-@media(max-width:1080px){.contrib-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:580px){.contrib-grid{grid-template-columns:1fr}}
+.contrib-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:16px}
+@media(max-width:1040px){.contrib-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.contrib-grid{grid-template-columns:1fr}}
 .contrib-card{
-  background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px 15px;
-  display:flex;flex-direction:column;gap:8px;transition:border-color .15s ease,transform .15s ease;
+  background:#fff;border:1px solid var(--border);border-radius:13px;padding:16px 17px 15px;
+  display:flex;flex-direction:column;gap:10px;cursor:pointer;
+  transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease;
 }
-.contrib-card:hover{border-color:#93c5fd;transform:translateY(-2px)}
+.contrib-card:hover{border-color:#93c5fd;box-shadow:0 8px 24px rgba(15,23,42,.05);transform:translateY(-2px)}
+.contrib-card .contrib-name-row strong{transition:color .14s}
+.contrib-card:hover .contrib-name-row strong{color:var(--blue-dark)}
+.contrib-card .ds-actions{flex-wrap:wrap;align-items:center}
+.contrib-view-hint{
+  margin-left:auto;font-size:11.8px;font-weight:650;color:var(--muted);
+  white-space:nowrap;transition:color .14s;
+}
+.contrib-card:hover .contrib-view-hint{color:var(--blue-dark)}
 .contrib-head{display:flex;align-items:center;gap:10px}
 .contrib-head-meta{min-width:0;flex:1}
 .contrib-name-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -778,7 +796,6 @@ footer{
     <symbol id="s-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.7-3.7a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9l-3.7 3.7z" fill="#3b82f6"/><circle cx="5.2" cy="18.8" r="1.1" fill="#dbeafe"/></symbol>
     <symbol id="s-sparkles" viewBox="0 0 24 24"><path d="M10.5 2.5 12.7 8.3 18.5 10.5 12.7 12.7 10.5 18.5 8.3 12.7 2.5 10.5 8.3 8.3z" fill="#f59e0b"/><path d="M18.5 14 19.6 16.9 22.5 18 19.6 19.1 18.5 22 17.4 19.1 14.5 18 17.4 16.9z" fill="#3b82f6"/></symbol>
     <symbol id="s-folder" viewBox="0 0 24 24"><path d="M2.5 6.5a2 2 0 0 1 2-2h5.2l2 2.4h7.8a2 2 0 0 1 2 2v1.6h-19v-4z" fill="#2563eb"/><rect x="2.5" y="8.2" width="19" height="11.8" rx="2.2" fill="#60a5fa"/><rect x="5.5" y="11.4" width="8" height="1.7" rx=".85" fill="#eff6ff" opacity=".85"/></symbol>
-    <symbol id="s-flame" viewBox="0 0 24 24"><path d="M12.2 2.2c.8 3.2 4.8 5.2 5.8 9.2.9 3.6-1.4 7.8-6 8.4-4.7.6-7.8-3.4-6.8-7.8.5-2.2 1.8-3.8 2.6-4.8.2 1.6 1.1 2.4 1.9 2.4.3-2.9.8-5.4 2.5-7.4z" fill="#f97316"/><path d="M12.1 10.5c1.5 1.8 2.9 3.2 2.6 5.4-.3 1.9-1.9 3.1-3.6 2.9-1.7-.2-2.9-1.7-2.4-3.5.3-1.2 1.1-1.9 1.6-2.4.1.7.5 1.1.9 1.1.1-1.2.3-2.4.9-3.5z" fill="#fde047"/></symbol>
     <symbol id="s-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.8" fill="#10b981"/><path d="m7.8 12.2 2.8 2.8 5.6-5.8" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="s-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.8" fill="#f59e0b"/><circle cx="12" cy="12" r="6.3" fill="#ffffff"/><circle cx="12" cy="12" r="3.3" fill="#ef4444"/></symbol>
     <symbol id="s-shield" viewBox="0 0 24 24"><path d="M12 2.2 4 5.4v6.2c0 5.1 3.4 8.8 8 10.2 4.6-1.4 8-5.1 8-10.2V5.4L12 2.2z" fill="#f59e0b"/><path d="M12 2.2v19.6c4.6-1.4 8-5.1 8-10.2V5.4L12 2.2z" fill="#d97706"/><path d="m8.8 12.1 2.2 2.2 4.2-4.4" fill="none" stroke="#fffbeb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -792,6 +809,7 @@ footer{
     <symbol id="s-terminal" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2.8" fill="#1e293b"/><path d="m6.8 9.2 3.2 2.8-3.2 2.8" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="11.5" y="13.8" width="5.5" height="2" rx="1" fill="#94a3b8"/></symbol>
     <symbol id="s-sprout" viewBox="0 0 24 24"><path d="M12 21V11" stroke="#059669" stroke-width="2.4" stroke-linecap="round"/><path d="M12 13C12 8.2 8.5 5 3.8 5.2 4 9.8 7.2 13 12 13z" fill="#10b981"/><path d="M12 11.5c0-4.2 3.2-7.4 7.8-7.2-.2 4.4-3.2 7.2-7.8 7.2z" fill="#34d399"/></symbol>
     <symbol id="s-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#f59e0b" opacity=".25"/><circle cx="12" cy="12" r="4.8" fill="#f59e0b"/></symbol>
+    <symbol id="s-down" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6" fill="#7c3aed"/><path d="M12 7.6v8.4m0 0-3.4-3.4M12 16l3.4-3.4" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </defs>
 </svg>
 
@@ -950,7 +968,7 @@ footer{
         <div class="open-track-card">
           <div class="otc-head">
             <span class="otc-icon real"><svg class="sico" aria-hidden="true"><use href="#s-arm"></use></svg></span>
-            <h4 data-i18n="oc_real_t">任意自有真机平台</h4>
+            <h4 data-i18n="oc_real_t">任意真机</h4>
           </div>
           <p data-i18n="oc_real_d">单臂、双臂、灵巧手、移动操作或 UMI 等任意构型，成功完成与正确接近轨迹均欢迎。</p>
           <div class="otc-act">
@@ -960,11 +978,11 @@ footer{
         <div class="open-track-card">
           <div class="otc-head">
             <span class="otc-icon pub"><svg class="sico" aria-hidden="true"><use href="#s-data"></use></svg></span>
-            <h4 data-i18n="oc_pub_t">公开数据整理 / 关键帧 CoT</h4>
+            <h4 data-i18n="oc_pub_t">公开源与 CoT 整理</h4>
           </div>
           <p data-i18n="oc_pub_d">没有私有机器人或算力也可参与：认领开源轨迹做格式对齐，或为现有数据补全关键帧推理。</p>
           <div class="otc-act">
-            <button type="button" class="btn sm" onclick="scrollToPublicSources()" data-i18n="oc_pub_btn"><svg class="sico sm" aria-hidden="true"><use href="#s-data"></use></svg> 查看可认领公开源 ↓</button>
+            <button type="button" class="btn sm" onclick="scrollToPublicSources()" data-i18n="oc_pub_btn"><svg class="sico sm" aria-hidden="true"><use href="#s-down"></use></svg> 查看可认领公开源</button>
           </div>
         </div>
       </div>
@@ -1633,12 +1651,12 @@ const I18N = {
     oc_sim_t: '任意仿真',
     oc_sim_d: 'IsaacLab、ManiSkill、MuJoCo、Genesis 或实验室自建环境，不限本体、相机视角与动作空间。',
     oc_sim_btn: `${sico('s-bot','sm')} 复制新仿真指令`,
-    oc_real_t: '任意自有真机平台',
+    oc_real_t: '任意真机',
     oc_real_d: '单臂、双臂、灵巧手、移动操作或 UMI 等任意构型，成功完成与正确接近轨迹均欢迎。',
     oc_real_btn: `${sico('s-bot','sm')} 复制新真机指令`,
-    oc_pub_t: '公开数据整理 / 关键帧 CoT',
+    oc_pub_t: '公开源与 CoT 整理',
     oc_pub_d: '没有私有机器人或算力也可参与：认领开源轨迹做格式对齐，或为现有数据补全关键帧推理。',
-    oc_pub_btn: `${sico('s-data','sm')} 查看可认领公开源 ↓`,
+    oc_pub_btn: `${sico('s-down','sm')} 查看可认领公开源`,
     ref_scenes_title: `${sico('s-folder')} 常用参考场景`,
     wave1_quota_strip: '同一场景支持多方法 / CoT 并行贡献 · <a href="https://github.com/shareRUA/shareRUA/blob/main/docs/collection-policy.md" target="_blank" rel="noopener">征集说明文档 →</a>',
     th_scene: '场景 / Benchmark',
@@ -1725,12 +1743,12 @@ hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; /path/to/my_converted_rua_dat
     oc_sim_t: 'Any Simulator',
     oc_sim_d: 'IsaacLab, ManiSkill, MuJoCo, Genesis, or custom lab sims with any embodiment, cameras, or action space.',
     oc_sim_btn: `${sico('s-bot','sm')} Copy New Sim Prompt`,
-    oc_real_t: 'Any Real-Robot Platform',
+    oc_real_t: 'Any Real Robot',
     oc_real_d: 'Single-arm, bimanual, dexterous hands, mobile manipulators, or UMI; both complete and partial runs welcome.',
     oc_real_btn: `${sico('s-bot','sm')} Copy Real-Robot Prompt`,
-    oc_pub_t: 'Public Data / Keyframe CoT',
+    oc_pub_t: 'Public Data &amp; CoT',
     oc_pub_d: 'No private robot or compute needed: normalize open trajectory repos or add high-quality keyframe reasoning.',
-    oc_pub_btn: `${sico('s-data','sm')} Browse Public Sources ↓`,
+    oc_pub_btn: `${sico('s-down','sm')} Browse Public Sources`,
     ref_scenes_title: `${sico('s-folder')} Reference Scenes`,
     wave1_quota_strip: 'Multiple methods &amp; CoT lanes welcome per scene · <a href="https://github.com/shareRUA/shareRUA/blob/main/docs/collection-policy.md" target="_blank" rel="noopener">Collection Guide →</a>',
     th_scene: 'Scene / Benchmark',
@@ -2115,6 +2133,17 @@ function actionSpacePill(d){
   return `<span class="pill" title="${LANG==='zh'?'该 PR 在 contract.json 中声明的动作空间':'Action space declared in this PR contract.json'}">${sico('s-gear','sm')} ${esc(parts.join(' · '))}</span>`;
 }
 
+function cotSignalPill(d){
+  const pat = d.cot_pattern || (d.dataset_meta && d.dataset_meta.cot_pattern) || '';
+  const src = d.cot_source || '';
+  if(pat === 'none_direct_action' || (!pat && src === 'none')){
+    return `<span class="pill" title="${LANG==='zh'?'直出动作（不含 <think> 推理）':'Direct action without <think> reasoning'}">${LANG==='zh'?'直出动作':'Direct Action'}</span>`;
+  }
+  const lbl = pat ? cotPatternLabel(pat) : (src ? cotSourceLabel(src) : '');
+  if(!lbl) return '';
+  return `<span class="pill" title="${LANG==='zh'?'包含 <think> 推理模式':'Includes <think> reasoning pattern'}">${sico('s-sparkles','sm')} ${esc(lbl)}</span>`;
+}
+
 function outcomeTierPill(d){
   const t = d.outcome_tier || (d.dataset_meta && d.dataset_meta.outcome_tier) || '';
   if(t === 'success_complete') return `<span class="pill green">${sico('s-check','sm')} ${LANG==='zh'?'成功完成目标':'Goal Complete'}</span>`;
@@ -2154,8 +2183,14 @@ function renderDatasets(){
   const cfBar = document.getElementById('crossFilterBar');
   if(cfBar){
     if(crossFilter.kind){
+      const cfPrefix = crossFilter.kind === 'contributor'
+        ? (LANG==='zh' ? '贡献者筛选：' : 'Contributor:')
+        : (LANG==='zh' ? '图表联动筛选中：' : 'Cross-filtered by:');
+      const cfClearLbl = crossFilter.kind === 'contributor'
+        ? (LANG==='zh' ? '清除筛选' : 'Clear')
+        : (LANG==='zh' ? '清除联动' : 'Clear');
       cfBar.classList.add('on');
-      cfBar.innerHTML = `<span>🔎 ${LANG==='zh'?'图表联动筛选中：':'Cross-filtered by:'} <strong>${esc(crossFilter.label || crossFilter.value)}</strong></span><button type="button" class="btn sm" onclick="clearCrossFilter()">✕ ${LANG==='zh'?'清除联动':'Clear'}</button>`;
+      cfBar.innerHTML = `<span>${sico('s-search','sm')} ${cfPrefix} <strong>${esc(crossFilter.label || crossFilter.value)}</strong></span><button type="button" class="btn sm" onclick="clearCrossFilter()">✕ ${cfClearLbl}</button>`;
     } else {
       cfBar.classList.remove('on');
       cfBar.innerHTML = '';
@@ -2180,6 +2215,11 @@ function renderDatasets(){
     if(crossFilter.kind === 'cot_source' && d.cot_source !== crossFilter.value) return false;
     if(crossFilter.kind === 'embodiment' && d.embodiment !== crossFilter.value) return false;
     if(crossFilter.kind === 'source_suite' && d.source_suite !== crossFilter.value) return false;
+    if(crossFilter.kind === 'contributor'){
+      const target = (crossFilter.value || '').trim().toLowerCase();
+      const hit = (d.contributors || []).some(p => (p.name || '').trim().toLowerCase() === target);
+      if(!hit) return false;
+    }
     if(q){
       const who = (d.contributors || []).map(c => `${c.name} ${c.affiliation||''}`).join(' ');
       const hay = `${d.slug} ${d.title} ${d.benchmark_id} ${d.embodiment} ${who} ${(d.dataset_meta&&d.dataset_meta.policy_or_agent)||''}`.toLowerCase();
@@ -2203,7 +2243,6 @@ function renderDatasets(){
     document.getElementById('datasetGrid').innerHTML = dsPg.visible.map(d => {
       const who = (d.contributors || []).map(c => c.affiliation ? `${c.name} (${c.affiliation})` : c.name).join(', ');
       const hfHref = d.is_preview ? (d.hf_org_url || 'https://huggingface.co/shareRUA') : `https://huggingface.co/datasets/${d.hf_dataset_id}`;
-      const policy = (d.dataset_meta && d.dataset_meta.policy_or_agent) ? ` · ${d.dataset_meta.policy_or_agent}` : '';
       const statusBadge = d.is_preview
         ? `<span class="pill amber">${LANG==='zh'?'示例预览':'Preview'}</span>`
         : d.is_example
@@ -2228,11 +2267,11 @@ function renderDatasets(){
           <div class="meta-list">
             <span class="pill">${d.episodes.toLocaleString()} eps · ${d.supervised_turns.toLocaleString()} turns</span>
             ${actionSpacePill(d)}
+            ${cotSignalPill(d)}
             ${d.source_suite === 'RealWorld' ? outcomeTierPill(d) : ''}
           </div>
-          <div class="ds-meta-line">
-            <span>${sico('s-user','sm')} <strong>${esc(who || 'Community')}</strong>${esc(policy)}</span>
-            <span>· <code>${esc(d.license)}</code></span>
+          <div class="ds-meta-line" title="${esc(who || 'Community')}">
+            ${sico('s-user','sm')}<span class="ds-author"><strong>${esc(who || 'Community')}</strong></span>
           </div>
           <div class="ds-actions">
             ${reviewBtn}
@@ -2246,6 +2285,31 @@ function renderDatasets(){
   }
 
   renderContributors();
+}
+
+function filterByContributor(name){
+  if(!name) return;
+  datasetFilter = 'all';
+  const searchEl = document.getElementById('datasetSearch');
+  if(searchEl) searchEl.value = '';
+  crossFilter = { kind: 'contributor', value: name, label: name };
+  cardPager.datasets.page = 1;
+  switchTab('explore');
+  renderDashboard();
+  renderDatasets();
+  const panel = document.getElementById('datasetGalleryPanel');
+  if(panel){
+    const top = panel.getBoundingClientRect().top;
+    window.scrollTo({ top: Math.max(0, window.scrollY + top - 78), behavior: 'smooth' });
+  }
+}
+
+function handleContribCardClick(el, ev){
+  if(ev && ev.target && ev.target.closest('a,button')) return;
+  const sel = window.getSelection ? window.getSelection().toString() : '';
+  if(sel && sel.trim()) return;
+  const name = el && el.getAttribute('data-contrib');
+  if(name) filterByContributor(name);
 }
 
 function setContribScope(scope){
@@ -2328,8 +2392,12 @@ function renderContributors(){
     const k = (c.github || c.hf || c.name || '').trim().toLowerCase();
     const scenes = c.benchmarks || Array.from(benchByAuthor[k] || []);
     const roleLabel = LANG==='zh' ? c.role_zh : c.role_en;
+    const dsCount = Number(c.datasets || 0);
+    const viewHint = LANG==='zh'
+      ? (dsCount > 0 ? `${dsCount} 份数据 →` : '查看数据 →')
+      : (dsCount === 1 ? '1 dataset →' : (dsCount > 1 ? `${dsCount} datasets →` : 'Datasets →'));
     return `
-      <div class="contrib-card">
+      <article class="contrib-card" data-contrib="${esc(c.name)}" onclick="handleContribCardClick(this,event)" title="${LANG==='zh'?'点击查看该贡献者的数据集':'Click to view datasets by this contributor'}">
         <div class="contrib-head">
           <div class="avatar-badge">${esc(initials)}</div>
           <div class="contrib-head-meta">
@@ -2345,11 +2413,12 @@ function renderContributors(){
           <span class="pill blue">${(c.episodes || 0).toLocaleString()} eps · ${(c.supervised_turns || 0).toLocaleString()}t</span>
         </div>
         ${scenes.length ? `<div class="sub-muted" style="font-size:11.8px">${sico('s-folder','sm')} ${scenes.map(s => esc(s)).join(' · ')}</div>` : ''}
-        <div class="ds-actions" style="padding-top:2px">
+        <div class="ds-actions" style="padding-top:6px">
           ${c.github ? `<a class="btn sm" href="https://github.com/${esc(c.github)}" target="_blank" rel="noopener">GitHub</a>` : ''}
           ${c.hf ? `<a class="btn sm" href="https://huggingface.co/${esc(c.hf)}" target="_blank" rel="noopener">🤗 Hugging Face</a>` : ''}
+          <span class="contrib-view-hint">${viewHint}</span>
         </div>
-      </div>`;
+      </article>`;
   }).join('')}</div>`;
 
   const tableHeadHtml = `
@@ -2394,7 +2463,6 @@ function statusPill(b, commCount){
   if(b.status === 'eval_holdout') return `<span class="pill">${sico('s-shield','sm')} ${LANG==='zh'?'分离到 eval 分组':'Eval Split'}</span>`;
   if(commCount > 0) return `<span class="pill green">${sico('s-check','sm')} ${LANG==='zh'?`已有贡献 (${commCount})`:`Contributed (${commCount})`}</span>`;
   if(b.status === 'collecting') return `<span class="pill blue">${sico('s-dot','sm')} ${LANG==='zh'?'征集中':'Collecting'}</span>`;
-  if(b.priority === 'high') return `<span class="pill">${sico('s-flame','sm')} ${LANG==='zh'?'高优先级':'High Priority'}</span>`;
   return `<span class="pill">${sico('s-target','sm')} ${LANG==='zh'?'待认领':'Wanted'}</span>`;
 }
 
@@ -2441,6 +2509,44 @@ Please proceed step by step:
 let allScenesCache = [];
 function findSceneById(benchId){
   return (allScenesCache.length ? allScenesCache : (CATALOG.benchmarks || [])).find(x => x.id === benchId);
+}
+
+function showPublicSourcePrompt(idx){
+  const p = (CATALOG.reference_public_sources || [])[idx];
+  if(!p) return;
+  const benches = (p.benchmarks || []).join(', ') || 'custom';
+  const prompt = LANG === 'en'
+    ? `Please read AGENTS.md, docs/data-format.md, docs/physical-contract.md, and docs/collection-policy.md first.
+I want to claim and normalize the public trajectory source "${p.name}" from Hugging Face (https://huggingface.co/datasets/${p.hf_repo}) into ShareRUA standard RUA format for target scene(s): ${benches}.
+
+Source note: ${p.note || 'Normalize into ShareRUA format with verified physical contract and split separation.'}
+
+Please proceed step by step:
+1. Inspect the source Hugging Face dataset schema and 1-2 sample trajectories; confirm camera views, coordinate frame, units, action space, and gripper polarity, then draft contract.json for my confirmation.
+2. Follow the train / eval split separation rules for ${benches} (separate official eval tasks/seeds into dataset_split="eval", training_eligible=false).
+3. Write the converter outputting rollouts.jsonl + frames/ + contract.json + submission.json:
+   - Set contribution_type="public_dataset_conversion", data_origin="public_dataset_conversion", and source_dataset_url="https://huggingface.co/datasets/${p.hf_repo}"
+   - Set hf_dataset_id to my own Hugging Face repo <my-hf-org>/<dataset-name>
+   - Fill contributors accurately with my name, GitHub / Hugging Face handles, and affiliation
+   - Ensure user messages never contain ground-truth actions or future outcome labels
+4. Run python3 -m sharerua validate <output_dir> until PASS, and build a 2-3 episode review.html sample for me to inspect before bulk conversion.
+5. Run python3 -m sharerua pack-submission <output_dir>, then guide me to upload the full converted dataset to Hugging Face, attach review.html.zip to the PR, and submit contributions/<slug>/ only.`
+    : `请先完整阅读仓库根目录的 AGENTS.md、docs/data-format.md、docs/physical-contract.md 和 docs/collection-policy.md。
+我想认领并整理公开轨迹源 "${p.name}"（Hugging Face：https://huggingface.co/datasets/${p.hf_repo}），将其转换为 ShareRUA 标准多轮 RUA 格式，对应目标场景：${benches}。
+
+公开源说明：${p.note || '完成格式对齐、物理契约核验与 train / eval 分组分离。'}
+
+请严格按以下规范分步执行：
+1. 先探查该公开数据集结构与 1-2 条样本，核实相机视角、坐标系、单位、动作空间与夹爪开合方向，起草 contract.json 并停下来让我确认。
+2. 按 ${benches} 的 train / eval 分组规则做好划分（官方评测任务/种子分离标注为 dataset_split="eval"、training_eligible=false，不要混入 train）。
+3. 编写转换脚本生成 rollouts.jsonl + frames/ + contract.json + submission.json：
+   - 设 contribution_type="public_dataset_conversion"、data_origin="public_dataset_conversion"、source_dataset_url="https://huggingface.co/datasets/${p.hf_repo}"
+   - hf_dataset_id 填我自己/团队的 Hugging Face 仓库 <my-hf-org>/<dataset-name>
+   - contributors 准确填写我的姓名、GitHub / Hugging Face 主页与所属单位
+   - 确保 user 消息中绝不泄露 GT action 或未来成功标签
+4. 先试转 2-3 条样本跑 python3 -m sharerua validate 与 build-review 让我确认，再批量转换并确保全量 validate 为 PASS。
+5. 运行 python3 -m sharerua pack-submission <输出目录>，指导我将全量数据上传到 Hugging Face、把 review.html.zip 拖进 PR 对话，并只提交 contributions/<slug>/ 发起 PR。`;
+  openPromptDialog(`${sico('s-data')} ${esc(LANG==='zh' ? `认领公开源转换指令 · ${p.name}` : `Claim Public Source Prompt · ${p.name}`)}`, prompt);
 }
 
 function showPromptModal(benchId){
@@ -2558,8 +2664,8 @@ function showHoldoutTip(ev, benchId){
     </div>
     <div class="hp-body">${esc(b.holdout_rule)}</div>
     <div class="hp-foot">
-      <span>📷 ${(b.cameras_expected||[]).length} ${LANG==='zh'?'路期望相机':'cameras'}</span>
-      <span>${LANG==='zh'?'点击卡片翻转看完整详情 ↻':'Click card to flip for details ↻'}</span>
+      <span>📷 ${(b.cameras_expected||[]).length} ${LANG==='zh'?'路参考相机':'ref cameras'}</span>
+      <span>${LANG==='zh'?'点击卡片查看完整征集详情 →':'Click card for full details →'}</span>
     </div>`;
   placePopover(pop, ev.currentTarget || ev.target);
 }
@@ -2582,7 +2688,10 @@ function toggleWishFlip(benchId, ev){
 
 function handleWishCardClick(benchId, ev){
   if(ev && ev.target && ev.target.closest('a,button')) return;
-  toggleWishFlip(benchId);
+  const sel = window.getSelection ? window.getSelection().toString() : '';
+  if(sel && sel.trim()) return;
+  if(flippedWishCards.has(benchId)) toggleWishFlip(benchId);
+  else openWishDetailModal(benchId);
 }
 
 function openReviewBySlug(slug){
@@ -2818,13 +2927,11 @@ function renderBounties(){
     });
   });
 
-  const highN = allB.filter(b => b.priority === 'high').length;
   const simN = allB.filter(b => b.source_suite === 'Simulation').length;
   const realN = allB.filter(b => b.source_suite === 'RealWorld').length;
 
   const filters = [
     ['all', '', LANG==='zh' ? `全部 (${allB.length})` : `All (${allB.length})`],
-    ['high', 's-flame', LANG==='zh' ? `高优先级 (${highN})` : `High Priority (${highN})`],
     ['Simulation', 's-cube', LANG==='zh' ? `仿真环境 (${simN})` : `Simulation (${simN})`],
     ['RealWorld', 's-arm', LANG==='zh' ? `真机 (${realN})` : `Real Robot (${realN})`]
   ];
@@ -2835,7 +2942,6 @@ function renderBounties(){
   const rawQ = (document.getElementById('bountySearch').value || '').trim();
   const q = rawQ.toLowerCase();
   const list = allB.filter(b => {
-    if(bountyFilter === 'high' && b.priority !== 'high') return false;
     if(bountyFilter === 'Simulation' && b.source_suite !== 'Simulation') return false;
     if(bountyFilter === 'RealWorld' && b.source_suite !== 'RealWorld') return false;
     if(q && !`${b.id} ${b.name} ${b.category} ${b.wanted_description}`.toLowerCase().includes(q)) return false;
@@ -2895,19 +3001,27 @@ function renderBounties(){
       const shown = commNames.slice(0, 3).join(LANG==='zh' ? '、' : ', ');
       const extra = commNames.length > 3 ? (LANG==='zh' ? ` 等 ${commNames.length} 人` : ` +${commNames.length - 3}`) : '';
       frontStrip = `
-        <div class="wish-contrib-strip">
+        <div class="wish-contrib-strip" onclick="toggleWishFlip('${esc(b.id)}',event)">
           <span class="wcs-names">👥 <strong>${LANG==='zh'?'已贡献':'Contributors'}:</strong> ${esc(shown || 'Community')}${esc(extra)}</span>
           <span class="wcs-flip">${LANG==='zh'?'翻转看链接 ↻':'Links ↻'}</span>
         </div>`;
     } else if(exDs.length > 0){
       frontStrip = `
-        <div class="wish-contrib-strip is-demo">
+        <div class="wish-contrib-strip is-demo" onclick="toggleWishFlip('${esc(b.id)}',event)">
           <span class="wcs-names">🧪 ${LANG==='zh'?`含 ${exDs.length} 份参考样例`:`${exDs.length} template demo`} (${esc(exNames.join(', ') || 'ShareRUA')})</span>
           <span class="wcs-flip">${LANG==='zh'?'翻转看链接 ↻':'Links ↻'}</span>
         </div>`;
     }
 
     const pubRefs = pubByBench[b.id] || [];
+    const flipBtn = commDs.length > 0
+      ? `<button class="btn sm" onclick="toggleWishFlip('${esc(b.id)}',event)">↻ ${LANG==='zh'?`贡献者 (${commDs.length})`:`Contributors (${commDs.length})`}</button>`
+      : exDs.length > 0
+        ? `<button class="btn sm" onclick="toggleWishFlip('${esc(b.id)}',event)">↻ ${LANG==='zh'?`样例 (${exDs.length})`:`Demo (${exDs.length})`}</button>`
+        : pubRefs.length > 0
+          ? `<button class="btn sm" onclick="toggleWishFlip('${esc(b.id)}',event)">↻ ${LANG==='zh'?`公开源 (${pubRefs.length})`:`Sources (${pubRefs.length})`}</button>`
+          : '';
+    const isCardFlipped = Boolean(flipBtn) && isFlipped;
     let backContribHtml = '';
     if(allMatched.length > 0){
       backContribHtml = `
@@ -2968,7 +3082,7 @@ function renderBounties(){
     }
 
     return `
-      <article class="wish-card ${isFlipped?'flipped':''}" id="wcard-${esc(b.id)}" onclick="handleWishCardClick('${esc(b.id)}',event)">
+      <article class="wish-card ${isCardFlipped?'flipped':''}" id="wcard-${esc(b.id)}" onclick="handleWishCardClick('${esc(b.id)}',event)">
         <div class="wish-card-inner">
           <div class="wish-face front">
             <div class="wish-card-top">
@@ -2985,7 +3099,7 @@ function renderBounties(){
                 onmouseleave="hideHoldoutTip()"
                 onfocus="showHoldoutTip(event,'${esc(b.id)}')"
                 onblur="hideHoldoutTip()"
-                onclick="toggleWishFlip('${esc(b.id)}',event)">${sico('s-shield','sm')} ${LANG==='zh'?'train / eval':'Train / Eval'}</button>
+                onclick="event.stopPropagation();openWishDetailModal('${esc(b.id)}')">${sico('s-shield','sm')} ${LANG==='zh'?'train / eval':'Train / Eval'}</button>
               ${(b.collection_details && b.collection_details.total_tasks > 0) ? `<span class="pill">${b.collection_details.total_tasks.toLocaleString()} tasks</span>` : ''}
               ${b.source_suite === 'RealWorld' ? `<span class="pill blue">${sico('s-arm','sm')} ${LANG==='zh'?'成功 / 接近分轨':'Success / Partial'}</span>` : ''}
             </div>
@@ -2994,8 +3108,7 @@ function renderBounties(){
             <div class="wish-actions">
               <button class="btn sm pri" onclick="event.stopPropagation();openWishDetailModal('${esc(b.id)}')">${sico('s-list','sm')} ${LANG==='zh'?'征集详情':'Details'}</button>
               <button class="btn sm" onclick="event.stopPropagation();showPromptModal('${esc(b.id)}')">${sico('s-bot','sm')} ${LANG==='zh'?'复制指令':'Prompt'}</button>
-              <button class="btn sm" onclick="toggleWishFlip('${esc(b.id)}',event)">↻ ${LANG==='zh'?'贡献者':'Contributors'}</button>
-              ${refLink}
+              ${flipBtn}
             </div>
           </div>
 
@@ -3029,15 +3142,16 @@ function renderBounties(){
 
   const pubs = CATALOG.reference_public_sources || [];
   document.getElementById('publicSourcesTable').innerHTML = `
-    <thead><tr><th>Dataset</th><th>Hugging Face</th><th>Scenes</th><th>Track</th><th>Note</th></tr></thead>
+    <thead><tr><th>Dataset</th><th>Hugging Face</th><th>Scenes</th><th>Track</th><th>Note</th><th style="text-align:center">${LANG==='zh'?'认领':'Claim'}</th></tr></thead>
     <tbody>
-      ${pubs.map(p => `
+      ${pubs.map((p, idx) => `
         <tr>
           <td><strong>${esc(p.name)}</strong></td>
           <td><a href="https://huggingface.co/datasets/${esc(p.hf_repo)}" target="_blank" rel="noopener"><code>${esc(p.hf_repo)}</code></a></td>
           <td>${(p.benchmarks||[]).map(x => `<span class="pill">${esc(x)}</span>`).join(' ')}</td>
           <td><code>${esc(p.track)}</code></td>
           <td>${esc(p.note)}</td>
+          <td style="text-align:center;white-space:nowrap"><button type="button" class="btn sm" onclick="showPublicSourcePrompt(${idx})">${sico('s-bot','sm')} ${LANG==='zh'?'复制认领指令':'Claim Prompt'}</button></td>
         </tr>`).join('')}
     </tbody>`;
 }

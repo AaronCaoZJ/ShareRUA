@@ -15,8 +15,8 @@
     "wrist_rgb"
   ],
   "wanted_description": "Multi-turn agentic trajectories across the 10,807 interactive Real2Sim physics environments (programmatic control, visual feedback, and error recovery) for scaling RUA / VLA SFT.",
-  "holdout_rule": "EVAL SPLIT SEPARATION: Separate the 500 expert-verified RoboUniverse-Verified zero-shot evaluation tasks into the eval split (dataset_split='eval', training_eligible=false); keep train splits clean.",
-  "eval_doc_url": "",
+  "holdout_rule": "Separate the 500 expert-verified RoboUniverse-Verified zero-shot evaluation tasks into the eval split (dataset_split='eval', training_eligible=false); keep train splits clean.",
+  "eval_doc_url": "https://github.com/Einsia/RoboUniverse-10K",
   "collection_details": {
     "eval_scope": "10,807 interactive Real2Sim environments (4,132 Franka + 6,675 AgileX Piper; 500 Verified holdout)",
     "total_tasks": 10807,

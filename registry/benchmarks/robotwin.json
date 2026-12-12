@@ -16,7 +16,7 @@
     "right_wrist"
   ],
   "wanted_description": "Coordinated dual-arm tabletop tasks (50 tasks, clean & cluttered scenes) capturing bimanual handover, synchronization, and failure recovery.",
-  "holdout_rule": "Exclude official 50x5 evaluation seeds.",
+  "holdout_rule": "Separate official 50x5 evaluation seeds into the eval split (dataset_split='eval', training_eligible=false); keep training seeds in train.",
   "eval_doc_url": "https://starvla.github.io/blogs/starRoboEval/",
   "collection_details": {
     "eval_scope": "Full official RoboTwin 2.0: 50 dual-arm tabletop tasks across 5 embodiments and 100+ randomized scenes/seeds",

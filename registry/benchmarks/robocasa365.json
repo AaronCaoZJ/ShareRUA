@@ -16,7 +16,7 @@
     "wrist"
   ],
   "wanted_description": "Atomic and composite kitchen tasks (PandaOmron Action12 / State16) with sparse manipulation keyframe rationales or closed-loop agent rollouts.",
-  "holdout_rule": "Exclude the 50-task unseen target evaluation episodes and official 50x5 evaluation seeds.",
+  "holdout_rule": "Separate the 50-task unseen target evaluation episodes and official 50x5 evaluation seeds into the eval split (dataset_split='eval', training_eligible=false); keep training tasks in train.",
   "eval_doc_url": "https://starvla.github.io/blogs/starRoboEval/",
   "collection_details": {
     "eval_scope": "Full official RoboCasa365: 365 everyday kitchen tasks (65 Atomic + 300 Composite) across 2,500 kitchen environments",

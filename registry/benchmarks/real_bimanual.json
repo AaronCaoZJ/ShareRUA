@@ -16,7 +16,7 @@
     "right_wrist"
   ],
   "wanted_description": "Real-world bimanual manipulation (cloth folding, assembly, handover, RoboChallenge Table30) with synchronized 3-camera keyframes and explicit left/right hand phase rationales.",
-  "holdout_rule": "Exclude official RoboChallenge online test configurations.",
+  "holdout_rule": "Separate official RoboChallenge online test configurations into the eval split (dataset_split='eval', training_eligible=false); keep lab training setups in train.",
   "eval_doc_url": "https://github.com/starVLA/starVLA/tree/main/examples/realRobots/RoboChallenge_table30v2",
   "collection_details": {
     "eval_scope": "Real-world bimanual manipulation (ALOHA / AgileX / RoboChallenge Table30)",

@@ -15,7 +15,7 @@
     "third_person"
   ],
   "wanted_description": "Whole-body manipulation and locomotion-manipulation coupling trajectories across 12 tasks.",
-  "holdout_rule": "Exclude official 12x5 evaluation episodes.",
+  "holdout_rule": "Separate official 12x5 evaluation episodes into the eval split (dataset_split='eval', training_eligible=false); keep training episodes in train.",
   "eval_doc_url": "https://starvla.github.io/blogs/starRoboEval/",
   "collection_details": {
     "eval_scope": "Full official SIMPLE: 12 Unitree G1 whole-body manipulation tasks across DR0-DR2",
