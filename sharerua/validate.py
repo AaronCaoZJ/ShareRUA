@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -91,6 +92,12 @@ LEAKAGE_PATTERNS = (
     re.compile(r'"gt_action"\s*:', re.IGNORECASE),
     re.compile(r'"future_success"\s*:', re.IGNORECASE),
 )
+ASSISTANT_ENV_LEAKAGE_PATTERNS = (
+    re.compile(r'"env_feedback"\s*:', re.IGNORECASE),
+    re.compile(r'"action_success"\s*:', re.IGNORECASE),
+    re.compile(r'"img_path"\s*:', re.IGNORECASE),
+    re.compile(r'"observation_path"\s*:', re.IGNORECASE),
+)
 LIBERO_HOLDOUT_MARKERS = ("libero_10", "libero-10", "libero_long", "libero-long")
 PLACEHOLDER_RE = re.compile(
     r"(?:^|\b)(?:todo(?:_[a-z0-9]+)?|your[-_](?:hf[-_])?org|your[-_]name|my[-_]hf[-_]org|example[-_]org)(?:\b|$)|<[^>]+>",
@@ -149,6 +156,23 @@ def split_assistant_content(content: str) -> tuple[str | None, str]:
     rationale = match.group(1).strip()
     remainder = (content[: match.start()] + content[match.end() :]).strip()
     return rationale, remainder
+
+
+JSON_FENCE_RE = re.compile(r"^```(?:json)?\s*\n(.*?)\n```$", re.DOTALL | re.IGNORECASE)
+
+
+def parse_action_json(action_body: str) -> Any | None:
+    """Parse raw JSON or a ```json ... ``` fenced block from an assistant action payload."""
+    body = action_body.strip()
+    if not body:
+        return None
+    m = JSON_FENCE_RE.match(body)
+    if m:
+        body = m.group(1).strip()
+    try:
+        return json.loads(body)
+    except json.JSONDecodeError:
+        return None
 
 
 def compute_action_dim(contract: dict[str, Any]) -> int:
@@ -378,13 +402,15 @@ def validate_dataset(
         errors.append("Missing required file: rollouts.jsonl")
 
     seen_uids: set[str] = set()
-    verified_images: dict[str, tuple[int, int, str]] = {}
+    verified_images: set[str] = set()
+    pending_images: dict[str, tuple[int, str]] = {}
     total_episodes = 0
     total_messages = 0
     total_assistant_turns = 0
     total_supervised_turns = 0
     total_image_refs = 0
-    rationale_word_counts: list[int] = []
+    rationale_turns_count = 0
+    rationale_words_total = 0
     parsed_json_actions = 0
     episode_turn_counts: list[int] = []
     episode_image_counts: list[int] = []
@@ -566,18 +592,21 @@ def validate_dataset(
                             continue
                         rationale, action_body = split_assistant_content(content)
                         if rationale:
-                            rationale_word_counts.append(len(rationale.split()))
+                            rationale_turns_count += 1
+                            rationale_words_total += len(rationale.split())
                         if not action_body:
                             errors.append(
                                 f"rollouts.jsonl:{line_no} ({uid}): assistant message {msg_idx} has empty action payload outside <think>"
                             )
                         else:
-                            try:
-                                parsed = json.loads(action_body)
-                                if isinstance(parsed, dict):
-                                    parsed_json_actions += 1
-                            except json.JSONDecodeError:
-                                pass
+                            for pat in ASSISTANT_ENV_LEAKAGE_PATTERNS:
+                                if pat.search(action_body):
+                                    errors.append(
+                                        f"rollouts.jsonl:{line_no} ({uid}): potential environment-receipt leakage ({pat.pattern}) in assistant message {msg_idx}; move execution feedback and post-action images to the next user turn"
+                                    )
+                            parsed = parse_action_json(action_body)
+                            if isinstance(parsed, (dict, list)):
+                                parsed_json_actions += 1
                     elif isinstance(content, str):
                         if role == "user":
                             for pat in LEAKAGE_PATTERNS:
@@ -624,20 +653,8 @@ def validate_dataset(
                                         f"rollouts.jsonl:{line_no} ({uid}): image path {img_rel!r} must be clean and relative to dataset dir"
                                     )
                                     continue
-                                full_img = dataset_dir / rel_path
-                                if not full_img.exists():
-                                    errors.append(
-                                        f"rollouts.jsonl:{line_no} ({uid}): missing image file {img_rel!r}"
-                                    )
-                                    continue
-                                if img_rel not in verified_images:
-                                    try:
-                                        verified_images[img_rel] = inspect_image(full_img)
-                                    except Exception as exc:
-                                        errors.append(
-                                            f"rollouts.jsonl:{line_no} ({uid}): corrupt image {img_rel!r} ({exc})"
-                                        )
-                                        continue
+                                if img_rel not in pending_images:
+                                    pending_images[img_rel] = (line_no, uid)
                                 turn_images += 1
                                 episode_images += 1
                                 total_image_refs += 1
@@ -658,21 +675,53 @@ def validate_dataset(
                 if episode_images == 0:
                     errors.append(f"rollouts.jsonl:{line_no} ({uid}): rollout contains zero visible user images")
 
+        if pending_images:
+            def _verify_one_image(item: tuple[str, tuple[int, str]]) -> tuple[str, str | None]:
+                rel_str, (lno, ep_uid) = item
+                full_p = dataset_dir / rel_str
+                if not full_p.exists():
+                    return rel_str, f"rollouts.jsonl:{lno} ({ep_uid}): missing image file {rel_str!r}"
+                try:
+                    inspect_image(full_p)
+                    return rel_str, None
+                except Exception as exc:
+                    return rel_str, f"rollouts.jsonl:{lno} ({ep_uid}): corrupt image {rel_str!r} ({exc})"
+
+            items = list(pending_images.items())
+            if len(items) > 64:
+                with ThreadPoolExecutor(max_workers=16) as pool:
+                    results = pool.map(_verify_one_image, items)
+                    for rel_str, err_msg in results:
+                        if err_msg:
+                            errors.append(err_msg)
+                        else:
+                            verified_images.add(rel_str)
+            else:
+                for item in items:
+                    rel_str, err_msg = _verify_one_image(item)
+                    if err_msg:
+                        errors.append(err_msg)
+                    else:
+                        verified_images.add(rel_str)
+
         if total_episodes == 0:
             errors.append("rollouts.jsonl: file contains 0 episodes")
         else:
+            img_warn_threshold = max(HIGH_IMAGE_WARN_THRESHOLD, HIGH_TURN_WARN_THRESHOLD * max(1, len(declared_cameras)))
             high_turn_eps = sum(1 for c in episode_turn_counts if c > HIGH_TURN_WARN_THRESHOLD)
-            high_img_eps = sum(1 for c in episode_image_counts if c > HIGH_IMAGE_WARN_THRESHOLD)
-            if high_turn_eps > 0 or high_img_eps > 0:
+            high_img_eps = sum(1 for c in episode_image_counts if c > img_warn_threshold)
+            horizon_steps = int((contract.get("action_spec") or {}).get("horizon_steps_per_turn") or 1)
+            is_offline_demo = str(submission.get("source_track") or "") == "offline_demo_converted"
+            if (high_turn_eps > 0 or high_img_eps > 0) and (is_offline_demo or horizon_steps <= 1):
                 warnings.append(
                     f"rollouts.jsonl: {high_turn_eps} episode(s) exceed {HIGH_TURN_WARN_THRESHOLD} turns and "
-                    f"{high_img_eps} episode(s) exceed {HIGH_IMAGE_WARN_THRESHOLD} images; if converting high-frequency "
+                    f"{high_img_eps} episode(s) exceed {img_warn_threshold} images; if converting high-frequency "
                     f"teleop (20-50Hz), consider sparse manipulation keyframes or action-chunked turns (horizon_steps_per_turn)"
                 )
 
     avg_cot_words = (
-        round(sum(rationale_word_counts) / len(rationale_word_counts), 1)
-        if rationale_word_counts
+        round(rationale_words_total / rationale_turns_count, 1)
+        if rationale_turns_count
         else 0.0
     )
     if episode_turn_counts:
@@ -739,7 +788,7 @@ def validate_dataset(
             "image_references": total_image_refs,
             "unique_images_decoded": len(verified_images),
             "cameras_declared": len(declared_cameras),
-            "turns_with_think_rationale": len(rationale_word_counts),
+            "turns_with_think_rationale": rationale_turns_count,
             "avg_rationale_words": avg_cot_words,
             "json_structured_action_turns": parsed_json_actions,
             "unique_tasks": len(task_keys),

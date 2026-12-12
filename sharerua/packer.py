@@ -10,7 +10,7 @@ import zipfile
 
 from sharerua.audit_pr import audit_contribution, format_audit_markdown
 from sharerua.registry import registry_exists
-from sharerua.review_builder import build_review_html
+from sharerua.review_builder import DEFAULT_MAX_REVIEW_TURNS, build_review_html
 from sharerua.site_builder import build_site_catalog
 from sharerua.validate import compute_action_dim, hf_preview_filename, resolve_dataset_dir, validate_dataset
 
@@ -37,6 +37,8 @@ def render_hf_dataset_card(
     submission: dict[str, Any],
     contract: dict[str, Any],
     report: dict[str, Any],
+    *,
+    include_preview_section: bool = True,
 ) -> str:
     stats = report.get("stats", {})
     cameras = contract.get("cameras", [])
@@ -50,7 +52,8 @@ def render_hf_dataset_card(
         or ("example" if submission.get("is_example") else ("train" if training_eligible else "eval"))
     )
     preview_name = hf_preview_filename(submission["hf_dataset_id"])
-    license_id = submission.get("license", "mit").lower()
+    license_raw = str(submission.get("license", "mit"))
+    license_id = license_raw.lower()
     contributors = ", ".join(c.get("name", "") for c in submission.get("contributors", []) if c.get("name"))
 
     cam_rows = "\n".join(
@@ -78,8 +81,49 @@ def render_hf_dataset_card(
     if extra_block:
         extra_block += "\n"
 
+    provenance_lines: list[str] = []
+    src_url = submission.get("source_dataset_url") or dmeta.get("source_dataset_url")
+    src_name = dmeta.get("source_dataset_name") or dmeta.get("harness")
+    if src_name:
+        provenance_lines.append(f"- **Upstream Source / Project**: {src_name}")
+    if src_url:
+        provenance_lines.append(f"- **Original Dataset URL**: {src_url}")
+    if submission.get("paper_url"):
+        provenance_lines.append(f"- **Paper**: {submission['paper_url']}")
+    if submission.get("code_url"):
+        provenance_lines.append(f"- **Code / Harness Repo**: {submission['code_url']}")
+    if dmeta.get("data_origin"):
+        provenance_lines.append(
+            f"- **Data Origin Type**: `{dmeta['data_origin']}` (`contribution_type: {submission.get('contribution_type', 'new_dataset')}`)"
+        )
+    if dmeta.get("environment"):
+        provenance_lines.append(f"- **Environment / Simulator**: {dmeta['environment']}")
+    if dmeta.get("policy_or_agent"):
+        provenance_lines.append(f"- **Policy / Data Collection Agent**: {dmeta['policy_or_agent']}")
+    if dmeta.get("success_filter"):
+        provenance_lines.append(f"- **Selection & Filtering**: `success_filter={dmeta['success_filter']}`")
+    if dmeta.get("task_families"):
+        fams = ", ".join(f"`{x}`" for x in dmeta["task_families"])
+        provenance_lines.append(f"- **Task Families / Suites**: {fams}")
+    if dmeta.get("collection_period"):
+        provenance_lines.append(f"- **Collection Period**: `{dmeta['collection_period']}`")
+    provenance_lines.append(f"- **License**: `{license_raw}` (original upstream license and attribution preserved)")
+    if dmeta.get("source_attribution"):
+        provenance_lines.append(f"- **Attribution**: {dmeta['source_attribution']}")
+    if dmeta.get("notes"):
+        provenance_lines.append(f"- **Conversion & Provenance Notes**: {dmeta['notes']}")
+    provenance_block = "\n".join(provenance_lines)
+
     action_detail = _format_action_space_detail(contract)
     action_summary = f"`{contract.get('action_spec', {}).get('control_mode', 'custom')}` ({action_detail})"
+
+    preview_section = ""
+    if include_preview_section and preview_name:
+        preview_section = (
+            "\n## Visual Trajectory Inspection\n\n"
+            f"Download **`{preview_name}`** and open it in a browser to inspect synchronized multi-camera "
+            "observations, physical states, `<think>` rationales, and supervised actions turn-by-turn.\n"
+        )
 
     return f"""---
 license: {license_id}
@@ -108,10 +152,10 @@ Part of the **[ShareRUA Open Robot Interaction Data Hub](https://github.com/shar
 - **ShareRUA Validation**: `{report.get("status")}` (`episodes={stats.get("episodes", 0)}`, `supervised_turns={stats.get("supervised_turns", 0)}`, `unique_layouts={stats.get("unique_layouts", 0)}`, `max_per_layout={stats.get("max_episodes_per_layout", 0)}`)
 - **Train / Eval Split Hygiene**: `holdout_verified={submission.get("holdout_verified")}` ({submission.get("holdout_statement", "Verified clean train/eval split separation.")})
 
-## Visual Trajectory Inspection
+## Data Source & Provenance
 
-Download **`{preview_name}`** and open it in a browser to inspect synchronized multi-camera observations, physical states, `<think>` rationales, and supervised actions turn-by-turn.
-
+{provenance_block}
+{preview_section}
 ## Physical Observation & Action Contract (`contract.json`)
 
 ### Cameras (Order in `user` Turns)
@@ -220,6 +264,8 @@ def pack_submission(
     dataset_dir: Path,
     repo_root: Path,
     max_review_episodes: int = 5,
+    max_review_turns: int = DEFAULT_MAX_REVIEW_TURNS,
+    review_seed: int | None = None,
     rebuild_site: bool = False,
 ) -> Path:
     dataset_dir = resolve_dataset_dir(dataset_dir)
@@ -241,7 +287,12 @@ def pack_submission(
     contract = json.loads((dataset_dir / "contract.json").read_text(encoding="utf-8"))
     slug = submission["slug"]
 
-    review_path = build_review_html(dataset_dir, max_episodes=max_review_episodes)
+    review_path = build_review_html(
+        dataset_dir,
+        max_episodes=max_review_episodes,
+        max_turns=max_review_turns,
+        seed=review_seed,
+    )
 
     # Keep PR helper files outside dataset_dir so dataset_dir can be uploaded directly to Hugging Face
     pr_dir = pr_attachments_dir(dataset_dir, slug)

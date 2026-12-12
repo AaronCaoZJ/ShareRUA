@@ -76,10 +76,6 @@
         }
       }
     },
-    "superseded_by": {
-      "type": "string",
-      "description": "Set by maintainers on the older submission after a replacement is merged. The contributor of a replacement PR must not edit another contributor's directory."
-    },
     "source_track": {
       "type": "string",
       "enum": ["native_agentic", "offline_demo_converted"]
@@ -122,16 +118,7 @@
     },
     "hf_dataset_id": {
       "type": "string",
-      "description": "Open-source Hugging Face dataset repo ID under contributor's own user/org namespace (e.g. your-lab/robocasa-rua-v1), to be collected into https://huggingface.co/shareRUA Collections upon PR merge."
-    },
-    "in_sharerua_collection": {
-      "type": "boolean",
-      "default": false,
-      "description": "Set true by maintainers once added to an official huggingface.co/shareRUA Collection."
-    },
-    "sharerua_collection_url": {
-      "type": "string",
-      "description": "Optional direct URL to the huggingface.co/collections/shareRUA/... entry."
+      "description": "Open-source Hugging Face dataset repo ID under contributor's own user/org namespace (e.g. your-lab/robocasa-rua-v1). Maintainers record official Collection status separately in registry/verified.json upon merge."
     },
     "source_dataset_url": {"type": "string"},
     "license": {"type": "string"},
@@ -140,7 +127,7 @@
     "submitted_at": {"type": "string"},
     "dataset_meta": {
       "type": "object",
-      "description": "Structured metadata filled by the contributor's coding agent (Codex/Claude) to power the ShareRUA Data Dashboard.",
+      "description": "Structured metadata filled by the contributor or their coding agent to power the ShareRUA Data Dashboard.",
       "required": ["data_origin"],
       "properties": {
         "data_origin": {

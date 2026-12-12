@@ -12,7 +12,7 @@ if __package__ in {None, ""}:
 
 from sharerua.audit_pr import audit_contribution, format_audit_markdown
 from sharerua.packer import pack_submission, pr_attachments_dir
-from sharerua.review_builder import build_review_html
+from sharerua.review_builder import DEFAULT_MAX_REVIEW_TURNS, build_review_html
 from sharerua.site_builder import build_site_catalog
 from sharerua.validate import hf_preview_filename, resolve_dataset_dir, validate_dataset
 
@@ -43,6 +43,13 @@ def main(argv: list[str] | None = None) -> int:
     p_rev.add_argument("dataset_dir", type=Path, help="Dataset directory containing rollouts.jsonl and contract.json")
     p_rev.add_argument("--output", type=Path, default=None, help="Output HTML path (defaults to <dataset-name>.html inside the dataset directory)")
     p_rev.add_argument("--max-episodes", type=int, default=5, help="Maximum sampled episodes to embed (default: 5)")
+    p_rev.add_argument(
+        "--max-turns",
+        type=int,
+        default=DEFAULT_MAX_REVIEW_TURNS,
+        help=f"Maximum evenly sampled turns per episode in the preview (default: {DEFAULT_MAX_REVIEW_TURNS}; 0 = all turns)",
+    )
+    p_rev.add_argument("--seed", type=int, default=None, help="Optional random seed for episode sampling (default: random)")
 
     p_pack = sub.add_parser(
         "pack-submission",
@@ -56,6 +63,13 @@ def main(argv: list[str] | None = None) -> int:
         help="Path to the shareRUA git repository root",
     )
     p_pack.add_argument("--max-episodes", type=int, default=5, help="Episodes to embed in the preview")
+    p_pack.add_argument(
+        "--max-turns",
+        type=int,
+        default=DEFAULT_MAX_REVIEW_TURNS,
+        help=f"Maximum evenly sampled turns per episode in the preview (default: {DEFAULT_MAX_REVIEW_TURNS}; 0 = all turns)",
+    )
+    p_pack.add_argument("--seed", type=int, default=None, help="Optional random seed for preview episode sampling (default: random)")
     p_pack.add_argument(
         "--preview-site",
         action="store_true",
@@ -113,8 +127,14 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if report["status"] == "PASS" else 1
 
     if args.command == "build-review":
-        out = build_review_html(args.dataset_dir, output_path=args.output, max_episodes=args.max_episodes)
-        print(f"Built offline review page: {out}")
+        out = build_review_html(
+            args.dataset_dir,
+            output_path=args.output,
+            max_episodes=args.max_episodes,
+            max_turns=args.max_turns,
+            seed=args.seed,
+        )
+        print(f"Built offline trajectory preview: {out}")
         return 0
 
     if args.command == "pack-submission":
@@ -123,6 +143,8 @@ def main(argv: list[str] | None = None) -> int:
                 args.dataset_dir,
                 repo_root=args.repo_root,
                 max_review_episodes=args.max_episodes,
+                max_review_turns=args.max_turns,
+                review_seed=args.seed,
                 rebuild_site=not args.no_preview_site,
             )
         except Exception as exc:

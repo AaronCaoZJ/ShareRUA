@@ -6,6 +6,20 @@ Per-benchmark numbers live in [`registry/benchmarks/<id>.json`](../registry/benc
 
 ---
 
+## 0. Acceptance Criteria and Compliance
+
+Before converting a dataset, verify that it meets ShareRUA's baseline quality and compliance bar:
+
+- **Visual & multi-turn interaction**: Every episode must contain visual observations (at least 1 declared RGB camera) and genuine observation-to-action decision turns.
+- **Failure & partial trajectory boundary**:
+  - **Simulation**: Accept verified successful trajectories and error-recovery trajectories that detect mistakes and recover toward or reach task completion. Do not submit uninformative random exploration, reset-glitched runs, or unrecovered crashes.
+  - **Real robots**: Accept both `success_complete` and `goal_directed_partial` trajectories (strictly separated; see Section 5 below). Exclude random motions, hardware faults, or trajectories without meaningful goal-directed progress.
+- **Privacy, consent, and open-source rights (especially real robots)**:
+  - Contributors must hold the legal right to open-source the dataset under the license declared in `submission.json` (e.g. `Apache-2.0`, `MIT`, `CC-BY-4.0`) and retain upstream attribution/license terms for public dataset conversions.
+  - For real-robot camera frames, avoid capturing identifiable faces, lab ID badges, personal screens, or restricted facility details, or blur/redact them before uploading to Hugging Face.
+
+---
+
 ## 1. Wave-1 Scale
 
 - About **50** validated contributor submissions (lanes) overall for the first ShareRUA release and Technical Report.

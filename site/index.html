@@ -49,12 +49,20 @@ button,input{font:inherit}
 button{cursor:pointer}
 code{font-family:var(--mono);font-size:.88em;background:var(--surface);padding:2px 6px;border-radius:5px;color:var(--ink)}
 
-/* Topbar */
-.topbar{
+/* Sticky Topbar + Hero Chrome */
+.sticky-chrome{
   position:sticky;top:0;z-index:40;
-  background:rgba(255,255,255,.92);
+  transition:box-shadow .18s ease;
+}
+.sticky-chrome.scrolled{box-shadow:0 6px 20px rgba(15,23,42,.06)}
+.topbar{
+  background:rgba(255,255,255,.94);
   backdrop-filter:blur(10px);
   border-bottom:1px solid var(--border);
+}
+@media(max-width:860px),(max-height:620px){
+  .sticky-chrome{position:static;box-shadow:none!important}
+  .topbar{position:sticky;top:0;z-index:40}
 }
 .topbar-inner{
   max-width:1240px;margin:0 auto;padding:11px 24px;
@@ -262,6 +270,49 @@ details.cov-drawer summary::-webkit-details-marker{display:none}
 .gallery-head .search-input{margin-left:auto}
 .more-filters-bar{display:none;gap:6px;flex-wrap:wrap;margin:-4px 0 14px;padding-top:10px;border-top:1px dashed var(--border)}
 .more-filters-bar.open{display:flex}
+.tag-browse-strip{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  margin:-4px 0 12px;padding:8px 0 2px;border-top:1px solid #f1f5f9;
+}
+.tag-strip-lbl{font-size:12px;font-weight:650;color:var(--muted);margin-right:2px;white-space:nowrap}
+.tag-chip{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3.5px 9.5px;border-radius:99px;font-size:12px;font-weight:600;
+  background:#fff;border:1px solid var(--border);color:var(--ink2);cursor:pointer;
+  transition:border-color .14s,background .14s,color .14s;white-space:nowrap;
+}
+.tag-chip:hover{border-color:#93c5fd;color:var(--blue-dark);background:#f8fbff}
+.tag-chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.tag-chip.is-open{border-style:dashed;background:var(--bg)}
+.tag-chip.is-open:hover{border-style:solid;border-color:#93c5fd;background:#f8fbff}
+.tag-chip.is-open.on{border-style:solid;background:var(--blue);border-color:var(--blue);color:#fff}
+.tag-chip .tc-cnt{font-size:11px;font-family:var(--mono);opacity:.72}
+.tag-drawer{
+  display:none;flex-direction:column;gap:9px;
+  margin:-2px 0 14px;padding:12px 14px;border-radius:11px;
+  background:var(--bg);border:1px solid var(--border);
+}
+.tag-drawer.open{display:flex}
+.tag-group-row{
+  display:grid;grid-template-columns:108px minmax(0,1fr);gap:8px 12px;align-items:center;
+}
+@media(max-width:680px){.tag-group-row{grid-template-columns:1fr;gap:5px}}
+.tag-group-lbl{font-size:11.8px;font-weight:700;color:var(--muted);white-space:nowrap}
+.tag-group-list{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tag-drawer-foot{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+  padding-top:8px;border-top:1px dashed var(--border);font-size:11.8px;color:var(--muted);
+}
+.ds-tags-row{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.ds-tag-mini{
+  display:inline-flex;align-items:center;gap:3px;
+  padding:1.5px 7.5px;border-radius:99px;font-size:11.2px;font-weight:600;
+  background:var(--bg);border:1px solid var(--border);color:var(--ink2);cursor:pointer;
+  transition:border-color .14s,color .14s,background .14s;
+}
+.ds-tag-mini:hover,.ds-tag-mini.on{border-color:var(--blue);color:var(--blue-dark);background:var(--blue-wash)}
+.ds-tag-mini.is-open{border-style:dashed}
+.ds-tag-mini.is-open:hover,.ds-tag-mini.is-open.on{border-style:solid}
 .search-input:focus{outline:2px solid var(--blue-ring);border-color:var(--blue)}
 .ds-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 @media(max-width:1040px){.ds-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -807,6 +858,7 @@ footer{
   </defs>
 </svg>
 
+<div class="sticky-chrome" id="stickyChrome">
 <header class="topbar">
   <div class="topbar-inner">
     <a class="brand" href="#explore" onclick="event.preventDefault();switchTab('explore')">
@@ -857,14 +909,16 @@ footer{
     </div>
   </div>
 </section>
+</div>
 
 <main>
   <!-- TAB 1: EXPLORE (Compact Telemetry + Slim Dataset Gallery) -->
   <section class="section active" id="sec-explore">
-    <div class="panel">
+    <div class="panel" id="dashPanel" onclick="handleDashBlankClick(event)">
       <div class="panel-head">
-        <div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
           <h2 data-i18n="dash_title">数据总览</h2>
+          <span id="dashActiveFilter"></span>
         </div>
         <div class="chip-row">
           <span class="pill amber" id="dashPreviewBadge" style="display:none">Preview · 示例数据</span>
@@ -919,9 +973,10 @@ footer{
       <div class="gallery-head">
         <h2 data-i18n="datasets_title">已收录轨迹数据集</h2>
         <div class="chip-row" id="datasetFilters"></div>
-        <input class="search-input" id="datasetSearch" type="search" placeholder="搜索数据集、场景、模型或贡献者..." oninput="cardPager.datasets.page=1;renderDatasets()">
+        <input class="search-input" id="datasetSearch" type="search" placeholder="搜索数据集、场景、标签或贡献者..." oninput="cardPager.datasets.page=1;renderDatasets()">
       </div>
-      <div class="more-filters-bar" id="datasetMoreFilters"></div>
+      <div class="tag-browse-strip" id="datasetTagStrip"></div>
+      <div class="tag-drawer" id="datasetTagDrawer"></div>
       <div class="cross-filter-bar" id="crossFilterBar"></div>
       <div class="paged-stage">
         <div id="datasetSideNav"></div>
@@ -1292,6 +1347,20 @@ window.addEventListener('keydown', e => {
   }
 });
 
+function getStickyHeaderHeight(){
+  const chrome = document.getElementById('stickyChrome');
+  if(chrome && getComputedStyle(chrome).position === 'sticky'){
+    return chrome.getBoundingClientRect().height || 0;
+  }
+  const tb = document.querySelector('.topbar');
+  return tb ? (tb.getBoundingClientRect().height || 58) : 58;
+}
+
+window.addEventListener('scroll', () => {
+  const chrome = document.getElementById('stickyChrome');
+  if(chrome) chrome.classList.toggle('scrolled', window.scrollY > 8);
+}, { passive: true });
+
 function setCardPage(key, page, showAll){
   const prevPage = cardPager[key].page;
   cardPager[key].page = page;
@@ -1308,8 +1377,9 @@ function setCardPage(key, page, showAll){
     el.classList.add(animCls);
     const panel = el.closest('.panel') || el;
     const top = panel.getBoundingClientRect().top;
-    if(top < 64){
-      window.scrollTo({ top: window.scrollY + top - 76, behavior: 'smooth' });
+    const stickyH = getStickyHeaderHeight();
+    if(top < stickyH + 8){
+      window.scrollTo({ top: Math.max(0, window.scrollY + top - stickyH - 14), behavior: 'smooth' });
     }
   }
 }
@@ -1390,6 +1460,8 @@ const PREVIEW_DATASETS = [
     data_origin: 'evaluation_rollout',
     rollout_method: 'StarRUA-7B-v1',
     cot_pattern: 'stepwise_visual_cot',
+    dataset_split: 'train',
+    tags: ['tabletop'],
     dataset_meta: { data_origin: 'evaluation_rollout', policy_or_agent: 'StarRUA-7B-v1', rollout_method: 'StarRUA-7B-v1', cot_pattern: 'stepwise_visual_cot' },
     is_example: false,
     is_preview: true,
@@ -1425,6 +1497,8 @@ const PREVIEW_DATASETS = [
     data_origin: 'teleop_demo',
     rollout_method: 'human_teleop_keyframes',
     cot_pattern: 'keyframe_rationale',
+    dataset_split: 'train',
+    tags: ['kitchen'],
     dataset_meta: { data_origin: 'teleop_demo', policy_or_agent: 'Teleop + Keyframe CoT', rollout_method: 'human_teleop_keyframes', cot_pattern: 'keyframe_rationale' },
     is_example: false,
     is_preview: true,
@@ -1460,6 +1534,8 @@ const PREVIEW_DATASETS = [
     data_origin: 'rl_rollout',
     rollout_method: 'grpo_bimanual_rl',
     cot_pattern: 'error_recovery_branch',
+    dataset_split: 'train',
+    tags: ['handover'],
     dataset_meta: { data_origin: 'rl_rollout', policy_or_agent: 'GRPO-Bimanual-v2', rollout_method: 'grpo_bimanual_rl', cot_pattern: 'error_recovery_branch' },
     is_example: false,
     is_preview: true,
@@ -1495,6 +1571,8 @@ const PREVIEW_DATASETS = [
     data_origin: 'public_dataset_conversion',
     rollout_method: 'public_trace_normalized',
     cot_pattern: 'code_execution_trace',
+    dataset_split: 'eval',
+    tags: ['multi-layout'],
     dataset_meta: { data_origin: 'public_dataset_conversion', policy_or_agent: 'Public Trace Normalized', rollout_method: 'public_trace_normalized', cot_pattern: 'code_execution_trace' },
     is_example: false,
     is_preview: true,
@@ -1531,6 +1609,8 @@ const PREVIEW_DATASETS = [
     rollout_method: 'spacemouse_teleop',
     cot_pattern: 'keyframe_rationale',
     outcome_tier: 'success_complete',
+    dataset_split: 'train',
+    tags: ['tabletop'],
     dataset_meta: { data_origin: 'teleop_demo', policy_or_agent: 'SpaceMouse Teleop', rollout_method: 'spacemouse_teleop', cot_pattern: 'keyframe_rationale', outcome_tier: 'success_complete' },
     is_example: false,
     is_preview: true,
@@ -1566,6 +1646,8 @@ const PREVIEW_DATASETS = [
     data_origin: 'public_dataset_conversion',
     rollout_method: 'verified_contract_v2',
     cot_pattern: 'subtask_plan_cot',
+    dataset_split: 'train',
+    tags: ['gripper-fix'],
     dataset_meta: { data_origin: 'public_dataset_conversion', policy_or_agent: 'Verified Contract v2', rollout_method: 'verified_contract_v2', cot_pattern: 'subtask_plan_cot' },
     is_example: false,
     is_preview: true,
@@ -1791,7 +1873,7 @@ function toggleLang(){
     if(I18N[LANG][k]) el.innerHTML = I18N[LANG][k];
   });
   const dsSearch = document.getElementById('datasetSearch');
-  if(dsSearch) dsSearch.placeholder = LANG === 'zh' ? '搜索数据集、场景、模型或贡献者...' : 'Search datasets, benchmarks, models, or contributors...';
+  if(dsSearch) dsSearch.placeholder = LANG === 'zh' ? '搜索数据集、场景、标签或贡献者...' : 'Search datasets, scenes, tags, or contributors...';
   const bSearch = document.getElementById('bountySearch');
   if(bSearch) bSearch.placeholder = LANG === 'zh' ? '搜索或输入新场景...' : 'Search or type new scene...';
   renderDashboard();
@@ -1826,12 +1908,19 @@ function isPreviewActive(){
 
 function setDashScope(scope){
   dashScope = scope;
+  dashFilter = { kind: null, value: null, label: '' };
   contribScope = (scope === 'all') ? 'preview' : 'real';
   renderDashboard();
   renderDatasets();
   renderBounties();
 }
-function setDonutMode(mode){ dashDonutMode = mode; renderDashboard(); }
+function setDonutMode(mode){
+  dashDonutMode = mode;
+  if(dashFilter.kind === 'source_track' || dashFilter.kind === 'cot_source'){
+    dashFilter = { kind: null, value: null, label: '' };
+  }
+  renderDashboard();
+}
 
 function buildPreviewDashboard(){
   const totals = { datasets: 0, episodes: 0, supervised_turns: 0, images: 0, unique_tasks: 0, contributors: SAMPLE_CONTRIBUTORS.length };
@@ -1903,14 +1992,28 @@ function cotPatternLabel(p){
   return (LANG==='zh' ? zh : en)[p] || p || (LANG==='zh' ? '未指定模式' : 'Unspecified');
 }
 
-function animateCounter(el, target){
-  const dur = 650, start = performance.now();
-  function tick(now){
-    const p = Math.min(1, (now - start) / dur);
-    el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))).toLocaleString();
-    if(p < 1) requestAnimationFrame(tick);
+const kpiCurrentVals = [0, 0, 0, 0, 0, 0];
+const kpiAnimIds = [0, 0, 0, 0, 0, 0];
+
+function animateCounter(el, target, idx, dur){
+  if(!el) return;
+  const from = kpiCurrentVals[idx] || 0;
+  const ms = dur || 320;
+  if(kpiAnimIds[idx]) cancelAnimationFrame(kpiAnimIds[idx]);
+  if(from === target){
+    el.textContent = target.toLocaleString();
+    return;
   }
-  requestAnimationFrame(tick);
+  const start = performance.now();
+  function tick(now){
+    const p = Math.min(1, (now - start) / ms);
+    const cur = Math.round(from + (target - from) * (1 - Math.pow(1 - p, 3)));
+    kpiCurrentVals[idx] = cur;
+    el.textContent = cur.toLocaleString();
+    if(p < 1) kpiAnimIds[idx] = requestAnimationFrame(tick);
+    else { kpiCurrentVals[idx] = target; kpiAnimIds[idx] = 0; }
+  }
+  kpiAnimIds[idx] = requestAnimationFrame(tick);
 }
 
 function renderDashKpis(totals){
@@ -1929,40 +2032,227 @@ function renderDashKpis(totals){
     [totals.unique_tasks || 0, 'Unique Tasks'],
     [totals.contributors || 0, 'Contributors']
   ];
-  document.getElementById('dashKpis').innerHTML = specs.map(([,lbl], i) =>
-    `<div class="kpi-box"><div class="v" id="kpiV-${i}">0</div><div class="k">${esc(lbl)}</div></div>`
-  ).join('');
-  specs.forEach(([val], i) => animateCounter(document.getElementById('kpiV-' + i), Number(val) || 0));
+  const host = document.getElementById('dashKpis');
+  const existing = host.querySelectorAll('.kpi-box');
+  if(existing.length !== specs.length){
+    host.innerHTML = specs.map(([,lbl], i) =>
+      `<div class="kpi-box"><div class="v" id="kpiV-${i}">0</div><div class="k" id="kpiK-${i}">${esc(lbl)}</div></div>`
+    ).join('');
+    specs.forEach(([val], i) => animateCounter(document.getElementById('kpiV-' + i), Number(val) || 0, i, 520));
+  } else {
+    specs.forEach(([val, lbl], i) => {
+      const kEl = document.getElementById('kpiK-' + i);
+      if(kEl) kEl.textContent = lbl;
+      animateCounter(document.getElementById('kpiV-' + i), Number(val) || 0, i, 280);
+    });
+  }
 }
 
+let dashFilter = { kind: null, value: null, label: '' };
 let crossFilter = { kind: null, value: null, label: '' };
-let showMoreDatasetFilters = false;
+let showTagDrawer = false;
+const selectedDatasetTags = new Set();
 let showAllDashEmbs = false;
 
-function toggleCrossFilter(kind, value, label){
-  if(crossFilter.kind === kind && crossFilter.value === value){
-    crossFilter = { kind: null, value: null, label: '' };
-  } else {
-    crossFilter = { kind, value, label };
-  }
+const CORE_TAG_META = {
+  'train':             { group: 'split', zh: 'Train', en: 'Train' },
+  'eval':              { group: 'split', zh: 'Eval', en: 'Eval' },
+  'template-example':  { group: 'split', zh: '内置样例', en: 'Template' },
+  'continuous-action': { group: 'action', zh: '连续物理控制', en: 'Continuous Control' },
+  'code-tool-use':     { group: 'action', zh: '代码 / 工具调用', en: 'Code / Tool Use' },
+  'discrete-skill':    { group: 'action', zh: '离散技能 / 导航', en: 'Discrete Skill / Nav' },
+  'with-cot':          { group: 'reasoning', zh: '含 <think> 推理', en: 'With <think> CoT' },
+  'direct-action':     { group: 'reasoning', zh: '直出动作', en: 'Direct Action' },
+  'failure-recovery':  { group: 'reasoning', zh: '失败纠错', en: 'Failure Recovery' },
+  'keyframe-cot':      { group: 'reasoning', zh: '关键帧 CoT', en: 'Keyframe CoT' },
+  'closed-loop':       { group: 'reasoning', zh: '闭环在线', en: 'Closed-Loop' },
+  'offline-demo':      { group: 'reasoning', zh: '离线示教', en: 'Offline Demo' },
+  'rl-rollout':        { group: 'reasoning', zh: 'RL Rollout', en: 'RL Rollout' },
+  'bimanual':          { group: 'capability', zh: '双臂协同', en: 'Bimanual' },
+  'deformable':        { group: 'capability', zh: '柔性体', en: 'Deformable' },
+  'mobile-nav':        { group: 'capability', zh: '移动 / 导航', en: 'Mobile / Nav' },
+  'long-horizon':      { group: 'capability', zh: '长程多步', en: 'Long-Horizon' },
+  'ood-robustness':    { group: 'capability', zh: '抗扰动 OOD', en: 'OOD Robustness' },
+  'safety-distractor': { group: 'capability', zh: '安全 / 干扰鲁棒', en: 'Safety & Distractor' },
+  'common-sense':      { group: 'capability', zh: '常识理解', en: 'Common Sense' },
+  'goal-complete':     { group: 'capability', zh: '成功完成', en: 'Goal Complete' },
+  'goal-partial':      { group: 'capability', zh: '正确接近', en: 'Goal Partial' }
+};
+const SKIP_OPEN_TAGS = new Set(['sim', 'simulation', 'real', 'real-robot', 'realworld']);
+const CARD_HIGHLIGHT_CORE_ORDER = ['failure-recovery', 'code-tool-use', 'discrete-skill', 'bimanual', 'deformable', 'mobile-nav', 'long-horizon', 'ood-robustness', 'safety-distractor', 'common-sense'];
+
+function isCoreTag(slug){
+  return Object.prototype.hasOwnProperty.call(CORE_TAG_META, slug);
+}
+
+function tagLabel(slug, lang){
+  const L = lang || LANG;
+  const m = CORE_TAG_META[slug];
+  if(m) return L === 'zh' ? m.zh : m.en;
+  return '#' + slug;
+}
+
+function datasetSplitOf(d){
+  if(d.dataset_split) return String(d.dataset_split);
+  if(d.is_example) return 'example';
+  return d.training_eligible === false ? 'eval' : 'train';
+}
+
+function extractDatasetTags(d){
+  const all = new Set();
+  const open = [];
+  const dm = d.dataset_meta || {};
+  const ctrl = String(d.control_mode || '').toLowerCase();
+  const pat = String(d.cot_pattern || dm.cot_pattern || '').toLowerCase();
+  const cotSrc = String(d.cot_source || '').toLowerCase();
+  const emb = String(d.embodiment || '').toLowerCase();
+  const bid = String(d.benchmark_id || '').toLowerCase();
+  const fams = (dm.task_families || []).join(' ').toLowerCase();
+  const ot = String(d.outcome_tier || dm.outcome_tier || '');
+  const sp = datasetSplitOf(d);
+
+  // Split & scope
+  if(d.is_example) all.add('template-example');
+  if(sp === 'train' || sp === 'split_by_episode_meta') all.add('train');
+  if(sp === 'eval' || sp === 'split_by_episode_meta') all.add('eval');
+
+  // Action paradigm
+  if(pat === 'code_execution_trace' || /tool|python|code/.test(ctrl)) all.add('code-tool-use');
+  else if(/discrete|skill|nav|voxel/.test(ctrl)) all.add('discrete-skill');
+  else if(ctrl || Number(d.action_dim) > 0) all.add('continuous-action');
+
+  // Reasoning & track
+  if(pat === 'none_direct_action' || (!pat && cotSrc === 'none')) all.add('direct-action');
+  else if(pat || (cotSrc && cotSrc !== 'none')) all.add('with-cot');
+  if(pat === 'error_recovery_branch' || dm.success_filter === 'recovery_branches') all.add('failure-recovery');
+  if(pat === 'keyframe_rationale' || cotSrc === 'retrospective_synthetic') all.add('keyframe-cot');
+  if(d.source_track === 'native_agentic') all.add('closed-loop');
+  if(d.source_track === 'offline_demo_converted') all.add('offline-demo');
+  if(d.data_origin === 'rl_rollout') all.add('rl-rollout');
+
+  // Capability / scene core tags
+  if(/bimanual|dual|aloha/.test(emb) || bid === 'robotwin' || bid === 'real_bimanual') all.add('bimanual');
+  if(/cloth|towel|fold|deform/.test(fams + ' ' + String(d.title || '').toLowerCase())) all.add('deformable');
+  if(/mobile|nav|habitat/.test(emb) || /robocasa365|vln|nav|habitat|alfred|behavior/.test(bid)) all.add('mobile-nav');
+  if(pat === 'subtask_plan_cot' || /calvin|behavior|long/.test(bid)) all.add('long-horizon');
+  if(/libero_plus|ood/.test(bid)) all.add('ood-robustness');
+  if(/vla_arena/.test(bid)) all.add('safety-distractor');
+  if(/common_sense|commonsense/.test(fams)) all.add('common-sense');
+  if(d.source_suite === 'RealWorld' && (ot === 'success_complete' || ot === 'split_by_episode_meta')) all.add('goal-complete');
+  if(ot === 'goal_directed_partial' || ot === 'split_by_episode_meta') all.add('goal-partial');
+
+  // Merge contributor-declared open tags (d.tags and d.dataset_meta.tags)
+  const rawTags = [...(Array.isArray(d.tags) ? d.tags : []), ...(Array.isArray(dm.tags) ? dm.tags : [])];
+  rawTags.forEach(raw => {
+    const t = String(raw || '').trim().toLowerCase().replace(/\s+/g, '-');
+    if(!t || SKIP_OPEN_TAGS.has(t)) return;
+    if(!all.has(t)) all.add(t);
+    if(!isCoreTag(t) && !open.includes(t)) open.push(t);
+  });
+
+  // Compact highlight tags for card footer (max 2: prioritize open tags + distinct capability tags)
+  const featured = [];
+  CARD_HIGHLIGHT_CORE_ORDER.forEach(t => { if(all.has(t) && featured.length < 2) featured.push(t); });
+  open.forEach(t => { if(!featured.includes(t) && featured.length < 3) featured.push(t); });
+  return { all: Array.from(all), open, featured: featured.slice(0, 2) };
+}
+
+function toggleDatasetTag(tag, ev){
+  if(ev) ev.stopPropagation();
+  if(!tag) return;
+  if(selectedDatasetTags.has(tag)) selectedDatasetTags.delete(tag);
+  else selectedDatasetTags.add(tag);
+  cardPager.datasets.page = 1;
+  renderDatasets();
+}
+
+function clearDatasetTags(){
+  selectedDatasetTags.clear();
+  cardPager.datasets.page = 1;
+  renderDatasets();
+}
+
+function resetAllDatasetFilters(){
+  datasetFilter = 'all';
+  selectedDatasetTags.clear();
+  crossFilter = { kind: null, value: null, label: '' };
+  const sEl = document.getElementById('datasetSearch');
+  if(sEl) sEl.value = '';
   cardPager.datasets.page = 1;
   renderDashboard();
   renderDatasets();
-  if(crossFilter.kind){
-    const panel = document.getElementById('datasetGalleryPanel');
-    if(panel){
-      const top = panel.getBoundingClientRect().top;
-      if(top > window.innerHeight - 140){
-        window.scrollTo({ top: window.scrollY + top - 80, behavior: 'smooth' });
-      }
-    }
+}
+
+function toggleDashFilter(kind, value, label, ev){
+  if(ev) ev.stopPropagation();
+  if(dashFilter.kind === kind && dashFilter.value === value){
+    dashFilter = { kind: null, value: null, label: '' };
+  } else {
+    dashFilter = { kind, value, label };
   }
+  renderDashboard();
+}
+
+function clearDashFilter(ev){
+  if(ev) ev.stopPropagation();
+  if(!dashFilter.kind) return;
+  dashFilter = { kind: null, value: null, label: '' };
+  renderDashboard();
+}
+
+function handleDashBlankClick(ev){
+  if(!dashFilter.kind) return;
+  if(ev && ev.target && ev.target.closest('button,a,summary,details,.legend-row,.cross-chip,circle[data-slice]')) return;
+  const sel = window.getSelection ? window.getSelection().toString() : '';
+  if(sel && sel.trim()) return;
+  clearDashFilter();
+}
+
+document.addEventListener('click', ev => {
+  if(!dashFilter.kind) return;
+  if(ev.target && ev.target.closest('#dashPanel,#datasetGalleryPanel,#modal,.topbar,.hero,button,a')) return;
+  const sel = window.getSelection ? window.getSelection().toString() : '';
+  if(sel && sel.trim()) return;
+  clearDashFilter();
+});
+
+function getDashboardDatasets(){
+  if(isPreviewActive()) return PREVIEW_DATASETS;
+  const ds = (CATALOG.datasets || []).filter(d => !d.is_superseded && d.validation_status === 'PASS');
+  return dashScope === 'community' ? ds.filter(d => !d.is_example) : ds;
+}
+
+function aggregateDashDatasets(dsList){
+  const totals = { datasets: 0, episodes: 0, supervised_turns: 0, images: 0, unique_tasks: 0, contributors: 0 };
+  const by_data_origin = {}, by_source_suite = {}, by_embodiment = {}, by_cot_source = {}, by_source_track = {};
+  const turn_histogram = {'1':0,'2-5':0,'6-10':0,'11-20':0,'21-50':0,'51+':0};
+  const contribKeys = new Set();
+  (dsList || []).forEach(d => {
+    const eps = Number(d.episodes) || 0;
+    totals.datasets += 1;
+    totals.episodes += eps;
+    totals.supervised_turns += Number(d.supervised_turns) || 0;
+    totals.images += Number(d.images) || 0;
+    totals.unique_tasks += Number(d.unique_tasks) || 0;
+    (d.contributors || []).forEach(c => {
+      const k = (c.github || c.hf || c.name || '').trim().toLowerCase();
+      if(k) contribKeys.add(k);
+    });
+    if(d.data_origin) by_data_origin[d.data_origin] = (by_data_origin[d.data_origin] || 0) + eps;
+    if(d.source_suite) by_source_suite[d.source_suite] = (by_source_suite[d.source_suite] || 0) + eps;
+    if(d.embodiment) by_embodiment[d.embodiment] = (by_embodiment[d.embodiment] || 0) + eps;
+    if(d.cot_source) by_cot_source[d.cot_source] = (by_cot_source[d.cot_source] || 0) + eps;
+    if(d.source_track) by_source_track[d.source_track] = (by_source_track[d.source_track] || 0) + eps;
+    const h = d.turn_histogram || {};
+    Object.keys(turn_histogram).forEach(k => { turn_histogram[k] += Number(h[k]) || 0; });
+  });
+  totals.contributors = contribKeys.size;
+  return { totals, by_data_origin, by_source_suite, by_embodiment, by_cot_source, by_source_track, turn_histogram };
 }
 
 function clearCrossFilter(){
   crossFilter = { kind: null, value: null, label: '' };
   cardPager.datasets.page = 1;
-  renderDashboard();
   renderDatasets();
 }
 
@@ -1975,30 +2265,33 @@ function renderDashDonut(id, dict, labelFn, filterKind){
     return;
   }
   const r = 36, cx = 47, cy = 47, circ = 2 * Math.PI * r;
+  const hasThisFilter = dashFilter.kind === filterKind;
   let off = 0;
   const segs = entries.map(([k, v], i) => {
     const len = (Number(v) / total) * circ;
     const c = CHART_PALETTE[i % CHART_PALETTE.length];
     const lbl = labelFn(k);
-    const active = crossFilter.kind === filterKind && crossFilter.value === k;
+    const active = hasThisFilter && dashFilter.value === k;
     const sw = active ? 14 : 12;
-    const s = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-dasharray="${len.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})" style="cursor:pointer" onclick="toggleCrossFilter('${esc(filterKind)}','${esc(k)}','${esc(lbl)}')"><title>${esc(lbl)}: ${v}</title></circle>`;
+    const op = (hasThisFilter && !active) ? ' opacity="0.35"' : '';
+    const s = `<circle data-slice="1" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${c}" stroke-width="${sw}"${op} stroke-dasharray="${len.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})" style="cursor:pointer" onclick="toggleDashFilter('${esc(filterKind)}','${esc(k)}','${esc(lbl)}',event)"><title>${esc(lbl)}: ${v}</title></circle>`;
     off += len;
     return s;
   }).join('');
+  const centerVal = hasThisFilter ? (Number(dict[dashFilter.value]) || 0) : total;
   const legend = entries.map(([k, v], i) => {
     const pct = Math.round((Number(v) / total) * 100);
     const c = CHART_PALETTE[i % CHART_PALETTE.length];
     const lbl = labelFn(k);
-    const active = crossFilter.kind === filterKind && crossFilter.value === k;
-    return `<div class="legend-row clickable ${active?'active':''}" onclick="toggleCrossFilter('${esc(filterKind)}','${esc(k)}','${esc(lbl)}')" title="${esc(lbl)}: ${Number(v).toLocaleString()} (${pct}%)"><span class="legend-left"><i class="legend-dot" style="background:${c}"></i><span>${esc(lbl)}</span></span><span class="legend-val">${Number(v).toLocaleString()} (${pct}%)</span></div>`;
+    const active = hasThisFilter && dashFilter.value === k;
+    return `<div class="legend-row clickable ${active?'active':''}" onclick="toggleDashFilter('${esc(filterKind)}','${esc(k)}','${esc(lbl)}',event)" title="${esc(lbl)}: ${Number(v).toLocaleString()} (${pct}%)"><span class="legend-left"><i class="legend-dot" style="background:${c}"></i><span>${esc(lbl)}</span></span><span class="legend-val">${Number(v).toLocaleString()} (${pct}%)</span></div>`;
   }).join('');
   host.innerHTML = `
     <div class="donut-wrap">
       <svg width="94" height="94" viewBox="0 0 94 94">
         <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="12"></circle>
         ${segs}
-        <text x="${cx}" y="${cy + 2}" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="800" font-family="ui-monospace,monospace">${total.toLocaleString()}</text>
+        <text x="${cx}" y="${cy + 2}" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="800" font-family="ui-monospace,monospace">${centerVal.toLocaleString()}</text>
         <text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="#64748b" font-size="9">eps</text>
       </svg>
       <div class="donut-legend">${legend}</div>
@@ -2037,16 +2330,16 @@ function renderDashChips(byEmb, bySuite){
   const suite = Object.entries(bySuite || {}).filter(([,v]) => Number(v) > 0).sort((a,b) => Number(b[1]) - Number(a[1]));
   if(!emb.length && !suite.length){ host.innerHTML = ''; return; }
   const MAX_EMB = 2;
-  const activeOutside = crossFilter.kind === 'embodiment' && emb.slice(MAX_EMB).some(([k]) => k === crossFilter.value);
+  const activeOutside = dashFilter.kind === 'embodiment' && emb.slice(MAX_EMB).some(([k]) => k === dashFilter.value);
   const expanded = showAllDashEmbs || activeOutside;
   const shownEmb = expanded ? emb : emb.slice(0, MAX_EMB);
   const hiddenN = emb.length - shownEmb.length;
   const toggleBtn = emb.length > MAX_EMB
-    ? `<button type="button" class="pill cross-chip" onclick="showAllDashEmbs=!showAllDashEmbs;renderDashboard()">${expanded ? (LANG==='zh'?'收起 ▴':'Less ▴') : (LANG==='zh'?`+${hiddenN} 本体 ▾`:`+${hiddenN} more ▾`)}</button>`
+    ? `<button type="button" class="pill cross-chip" onclick="event.stopPropagation();showAllDashEmbs=!showAllDashEmbs;renderDashboard()">${expanded ? (LANG==='zh'?'收起 ▴':'Less ▴') : (LANG==='zh'?`+${hiddenN} 本体 ▾`:`+${hiddenN} more ▾`)}</button>`
     : '';
   host.innerHTML = `<div class="meta-list">${
-    suite.map(([k,v]) => `<button type="button" class="pill green cross-chip ${crossFilter.kind==='source_suite'&&crossFilter.value===k?'active':''}" onclick="toggleCrossFilter('source_suite','${esc(k)}','${esc(k)}')">${esc(k)} · ${v}</button>`).join('') +
-    shownEmb.map(([k,v]) => `<button type="button" class="pill blue cross-chip ${crossFilter.kind==='embodiment'&&crossFilter.value===k?'active':''}" onclick="toggleCrossFilter('embodiment','${esc(k)}','${esc(k)}')">${esc(k)} · ${v}</button>`).join('') +
+    suite.map(([k,v]) => `<button type="button" class="pill green cross-chip ${dashFilter.kind==='source_suite'&&dashFilter.value===k?'active':''}" onclick="toggleDashFilter('source_suite','${esc(k)}','${esc(k)}',event)">${esc(k)} · ${v}</button>`).join('') +
+    shownEmb.map(([k,v]) => `<button type="button" class="pill blue cross-chip ${dashFilter.kind==='embodiment'&&dashFilter.value===k?'active':''}" onclick="toggleDashFilter('embodiment','${esc(k)}','${esc(k)}',event)">${esc(k)} · ${v}</button>`).join('') +
     toggleBtn
   }</div>`;
 }
@@ -2068,16 +2361,40 @@ function renderDashCoverage(coverage, commCount){
   }).join('')}</div>`;
 }
 
+function dashFilterDisplayLabel(){
+  if(!dashFilter.kind) return '';
+  if(dashFilter.kind === 'data_origin') return originLabel(dashFilter.value);
+  if(dashFilter.kind === 'source_track') return trackLabel(dashFilter.value);
+  if(dashFilter.kind === 'cot_source') return cotSourceLabel(dashFilter.value);
+  return dashFilter.label || dashFilter.value || '';
+}
+
 function renderDashboard(){
   const dash = CATALOG.dashboard || {};
   const commCount = (dash.community && dash.community.totals && dash.community.totals.datasets) || 0;
   const usePreview = isPreviewActive();
   const previewDash = usePreview ? buildPreviewDashboard() : null;
-  const bucket = usePreview
+  const fullBucket = usePreview
     ? previewDash.bucket
     : ((dashScope === 'community' ? dash.community : dash.all) || {
         totals:{}, by_data_origin:{}, by_source_suite:{}, by_embodiment:{}, by_cot_source:{}, by_source_track:{}, turn_histogram:{}
       });
+
+  let activeBucket = fullBucket;
+  if(dashFilter.kind){
+    const matched = getDashboardDatasets().filter(d => d[dashFilter.kind] === dashFilter.value);
+    activeBucket = aggregateDashDatasets(matched);
+  }
+
+  const activeBadge = document.getElementById('dashActiveFilter');
+  if(activeBadge){
+    if(dashFilter.kind){
+      activeBadge.innerHTML = `<button type="button" class="pill blue cross-chip active" onclick="clearDashFilter(event)" title="${LANG==='zh'?'点击此处或总览空白处恢复全部':'Click here or empty dashboard space to reset'}">${esc(dashFilterDisplayLabel())} · ✕ ${LANG==='zh'?'恢复全部':'Reset'}</button>`;
+    } else {
+      activeBadge.innerHTML = '';
+    }
+  }
+
   const coverageRows = usePreview ? previewDash.coverage : (dash.coverage || []);
   document.getElementById('scopeCommunityBtn').classList.toggle('on', dashScope === 'community');
   document.getElementById('scopeAllBtn').classList.toggle('on', dashScope === 'all');
@@ -2090,11 +2407,17 @@ function renderDashboard(){
     ? (LANG === 'zh' ? '采集方式分布' : 'Collection Mode')
     : (LANG === 'zh' ? 'CoT 来源分布' : 'CoT Source');
 
-  renderDashKpis(bucket.totals || {});
-  renderDashDonut('dashOriginDonut', bucket.by_data_origin, originLabel, 'data_origin');
-  renderDashDonut('dashTrackDonut', dashDonutMode === 'track' ? bucket.by_source_track : bucket.by_cot_source, dashDonutMode === 'track' ? trackLabel : cotSourceLabel, dashDonutMode === 'track' ? 'source_track' : 'cot_source');
-  renderDashHistogram(bucket.turn_histogram);
-  renderDashChips(bucket.by_embodiment, bucket.by_source_suite);
+  const rightKind = dashDonutMode === 'track' ? 'source_track' : 'cot_source';
+  const originBucket = dashFilter.kind === 'data_origin' ? fullBucket : activeBucket;
+  const rightBucket = dashFilter.kind === rightKind ? fullBucket : activeBucket;
+  const chipSuiteBucket = dashFilter.kind === 'source_suite' ? fullBucket : activeBucket;
+  const chipEmbBucket = dashFilter.kind === 'embodiment' ? fullBucket : activeBucket;
+
+  renderDashKpis(activeBucket.totals || {});
+  renderDashDonut('dashOriginDonut', originBucket.by_data_origin, originLabel, 'data_origin');
+  renderDashDonut('dashTrackDonut', dashDonutMode === 'track' ? rightBucket.by_source_track : rightBucket.by_cot_source, dashDonutMode === 'track' ? trackLabel : cotSourceLabel, rightKind);
+  renderDashHistogram(activeBucket.turn_histogram);
+  renderDashChips(chipEmbBucket.by_embodiment, chipSuiteBucket.by_source_suite);
   renderDashCoverage(coverageRows, usePreview ? PREVIEW_DATASETS.length : commCount);
 }
 
@@ -2139,32 +2462,24 @@ function outcomeTierPill(d){
 }
 
 function renderDatasets(){
+  const wantExample = selectedDatasetTags.has('template-example');
+  const baseDatasets = isPreviewActive()
+    ? (wantExample ? (CATALOG.datasets || []) : PREVIEW_DATASETS)
+    : ((dashScope === 'community' && !wantExample)
+      ? (CATALOG.datasets || []).filter(d => !d.is_example)
+      : (CATALOG.datasets || []));
+
   const primaryFilters = [
     ['all', '', LANG==='zh'?'全部':'All'],
-    ['real_world', 's-arm', LANG==='zh'?'真机':'Real Robot'],
-    ['success_complete', 's-check', LANG==='zh'?'成功完成':'Goal Complete'],
-    ['goal_directed_partial', 's-target', LANG==='zh'?'正确接近':'Goal Partial']
+    ['simulation', 's-cube', LANG==='zh'?'仿真':'Sim'],
+    ['real_world', 's-arm', LANG==='zh'?'真机':'Real Robot']
   ];
-  const secondaryFilters = [
-    ['community', LANG==='zh'?'社区贡献':'Community'],
-    ['native_agentic', trackLabel('native_agentic')],
-    ['offline_demo_converted', trackLabel('offline_demo_converted')],
-    ['example', LANG==='zh'?'内置样例':'Template']
-  ];
-  const secActive = secondaryFilters.some(([id]) => id === datasetFilter);
+  const tagBadge = selectedDatasetTags.size > 0 ? ` (${selectedDatasetTags.size})` : '';
   document.getElementById('datasetFilters').innerHTML =
     primaryFilters.map(([id, ic, lbl]) =>
       `<button class="chip ${datasetFilter===id?'on':''}" onclick="datasetFilter='${id}';cardPager.datasets.page=1;renderDatasets()">${ic?sico(ic,'sm'):''}<span>${esc(lbl)}</span></button>`
     ).join('') +
-    `<button class="chip ${(showMoreDatasetFilters||secActive)?'on':''}" onclick="showMoreDatasetFilters=!showMoreDatasetFilters;renderDatasets()">${LANG==='zh'?'更多筛选':'More filters'} ${(showMoreDatasetFilters||secActive)?'▴':'▾'}</button>`;
-
-  const moreEl = document.getElementById('datasetMoreFilters');
-  if(moreEl){
-    moreEl.classList.toggle('open', showMoreDatasetFilters || secActive);
-    moreEl.innerHTML = secondaryFilters.map(([id, lbl]) =>
-      `<button class="chip ${datasetFilter===id?'on':''}" onclick="datasetFilter='${id}';cardPager.datasets.page=1;renderDatasets()">${esc(lbl)}</button>`
-    ).join('');
-  }
+    `<button class="chip ${(showTagDrawer || selectedDatasetTags.size > 0)?'on':''}" onclick="showTagDrawer=!showTagDrawer;renderDatasets()">${LANG==='zh'?'分类标签':'Tags'}${tagBadge} ${showTagDrawer?'▴':'▾'}</button>`;
 
   const cfBar = document.getElementById('crossFilterBar');
   if(cfBar){
@@ -2184,32 +2499,106 @@ function renderDatasets(){
   }
 
   const q = (document.getElementById('datasetSearch').value || '').trim().toLowerCase();
-  const baseDatasets = isPreviewActive()
-    ? (datasetFilter === 'example' ? (CATALOG.datasets || []) : PREVIEW_DATASETS)
-    : (CATALOG.datasets || []);
-  const list = baseDatasets.filter(d => {
-    const ot = d.outcome_tier || (d.dataset_meta && d.dataset_meta.outcome_tier) || (d.is_example ? '' : 'success_complete');
-    if(datasetFilter === 'community' && d.is_example) return false;
-    if(datasetFilter === 'example' && !d.is_example) return false;
+
+  // First apply domain + crossFilter + search to compute live tag counts
+  const scopeList = baseDatasets.filter(d => {
+    const sp = datasetSplitOf(d);
     if(datasetFilter === 'real_world' && d.source_suite !== 'RealWorld') return false;
-    if(datasetFilter === 'success_complete' && ot !== 'success_complete' && ot !== 'split_by_episode_meta') return false;
-    if(datasetFilter === 'goal_directed_partial' && ot !== 'goal_directed_partial' && ot !== 'split_by_episode_meta') return false;
-    if(datasetFilter === 'native_agentic' && d.source_track !== 'native_agentic') return false;
-    if(datasetFilter === 'offline_demo_converted' && d.source_track !== 'offline_demo_converted') return false;
-    if(crossFilter.kind === 'data_origin' && d.data_origin !== crossFilter.value) return false;
-    if(crossFilter.kind === 'source_track' && d.source_track !== crossFilter.value) return false;
-    if(crossFilter.kind === 'cot_source' && d.cot_source !== crossFilter.value) return false;
-    if(crossFilter.kind === 'embodiment' && d.embodiment !== crossFilter.value) return false;
-    if(crossFilter.kind === 'source_suite' && d.source_suite !== crossFilter.value) return false;
+    if(datasetFilter === 'simulation' && d.source_suite === 'RealWorld') return false;
     if(crossFilter.kind === 'contributor'){
       const target = (crossFilter.value || '').trim().toLowerCase();
       const hit = (d.contributors || []).some(p => (p.name || '').trim().toLowerCase() === target);
       if(!hit) return false;
     }
     if(q){
+      const tagInfo = extractDatasetTags(d);
+      const tagHay = tagInfo.all.map(t => `${t} ${tagLabel(t,'zh')} ${tagLabel(t,'en')}`).join(' ');
       const who = (d.contributors || []).map(c => `${c.name} ${c.affiliation||''}`).join(' ');
-      const hay = `${d.slug} ${d.title} ${d.benchmark_id} ${d.embodiment} ${who} ${(d.dataset_meta&&d.dataset_meta.policy_or_agent)||''}`.toLowerCase();
+      const hay = `${d.slug} ${d.title} ${d.benchmark_id} ${d.embodiment} ${sp} ${who} ${tagHay} ${(d.dataset_meta&&d.dataset_meta.policy_or_agent)||''}`.toLowerCase();
       if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  // Build tag counts across current scope (plus keep any selected tags visible so user can uncheck)
+  const tagCounts = {};
+  const tagCache = new Map();
+  scopeList.forEach(d => {
+    const info = extractDatasetTags(d);
+    tagCache.set(d.slug, info);
+    info.all.forEach(t => { tagCounts[t] = (tagCounts[t] || 0) + 1; });
+  });
+  const examplePoolCount = (CATALOG.datasets || []).filter(d => d.is_example).length;
+  if(examplePoolCount > 0 && !('template-example' in tagCounts)){
+    tagCounts['template-example'] = examplePoolCount;
+  }
+  selectedDatasetTags.forEach(t => { if(!(t in tagCounts)) tagCounts[t] = 0; });
+
+  const stripEl = document.getElementById('datasetTagStrip');
+  const drawerEl = document.getElementById('datasetTagDrawer');
+  const openTagEntries = Object.entries(tagCounts)
+    .filter(([t, cnt]) => !isCoreTag(t) && (cnt > 0 || selectedDatasetTags.has(t)))
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+
+  // Keep tags folded inside the drawer by default; only show active chips when collapsed with tags selected
+  if(stripEl){
+    if(!showTagDrawer && selectedDatasetTags.size > 0){
+      stripEl.style.display = 'flex';
+      stripEl.innerHTML =
+        `<span class="tag-strip-lbl">${LANG==='zh'?'已选标签：':'Active tags:'}</span>` +
+        Array.from(selectedDatasetTags).map(t => {
+          const cls = `tag-chip on${isCoreTag(t)?'':' is-open'}`;
+          return `<button type="button" class="${cls}" onclick="toggleDatasetTag('${esc(t)}',event)">${esc(tagLabel(t))} ×</button>`;
+        }).join('') +
+        `<button type="button" class="tag-chip" onclick="clearDatasetTags()">✕ ${LANG==='zh'?'清除标签':'Clear'}</button>`;
+    } else {
+      stripEl.style.display = 'none';
+      stripEl.innerHTML = '';
+    }
+  }
+
+  if(drawerEl){
+    drawerEl.classList.toggle('open', showTagDrawer);
+    if(showTagDrawer){
+      const groupDefs = [
+        ['split', LANG==='zh'?'数据分组':'Split & Type'],
+        ['action', LANG==='zh'?'动作范式':'Action Paradigm'],
+        ['reasoning', LANG==='zh'?'推理与来源':'Reasoning & Track'],
+        ['capability', LANG==='zh'?'场景与开放标签':'Capabilities & Open']
+      ];
+      const rowsHtml = groupDefs.map(([gid, glbl]) => {
+        let items = Object.keys(CORE_TAG_META)
+          .filter(t => CORE_TAG_META[t].group === gid && ((tagCounts[t] || 0) > 0 || selectedDatasetTags.has(t)));
+        if(gid === 'capability'){
+          items = [...items, ...openTagEntries.map(([t]) => t)];
+        }
+        if(!items.length) return '';
+        return `
+          <div class="tag-group-row">
+            <span class="tag-group-lbl">${esc(glbl)}</span>
+            <div class="tag-group-list">
+              ${items.map(t => {
+                const on = selectedDatasetTags.has(t);
+                const cls = `tag-chip${on?' on':''}${isCoreTag(t)?'':' is-open'}`;
+                return `<button type="button" class="${cls}" onclick="toggleDatasetTag('${esc(t)}',event)">${esc(tagLabel(t))} <span class="tc-cnt">${tagCounts[t]||0}</span></button>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }).filter(Boolean).join('');
+      drawerEl.innerHTML = (rowsHtml || `<div class="sub-muted">${LANG==='zh'?'当前范围暂无可用分类标签':'No tags in current view'}</div>`) + `
+        <div class="tag-drawer-foot">
+          <span>${LANG==='zh'?'支持多选组合筛选；虚线 #标签 为社区开放自定义 Tag。':'Combine multiple tags to narrow results; dashed #tags are open community tags.'}</span>
+          ${selectedDatasetTags.size > 0 ? `<button type="button" class="btn sm" onclick="clearDatasetTags()">✕ ${LANG==='zh'?'清除全部标签':'Clear all tags'}</button>` : ''}
+        </div>`;
+    } else {
+      drawerEl.innerHTML = '';
+    }
+  }
+
+  const list = selectedDatasetTags.size === 0 ? scopeList : scopeList.filter(d => {
+    const info = tagCache.get(d.slug) || extractDatasetTags(d);
+    for(const t of selectedDatasetTags){
+      if(!info.all.includes(t)) return false;
     }
     return true;
   });
@@ -2220,7 +2609,7 @@ function renderDatasets(){
       <div class="empty-state" style="grid-column:1/-1;padding:26px">
         <div style="font-weight:700;color:var(--ink);margin-bottom:4px">${LANG==='zh'?'当前筛选条件下暂无数据集':'No datasets match the current filter'}</div>
         <div style="margin-bottom:12px">${LANG==='zh'?'可调整筛选条件，或前往「开放征集」探索参考场景与提交新场景。':'Adjust your filters or visit Open Call to browse reference scenes or submit a new scene.'}</div>
-        ${crossFilter.kind ? `<button class="btn sm" onclick="clearCrossFilter()" style="margin-right:6px">✕ ${LANG==='zh'?'清除联动筛选':'Clear Cross-Filter'}</button>` : ''}
+        ${(datasetFilter !== 'all' || selectedDatasetTags.size > 0 || crossFilter.kind || q) ? `<button class="btn sm" onclick="resetAllDatasetFilters()" style="margin-right:6px">✕ ${LANG==='zh'?'重置全部筛选':'Reset Filters'}</button>` : ''}
         <button class="btn sm pri" onclick="switchTab('wishlist')">${sico('s-compass','sm')} ${LANG==='zh'?'前往开放征集 / 提交新场景':'Open Call & Submit New Scene'}</button>
       </div>`;
     document.getElementById('datasetSideNav').innerHTML = '';
@@ -2229,6 +2618,19 @@ function renderDatasets(){
     document.getElementById('datasetGrid').innerHTML = dsPg.visible.map(d => {
       const who = (d.contributors || []).map(c => c.affiliation ? `${c.name} (${c.affiliation})` : c.name).join(', ');
       const hfHref = d.is_preview ? (d.hf_org_url || 'https://huggingface.co/shareRUA') : `https://huggingface.co/datasets/${d.hf_dataset_id}`;
+      const sp = datasetSplitOf(d);
+      const splitPill = sp === 'eval'
+        ? `<span class="pill blue">Eval</span>`
+        : (sp === 'split_by_episode_meta' ? `<span class="pill blue">Train / Eval</span>` : '');
+      const tagInfo = tagCache.get(d.slug) || extractDatasetTags(d);
+      const cardTagsHtml = tagInfo.featured.length ? `
+        <div class="ds-tags-row">
+          ${tagInfo.featured.map(t => {
+            const on = selectedDatasetTags.has(t);
+            const cls = `ds-tag-mini${on?' on':''}${isCoreTag(t)?'':' is-open'}`;
+            return `<button type="button" class="${cls}" onclick="toggleDatasetTag('${esc(t)}',event)" title="${LANG==='zh'?'点击按该标签筛选':'Filter by this tag'}">${esc(tagLabel(t))}</button>`;
+          }).join('')}
+        </div>` : '';
       const statusBadge = d.is_preview
         ? `<span class="pill amber">${LANG==='zh'?'示例预览':'Preview'}</span>`
         : d.is_example
@@ -2252,10 +2654,12 @@ function renderDatasets(){
           <p class="desc">${esc(d.summary)}</p>
           <div class="meta-list">
             <span class="pill">${d.episodes.toLocaleString()} eps · ${d.supervised_turns.toLocaleString()} turns</span>
+            ${splitPill}
             ${actionSpacePill(d)}
             ${cotSignalPill(d)}
             ${d.source_suite === 'RealWorld' ? outcomeTierPill(d) : ''}
           </div>
+          ${cardTagsHtml}
           <div class="ds-meta-line" title="${esc(who || 'Community')}">
             ${sico('s-user','sm')}<span class="ds-author"><strong>${esc(who || 'Community')}</strong></span>
           </div>
@@ -2276,6 +2680,7 @@ function renderDatasets(){
 function filterByContributor(name){
   if(!name) return;
   datasetFilter = 'all';
+  selectedDatasetTags.clear();
   const searchEl = document.getElementById('datasetSearch');
   if(searchEl) searchEl.value = '';
   crossFilter = { kind: 'contributor', value: name, label: name };
@@ -2286,7 +2691,8 @@ function filterByContributor(name){
   const panel = document.getElementById('datasetGalleryPanel');
   if(panel){
     const top = panel.getBoundingClientRect().top;
-    window.scrollTo({ top: Math.max(0, window.scrollY + top - 78), behavior: 'smooth' });
+    const stickyH = getStickyHeaderHeight();
+    window.scrollTo({ top: Math.max(0, window.scrollY + top - stickyH - 14), behavior: 'smooth' });
   }
 }
 
@@ -2622,7 +3028,10 @@ function showPromptModal(benchId){
 
 function scrollToPublicSources(){
   const el = document.getElementById('publicSourcesPanel');
-  if(el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if(el){
+    const stickyH = getStickyHeaderHeight();
+    window.scrollTo({ top: Math.max(0, window.scrollY + el.getBoundingClientRect().top - stickyH - 14), behavior: 'smooth' });
+  }
 }
 
 function showCustomPromptFromSearch(kind){

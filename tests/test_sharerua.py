@@ -471,6 +471,69 @@ class ShareRUATestSuite(unittest.TestCase):
             self.assertEqual(d_after["verified_by"], "JinhuiYE")
             self.assertEqual(cat_after["summary"]["collected_in_hf_sharerua"], 1)
 
+    def test_json_schemas_valid_and_clean(self) -> None:
+        schemas_dir = REPO_ROOT / "docs" / "schemas"
+        for fname in ("rollout.schema.json", "contract.schema.json", "submission.schema.json"):
+            data = json.loads((schemas_dir / fname).read_text(encoding="utf-8"))
+            self.assertEqual(data.get("type"), "object", fname)
+            self.assertTrue(data.get("required"), fname)
+
+        rollout_schema = json.loads((schemas_dir / "rollout.schema.json").read_text(encoding="utf-8"))
+        for key in ("uid", "messages", "supervise", "meta"):
+            self.assertIn(key, rollout_schema["properties"])
+
+        sub_text = (schemas_dir / "submission.schema.json").read_text(encoding="utf-8")
+        sub_schema = json.loads(sub_text)
+        self.assertNotIn("in_sharerua_collection", sub_schema["properties"])
+        self.assertNotIn("superseded_by", sub_schema["properties"])
+        self.assertNotIn("Codex", sub_text)
+        self.assertNotIn("Claude", sub_text)
+
+    def test_long_horizon_turn_sampling_and_streaming_review(self) -> None:
+        from sharerua.review_builder import _sample_turn_indices, _stream_select_review_episodes, extract_episode_payload
+
+        idxs = _sample_turn_indices(121, 20)
+        self.assertEqual(len(idxs), 20)
+        self.assertEqual(idxs[0], 0)
+        self.assertEqual(idxs[-1], 120)
+
+        with tempfile.TemporaryDirectory(prefix="sharerua_test_stream_") as td:
+            d = self._clone_example(Path(td), "stream_long", {"is_example": False, "training_eligible": True})
+            rows = [json.loads(l) for l in (d / "rollouts.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+            base = rows[0]
+            sys_m, u_m, a_m = base["messages"][0], base["messages"][1], base["messages"][2]
+            msgs = [sys_m]
+            sup = []
+            for _ in range(60):
+                msgs.append(u_m)
+                msgs.append(a_m)
+                sup.append(len(msgs) - 1)
+            base["messages"] = msgs
+            base["supervise"] = sup
+            _write_jsonl([base], d / "rollouts.jsonl")
+
+            selected, total = _stream_select_review_episodes(d / "rollouts.jsonl", max_episodes=5)
+            self.assertEqual(total, 1)
+            payload = extract_episode_payload(selected[0], d, ["agentview", "wrist"], max_turns=15)
+            self.assertEqual(payload["total_turns"], 60)
+            self.assertEqual(payload["turns_sampled"], 15)
+            self.assertEqual(payload["turns"][0]["turn_number"], 1)
+            self.assertEqual(payload["turns"][-1]["turn_number"], 60)
+
+    def test_assistant_environment_receipt_leakage_blocked(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="sharerua_test_asst_leak_") as td:
+            d = self._clone_example(Path(td), "asst_leak", {"is_example": False, "training_eligible": True})
+            rows = [json.loads(l) for l in (d / "rollouts.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+            rows[0]["messages"][2]["content"] = (
+                '<think>Pick up the star.</think>\n'
+                '{"executable_plan": [{"action": [29, 29, 27, 0, 60, 90, 1], "action_success": 1.0, "env_feedback": "ok"}]}'
+            )
+            _write_jsonl(rows, d / "rollouts.jsonl")
+            rep = validate_dataset(d, write_report=False)
+            self.assertEqual(rep["status"], "FAIL")
+            self.assertFalse(rep["checks"]["causal_user_anti_leakage"])
+            self.assertTrue(any("environment-receipt leakage" in e for e in rep["errors"]), rep["errors"])
+
 
 if __name__ == "__main__":
     unittest.main()

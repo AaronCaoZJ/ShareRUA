@@ -3,21 +3,25 @@
 from __future__ import annotations
 
 import base64
+from concurrent.futures import ThreadPoolExecutor
 import io
 import json
 import mimetypes
+import os
+import random
 import shutil
 import subprocess
 import tempfile
 from pathlib import Path
 from typing import Any
 
-from sharerua.validate import compute_action_dim, hf_preview_filename, resolve_dataset_dir, split_assistant_content
+from sharerua.validate import compute_action_dim, hf_preview_filename, parse_action_json, resolve_dataset_dir, split_assistant_content
 
 _SIPS_BIN = shutil.which("sips")
+DEFAULT_MAX_REVIEW_TURNS = 20
 
 
-def encode_preview_image(image_path: Path, max_side: int = 560, quality: int = 82) -> str:
+def encode_preview_image(image_path: Path, max_side: int = 448, quality: int = 76) -> str:
     """Encode an image as a compact JPEG data URI for offline HTML review."""
     try:
         from PIL import Image
@@ -72,39 +76,47 @@ def encode_preview_image(image_path: Path, max_side: int = 560, quality: int = 8
     return f"data:{mime};base64,{b64}"
 
 
-def _select_review_episodes(raw_rows: list[dict[str, Any]], max_episodes: int) -> list[dict[str, Any]]:
-    """Deterministically sample up to max_episodes across distinct (split, outcome_tier, task) strata."""
-    if len(raw_rows) <= max_episodes:
-        return raw_rows
+def _select_review_indices(
+    strata_keys: list[tuple[str, str, str]],
+    max_episodes: int,
+    seed: int | None = None,
+) -> list[int]:
+    """Randomly sample up to max_episodes across distinct (split, outcome_tier, task) strata."""
+    total = len(strata_keys)
+    if total <= max_episodes:
+        return list(range(total))
 
-    # Preserve first-seen stratum order, then round-robin across strata so mixed tiers/splits/tasks appear
+    rng = random.Random(seed)
     strata: dict[tuple[str, str, str], list[int]] = {}
-    for idx, row in enumerate(raw_rows):
-        meta = row.get("meta") if isinstance(row.get("meta"), dict) else {}
-        key = (
-            str(meta.get("split") or ""),
-            str(meta.get("outcome_tier") or ""),
-            str(meta.get("suite_or_task") or meta.get("task") or ""),
-        )
+    for idx, key in enumerate(strata_keys):
         strata.setdefault(key, []).append(idx)
+    for idxs in strata.values():
+        rng.shuffle(idxs)
 
-    # First ensure every distinct (split, outcome_tier) pair gets represented even when there are many tasks
+    # First ensure every distinct (split, outcome_tier) pair gets at least one random episode
     picked: list[int] = []
     picked_set: set[int] = set()
     tier_buckets: dict[tuple[str, str], list[int]] = {}
     for (sp, ot, _), idxs in strata.items():
         tier_buckets.setdefault((sp, ot), []).extend(idxs)
     if len(tier_buckets) > 1:
-        for idxs in tier_buckets.values():
-            if len(picked) < max_episodes and idxs[0] not in picked_set:
-                picked.append(idxs[0])
-                picked_set.add(idxs[0])
+        tier_keys = list(tier_buckets.keys())
+        rng.shuffle(tier_keys)
+        for tk in tier_keys:
+            candidates = tier_buckets[tk]
+            choice = rng.choice(candidates)
+            if len(picked) < max_episodes and choice not in picked_set:
+                picked.append(choice)
+                picked_set.add(choice)
 
-    # Then round-robin across full (split, outcome_tier, task) strata
-    cursors = {k: 0 for k in strata}
+    # Then round-robin across randomly ordered (split, outcome_tier, task) strata
+    strata_order = list(strata.keys())
+    rng.shuffle(strata_order)
+    cursors = {k: 0 for k in strata_order}
     while len(picked) < max_episodes:
         progressed = False
-        for k, idxs in strata.items():
+        for k in strata_order:
+            idxs = strata[k]
             while cursors[k] < len(idxs) and idxs[cursors[k]] in picked_set:
                 cursors[k] += 1
             if cursors[k] < len(idxs):
@@ -119,13 +131,87 @@ def _select_review_episodes(raw_rows: list[dict[str, Any]], max_episodes: int) -
             break
 
     picked.sort()
-    return [raw_rows[i] for i in picked]
+    return picked
+
+
+def _select_review_episodes(
+    raw_rows: list[dict[str, Any]],
+    max_episodes: int,
+    seed: int | None = None,
+) -> list[dict[str, Any]]:
+    """Stratified-random sample up to max_episodes across distinct (split, outcome_tier, task) strata."""
+    keys = []
+    for row in raw_rows:
+        meta = row.get("meta") if isinstance(row.get("meta"), dict) else {}
+        keys.append(
+            (
+                str(meta.get("split") or ""),
+                str(meta.get("outcome_tier") or ""),
+                str(meta.get("suite_or_task") or meta.get("task") or ""),
+            )
+        )
+    return [raw_rows[i] for i in _select_review_indices(keys, max_episodes, seed=seed)]
+
+
+def _stream_select_review_episodes(
+    rollouts_path: Path,
+    max_episodes: int,
+    seed: int | None = None,
+) -> tuple[list[dict[str, Any]], int]:
+    """Two-pass streaming stratified-random episode sampler: O(max_episodes) RAM even on multi-GB rollouts.jsonl."""
+    strata_keys: list[tuple[str, str, str]] = []
+    with rollouts_path.open("r", encoding="utf-8") as stream:
+        for raw in stream:
+            if not raw.strip():
+                continue
+            row = json.loads(raw)
+            meta = row.get("meta") if isinstance(row.get("meta"), dict) else {}
+            strata_keys.append(
+                (
+                    str(meta.get("split") or ""),
+                    str(meta.get("outcome_tier") or ""),
+                    str(meta.get("suite_or_task") or meta.get("task") or ""),
+                )
+            )
+    total_episodes = len(strata_keys)
+    if total_episodes == 0:
+        return [], 0
+
+    picked_set = set(_select_review_indices(strata_keys, max_episodes, seed=seed))
+    selected: list[dict[str, Any]] = []
+    ep_idx = 0
+    with rollouts_path.open("r", encoding="utf-8") as stream:
+        for raw in stream:
+            if not raw.strip():
+                continue
+            if ep_idx in picked_set:
+                selected.append(json.loads(raw))
+                if len(selected) == len(picked_set):
+                    break
+            ep_idx += 1
+    return selected, total_episodes
+
+
+def _sample_turn_indices(total_turns: int, max_turns: int) -> list[int]:
+    """Evenly sample up to max_turns indices while always preserving Turn 1 and the Final Turn."""
+    if max_turns <= 0 or total_turns <= max_turns:
+        return list(range(total_turns))
+    if max_turns == 1:
+        return [0]
+    step = (total_turns - 1) / float(max_turns - 1)
+    indices = sorted({round(i * step) for i in range(max_turns)})
+    if indices[0] != 0:
+        indices[0] = 0
+    if indices[-1] != total_turns - 1:
+        indices[-1] = total_turns - 1
+    return indices
 
 
 def extract_episode_payload(
     row: dict[str, Any],
     dataset_dir: Path,
     camera_names: list[str],
+    max_turns: int = DEFAULT_MAX_REVIEW_TURNS,
 ) -> dict[str, Any]:
     messages = row.get("messages", [])
     assistant_indices = [i for i, m in enumerate(messages) if m.get("role") == "assistant"]
@@ -164,22 +250,16 @@ def extract_episode_payload(
                             else Path(rel).stem
                         )
                         cam_cursor += 1
-                        pending_images.append(
-                            {
-                                "camera": cam_label,
-                                "path": rel,
-                                "data": encode_preview_image(dataset_dir / rel),
-                            }
-                        )
+                        pending_images.append({"camera": cam_label, "path": rel})
         elif role == "assistant":
             raw_reply = content if isinstance(content, str) else json.dumps(content, ensure_ascii=False)
             rationale, action_str = split_assistant_content(raw_reply)
-            pretty_action = action_str
-            try:
-                parsed_action = json.loads(action_str)
-                pretty_action = json.dumps(parsed_action, indent=2, ensure_ascii=False)
-            except json.JSONDecodeError:
-                pass
+            parsed_action = parse_action_json(action_str)
+            pretty_action = (
+                json.dumps(parsed_action, indent=2, ensure_ascii=False)
+                if parsed_action is not None
+                else action_str
+            )
 
             turns.append(
                 {
@@ -198,6 +278,28 @@ def extract_episode_payload(
             pending_images = []
             pending_user_raw = []
 
+    total_turns = len(turns)
+    total_supervised_turns = sum(1 for t in turns if t["supervised"])
+    sampled_indices = _sample_turn_indices(total_turns, max_turns)
+    sampled_turns = [turns[i] for i in sampled_indices]
+
+    # Encode only the images in sampled turns (in parallel) to keep build speed fast and review.html compact
+    unique_rels = list({im["path"] for t in sampled_turns for im in t["images"]})
+    encoded_cache: dict[str, str] = {}
+    if unique_rels:
+        workers = min(8, max(1, os.cpu_count() or 4), len(unique_rels))
+        if workers > 1:
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                results = pool.map(lambda rel: (rel, encode_preview_image(dataset_dir / rel)), unique_rels)
+                for rel, data_uri in results:
+                    encoded_cache[rel] = data_uri
+        else:
+            for rel in unique_rels:
+                encoded_cache[rel] = encode_preview_image(dataset_dir / rel)
+        for t in sampled_turns:
+            for im in t["images"]:
+                im["data"] = encoded_cache[im["path"]]
+
     meta = row.get("meta") if isinstance(row.get("meta"), dict) else {}
     task_hint = meta.get("suite_or_task") or meta.get("task") or ""
     if not task_hint and system_text:
@@ -209,9 +311,11 @@ def extract_episode_payload(
         "task": task_hint or row["uid"],
         "system": system_text,
         "meta": meta,
-        "num_turns": len(turns),
-        "supervised_turns": sum(1 for t in turns if t["supervised"]),
-        "turns": turns,
+        "num_turns": total_turns,
+        "total_turns": total_turns,
+        "turns_sampled": len(sampled_turns),
+        "supervised_turns": total_supervised_turns,
+        "turns": sampled_turns,
     }
 
 
@@ -505,7 +609,7 @@ function selectEp(i){
   renderEpList();
   const ep = PAYLOAD.episodes[epIdx];
   $('stripBox').innerHTML = ep.turns.map((t, j) =>
-    `<button class="${t.supervised?'sup':''}" onclick="stopPlay();selectTurn(${j})" title="Turn ${j+1} (${t.supervised?'Supervised':'Context only'})">${j+1}</button>`
+    `<button class="${t.supervised?'sup':''}" onclick="stopPlay();selectTurn(${j})" title="Turn #${t.turn_number} (${t.supervised?'Supervised':'Context only'})">${t.turn_number}</button>`
   ).join('');
   selectTurn(0);
 }
@@ -515,12 +619,14 @@ function selectTurn(k){
   if(!ep || !ep.turns.length) return;
   turnIdx = Math.max(0, Math.min(ep.turns.length - 1, k));
   const t = ep.turns[turnIdx];
+  const totalT = ep.total_turns || ep.num_turns || ep.turns.length;
+  const sampledNote = ep.turns.length < totalT ? ` · 抽样 ${ep.turns.length} 轮` : '';
 
   const em = ep.meta || {};
   const layoutTag = em.layout_id || em.initial_state_id || em.scene_id || em.seed || '';
   $('epBadges').innerHTML = [
     `<span class="badge blue uid-chip" title="${esc(ep.uid)}">${esc(ep.uid)}</span>`,
-    `<span class="badge">轮次 ${turnIdx + 1} / ${ep.turns.length} (msg #${t.assistant_msg_index})</span>`,
+    `<span class="badge">轮次 #${t.turn_number} / ${totalT}${sampledNote} (msg #${t.assistant_msg_index})</span>`,
     layoutTag ? `<span class="badge">layout: ${esc(layoutTag)}</span>` : '',
     em.split ? `<span class="badge ${em.split === 'eval' ? 'warn' : 'ok'}">split: ${esc(em.split)}</span>` : '',
     em.outcome_tier ? `<span class="badge ${em.outcome_tier === 'success_complete' ? 'ok' : 'warn'}">${esc(em.outcome_tier)}</span>` : '',
@@ -582,8 +688,10 @@ def build_review_html(
     dataset_dir: Path,
     output_path: Path | None = None,
     max_episodes: int = 5,
+    max_turns: int = DEFAULT_MAX_REVIEW_TURNS,
+    seed: int | None = None,
 ) -> Path:
-    """Build an offline trajectory preview for up to max_episodes rollouts."""
+    """Build an offline trajectory preview for up to max_episodes randomly sampled rollouts (streaming, O(max_episodes) RAM)."""
     dataset_dir = resolve_dataset_dir(dataset_dir)
     rollouts_path = dataset_dir / "rollouts.jsonl"
     contract_path = dataset_dir / "contract.json"
@@ -596,18 +704,14 @@ def build_review_html(
 
     camera_names = [str(c.get("id", f"cam_{i}")) for i, c in enumerate(contract.get("cameras", []))]
 
-    raw_rows: list[dict[str, Any]] = []
-    with rollouts_path.open("r", encoding="utf-8") as stream:
-        for raw in stream:
-            if raw.strip():
-                raw_rows.append(json.loads(raw))
-
-    if not raw_rows:
+    selected_rows, total_episode_count = _stream_select_review_episodes(rollouts_path, max_episodes, seed=seed)
+    if not selected_rows:
         raise ValueError(f"No episodes found in {rollouts_path}")
 
-    selected_rows = _select_review_episodes(raw_rows, max_episodes)
-
-    episodes = [extract_episode_payload(r, dataset_dir, camera_names) for r in selected_rows]
+    episodes = [
+        extract_episode_payload(r, dataset_dir, camera_names, max_turns=max_turns)
+        for r in selected_rows
+    ]
     rep_stats = report.get("stats", {})
 
     title = submission.get("title") or dataset_dir.name
@@ -639,7 +743,7 @@ def build_review_html(
             "validation_status": report.get("status", "UNVALIDATED"),
         },
         "stats": {
-            "total_episodes": rep_stats.get("episodes", len(raw_rows)),
+            "total_episodes": rep_stats.get("episodes", total_episode_count),
             "total_supervised_turns": rep_stats.get(
                 "supervised_turns", sum(ep["supervised_turns"] for ep in episodes)
             ),

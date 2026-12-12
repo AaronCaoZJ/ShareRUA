@@ -8,4 +8,4 @@ Each rule is written in exactly one of these documents. README, AGENTS.md, and t
 | [physical-contract.md](physical-contract.md) | `contract.json`, verifying physical semantics, action space recommendation |
 | [collection-policy.md](collection-policy.md) | Wave-1 scale, lanes and coexistence, per-layout caps, train/eval splits, real-robot outcome tiers, benchmark overview |
 | [submission.md](submission.md) | `submission.json` and `dataset_meta`, Hugging Face vs Git, packaging and PR, review verdicts, replacements |
-| [schemas/](schemas/) | JSON Schemas for `contract.json` and `submission.json` |
+| [schemas/](schemas/) | JSON Schemas for `rollouts.jsonl`, `contract.json`, and `submission.json` |

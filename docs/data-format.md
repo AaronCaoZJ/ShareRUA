@@ -40,7 +40,11 @@ Passing either `workspace/<slug>` or `workspace/<slug>/hf_dataset` to `sharerua 
 
 ## 3. Line Format
 
-Each line of `rollouts.jsonl` is one UTF-8 JSON object:
+Each line of `rollouts.jsonl` is one UTF-8 JSON object (machine-readable schema: [schemas/rollout.schema.json](schemas/rollout.schema.json)).
+
+### Primary Example: Direct Physical Action
+
+The primary ShareRUA format outputs optional `<think>...</think>` followed directly by a structured physical action JSON matching `contract.json`:
 
 ```json
 {
@@ -69,21 +73,102 @@ Each line of `rollouts.jsonl` is one UTF-8 JSON object:
     "benchmark": "libero",
     "suite_or_task": "libero_goal/put_the_bowl_on_the_stove",
     "layout_id": "init_state_12",
+    "split": "train",
     "success": true,
     "success_evidence": "env_info.success == True at terminal step 148"
   }
 }
 ```
 
-### Fields
+### Supported Variants
+
+**Variant A: Real-Robot Two-Tier Episode (Direct Action + `meta.outcome_tier`)**
+
+Real-robot trajectories use the same direct action structure, while explicitly labeling `meta.outcome_tier` (`"success_complete"` or `"goal_directed_partial"`):
+
+```json
+{
+  "uid": "yam_towel2_ep0009",
+  "messages": [
+    {"role": "system", "content": "Task: fold the towel on the table (dual-arm YAM).\nAction protocol: Output optional <think>...</think> followed by a JSON command in robot_base frame."},
+    {"role": "user", "content": [
+      {"type": "image", "image": "frames/yam_towel2_ep0009/0001_top.jpg"},
+      {"type": "image", "image": "frames/yam_towel2_ep0009/0001_wrist.jpg"},
+      {"type": "text", "text": "Step 0\nCamera order: [top, wrist]\nState: {\"eef_pos_m\": [0.1472, -0.1226, 0.0247], \"gripper_fraction\": [0.9989]}"}
+    ]},
+    {"role": "assistant", "content": "<think>Both corners of the towel are aligned; lower the left gripper to pinch the near corner.</think>\n{\"target_eef_pos_m\": [0.1475, -0.1239, -0.031], \"target_eef_quat_wxyz\": [0.0, 1.0, 0.0, 0.0], \"gripper_cmd\": [0.0]}"}
+  ],
+  "supervise": [2],
+  "meta": {
+    "episode_id": "yam_towel2_ep0009",
+    "benchmark": "real_bimanual",
+    "suite_or_task": "yam/towel2_dual",
+    "layout_id": "yam_setup_towel2_dual",
+    "split": "train",
+    "success": false,
+    "outcome_tier": "goal_directed_partial",
+    "success_evidence": "Grasped and aligned first fold corner; released early before final fold."
+  }
+}
+```
+
+**Variant B: Closed-Loop Tool-Calling / Code-Execution Trace**
+
+For agentic harnesses that act via tool calls or code execution (`cot_pattern: "code_execution_trace"`), map tool outputs and returned camera frames into `user` turns and serialize the tool/code call in `assistant`:
+
+```json
+{
+  "uid": "libero_spatial_ep0003",
+  "messages": [
+    {"role": "system", "content": "Complete the manipulation task via the robot Python API in robot_base frame."},
+    {"role": "user", "content": [
+      {"type": "image", "image": "frames/ep0003/obs_000_head.jpg"},
+      {"type": "image", "image": "frames/ep0003/obs_000_wrist.jpg"},
+      {"type": "text", "text": "Task: pick up the black bowl next to the ramekin and place it on the plate."}
+    ]},
+    {"role": "assistant", "content": "<think>The bowl is lifted; align it above the plate center and release.</think>\n```python\nrobot.move_to(pos=[0.695, 0.158, 0.08], gripper=\"open\")\n```"},
+    {"role": "user", "content": [
+      {"type": "image", "image": "frames/ep0003/obs_001_head.jpg"},
+      {"type": "image", "image": "frames/ep0003/obs_001_wrist.jpg"},
+      {"type": "text", "text": "[tool_output]\n{'success': True, 'eef_pos_m': [0.695, 0.158, 0.08]}"}
+    ]},
+    {"role": "assistant", "content": "The bowl is resting centered on the plate. Task complete."}
+  ],
+  "supervise": [2, 4],
+  "meta": {
+    "episode_id": "ep0003",
+    "benchmark": "libero",
+    "suite_or_task": "libero_spatial/task_8",
+    "layout_id": "libero_spatial_task8_seed1121",
+    "split": "train",
+    "success": true,
+    "success_evidence": "env_info.success == True after robot.finish()"
+  }
+}
+```
+
+### Top-Level Fields
 
 - **`uid`**: Non-empty string, unique across the file.
 - **`messages`**: Roles are strictly `system`, `user`, `assistant`.
   - Image blocks (`{"type": "image", "image": "<relative_path>"}`) are only allowed in `user` messages. Paths are relative to the dataset directory (no absolute paths, no `..`), must exist, and must decode as images.
   - A `user` turn with camera images carries one image per camera, in the exact order declared in `contract.json`. Text-only feedback turns (0 images) are allowed.
-  - `assistant` content is a non-empty string: optional `<think>...</think>`, a newline, then the action payload (usually a JSON object; tool calls, code, or discrete actions are also valid).
+  - `assistant` content is a non-empty string: optional `<think>...</think>`, a newline, then the action payload (primary: structured physical action JSON; tool calls, code, or discrete actions are also valid).
 - **`supervise`** (optional): Zero-based indices of the `assistant` messages that carry loss. Unsupervised earlier turns stay as context. If omitted, trainers supervise every `assistant` message.
-- **`meta`**: Per-episode metadata. Collection-related keys (`layout_id`, `split`, `outcome_tier`, `success`) are defined in [collection-policy.md](collection-policy.md).
+- **`meta`**: Per-episode metadata object (see field table below).
+
+### `meta` Field Reference
+
+| Field | Type | Requirement | Description |
+| --- | --- | --- | --- |
+| `episode_id` | `string` | recommended | Source episode or session identifier (can match `uid`). |
+| `benchmark` | `string` | recommended | Benchmark ID matching `submission.json -> benchmark_id`. |
+| `suite_or_task` | `string` | recommended | Task suite and instruction/task name (alias `task` is also recognized by validator). |
+| `layout_id` | `string` | recommended (required for cap auditing) | Scene/layout/seed identifier for per-layout diversity checks (`<= 10` sim, `<= 20` real). Recognizes aliases `initial_state_id`, `scene_id`, `instance_id`, `seed`. |
+| `split` | `"train" \| "eval"` | required if `dataset_split == "split_by_episode_meta"` | Per-episode train/eval split tag ([collection-policy.md](collection-policy.md#4-train-vs-eval-splits)). |
+| `success` | `boolean` | recommended (required for real-robot tiers) | Whether the episode completed the task goal end to end. |
+| `outcome_tier` | `"success_complete" \| "goal_directed_partial"` | required for real-robot `split_by_episode_meta`, recommended for all real robots | Separates verified completions from goal-directed partial progress ([collection-policy.md](collection-policy.md#5-real-robot-outcome-tiers)). Must stay consistent with `success`. |
+| `success_evidence` | `string` | recommended | How completion or partial progress was determined (e.g. simulator flag, operator grading, automated rubric). |
 
 ---
 
@@ -97,7 +182,9 @@ Never put any of the following into a `user` message:
 - future frames or future states,
 - episode-end success labels.
 
-`sharerua validate` blocks common leakage patterns automatically; the visual check in `<dataset-name>.html` catches the rest.
+Conversely, never leave post-execution environment receipts (`env_feedback`, `action_success`, post-action `img_path`, or rewards) inside an `assistant` action payload; move execution receipts and updated frames into the subsequent `user` turn.
+
+`sharerua validate` blocks common user-side and assistant-side leakage patterns automatically; the visual check in `<dataset-name>.html` catches the rest.
 
 ---
 
@@ -120,7 +207,15 @@ Raw teleoperation at 20-50 Hz often has 200-600 frames per episode. Do not turn 
 
 ---
 
-## 7. Visual Check
+## 7. Visual Observations, Image Storage, and Modalities
+
+- **Visual observations required**: Every episode must include visual observations from at least one declared RGB camera in `contract.json`.
+- **Recommended image encoding & size**: Prefer JPEG (quality ~85-92) at sensible training resolutions (typically `256x256` to `720p`) over raw 4K/1080p uncompressed PNGs so Hugging Face repos remain practical to download and stream. PNG is fine for smaller resolutions (e.g. `<= 512x512`).
+- **Additional modalities (v1 scope)**: ShareRUA v1 focuses on multi-view RGB images, proprioceptive state, and text/tool execution feedback. Low-dimensional auxiliary sensor readings (force/torque, tactile contact flags, depth summaries) can be included as named fields in `state_spec` and `user` State JSON.
+
+---
+
+## 8. Visual Check
 
 ```bash
 python3 -m sharerua build-review <dataset_dir> --max-episodes 5

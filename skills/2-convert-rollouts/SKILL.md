@@ -22,6 +22,7 @@ Rules: [data-format.md](../../docs/data-format.md) (format, anti-leakage, precis
 ## 3. Closed-Loop Rollouts (`native_agentic`)
 
 - Keep the policy's original decision-time reasoning and action payload unchanged; tool calls, code, and discrete actions are valid payloads.
+- **Strict causal boundary (no forward or reverse leakage)**: never copy post-execution environment receipts (`env_feedback`, `action_success`, `img_path`, `observation_path`) from raw rollout logs (such as `executable_plan` records) into `assistant`; emit only the predicted action in `assistant` and move execution receipts plus resulting frames into the next `user` turn. Likewise, strip episode-outcome or post-step terminal flags (`terminated`, `success`, `future_success`, `gt_action`) from `user` state payloads.
 - Tool-calling traces (`role="tool"`, `assistant.tool_calls`): map tool execution outputs (and returned camera frames) into `role="user"` feedback turns, and serialize `tool_calls` into the `assistant` `content` string. If a final assistant message has no `tool_calls` (a completion summary), keep it as plain visible text rather than wrapping it in `<think>` alone.
 - Text-only feedback turns between camera turns are fine.
 - If an episode has an unsupervised prefix (e.g. an error before a teacher recovery), list only the supervised `assistant` indices in `supervise`.
@@ -34,3 +35,4 @@ Rules: [data-format.md](../../docs/data-format.md) (format, anti-leakage, precis
 3. **Axis and gripper signs**: verify on one episode by comparing two frames with the recorded values ([physical-contract.md](../../docs/physical-contract.md#1-never-guess-physical-semantics)).
 4. **Precision**: round as specified in [data-format.md](../../docs/data-format.md#5-numeric-precision); do not renormalize or shift actions.
 5. **Named keys**: write state and action with the same field names as `contract.json`.
+6. **Natural numeric frame sorting & post-action image alignment**: never sort unpadded frame filenames lexicographically (`step_10.png` sorts before `step_2.png`); sort numerically by step index, and ensure Turn `k` receives the image captured **before** Turn `k`'s action (i.e. after Turn `k-1`'s execution), never a post-action screenshot of Turn `k`.

@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ShareRUA Rollout Episode Line (rollouts.jsonl)",
+  "type": "object",
+  "required": [
+    "uid",
+    "messages"
+  ],
+  "properties": {
+    "uid": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique episode identifier across rollouts.jsonl."
+    },
+    "messages": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["role", "content"],
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": ["system", "user", "assistant"]
+          },
+          "content": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": ["type"],
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": ["text", "image"]
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "image": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Clean path relative to the dataset directory (no absolute paths or '..'). Permitted only in 'user' messages."
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "supervise": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "description": "Optional zero-based indices of assistant messages carrying training loss. Defaults to all assistant messages if omitted."
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "episode_id": {
+          "type": "string",
+          "description": "Source episode or session identifier."
+        },
+        "benchmark": {
+          "type": "string",
+          "description": "Benchmark ID matching submission.json -> benchmark_id."
+        },
+        "suite_or_task": {
+          "type": "string",
+          "description": "Task suite and instruction/task name."
+        },
+        "task": {
+          "type": "string",
+          "description": "Optional alias for suite_or_task."
+        },
+        "layout_id": {
+          "type": "string",
+          "description": "Scene, initial-state, setup, or seed identifier for per-layout diversity checks."
+        },
+        "initial_state_id": {
+          "type": ["string", "integer"]
+        },
+        "scene_id": {
+          "type": ["string", "integer"]
+        },
+        "instance_id": {
+          "type": ["string", "integer"]
+        },
+        "seed": {
+          "type": ["string", "integer"]
+        },
+        "split": {
+          "type": "string",
+          "enum": ["train", "eval"],
+          "description": "Required when submission.json sets dataset_split='split_by_episode_meta'."
+        },
+        "success": {
+          "type": "boolean",
+          "description": "Whether the trajectory completed the task goal end to end."
+        },
+        "outcome_tier": {
+          "type": "string",
+          "enum": ["success_complete", "goal_directed_partial"],
+          "description": "Separates completed runs from goal-directed partial progress, especially for real-robot datasets."
+        },
+        "success_evidence": {
+          "type": "string",
+          "description": "Evidence supporting the success or partial-progress label."
+        }
+      }
+    }
+  }
+}
