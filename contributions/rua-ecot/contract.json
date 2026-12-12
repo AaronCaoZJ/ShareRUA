@@ -1,0 +1,83 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "franka_panda",
+  "cameras": [
+    {
+      "id": "agentview",
+      "role": "external_third_person",
+      "resolution": [
+        224,
+        224
+      ]
+    },
+    {
+      "id": "wrist",
+      "role": "eye_in_hand",
+      "resolution": [
+        224,
+        224
+      ]
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "world",
+    "fields": [
+      {
+        "name": "position",
+        "shape": [
+          3
+        ],
+        "unit": "m",
+        "description": "Measured EEF XYZ"
+      },
+      {
+        "name": "rotation_vector",
+        "shape": [
+          3
+        ],
+        "unit": "rad",
+        "description": "Measured axis-angle vector"
+      },
+      {
+        "name": "finger_positions",
+        "shape": [
+          2
+        ],
+        "unit": "m",
+        "description": "Signed finger joints"
+      }
+    ]
+  },
+  "action_spec": {
+    "coordinate_frame": "world",
+    "control_mode": "normalized_osc_pose_chunk",
+    "horizon_steps_per_turn": 10,
+    "fields": [
+      {
+        "name": "delta_xyz",
+        "shape": [
+          3
+        ],
+        "unit": "normalized",
+        "description": "Translation controller input per step"
+      },
+      {
+        "name": "delta_axis_angle",
+        "shape": [
+          3
+        ],
+        "unit": "normalized",
+        "description": "Rotation controller input per step"
+      },
+      {
+        "name": "gripper",
+        "shape": [
+          1
+        ],
+        "unit": "discrete_-1_or_1",
+        "description": "-1 open, +1 close"
+      }
+    ],
+    "description": "An actions list in time order. Fields describe one element. Final chunk may be shorter. No padding."
+  }
+}

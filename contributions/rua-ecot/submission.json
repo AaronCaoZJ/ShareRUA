@@ -1,0 +1,39 @@
+{
+  "schema_version": "sharerua.submission.v1",
+  "slug": "rua-ecot",
+  "title": "ECoT-Lite LIBERO-90",
+  "summary": "Successful LIBERO-90 replays with the original structured annotations where available. LIBERO-90 is a training suite. Up to 10 ordered controls per observation. Only the rationale at the start of each chunk is retained, with no padding.",
+  "benchmark_id": "libero",
+  "source_track": "offline_demo_converted",
+  "cot_source": "retrospective_synthetic",
+  "contribution_type": "public_dataset_conversion",
+  "contributors": [
+    {
+      "name": "ShareRUA Maintainers",
+      "github": "rua-index",
+      "affiliation": "StarVLA Community"
+    }
+  ],
+  "hf_dataset_id": "shareRUA/libero-90originaldemos-cotfilling",
+  "license": "MIT",
+  "source_dataset_url": "https://huggingface.co/datasets/Embodied-CoT/embodied_features_and_demos_libero",
+  "dataset_split": "train",
+  "training_eligible": true,
+  "holdout_verified": true,
+  "holdout_statement": "Successful LIBERO-90 replays with the original structured annotations where available. LIBERO-90 is a training suite. Up to 10 ordered controls per observation. Only the rationale at the start of each chunk is retained, with no padding.",
+  "dataset_meta": {
+    "data_origin": "public_dataset_conversion",
+    "rollout_method": "ecot",
+    "cot_pattern": "keyframe_rationale",
+    "success_filter": "success_only",
+    "source_dataset_name": "Embodied-CoT/embodied_features_and_demos_libero",
+    "source_attribution": "William Chen et al., Embodied-CoT; Bo Liu et al., LIBERO.",
+    "policy_or_agent": "Replayed LIBERO demonstrations",
+    "task_families": [
+      "LIBERO-90"
+    ],
+    "environment": "libero",
+    "language": "en",
+    "notes": "Matched ECoT-Lite annotations to successful LIBERO-90 demonstrations by task, demo ID and step. Kept missing rationales empty and preserved the original control order. [Previous layout and original files](https://huggingface.co/datasets/shareRUA/libero-90originaldemos-cotfilling/tree/3b1a36cd3ffff1405fe8a55c198f825854a81f56)."
+  }
+}
