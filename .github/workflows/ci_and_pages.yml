@@ -24,13 +24,20 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install ShareRUA CLI
-        run: pip install -e ".[preview]"
-      - name: Run ShareRUA unit test suite
-        run: python3 -m unittest discover -s tests -v
+      - name: Install optional preview dependency
+        run: pip install Pillow
+      - name: Check the ShareRUA regression suite
+        run: |
+          extra_files=$(git ls-files -- portal/tests/ ':(exclude)portal/tests/test_datakit.py')
+          if [ -n "$extra_files" ]; then
+            echo "Only portal/tests/test_datakit.py belongs in portal/tests/."
+            echo "$extra_files"
+            exit 1
+          fi
+          python3 portal/tests/test_datakit.py -v
       - name: Validate built-in minimal example
-        run: python3 -m sharerua validate examples/minimal_cup_place --no-write
-      - name: Guard PR scope & repo size (no HTML/ZIP or manual site/data edits in data PRs)
+        run: python3 datakit/scripts/validate.py datakit/examples/minimal_cup_place --no-write
+      - name: Guard PR scope & repo size (no HTML/ZIP or manual portal/site/data edits in data PRs)
         run: |
           bad_files=$(find contributions -type f \( -name '*.html' -o -name '*.zip' -o -size +1M \) -not -path 'contributions/_template/*')
           if [ -n "$bad_files" ]; then
@@ -41,12 +48,12 @@ jobs:
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             changed=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" HEAD)
             if echo "$changed" | grep -q '^contributions/'; then
-              if echo "$changed" | grep -qE '^site/(data|reviews|contracts)/'; then
-                echo "ERROR: Data PRs must NOT manually edit site/data/, site/reviews/, or site/contracts/. GitHub Actions rebuilds the site automatically on merge."
+              if echo "$changed" | grep -qE '^portal/site/(data|reviews|contracts)/'; then
+                echo "ERROR: Data PRs must NOT manually edit portal/site/data/, portal/site/reviews/, or portal/site/contracts/. GitHub Actions rebuilds the site automatically on merge."
                 exit 1
               fi
-              if echo "$changed" | grep -q '^registry/verified\.json$' && [ "${{ github.event.pull_request.head.repo.full_name }}" != "${{ github.repository }}" ]; then
-                echo "ERROR: registry/verified.json is maintainer-only (updated during official certification on merge)."
+              if echo "$changed" | grep -q '^portal/registry/verified\.json$' && [ "${{ github.event.pull_request.head.repo.full_name }}" != "${{ github.repository }}" ]; then
+                echo "ERROR: portal/registry/verified.json is maintainer-only (updated during official certification on merge)."
                 exit 1
               fi
               slug_count=$(echo "$changed" | awk -F/ '/^contributions\// && $2 != "_template" {print $2}' | sort -u | wc -l)
@@ -57,12 +64,12 @@ jobs:
             fi
           fi
       - name: Build the portal from the checked-out merge result
-        run: python3 -m sharerua build-site --fetch-reviews
+        run: python3 portal/scripts/build_site.py --fetch-reviews
       - name: Save the portal for local preview
         uses: actions/upload-artifact@v4
         with:
           name: portal-preview
-          path: site/
+          path: portal/site/
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 7
@@ -73,7 +80,7 @@ jobs:
             base="$(basename "$dir")"
             if [ -d "$dir" ] && [ "${base#_}" = "$base" ]; then
               echo "Auditing $dir ..."
-              python3 -m sharerua audit-pr "$dir" --verify-hf --markdown | tee -a "$GITHUB_STEP_SUMMARY"
+              python3 portal/scripts/audit_pr.py "$dir" --verify-hf --markdown | tee -a "$GITHUB_STEP_SUMMARY"
               echo "" >> "$GITHUB_STEP_SUMMARY"
             fi
           done
@@ -81,7 +88,7 @@ jobs:
         if: vars.PORTAL_PUBLISH_ENABLED == 'true' && github.repository == 'ShareRUA/shareRUA' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: portal/site
 
   deploy-pages:
     if: vars.PORTAL_PUBLISH_ENABLED == 'true' && github.repository == 'ShareRUA/shareRUA' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

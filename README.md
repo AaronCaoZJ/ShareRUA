@@ -23,8 +23,8 @@ This repo serves two distinct roles so contributors never have to wade through w
 
 | Part | Directories | Who Uses It |
 | --- | --- | --- |
-| **1. Data-Sharing Toolkit** | `AGENTS.md`, `skills/`, `docs/`, `sharerua/`, `examples/`, `workspace/` (local) -> `contributions/<slug>/` | **Contributors & Code Agents**: convert, validate, visually inspect, and submit trajectory datasets. |
-| **2. Community Portal & CI** | `site/`, `registry/`, `.github/`, `tests/` | **Maintainers & GitHub Actions**: powers `sharerua.github.io` and automated PR verification. **Do not edit `site/` in data PRs.** |
+| **1. Data-Sharing Kit (`datakit/`)** | `AGENTS.md`, `datakit/` (`scripts/`, `docs/`, `skills/`, `examples/`), `workspace/` (local) -> `contributions/<slug>/` | **Contributors & Code Agents**: convert, validate, visually inspect, and submit trajectory datasets. |
+| **2. Community Portal & CI (`portal/`)** | `portal/` (`site/`, `registry/`, `scripts/`, `org-home/`, `tests/`), `.github/` | **Maintainers & GitHub Actions**: powers `sharerua.github.io` and automated PR verification. **Do not edit `portal/` in data PRs.** |
 
 ## Contributor Incentives & Report Co-Authorship
 
@@ -37,7 +37,7 @@ Every valid, merged trajectory contribution (new rollouts/demos, public dataset 
 
 ## Contribute Trajectories (Two Ways)
 
-First, clone the repo (the core `sharerua` CLI runs on Python 3.9+ stdlib with zero mandatory dependencies; optional `pip install -e ".[all]"` adds Pillow JPEG downscaling for `<dataset-name>.html` and the `hf` upload CLI):
+First, clone the repo (all scripts in `datakit/scripts/` run directly on Python 3.9+ stdlib with zero mandatory dependencies; optional `pip install Pillow huggingface_hub` adds JPEG downscaling for `<dataset-name>.html` and the `hf` upload CLI):
 
 ```bash
 git clone https://github.com/shareRUA/shareRUA.git
@@ -50,12 +50,12 @@ Open `shareRUA/` in **any Code Agent** (Claude Code, Codex, Cursor, GitHub Copil
 
 > **"Help me share my robot dataset."** *(or in Chinese: **「帮我分享一份机器人轨迹数据」**)*
 
-The agent automatically enters **ShareRUA Guided Share Concierge** mode ([`skills/share-concierge/SKILL.md`](skills/share-concierge/SKILL.md)) and guides you step by step:
-1. **Light Intake & Auto-Probe**: Asks 2-3 simple questions (raw path, scene/method, split/tier), inspects your raw files and sample frames itself, and checks `registry/benchmarks/` + existing `contributions/`.
+The agent automatically enters **ShareRUA Guided Share Concierge** mode ([`datakit/skills/share-concierge/SKILL.md`](datakit/skills/share-concierge/SKILL.md)) and guides you step by step:
+1. **Light Intake & Auto-Probe**: Asks 2-3 simple questions (raw path, scene/method, split/tier), inspects your raw files and sample frames itself, and checks `portal/registry/benchmarks/` + existing `contributions/`.
 2. **Human-Readable Confirmation Card**: Summarizes cameras, physical action space/units/gripper sign, `train`/`eval` split, and author attribution for a quick yes/edit check before writing conversion code.
-3. **2-3 Episode Visual Check First**: Converts a 2-3 episode sample, passes `sharerua validate`, builds `<dataset-name>.html`, and walks you through a 30-second visual sanity check before bulk conversion.
+3. **2-3 Episode Visual Check First**: Converts a 2-3 episode sample, passes `datakit/scripts/validate.py`, builds `<dataset-name>.html`, and walks you through a 30-second visual sanity check before bulk conversion.
 4. **Full Conversion & `validate PASS`**: Converts the full dataset respecting per-layout diversity caps and verifies zero leakage.
-5. **Upload to Your HF & Lightweight PR**: Runs `pack-submission`, checks remote HF SHA256 after you upload, and prepares `contributions/<slug>/` + `PR_DESCRIPTION.md` + `<dataset-name>.zip`.
+5. **Upload to Your HF & Lightweight PR**: Runs `datakit/scripts/pack_submission.py`, checks remote HF SHA256 after you upload, and prepares `contributions/<slug>/` + `PR_DESCRIPTION.md` + `<dataset-name>.zip`.
 
 *(If you stop halfway and reopen the session later, the concierge detects existing progress under `workspace/<slug>/` and resumes cleanly.)*
 
@@ -63,22 +63,22 @@ The agent automatically enters **ShareRUA Guided Share Concierge** mode ([`skill
 
 If you prefer writing your own converter directly:
 
-1. **Smoke-test the built-in 2-episode example** (`examples/minimal_cup_place/`):
+1. **Smoke-test the built-in 2-episode example** (`datakit/examples/minimal_cup_place/`):
    ```bash
-   python3 -m sharerua validate examples/minimal_cup_place --no-write
-   python3 -m sharerua build-review examples/minimal_cup_place
+   python3 datakit/scripts/validate.py datakit/examples/minimal_cup_place --no-write
+   python3 datakit/scripts/build_review.py datakit/examples/minimal_cup_place
    ```
-2. **Read [`docs/data-format.md`](docs/data-format.md) and [`docs/physical-contract.md`](docs/physical-contract.md)** and export your dataset into an untracked folder `workspace/<slug>/` (`rollouts.jsonl`, `frames/`, `contract.json`, `submission.json`).
+2. **Read [`datakit/docs/data-format.md`](datakit/docs/data-format.md) and [`datakit/docs/physical-contract.md`](datakit/docs/physical-contract.md)** and export your dataset into an untracked folder `workspace/<slug>/` (`rollouts.jsonl`, `frames/`, `contract.json`, `submission.json`).
 3. **Validate & visually audit `<dataset-name>.html`**:
    ```bash
-   python3 -m sharerua validate workspace/<slug>
-   python3 -m sharerua build-review workspace/<slug> --max-episodes 5
+   python3 datakit/scripts/validate.py workspace/<slug>
+   python3 datakit/scripts/build_review.py workspace/<slug> --max-episodes 5
    ```
    Open `workspace/<slug>/hf_dataset/<dataset-name>.html` in your browser (use the repository name from `hf_dataset_id`, without the owner) to verify synchronized camera order, zero leakage in the `USER` panel, and accurate actions in the `ASSISTANT` panel.
 4. **Package, upload to your own Hugging Face, and open a lightweight PR**:
    ```bash
    # Build HF README.md, <dataset-name>.zip, PR_DESCRIPTION.md & stage JSON receipts in contributions/<slug>/
-   python3 -m sharerua pack-submission workspace/<slug>
+   python3 datakit/scripts/pack_submission.py workspace/<slug>
 
    # Upload full dataset (including rollouts.jsonl, frames/, <dataset-name>.html) to YOUR HF namespace
    hf auth login
@@ -87,34 +87,65 @@ If you prefer writing your own converter directly:
    ```
    *(On older `huggingface_hub` versions, replace `hf` with `huggingface-cli`.)*
 
-   Commit **only `contributions/<slug>/`**, paste `workspace/<slug>/pr_attachments/PR_DESCRIPTION.md` into your PR, and drag & drop `workspace/<slug>/pr_attachments/<dataset-name>.zip` into the PR description or comment. What belongs on Hugging Face versus in the PR is defined in [`docs/submission.md`](docs/submission.md#2-what-goes-where).
+   Commit **only `contributions/<slug>/`**, paste `workspace/<slug>/pr_attachments/PR_DESCRIPTION.md` into your PR, and drag & drop `workspace/<slug>/pr_attachments/<dataset-name>.zip` into the PR description or comment. What belongs on Hugging Face versus in the PR is defined in [`datakit/docs/submission.md`](datakit/docs/submission.md#2-what-goes-where).
+
+---
+
+## Data Format at a Glance (`rollouts.jsonl`)
+
+ShareRUA stores each episode as one line in `rollouts.jsonl` using a standard **multi-turn multimodal chat JSONL** structure (`system` / `user` / `assistant`), directly compatible with VLM SFT / RL loaders (e.g. StarRUA's `AgenticRolloutDataset`):
+
+```json
+{
+  "uid": "libero_goal_ep0001",
+  "messages": [
+    {"role": "system", "content": "Task: put the bowl on the stove.\nAction protocol: Output optional <think>...</think> followed by a JSON action in base frame."},
+    {"role": "user", "content": [
+      {"type": "image", "image": "frames/ep0001/t00_agentview.jpg"},
+      {"type": "image", "image": "frames/ep0001/t00_wrist.jpg"},
+      {"type": "text", "text": "Step 0 (0.00s)\nCamera order: [agentview, wrist]\nState: {\"eef_pos_m\": [0.0125, -0.184, 0.241], \"gripper_open\": 1.0}"}
+    ]},
+    {"role": "assistant", "content": "<think>Move above the bowl rim before descending.</think>\n{\"eef_delta_m\": [0.045, 0.032, -0.02], \"eef_rot_axis_angle_rad\": [0.0, 0.0, 0.0], \"gripper_cmd\": 1.0}"},
+    {"role": "user", "content": [
+      {"type": "image", "image": "frames/ep0001/t01_agentview.jpg"},
+      {"type": "image", "image": "frames/ep0001/t01_wrist.jpg"},
+      {"type": "text", "text": "Step 1 (0.50s)\nCamera order: [agentview, wrist]\nState: {\"eef_pos_m\": [0.0575, -0.152, 0.221], \"gripper_open\": 1.0}"}
+    ]},
+    {"role": "assistant", "content": "<think>Aligned over the bowl rim; close the gripper to grasp.</think>\n{\"eef_delta_m\": [0.0, 0.0, -0.03], \"eef_rot_axis_angle_rad\": [0.0, 0.0, 0.0], \"gripper_cmd\": -1.0}"}
+  ],
+  "supervise": [2, 4],
+  "meta": {"episode_id": "ep0001", "benchmark": "libero", "suite_or_task": "libero_goal/put_the_bowl_on_the_stove", "layout_id": "init_state_12", "split": "train", "success": true}
+}
+```
+
+Full field constraints, variants (real-robot two-tier & tool-calling/code-execution traces), and anti-leakage rules live in [`datakit/docs/data-format.md`](datakit/docs/data-format.md).
 
 ---
 
 ## Documentation
 
-Every rule is written once, in [`docs/`](docs/README.md):
+Every rule is written once, in [`datakit/docs/`](datakit/docs/README.md):
 
 | Document | Covers |
 | --- | --- |
-| [data-format.md](docs/data-format.md) | `rollouts.jsonl` format, anti-leakage rule, numeric precision, turn granularity, `<dataset-name>.html` |
-| [physical-contract.md](docs/physical-contract.md) | `contract.json`, verifying physical semantics, action space recommendation |
-| [collection-policy.md](docs/collection-policy.md) | Wave-1 scale, lanes and coexistence, per-layout caps, train/eval splits, real-robot outcome tiers |
-| [submission.md](docs/submission.md) | `submission.json`, Hugging Face vs Git, PR review, replacements |
-| [registry/](registry/README.md) | Tracked benchmarks, one file each; how to propose a new one |
+| [data-format.md](datakit/docs/data-format.md) | `rollouts.jsonl` format, anti-leakage rule, numeric precision, turn granularity, `<dataset-name>.html` |
+| [physical-contract.md](datakit/docs/physical-contract.md) | `contract.json`, verifying physical semantics, action space recommendation |
+| [collection-policy.md](datakit/docs/collection-policy.md) | Wave-1 scale, lanes and coexistence, per-layout caps, train/eval splits, real-robot outcome tiers |
+| [submission.md](datakit/docs/submission.md) | `submission.json`, Hugging Face vs Git, PR review, replacements |
+| [portal/registry/](portal/registry/README.md) | Tracked benchmarks, one file each; how to propose a new one |
 
 ---
 
 ## Preview the portal in the contribution repository
 
-Contributors and reviewers work in `ShareRUA/shareRUA`. After running `pack-submission`, start the portal from the repository root to inspect your dataset card and locally generated trajectory preview:
+Contributors and reviewers work in `ShareRUA/shareRUA`. After running `datakit/scripts/pack_submission.py`, start the portal from the repository root to inspect your dataset card and locally generated trajectory preview:
 
 ```bash
-python3 -m sharerua build-site
-python3 -m http.server 8766 --bind 127.0.0.1 --directory site
+python3 portal/scripts/build_site.py
+python3 -m http.server 8766 --bind 127.0.0.1 --directory portal/site
 ```
 
-Open <http://127.0.0.1:8766/#explore>. To see the published dataset previews after a PR has merged, update your local `main` and build with `python3 -m sharerua build-site --fetch-reviews` before serving the same directory.
+Open <http://127.0.0.1:8766/#explore>. To see the published dataset previews after a PR has merged, update your local `main` and build with `python3 portal/scripts/build_site.py --fetch-reviews` before serving the same directory.
 
 **To preview an open PR**, open its Actions run in the contribution repository and download the `portal-preview` artifact. GitHub builds it from the proposed merge with the base branch. Extract the ZIP, open a terminal in the directory containing `index.html`, and run:
 
@@ -131,17 +162,17 @@ pr_number=123  # replace with the open PR number
 git fetch https://github.com/ShareRUA/shareRUA.git "refs/pull/$pr_number/merge" &&
   git worktree add --detach "../shareRUA-pr-$pr_number" FETCH_HEAD &&
   cd "../shareRUA-pr-$pr_number" &&
-  python3 -m sharerua build-site --fetch-reviews &&
-  python3 -m http.server 8767 --bind 127.0.0.1 --directory site
+  python3 portal/scripts/build_site.py --fetch-reviews &&
+  python3 -m http.server 8767 --bind 127.0.0.1 --directory portal/site
 ```
 
 Visit <http://127.0.0.1:8767/#explore>. The worktree leaves your contribution checkout in place. If a PR has merge conflicts, resolve them first so GitHub can generate the merge ref.
 
 ### Public website
 
-Website code, contribution PRs, and portal deployments belong to `ShareRUA/shareRUA`. When ready to publish, select **GitHub Actions** in this repository's Pages settings and set its Actions variable `PORTAL_PUBLISH_ENABLED` to `true`. Successful `main` builds then deploy `site/` to `https://sharerua.github.io/shareRUA/`.
+Website code, contribution PRs, and portal deployments belong to `ShareRUA/shareRUA`. When ready to publish, select **GitHub Actions** in this repository's Pages settings and set its Actions variable `PORTAL_PUBLISH_ENABLED` to `true`. Successful `main` builds then deploy `portal/site/` to `https://sharerua.github.io/shareRUA/`.
 
-The organization homepage has one job. Publish [org-home/index.html](org-home/index.html) once as the root `index.html` of the Pages site for `ShareRUA/sharerua.github.io`. It sends visitors straight to `/shareRUA/#explore`. Later portal updates are recorded and deployed in the contribution repository.
+The organization homepage has one job. Publish [portal/org-home/index.html](portal/org-home/index.html) once as the root `index.html` of the Pages site for `ShareRUA/sharerua.github.io`. It sends visitors straight to `/shareRUA/#explore`. Later portal updates are recorded and deployed in the contribution repository.
 
 ---
 
@@ -149,37 +180,37 @@ The organization homepage has one job. Publish [org-home/index.html](org-home/in
 
 ```text
 shareRUA/
-├── # --- Part 1: Data-Sharing Toolkit (Contributors & Code Agents) ---
-├── AGENTS.md                           # Agent entry point (default: Guided Share Concierge)
-├── CLAUDE.md / GEMINI.md               # One-line pointers to AGENTS.md
-├── skills/                             # Agent workflows (steps only; rules link to docs/)
-│   ├── share-concierge/                # Default entry: guided onboarding concierge
-│   ├── 1-inspect-contract/             # Probe source, draft contract
-│   ├── 2-convert-rollouts/             # Write the converter, avoid common pitfalls
-│   ├── 3-keyframe-rationale/           # Optional sparse keyframes & grounded <think>
-│   └── maintainer-review-pr/           # Maintainer PR audit & replacements
-├── docs/                               # Rules, each written once
-│   ├── data-format.md                  # rollouts.jsonl, anti-leakage, precision, granularity
-│   ├── physical-contract.md            # contract.json & action space recommendation
-│   ├── collection-policy.md            # Lanes, caps, train/eval, real-robot tiers
-│   ├── submission.md                   # submission.json, HF vs Git, PR review, replacements
-│   └── schemas/                        # contract & submission JSON Schemas
-├── sharerua/                           # 5 irreplaceable deterministic CLI tools (zero mandatory deps)
-│   ├── validate.py                     # Format, anti-leakage, split, tier & placeholder validator
-│   ├── review_builder.py               # Standalone offline <dataset-name>.html generator
-│   ├── packer.py                       # HF Dataset Card, <dataset-name>.zip, PR_DESCRIPTION.md & staging
-│   ├── audit_pr.py                     # PR hygiene, Wave-1 coexistence & remote HF SHA256 auditor
-│   └── site_builder.py                 # Static portal catalog compiler
-├── examples/minimal_cup_place/         # Self-contained 2-episode example ready to validate & preview
-├── contributions/                      # Lightweight PR receipts (JSON + optional converter.py; NO .html)
+├── README.md / AGENTS.md / CLAUDE.md / GEMINI.md / LICENSE
+├── .github/                              # CI guardrails, Pages deploy & PR template
+├── dev-notes/                            # Internal engineering notes
+├── contributions/                        # Lightweight PR receipts (JSON + optional converter.py; NO .html)
+├── workspace/                            # Local conversion workspace (.gitignore ignored)
 │
-├── # --- Part 2: Community Portal & CI (Maintainers / GitHub Actions) ---
-├── registry/
-│   ├── index.json                      # Wave-1 policy, ecosystem links, public sources, display order
-│   └── benchmarks/<id>.json            # One file per tracked benchmark (propose new ones via PR)
-├── site/                               # Community Web Hub source (GitHub Pages; data files are generated)
-├── tests/                              # Zero-dependency unittest regression suite
-└── .github/                            # CI guardrails, Pages deploy & PR template
+├── datakit/                               # Part 1: Data-Sharing Kit (Contributors & Code Agents)
+│   ├── scripts/                          #   Zero-install Python 3.9+ stdlib scripts
+│   │   ├── validate.py                   #     Format, anti-leakage, split, tier & placeholder validator
+│   │   ├── build_review.py               #     Standalone offline <dataset-name>.html generator
+│   │   └── pack_submission.py            #     HF Dataset Card, <dataset-name>.zip, PR_DESCRIPTION.md & staging
+│   ├── docs/                             #   Rules, each written once (+ JSON Schemas)
+│   │   ├── data-format.md                #     rollouts.jsonl, anti-leakage, precision, granularity
+│   │   ├── physical-contract.md          #     contract.json & action space recommendation
+│   │   ├── collection-policy.md          #     Lanes, caps, train/eval, real-robot tiers
+│   │   ├── submission.md                 #     submission.json, HF vs Git, PR review, replacements
+│   │   └── schemas/                      #     rollout, contract & submission JSON Schemas
+│   ├── skills/                           #   Agent workflows (steps only; rules link to datakit/docs/)
+│   │   ├── share-concierge/              #     Default entry: guided onboarding concierge
+│   │   ├── 1-inspect-contract/           #     Probe source, draft contract
+│   │   ├── 2-convert-rollouts/           #     Write the converter, avoid common pitfalls
+│   │   ├── 3-keyframe-rationale/         #     Optional sparse keyframes & grounded <think>
+│   │   └── maintainer-review-pr/         #     Maintainer PR audit & replacements
+│   └── examples/minimal_cup_place/       #   Self-contained 2-episode example ready to validate & preview
+│
+└── portal/                               # Part 2: Community Portal & CI (Maintainers / GitHub Actions)
+    ├── site/                             #   Community Web Hub source (GitHub Pages; data files are generated)
+    ├── registry/                         #   Benchmark registry & official certification (verified.json)
+    ├── scripts/                          #   audit_pr.py, build_site.py, registry.py
+    ├── org-home/                         #   Redirect index.html for ShareRUA/sharerua.github.io
+    └── tests/                            #   Zero-dependency unittest regression suite
 ```
 
 ---

@@ -1,6 +1,6 @@
 ## ShareRUA Dataset Contribution
 
-> Tip: Running `python3 -m sharerua pack-submission workspace/<slug>` automatically generates a pre-filled `workspace/<slug>/pr_attachments/PR_DESCRIPTION.md` that you can paste right here.
+> Tip: Running `python3 datakit/scripts/pack_submission.py workspace/<slug>` automatically generates a pre-filled `workspace/<slug>/pr_attachments/PR_DESCRIPTION.md` that you can paste right here.
 
 - **Dataset Slug**: `contributions/<slug>/`
 - **Benchmark / Scene**: `<benchmark_id or custom_<name>>`
@@ -13,10 +13,10 @@
 
 ### Checklist
 - [ ] Full dataset (`rollouts.jsonl`, `frames/`, `<dataset-name>.html`, `README.md`, `contract.json`, `submission.json`) is public on **my own Hugging Face repository**.
-- [ ] `python3 -m sharerua validate workspace/<slug>` returned `status: "PASS"`.
+- [ ] `python3 datakit/scripts/validate.py workspace/<slug>` returned `status: "PASS"`.
 - [ ] Visually inspected `<dataset-name>.html` (synchronized cameras, zero GT/future leakage in `user` messages, accurate physical units/gripper sign).
 - [ ] **Dragged & dropped `<dataset-name>.zip` below** (not committed into Git).
-- [ ] Committed **ONLY** `contributions/<slug>/` (`<= 1 MiB`, zero `.html` / `.zip`, zero edits to `site/*` or other contributors' folders).
+- [ ] Committed **ONLY** `contributions/<slug>/` (`<= 1 MiB`, zero `.html` / `.zip`, zero edits to `portal/*`, `datakit/*`, or other contributors' folders).
 
 ### Interactive `<dataset-name>.zip` Attachment
 <!-- Drag and drop workspace/<slug>/pr_attachments/<dataset-name>.zip here -->

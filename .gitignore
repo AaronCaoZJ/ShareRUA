@@ -25,9 +25,9 @@ staging/
 *.parquet
 
 # Keep review.html out of git (attached as review.html.zip in PR conversation & hosted on HF)
-site/reviews/
-site/data/
-site/contracts/
+portal/site/reviews/
+portal/site/data/
+portal/site/contracts/
 contributions/*/*.html
 
 # Binary git bundles (keep large archive bundles out of git history)
@@ -35,5 +35,7 @@ contributions/*/*.html
 
 test/
 test_output/
-
+/tests/
+/portal/tests/*
+!/portal/tests/test_datakit.py
 

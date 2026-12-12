@@ -1,0 +1,876 @@
+"""Deterministic validator for ShareRUA RUA trajectory data (role/boundary rules mirror the reference StarRUA AgenticRolloutDataset)."""
+
+from __future__ import annotations
+
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+import hashlib
+import json
+from pathlib import Path
+import re
+import statistics
+import struct
+import sys
+from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+THINK_RE = re.compile(r"<think>(.*?)</think>", re.DOTALL)
+DATA_ORIGIN_VALUES = (
+    "evaluation_rollout",
+    "rl_rollout",
+    "teleop_demo",
+    "scripted_demo",
+    "public_dataset_conversion",
+    "other",
+)
+SUCCESS_FILTER_VALUES = (
+    "success_only",
+    "goal_directed_partial",
+    "includes_failures",
+    "recovery_branches",
+    "unfiltered",
+)
+OUTCOME_TIER_VALUES = (
+    "success_complete",
+    "goal_directed_partial",
+    "split_by_episode_meta",
+)
+EPISODE_OUTCOME_TIERS = (
+    "success_complete",
+    "goal_directed_partial",
+)
+DATASET_SPLIT_VALUES = (
+    "train",
+    "eval",
+    "split_by_episode_meta",
+)
+EPISODE_SPLITS = (
+    "train",
+    "eval",
+)
+CONTRIBUTION_TYPE_VALUES = (
+    "new_dataset",
+    "public_dataset_conversion",
+    "keyframe_rationale_augmentation",
+    "replacement_dataset",
+)
+QUALITY_ISSUE_VALUES = (
+    "physical_contract_errors",
+    "cot_leakage",
+    "holdout_contamination",
+    "wrong_action_units",
+    "fabricated_rationales",
+    "low_coverage",
+    "other",
+)
+COT_PATTERN_VALUES = (
+    "none_direct_action",
+    "stepwise_visual_cot",
+    "keyframe_rationale",
+    "error_recovery_branch",
+    "code_execution_trace",
+    "subtask_plan_cot",
+    "other",
+)
+DEFAULT_MAX_EPISODES_PER_LAYOUT = 10
+TURN_HIST_BUCKETS = ("1", "2-5", "6-10", "11-20", "21-50", "51+")
+
+
+def _turn_bucket(turns: int) -> str:
+    if turns <= 1:
+        return "1"
+    if turns <= 5:
+        return "2-5"
+    if turns <= 10:
+        return "6-10"
+    if turns <= 20:
+        return "11-20"
+    if turns <= 50:
+        return "21-50"
+    return "51+"
+LEAKAGE_PATTERNS = (
+    re.compile(r"<think>", re.IGNORECASE),
+    re.compile(r'"ground_truth_action"\s*:', re.IGNORECASE),
+    re.compile(r'"gt_action"\s*:', re.IGNORECASE),
+    re.compile(r'"future_success"\s*:', re.IGNORECASE),
+)
+ASSISTANT_ENV_LEAKAGE_PATTERNS = (
+    re.compile(r'"env_feedback"\s*:', re.IGNORECASE),
+    re.compile(r'"action_success"\s*:', re.IGNORECASE),
+    re.compile(r'"img_path"\s*:', re.IGNORECASE),
+    re.compile(r'"observation_path"\s*:', re.IGNORECASE),
+)
+LIBERO_HOLDOUT_MARKERS = ("libero_10", "libero-10", "libero_long", "libero-long")
+PLACEHOLDER_RE = re.compile(
+    r"(?:^|\b)(?:todo(?:_[a-z0-9]+)?|your[-_](?:hf[-_])?org|your[-_]name|my[-_]hf[-_]org|example[-_]org)(?:\b|$)|<[^>]+>",
+    re.IGNORECASE,
+)
+HIGH_TURN_WARN_THRESHOLD = 50
+HIGH_IMAGE_WARN_THRESHOLD = 100
+
+
+def file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def inspect_image(path: Path) -> tuple[int, int, str]:
+    """Decode and verify an image, returning (width, height, format)."""
+    try:
+        from PIL import Image
+
+        with Image.open(path) as img:
+            fmt = (img.format or path.suffix.lstrip(".")).upper()
+            width, height = img.size
+            img.load()
+            return width, height, fmt
+    except ImportError:
+        data = path.read_bytes()
+        if data.startswith(b"\x89PNG\r\n\x1a\n") and len(data) >= 24:
+            width, height = struct.unpack(">II", data[16:24])
+            return int(width), int(height), "PNG"
+        if data.startswith(b"\xff\xd8"):
+            i = 2
+            while i < len(data) - 9:
+                if data[i] != 0xFF:
+                    i += 1
+                    continue
+                marker = data[i + 1]
+                if marker in {0xC0, 0xC1, 0xC2}:
+                    height, width = struct.unpack(">HH", data[i + 5 : i + 9])
+                    return int(width), int(height), "JPEG"
+                if marker in {0xD8, 0xD9}:
+                    i += 2
+                else:
+                    seg_len = struct.unpack(">H", data[i + 2 : i + 4])[0]
+                    i += 2 + seg_len
+        raise ValueError(f"Cannot decode image header without Pillow: {path}")
+
+
+def split_assistant_content(content: str) -> tuple[str | None, str]:
+    """Extract (<think> rationale, action payload) from an assistant turn."""
+    match = THINK_RE.search(content)
+    if not match:
+        return None, content.strip()
+    rationale = match.group(1).strip()
+    remainder = (content[: match.start()] + content[match.end() :]).strip()
+    return rationale, remainder
+
+
+JSON_FENCE_RE = re.compile(r"^```(?:json)?\s*\n(.*?)\n```$", re.DOTALL | re.IGNORECASE)
+
+
+def parse_action_json(action_body: str) -> Any | None:
+    """Parse raw JSON or a ```json ... ``` fenced block from an assistant action payload."""
+    body = action_body.strip()
+    if not body:
+        return None
+    m = JSON_FENCE_RE.match(body)
+    if m:
+        body = m.group(1).strip()
+    try:
+        return json.loads(body)
+    except json.JSONDecodeError:
+        return None
+
+
+def compute_action_dim(contract: dict[str, Any]) -> int:
+    """Compute total action DoF from contract.json action_spec.fields shapes."""
+    action_spec = contract.get("action_spec")
+    if not isinstance(action_spec, dict):
+        return 0
+    fields = action_spec.get("fields")
+    if not isinstance(fields, list) or not fields:
+        return 0
+    total = 0
+    for field in fields:
+        if not isinstance(field, dict):
+            continue
+        shape = field.get("shape")
+        if isinstance(shape, list) and shape and all(isinstance(d, int) and d > 0 for d in shape):
+            prod = 1
+            for d in shape:
+                prod *= d
+            total += prod
+        else:
+            total += 1
+    return total
+
+
+def validate_contract(contract: dict[str, Any], errors: list[str], warnings: list[str]) -> list[str]:
+    if contract.get("schema_version") != "sharerua.contract.v1":
+        errors.append("contract.json: schema_version must be 'sharerua.contract.v1'")
+    if not isinstance(contract.get("embodiment"), str) or not contract["embodiment"].strip():
+        errors.append("contract.json: non-empty string 'embodiment' is required")
+    cameras = contract.get("cameras")
+    camera_ids: list[str] = []
+    if not isinstance(cameras, list) or not cameras:
+        errors.append("contract.json: 'cameras' must be a non-empty list")
+    else:
+        for idx, cam in enumerate(cameras):
+            if not isinstance(cam, dict) or not cam.get("id") or not cam.get("role"):
+                errors.append(f"contract.json: cameras[{idx}] requires 'id' and 'role'")
+            else:
+                camera_ids.append(str(cam["id"]))
+    for key in ("state_spec", "action_spec"):
+        section = contract.get(key)
+        if not isinstance(section, dict):
+            errors.append(f"contract.json: missing object '{key}'")
+            continue
+        if not section.get("coordinate_frame"):
+            errors.append(f"contract.json: {key}.coordinate_frame is required")
+        if not isinstance(section.get("fields"), list) or not section["fields"]:
+            warnings.append(f"contract.json: {key}.fields is empty; named fields are strongly recommended")
+    if isinstance(contract.get("action_spec"), dict) and not contract["action_spec"].get("control_mode"):
+        errors.append("contract.json: action_spec.control_mode is required")
+    return camera_ids
+
+
+def validate_submission(submission: dict[str, Any], errors: list[str], warnings: list[str]) -> None:
+    if submission.get("schema_version") != "sharerua.submission.v1":
+        errors.append("submission.json: schema_version must be 'sharerua.submission.v1'")
+    slug = submission.get("slug", "")
+    if not isinstance(slug, str) or not re.fullmatch(r"[a-z0-9][a-z0-9_-]{2,63}", slug):
+        errors.append("submission.json: 'slug' must match ^[a-z0-9][a-z0-9_-]{2,63}$")
+    for field in ("title", "benchmark_id", "hf_dataset_id", "license"):
+        val = submission.get(field)
+        if not isinstance(val, str) or not val.strip():
+            errors.append(f"submission.json: non-empty '{field}' is required")
+        elif not submission.get("is_example", False) and PLACEHOLDER_RE.search(val):
+            errors.append(
+                f"submission.json: '{field}' appears to contain an unfinished placeholder ({val!r}); fill in real metadata before validating"
+            )
+    hf_id = submission.get("hf_dataset_id", "")
+    if isinstance(hf_id, str) and hf_id.strip() and not submission.get("is_example", False):
+        if not hf_preview_filename(hf_id):
+            errors.append(
+                f"submission.json: 'hf_dataset_id' must be a valid '<org-or-user>/<dataset-name>' repo ID (got {hf_id!r})"
+            )
+    if submission.get("source_track") not in {"native_agentic", "offline_demo_converted"}:
+        errors.append("submission.json: source_track must be 'native_agentic' or 'offline_demo_converted'")
+    if submission.get("cot_source") not in {"native", "retrospective_synthetic", "none"}:
+        errors.append("submission.json: cot_source must be 'native', 'retrospective_synthetic', or 'none'")
+    contributors = submission.get("contributors")
+    if not isinstance(contributors, list) or not contributors or not all(
+        isinstance(c, dict) and c.get("name") for c in contributors
+    ):
+        errors.append("submission.json: 'contributors' must list at least one object with 'name'")
+    elif not submission.get("is_example", False):
+        for idx, person in enumerate(contributors):
+            cname = str(person.get("name", ""))
+            if PLACEHOLDER_RE.search(cname):
+                errors.append(
+                    f"submission.json: contributors[{idx}].name contains an unfinished placeholder ({cname!r})"
+                )
+    if submission.get("holdout_verified") is not True:
+        errors.append("submission.json: 'holdout_verified' must be true after verifying train/eval split separation")
+    dataset_split = submission.get("dataset_split")
+    if dataset_split is not None and dataset_split not in DATASET_SPLIT_VALUES:
+        errors.append(
+            f"submission.json: dataset_split must be one of {', '.join(DATASET_SPLIT_VALUES)}"
+        )
+    if dataset_split == "eval" and submission.get("training_eligible", True):
+        errors.append(
+            "submission.json: dataset_split='eval' must set training_eligible=false so eval trajectories stay separated from train"
+        )
+    if submission.get("benchmark_id") == "libero_plus" and submission.get("training_eligible", True):
+        errors.append(
+            "submission.json: libero_plus trajectories are welcome in the eval split; set dataset_split='eval' and training_eligible=false to keep them separated from train"
+        )
+    if not submission.get("holdout_statement"):
+        warnings.append("submission.json: adding a clear 'holdout_statement' helps PR reviewers verify split hygiene")
+
+    ctype = submission.get("contribution_type", "new_dataset")
+    if ctype not in CONTRIBUTION_TYPE_VALUES:
+        errors.append(f"submission.json: contribution_type must be one of {', '.join(CONTRIBUTION_TYPE_VALUES)}")
+    if ctype == "replacement_dataset":
+        sup = submission.get("supersedes")
+        if not isinstance(sup, dict):
+            errors.append(
+                "submission.json: contribution_type 'replacement_dataset' requires a 'supersedes' object"
+            )
+        else:
+            for field in ("slug", "quality_issue", "reason"):
+                if not isinstance(sup.get(field), str) or not sup[field].strip():
+                    errors.append(f"submission.json: supersedes.{field} is required for a replacement PR")
+            if sup.get("quality_issue") and sup["quality_issue"] not in QUALITY_ISSUE_VALUES:
+                errors.append(f"submission.json: supersedes.quality_issue must be one of {', '.join(QUALITY_ISSUE_VALUES)}")
+            if isinstance(sup.get("slug"), str) and sup["slug"] == slug:
+                errors.append("submission.json: supersedes.slug must differ from this submission's own slug")
+            if not sup.get("discussion_url"):
+                warnings.append(
+                    "submission.json: add supersedes.discussion_url so the replace/keep thread stays traceable"
+                )
+    elif submission.get("supersedes") is not None:
+        warnings.append("submission.json: 'supersedes' is only meaningful when contribution_type is 'replacement_dataset'")
+
+    dmeta = submission.get("dataset_meta")
+    if not isinstance(dmeta, dict) or dmeta.get("data_origin") not in DATA_ORIGIN_VALUES:
+        errors.append(
+            f"submission.json: dataset_meta.data_origin is required (one of {', '.join(DATA_ORIGIN_VALUES)})"
+        )
+    else:
+        sf = dmeta.get("success_filter")
+        if sf is not None and sf not in SUCCESS_FILTER_VALUES:
+            errors.append(
+                f"submission.json: dataset_meta.success_filter must be one of {', '.join(SUCCESS_FILTER_VALUES)}"
+            )
+        ot = dmeta.get("outcome_tier")
+        if ot is not None and ot not in OUTCOME_TIER_VALUES:
+            errors.append(
+                f"submission.json: dataset_meta.outcome_tier must be one of {', '.join(OUTCOME_TIER_VALUES)}"
+            )
+        elif not ot and (
+            str(submission.get("benchmark_id", "")).startswith("real_")
+            or str(dmeta.get("environment", "")).strip().lower() == "real"
+        ):
+            warnings.append(
+                "submission.json: real-robot submissions should set dataset_meta.outcome_tier "
+                "('success_complete', 'goal_directed_partial', or 'split_by_episode_meta') to strictly separate outcome tiers"
+            )
+        cp = dmeta.get("cot_pattern")
+        if cp is not None and cp not in COT_PATTERN_VALUES:
+            errors.append(
+                f"submission.json: dataset_meta.cot_pattern must be one of {', '.join(COT_PATTERN_VALUES)}"
+            )
+        elif not cp:
+            warnings.append(
+                "submission.json: dataset_meta.cot_pattern is recommended so distinct CoT/method lanes get independent 10/layout quotas"
+            )
+        for rec_field in ("policy_or_agent", "environment", "task_families"):
+            val = dmeta.get(rec_field)
+            if not val or (isinstance(val, str) and not val.strip()):
+                warnings.append(
+                    f"submission.json: dataset_meta.{rec_field} is recommended to populate the ShareRUA Data Dashboard"
+                )
+
+
+def hf_preview_filename(hf_dataset_id: str) -> str | None:
+    """Return the preview filename for a namespaced Hugging Face dataset ID."""
+    match = re.fullmatch(r"[A-Za-z0-9_.-]+/([A-Za-z0-9_.-]+)", hf_dataset_id.strip())
+    return f"{match[1]}.html" if match else None
+
+
+def resolve_dataset_dir(dataset_dir: Path) -> Path:
+    """Resolve workspace/<slug> to workspace/<slug>/hf_dataset when the split layout is used."""
+    resolved = dataset_dir.resolve()
+    hf_sub = resolved / "hf_dataset"
+    if hf_sub.is_dir() and not (resolved / "rollouts.jsonl").exists():
+        return hf_sub
+    return resolved
+
+
+def validate_dataset(
+    dataset_dir: Path,
+    write_report: bool = True,
+    max_per_layout: int = DEFAULT_MAX_EPISODES_PER_LAYOUT,
+    strict_layout_cap: bool = False,
+) -> dict[str, Any]:
+    """Validate a ShareRUA dataset directory and return the report dict."""
+    dataset_dir = resolve_dataset_dir(dataset_dir)
+    errors: list[str] = []
+    warnings: list[str] = []
+
+    rollouts_path = dataset_dir / "rollouts.jsonl"
+    contract_path = dataset_dir / "contract.json"
+    submission_path = dataset_dir / "submission.json"
+
+    contract: dict[str, Any] = {}
+    submission: dict[str, Any] = {}
+    declared_cameras: list[str] = []
+
+    if not contract_path.exists():
+        errors.append("Missing required file: contract.json")
+    else:
+        try:
+            contract = json.loads(contract_path.read_text(encoding="utf-8"))
+            declared_cameras = validate_contract(contract, errors, warnings)
+        except json.JSONDecodeError as exc:
+            errors.append(f"contract.json: invalid JSON ({exc})")
+
+    if not submission_path.exists():
+        warnings.append("submission.json not found yet (required before running pack-submission / opening a PR)")
+    else:
+        try:
+            submission = json.loads(submission_path.read_text(encoding="utf-8"))
+            validate_submission(submission, errors, warnings)
+        except json.JSONDecodeError as exc:
+            errors.append(f"submission.json: invalid JSON ({exc})")
+
+    if not rollouts_path.exists():
+        errors.append("Missing required file: rollouts.jsonl")
+
+    seen_uids: set[str] = set()
+    verified_images: set[str] = set()
+    pending_images: dict[str, tuple[int, str]] = {}
+    total_episodes = 0
+    total_messages = 0
+    total_assistant_turns = 0
+    total_supervised_turns = 0
+    total_image_refs = 0
+    rationale_turns_count = 0
+    rationale_words_total = 0
+    parsed_json_actions = 0
+    episode_turn_counts: list[int] = []
+    episode_image_counts: list[int] = []
+    task_keys: set[str] = set()
+    layout_counts: dict[str, int] = {}
+    explicit_layout_counts: dict[str, int] = {}
+    episodes_with_layout_id = 0
+    success_episodes = 0
+    outcome_tier_counts: dict[str, int] = {
+        "success_complete": 0,
+        "goal_directed_partial": 0,
+        "unlabeled": 0,
+    }
+    declared_outcome_tier = (
+        str((submission.get("dataset_meta") or {}).get("outcome_tier") or "").strip()
+        if isinstance(submission.get("dataset_meta"), dict)
+        else ""
+    )
+    turn_histogram: dict[str, int] = {bucket: 0 for bucket in TURN_HIST_BUCKETS}
+    benchmark_id = str(submission.get("benchmark_id", "")).lower()
+    training_eligible = bool(submission.get("training_eligible", True))
+    declared_dataset_split = str(submission.get("dataset_split") or ("train" if training_eligible else "eval")).strip()
+    split_counts: dict[str, int] = {"train": 0, "eval": 0, "unlabeled": 0}
+
+    if rollouts_path.exists():
+        with rollouts_path.open("r", encoding="utf-8") as stream:
+            for line_no, raw_line in enumerate(stream, 1):
+                stripped = raw_line.strip()
+                if not stripped:
+                    continue
+                total_episodes += 1
+                try:
+                    row = json.loads(stripped)
+                except json.JSONDecodeError as exc:
+                    errors.append(f"rollouts.jsonl:{line_no}: invalid JSON ({exc})")
+                    continue
+
+                uid = row.get("uid")
+                if not isinstance(uid, str) or not uid.strip():
+                    errors.append(f"rollouts.jsonl:{line_no}: expected non-empty string 'uid'")
+                    continue
+                if uid in seen_uids:
+                    errors.append(f"rollouts.jsonl:{line_no}: duplicate uid '{uid}'")
+                seen_uids.add(uid)
+
+                raw_meta = row.get("meta")
+                if raw_meta is not None and not isinstance(raw_meta, dict):
+                    errors.append(f"rollouts.jsonl:{line_no} ({uid}): 'meta' must be a JSON object")
+                    row_meta_pre = {}
+                else:
+                    row_meta_pre = raw_meta if isinstance(raw_meta, dict) else {}
+                ep_split = row_meta_pre.get("split")
+                if ep_split is not None:
+                    if ep_split not in EPISODE_SPLITS:
+                        errors.append(
+                            f"rollouts.jsonl:{line_no} ({uid}): meta.split must be one of {', '.join(EPISODE_SPLITS)}"
+                        )
+                    else:
+                        split_counts[ep_split] += 1
+                else:
+                    split_counts["unlabeled"] += 1
+                if declared_dataset_split == "split_by_episode_meta" and ep_split not in EPISODE_SPLITS:
+                    errors.append(
+                        f"rollouts.jsonl:{line_no} ({uid}): dataset declares dataset_split='split_by_episode_meta' so every episode must set meta.split ('train' or 'eval')"
+                    )
+                is_eval_ep = declared_dataset_split == "eval" or ep_split == "eval"
+                if benchmark_id == "libero" and training_eligible and not is_eval_ep:
+                    haystack = (uid + " " + json.dumps(row_meta_pre, ensure_ascii=False)).lower()
+                    if any(marker in haystack for marker in LIBERO_HOLDOUT_MARKERS):
+                        errors.append(
+                            f"rollouts.jsonl:{line_no} ({uid}): contains LIBERO-Long/90 eval split marker in train split; separate into eval split (dataset_split='eval', training_eligible=false or meta.split='eval')"
+                        )
+
+                messages = row.get("messages")
+                if not isinstance(messages, list) or not messages:
+                    errors.append(f"rollouts.jsonl:{line_no} ({uid}): 'messages' must be a non-empty list")
+                    continue
+
+                assistant_indices = [
+                    idx for idx, msg in enumerate(messages) if isinstance(msg, dict) and msg.get("role") == "assistant"
+                ]
+                if not assistant_indices:
+                    errors.append(f"rollouts.jsonl:{line_no} ({uid}): rollout contains no assistant messages")
+                    continue
+
+                targets = row.get("supervise", assistant_indices)
+                if (
+                    not isinstance(targets, list)
+                    or not targets
+                    or any(type(i) is not int for i in targets)
+                    or len(set(targets)) != len(targets)
+                    or not set(targets).issubset(set(assistant_indices))
+                ):
+                    errors.append(
+                        f"rollouts.jsonl:{line_no} ({uid}): 'supervise' must contain distinct zero-based assistant indices"
+                    )
+                    continue
+
+                total_messages += len(messages)
+                total_assistant_turns += len(assistant_indices)
+                total_supervised_turns += len(targets)
+                episode_turn_counts.append(len(assistant_indices))
+                turn_histogram[_turn_bucket(len(assistant_indices))] += 1
+                row_meta = row.get("meta") if isinstance(row.get("meta"), dict) else {}
+                ep_success = row_meta.get("success")
+                if ep_success is True:
+                    success_episodes += 1
+                ep_tier = row_meta.get("outcome_tier")
+                if ep_tier is not None:
+                    if ep_tier not in EPISODE_OUTCOME_TIERS:
+                        errors.append(
+                            f"rollouts.jsonl:{line_no} ({uid}): meta.outcome_tier must be one of {', '.join(EPISODE_OUTCOME_TIERS)}"
+                        )
+                    else:
+                        outcome_tier_counts[ep_tier] += 1
+                        if ep_tier == "goal_directed_partial" and ep_success is True:
+                            errors.append(
+                                f"rollouts.jsonl:{line_no} ({uid}): meta.outcome_tier='goal_directed_partial' cannot have meta.success=true"
+                            )
+                        if ep_tier == "success_complete" and ep_success is False:
+                            errors.append(
+                                f"rollouts.jsonl:{line_no} ({uid}): meta.outcome_tier='success_complete' contradicts meta.success=false"
+                            )
+                else:
+                    outcome_tier_counts["unlabeled"] += 1
+
+                if declared_outcome_tier == "success_complete":
+                    if ep_tier == "goal_directed_partial" or ep_success is False:
+                        errors.append(
+                            f"rollouts.jsonl:{line_no} ({uid}): dataset declares outcome_tier='success_complete' and must not mix partial/failed trajectories"
+                        )
+                elif declared_outcome_tier == "goal_directed_partial":
+                    if ep_tier == "success_complete" or ep_success is True:
+                        errors.append(
+                            f"rollouts.jsonl:{line_no} ({uid}): dataset declares outcome_tier='goal_directed_partial' and must stay separated from success_complete trajectories"
+                        )
+                elif declared_outcome_tier == "split_by_episode_meta":
+                    if ep_tier not in EPISODE_OUTCOME_TIERS:
+                        errors.append(
+                            f"rollouts.jsonl:{line_no} ({uid}): dataset declares outcome_tier='split_by_episode_meta' so every episode must set meta.outcome_tier"
+                        )
+                task_key = row_meta.get("suite_or_task") or row_meta.get("task")
+                if not task_key:
+                    for m in messages:
+                        if isinstance(m, dict) and m.get("role") == "system" and isinstance(m.get("content"), str):
+                            first_lines = [ln.strip() for ln in m["content"].splitlines() if ln.strip()]
+                            if first_lines:
+                                task_key = first_lines[0]
+                            break
+                if isinstance(task_key, str) and task_key.strip():
+                    task_keys.add(task_key.strip())
+                raw_layout = None
+                for lfield in ("layout_id", "initial_state_id", "scene_id", "instance_id", "seed"):
+                    if row_meta.get(lfield) is not None and str(row_meta.get(lfield)).strip() != "":
+                        raw_layout = str(row_meta.get(lfield)).strip()
+                        episodes_with_layout_id += 1
+                        break
+                t_norm = task_key.strip() if isinstance(task_key, str) and task_key.strip() else "default_task"
+                if raw_layout is not None:
+                    l_key = f"{t_norm}::layout={raw_layout}"
+                    explicit_layout_counts[l_key] = explicit_layout_counts.get(l_key, 0) + 1
+                    layout_counts[l_key] = layout_counts.get(l_key, 0) + 1
+                else:
+                    l_key = f"{t_norm}::unlabeled"
+                    layout_counts[l_key] = layout_counts.get(l_key, 0) + 1
+                episode_images = 0
+
+                for msg_idx, msg in enumerate(messages):
+                    if not isinstance(msg, dict):
+                        errors.append(f"rollouts.jsonl:{line_no} ({uid}): message {msg_idx} is not an object")
+                        continue
+                    role = msg.get("role")
+                    if role not in {"system", "user", "assistant"}:
+                        errors.append(
+                            f"rollouts.jsonl:{line_no} ({uid}): unsupported role {role!r} at message {msg_idx} (RUA trajectory format accepts system/user/assistant)"
+                        )
+                        continue
+                    content = msg.get("content")
+                    if role == "assistant":
+                        if not isinstance(content, str) or not content.strip():
+                            errors.append(
+                                f"rollouts.jsonl:{line_no} ({uid}): assistant message {msg_idx} must be a non-empty string"
+                            )
+                            continue
+                        rationale, action_body = split_assistant_content(content)
+                        if rationale:
+                            rationale_turns_count += 1
+                            rationale_words_total += len(rationale.split())
+                        if not action_body:
+                            errors.append(
+                                f"rollouts.jsonl:{line_no} ({uid}): assistant message {msg_idx} has empty action payload outside <think>"
+                            )
+                        else:
+                            for pat in ASSISTANT_ENV_LEAKAGE_PATTERNS:
+                                if pat.search(action_body):
+                                    errors.append(
+                                        f"rollouts.jsonl:{line_no} ({uid}): potential environment-receipt leakage ({pat.pattern}) in assistant message {msg_idx}; move execution feedback and post-action images to the next user turn"
+                                    )
+                            parsed = parse_action_json(action_body)
+                            if isinstance(parsed, (dict, list)):
+                                parsed_json_actions += 1
+                    elif isinstance(content, str):
+                        if role == "user":
+                            for pat in LEAKAGE_PATTERNS:
+                                if pat.search(content):
+                                    errors.append(
+                                        f"rollouts.jsonl:{line_no} ({uid}): potential target/CoT leakage ({pat.pattern}) in user message {msg_idx}"
+                                    )
+                    elif isinstance(content, list):
+                        turn_images = 0
+                        for blk_idx, block in enumerate(content):
+                            if not isinstance(block, dict) or "type" not in block:
+                                errors.append(
+                                    f"rollouts.jsonl:{line_no} ({uid}): invalid content block at message {msg_idx}[{blk_idx}]"
+                                )
+                                continue
+                            btype = block["type"]
+                            if btype == "text":
+                                text_val = block.get("text", "")
+                                if not isinstance(text_val, str):
+                                    errors.append(
+                                        f"rollouts.jsonl:{line_no} ({uid}): text block must have string 'text'"
+                                    )
+                                elif role == "user":
+                                    for pat in LEAKAGE_PATTERNS:
+                                        if pat.search(text_val):
+                                            errors.append(
+                                                f"rollouts.jsonl:{line_no} ({uid}): potential target/CoT leakage ({pat.pattern}) in user message {msg_idx}"
+                                            )
+                            elif btype == "image":
+                                if role != "user":
+                                    errors.append(
+                                        f"rollouts.jsonl:{line_no} ({uid}): image blocks are only permitted in 'user' messages"
+                                    )
+                                    continue
+                                img_rel = block.get("image")
+                                if not isinstance(img_rel, str) or not img_rel.strip():
+                                    errors.append(
+                                        f"rollouts.jsonl:{line_no} ({uid}): image block missing relative path string"
+                                    )
+                                    continue
+                                rel_path = Path(img_rel)
+                                if rel_path.is_absolute() or ".." in rel_path.parts:
+                                    errors.append(
+                                        f"rollouts.jsonl:{line_no} ({uid}): image path {img_rel!r} must be clean and relative to dataset dir"
+                                    )
+                                    continue
+                                if img_rel not in pending_images:
+                                    pending_images[img_rel] = (line_no, uid)
+                                turn_images += 1
+                                episode_images += 1
+                                total_image_refs += 1
+                            else:
+                                errors.append(
+                                    f"rollouts.jsonl:{line_no} ({uid}): unsupported block type {btype!r}"
+                                )
+                        if declared_cameras and turn_images not in {0, len(declared_cameras)}:
+                            warnings.append(
+                                f"rollouts.jsonl:{line_no} ({uid}): user message {msg_idx} has {turn_images} images, while contract.json declares {len(declared_cameras)} cameras"
+                            )
+                    else:
+                        errors.append(
+                            f"rollouts.jsonl:{line_no} ({uid}): message {msg_idx} content must be str or list"
+                        )
+
+                episode_image_counts.append(episode_images)
+                if episode_images == 0:
+                    errors.append(f"rollouts.jsonl:{line_no} ({uid}): rollout contains zero visible user images")
+
+        if pending_images:
+            def _verify_one_image(item: tuple[str, tuple[int, str]]) -> tuple[str, str | None]:
+                rel_str, (lno, ep_uid) = item
+                full_p = dataset_dir / rel_str
+                if not full_p.exists():
+                    return rel_str, f"rollouts.jsonl:{lno} ({ep_uid}): missing image file {rel_str!r}"
+                try:
+                    inspect_image(full_p)
+                    return rel_str, None
+                except Exception as exc:
+                    return rel_str, f"rollouts.jsonl:{lno} ({ep_uid}): corrupt image {rel_str!r} ({exc})"
+
+            items = list(pending_images.items())
+            if len(items) > 64:
+                with ThreadPoolExecutor(max_workers=16) as pool:
+                    results = pool.map(_verify_one_image, items)
+                    for rel_str, err_msg in results:
+                        if err_msg:
+                            errors.append(err_msg)
+                        else:
+                            verified_images.add(rel_str)
+            else:
+                for item in items:
+                    rel_str, err_msg = _verify_one_image(item)
+                    if err_msg:
+                        errors.append(err_msg)
+                    else:
+                        verified_images.add(rel_str)
+
+        if total_episodes == 0:
+            errors.append("rollouts.jsonl: file contains 0 episodes")
+        else:
+            img_warn_threshold = max(HIGH_IMAGE_WARN_THRESHOLD, HIGH_TURN_WARN_THRESHOLD * max(1, len(declared_cameras)))
+            high_turn_eps = sum(1 for c in episode_turn_counts if c > HIGH_TURN_WARN_THRESHOLD)
+            high_img_eps = sum(1 for c in episode_image_counts if c > img_warn_threshold)
+            horizon_steps = int((contract.get("action_spec") or {}).get("horizon_steps_per_turn") or 1)
+            is_offline_demo = str(submission.get("source_track") or "") == "offline_demo_converted"
+            if (high_turn_eps > 0 or high_img_eps > 0) and (is_offline_demo or horizon_steps <= 1):
+                warnings.append(
+                    f"rollouts.jsonl: {high_turn_eps} episode(s) exceed {HIGH_TURN_WARN_THRESHOLD} turns and "
+                    f"{high_img_eps} episode(s) exceed {img_warn_threshold} images; if converting high-frequency "
+                    f"teleop (20-50Hz), consider sparse manipulation keyframes or action-chunked turns (horizon_steps_per_turn)"
+                )
+
+    avg_cot_words = (
+        round(rationale_words_total / rationale_turns_count, 1)
+        if rationale_turns_count
+        else 0.0
+    )
+    if episode_turn_counts:
+        med = statistics.median(episode_turn_counts)
+        turns_per_episode = {
+            "min": min(episode_turn_counts),
+            "median": int(med) if float(med).is_integer() else round(float(med), 1),
+            "mean": round(sum(episode_turn_counts) / len(episode_turn_counts), 1),
+            "max": max(episode_turn_counts),
+        }
+    else:
+        turns_per_episode = {"min": 0, "median": 0, "mean": 0.0, "max": 0}
+    avg_images_per_episode = (
+        round(sum(episode_image_counts) / len(episode_image_counts), 1)
+        if episode_image_counts
+        else 0.0
+    )
+    episodes_missing_layout_id = max(0, total_episodes - episodes_with_layout_id)
+    unique_layouts = len(explicit_layout_counts) if explicit_layout_counts else len(layout_counts)
+    max_episodes_per_layout = max(explicit_layout_counts.values()) if explicit_layout_counts else 0
+    over_cap_items = sorted(
+        ((k, v) for k, v in explicit_layout_counts.items() if max_per_layout > 0 and v > max_per_layout),
+        key=lambda kv: (-kv[1], kv[0]),
+    )
+    if episodes_missing_layout_id > 0 and total_episodes > 2 and not submission.get("is_example", False):
+        warnings.append(
+            f"rollouts.jsonl: {episodes_missing_layout_id}/{total_episodes} episode(s) lack meta.layout_id "
+            f"(or initial_state_id/scene_id/instance_id/seed); record layout_id so per-layout diversity (<= {max_per_layout}/layout) can be verified"
+        )
+    if over_cap_items:
+        sample_str = ", ".join(f"{k} ({v})" for k, v in over_cap_items[:5])
+        msg = (
+            f"Layout diversity cap (<= {max_per_layout} trajectories/layout per method x CoT lane) exceeded on "
+            f"{len(over_cap_items)} layout(s) [max={max_episodes_per_layout}]: {sample_str}"
+        )
+        if strict_layout_cap:
+            errors.append(msg)
+        else:
+            warnings.append(msg)
+
+    status = "PASS" if not errors else "FAIL"
+    image_error_markers = ("missing image file", "corrupt image", "image path", "image block", "image blocks")
+    chat_error_markers = (
+        "unsupported role",
+        "must be a non-empty string",
+        "empty action payload",
+        "'supervise'",
+        "no assistant messages",
+        "'messages' must be a non-empty list",
+        "content must be str or list",
+        "is not an object",
+        "unsupported block type",
+        "invalid content block",
+    )
+    report: dict[str, Any] = {
+        "schema_version": "sharerua.validation.v1",
+        "status": status,
+        "validated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "stats": {
+            "episodes": total_episodes,
+            "messages": total_messages,
+            "assistant_turns": total_assistant_turns,
+            "supervised_turns": total_supervised_turns,
+            "image_references": total_image_refs,
+            "unique_images_decoded": len(verified_images),
+            "cameras_declared": len(declared_cameras),
+            "turns_with_think_rationale": rationale_turns_count,
+            "avg_rationale_words": avg_cot_words,
+            "json_structured_action_turns": parsed_json_actions,
+            "unique_tasks": len(task_keys),
+            "unique_layouts": unique_layouts,
+            "episodes_with_layout_id": episodes_with_layout_id,
+            "episodes_missing_layout_id": episodes_missing_layout_id,
+            "max_episodes_per_layout": max_episodes_per_layout,
+            "layout_cap_limit": max_per_layout,
+            "layouts_over_cap": len(over_cap_items),
+            "top_over_cap_layouts": [{"layout": k, "episodes": v} for k, v in over_cap_items[:5]],
+            "success_episodes": success_episodes,
+            "outcome_tier_counts": outcome_tier_counts,
+            "split_counts": split_counts,
+            "turns_per_episode": turns_per_episode,
+            "turn_histogram": turn_histogram,
+            "avg_images_per_episode": avg_images_per_episode,
+        },
+        "hashes": {
+            "rollouts_jsonl_sha256": file_sha256(rollouts_path) if rollouts_path.exists() else None,
+            "contract_json_sha256": file_sha256(contract_path) if contract_path.exists() else None,
+            "submission_json_sha256": file_sha256(submission_path) if submission_path.exists() else None,
+        },
+        "checks": {
+            "chat_roles_and_boundaries": total_episodes > 0 and not any(any(m in e for m in chat_error_markers) for e in errors),
+            "all_referenced_images_decoded": len(verified_images) > 0 and not any(any(m in e for m in image_error_markers) for e in errors),
+            "causal_user_anti_leakage": not any("leakage" in e for e in errors),
+            "holdout_split_check": not any(("held-out" in e or "eval split" in e or "dataset_split" in e or "meta.split" in e) for e in errors),
+            "layout_diversity_cap_ok": len(over_cap_items) == 0,
+            "outcome_tier_separation_ok": not any("outcome_tier" in e for e in errors),
+        },
+        "errors": errors[:100],
+        "error_count": len(errors),
+        "warnings": warnings[:50],
+        "warning_count": len(warnings),
+    }
+
+    if write_report:
+        out_path = dataset_dir / "validation_report.json"
+        out_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    return report
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="validate.py",
+        description="Validate a dataset directory against ShareRUA RUA trajectory rules.",
+    )
+    parser.add_argument("dataset_dir", type=Path, help="Directory containing rollouts.jsonl and contract.json")
+    parser.add_argument("--no-write", action="store_true", help="Print report without writing validation_report.json")
+    parser.add_argument(
+        "--max-per-layout",
+        type=int,
+        default=DEFAULT_MAX_EPISODES_PER_LAYOUT,
+        help="Recommended max trajectories per layout for a single method x CoT lane (default: 10)",
+    )
+    parser.add_argument(
+        "--strict-layout-cap",
+        action="store_true",
+        help="Fail validation if any single layout exceeds --max-per-layout instead of warning",
+    )
+    args = parser.parse_args(argv)
+    report = validate_dataset(
+        args.dataset_dir,
+        write_report=not args.no_write,
+        max_per_layout=args.max_per_layout,
+        strict_layout_cap=args.strict_layout_cap,
+    )
+    print(json.dumps(report, indent=2, ensure_ascii=False))
+    return 0 if report["status"] == "PASS" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -4,7 +4,7 @@ Do **not** commit `<dataset-name>.html`, `.zip`, `frames/`, `.mp4`, `.parquet`, 
 
 Instead:
 1. Convert and validate your dataset locally in an untracked folder (e.g. `workspace/<slug>/`).
-2. Run `python3 -m sharerua pack-submission workspace/<slug>`.
+2. Run `python3 datakit/scripts/pack_submission.py workspace/<slug>`.
    This automatically creates:
    - `workspace/<slug>/hf_dataset/` (pure HF upload directory including `README.md` and `<dataset-name>.html`)
    - `workspace/<slug>/pr_attachments/` (`PR_DESCRIPTION.md` & `<dataset-name>.zip` for attaching to the PR conversation)
