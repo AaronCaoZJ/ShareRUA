@@ -9,14 +9,18 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
+
+concurrency:
+  group: portal-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   audit-and-build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -35,8 +39,7 @@ jobs:
             exit 1
           fi
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            git fetch origin "${{ github.base_ref }}" --depth=1
-            changed=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+            changed=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" HEAD)
             if echo "$changed" | grep -q '^contributions/'; then
               if echo "$changed" | grep -qE '^site/(data|reviews|contracts)/'; then
                 echo "ERROR: Data PRs must NOT manually edit site/data/, site/reviews/, or site/contracts/. GitHub Actions rebuilds the site automatically on merge."
@@ -53,7 +56,18 @@ jobs:
               fi
             fi
           fi
+      - name: Build the portal from the checked-out merge result
+        run: python3 -m sharerua build-site --fetch-reviews
+      - name: Save the portal for local preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: portal-preview
+          path: site/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
       - name: Audit all contribution PR directories & remote HF repos
+        shell: bash
         run: |
           for dir in contributions/*; do
             base="$(basename "$dir")"
@@ -63,18 +77,19 @@ jobs:
               echo "" >> "$GITHUB_STEP_SUMMARY"
             fi
           done
-      - name: Build Community Web Hub Catalog (site/ with Hugging Face previews)
-        run: python3 -m sharerua build-site --fetch-reviews
-      - name: Upload Pages Artifact
-        if: github.event_name != 'pull_request'
+      - name: Package the project Pages site
+        if: vars.PORTAL_PUBLISH_ENABLED == 'true' && github.repository == 'ShareRUA/shareRUA' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
 
   deploy-pages:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: vars.PORTAL_PUBLISH_ENABLED == 'true' && github.repository == 'ShareRUA/shareRUA' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: audit-and-build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

@@ -105,14 +105,43 @@ Every rule is written once, in [`docs/`](docs/README.md):
 
 ---
 
-## Preview the Portal Locally
+## Preview the portal in the contribution repository
 
-The portal's data files (`site/data/`, `site/contracts/`, `site/reviews/`) are generated, not committed. CI rebuilds them on every deploy. To preview locally:
+Contributors and reviewers work in `ShareRUA/shareRUA`. After running `pack-submission`, start the portal from the repository root to inspect your dataset card and locally generated trajectory preview:
 
 ```bash
 python3 -m sharerua build-site
-python3 -m http.server 8765 -d site   # then open http://127.0.0.1:8765/
+python3 -m http.server 8766 --bind 127.0.0.1 --directory site
 ```
+
+Open <http://127.0.0.1:8766/#explore>. To see the published dataset previews after a PR has merged, update your local `main` and build with `python3 -m sharerua build-site --fetch-reviews` before serving the same directory.
+
+**To preview an open PR**, open its Actions run in the contribution repository and download the `portal-preview` artifact. GitHub builds it from the proposed merge with the base branch. Extract the ZIP, open a terminal in the directory containing `index.html`, and run:
+
+```bash
+python3 -m http.server 8766 --bind 127.0.0.1
+```
+
+Open the same local URL. This serves the built portal, including its catalog and available trajectory viewers, with no publishing credentials or second repository checkout.
+
+You can also build the proposed merge locally, including before CI finishes. From your `ShareRUA/shareRUA` clone, set the PR number and run:
+
+```bash
+pr_number=123  # replace with the open PR number
+git fetch https://github.com/ShareRUA/shareRUA.git "refs/pull/$pr_number/merge" &&
+  git worktree add --detach "../shareRUA-pr-$pr_number" FETCH_HEAD &&
+  cd "../shareRUA-pr-$pr_number" &&
+  python3 -m sharerua build-site --fetch-reviews &&
+  python3 -m http.server 8767 --bind 127.0.0.1 --directory site
+```
+
+Visit <http://127.0.0.1:8767/#explore>. The worktree leaves your contribution checkout in place. If a PR has merge conflicts, resolve them first so GitHub can generate the merge ref.
+
+### Public website
+
+Website code, contribution PRs, and portal deployments belong to `ShareRUA/shareRUA`. When ready to publish, select **GitHub Actions** in this repository's Pages settings and set its Actions variable `PORTAL_PUBLISH_ENABLED` to `true`. Successful `main` builds then deploy `site/` to `https://sharerua.github.io/shareRUA/`.
+
+The organization homepage has one job. Publish [org-home/index.html](org-home/index.html) once as the root `index.html` of the Pages site for `ShareRUA/sharerua.github.io`. It sends visitors straight to `/shareRUA/#explore`. Later portal updates are recorded and deployed in the contribution repository.
 
 ---
 
