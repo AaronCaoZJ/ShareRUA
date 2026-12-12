@@ -1,0 +1,42 @@
+{
+  "schema_version": "sharerua.submission.v1",
+  "slug": "rua-deepthink",
+  "title": "DeepThinkVLA LIBERO",
+  "summary": "Decoded LIBERO demonstration rationales. The ten LIBERO-Long tasks are eval. Other demonstrations are train. The source has no per-episode outcome flag. Up to 10 ordered controls per observation. Only the rationale at the start of each chunk is retained, with no padding. Initial-state IDs fingerprint the first external image; they are not official simulator layout IDs.",
+  "benchmark_id": "libero",
+  "source_track": "offline_demo_converted",
+  "cot_source": "retrospective_synthetic",
+  "contribution_type": "public_dataset_conversion",
+  "contributors": [
+    {
+      "name": "ShareRUA Maintainers",
+      "github": "rua-index",
+      "affiliation": "StarVLA Community"
+    }
+  ],
+  "hf_dataset_id": "shareRUA/libero-originaldemos-cotfilling",
+  "license": "Apache-2.0",
+  "source_dataset_url": "https://huggingface.co/datasets/yinchenghust/libero_cot",
+  "dataset_split": "split_by_episode_meta",
+  "training_eligible": true,
+  "holdout_verified": true,
+  "holdout_statement": "Decoded LIBERO demonstration rationales. The ten LIBERO-Long tasks are eval. Other demonstrations are train. The source has no per-episode outcome flag. Up to 10 ordered controls per observation. Only the rationale at the start of each chunk is retained, with no padding. Initial-state IDs fingerprint the first external image; they are not official simulator layout IDs.",
+  "dataset_meta": {
+    "data_origin": "public_dataset_conversion",
+    "rollout_method": "deepthink",
+    "cot_pattern": "keyframe_rationale",
+    "success_filter": "unfiltered",
+    "source_dataset_name": "yinchenghust/libero_cot",
+    "source_attribution": "Cheng Yin et al., DeepThinkVLA; LIBERO contributors.",
+    "policy_or_agent": "LIBERO demonstrations with DeepThinkVLA annotations",
+    "task_families": [
+      "LIBERO-Goal",
+      "LIBERO-Object",
+      "LIBERO-Spatial",
+      "LIBERO-Long"
+    ],
+    "environment": "libero",
+    "language": "en",
+    "notes": "Decoded the tokenized DeepThinkVLA rationales from the Parquet records and named the original seven LIBERO controller inputs without rescaling them. [Previous layout and original files](https://huggingface.co/datasets/shareRUA/libero-originaldemos-cotfilling/tree/7228a0dfa08f875d6669f599f8f5d6e822b2f29c)."
+  }
+}
