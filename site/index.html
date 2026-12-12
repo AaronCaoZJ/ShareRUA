@@ -204,7 +204,7 @@ main{max-width:1240px;margin:0 auto;padding:18px 24px 64px}
 }
 .chart-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;min-height:28px}
 .chart-card h4{margin:0;font-size:13.8px;color:var(--ink);font-weight:700}
-#dashOriginDonut,#dashTrackDonut{flex:1;display:flex;align-items:center}
+#dashOriginDonut,#dashCotDonut{flex:1;display:flex;align-items:center}
 .donut-wrap{display:flex;align-items:center;gap:12px;width:100%}
 .donut-wrap svg{flex-shrink:0}
 .donut-legend{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
@@ -940,13 +940,9 @@ footer{
 
         <div class="chart-card">
           <div class="chart-card-head">
-            <h4 id="dashRightDonutTitle">采集方式分布</h4>
-            <div class="chip-row">
-              <button class="chip on" id="donutModeTrack" onclick="setDonutMode('track')" style="padding:2px 8px;font-size:11.5px">track</button>
-              <button class="chip" id="donutModeCot" onclick="setDonutMode('cot')" style="padding:2px 8px;font-size:11.5px">cot</button>
-            </div>
+            <h4 data-i18n="dash_cot_title">CoT 来源分布</h4>
           </div>
-          <div id="dashTrackDonut"></div>
+          <div id="dashCotDonut"></div>
         </div>
 
         <div class="chart-card">
@@ -1230,7 +1226,6 @@ let LANG = 'zh';
 let bountyFilter = 'all';
 let datasetFilter = 'all';
 let dashScope = ((CATALOG.dashboard && CATALOG.dashboard.community && CATALOG.dashboard.community.totals && CATALOG.dashboard.community.totals.datasets) > 0) ? 'community' : 'all';
-let dashDonutMode = 'track';
 let contribScope = ((CATALOG.contributors || []).length > 0) ? 'real' : 'preview';
 const flippedWishCards = new Set();
 const CARD_PAGE_SIZE = 12;
@@ -1694,6 +1689,7 @@ const I18N = {
     dash_scope_comm: '仅社区数据',
     dash_scope_all: '含示例',
     dash_origin_title: '数据来源',
+    dash_cot_title: 'CoT 来源分布',
     dash_hist_title: '多轮长度分布 & 本体',
     cov_expand_hint: '点击展开 / 收起 ▾',
     datasets_title: '已收录轨迹数据集',
@@ -1782,6 +1778,7 @@ hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; /path/to/my_converted_rua_dat
     dash_scope_comm: 'Community Only',
     dash_scope_all: 'Include Examples',
     dash_origin_title: 'Data Origin',
+    dash_cot_title: 'CoT Source Distribution',
     dash_hist_title: 'Turn Length &amp; Embodiments',
     cov_expand_hint: 'Toggle details ▾',
     datasets_title: 'Registered Trajectory Datasets',
@@ -1914,17 +1911,10 @@ function setDashScope(scope){
   renderDatasets();
   renderBounties();
 }
-function setDonutMode(mode){
-  dashDonutMode = mode;
-  if(dashFilter.kind === 'source_track' || dashFilter.kind === 'cot_source'){
-    dashFilter = { kind: null, value: null, label: '' };
-  }
-  renderDashboard();
-}
 
 function buildPreviewDashboard(){
   const totals = { datasets: 0, episodes: 0, supervised_turns: 0, images: 0, unique_tasks: 0, contributors: SAMPLE_CONTRIBUTORS.length };
-  const by_data_origin = {}, by_source_suite = {}, by_embodiment = {}, by_cot_source = {}, by_source_track = {};
+  const by_data_origin = {}, by_source_suite = {}, by_embodiment = {}, by_cot_source = {};
   const turn_histogram = {'1':0,'2-5':0,'6-10':0,'11-20':0,'21-50':0,'51+':0};
   const epsByBench = {};
   PREVIEW_DATASETS.forEach(d => {
@@ -1937,7 +1927,6 @@ function buildPreviewDashboard(){
     by_source_suite[d.source_suite] = (by_source_suite[d.source_suite] || 0) + d.episodes;
     by_embodiment[d.embodiment] = (by_embodiment[d.embodiment] || 0) + d.episodes;
     by_cot_source[d.cot_source] = (by_cot_source[d.cot_source] || 0) + d.episodes;
-    by_source_track[d.source_track] = (by_source_track[d.source_track] || 0) + d.episodes;
     epsByBench[d.benchmark_id] = (epsByBench[d.benchmark_id] || 0) + d.episodes;
     Object.keys(turn_histogram).forEach(k => { turn_histogram[k] += (d.turn_histogram[k] || 0); });
   });
@@ -1946,7 +1935,7 @@ function buildPreviewDashboard(){
     contributed_episodes: (r.contributed_episodes || 0) + (epsByBench[r.id] || 0)
   }));
   return {
-    bucket: { totals, by_data_origin, by_source_suite, by_embodiment, by_cot_source, by_source_track, turn_histogram },
+    bucket: { totals, by_data_origin, by_source_suite, by_embodiment, by_cot_source, turn_histogram },
     coverage
   };
 }
@@ -2224,7 +2213,7 @@ function getDashboardDatasets(){
 
 function aggregateDashDatasets(dsList){
   const totals = { datasets: 0, episodes: 0, supervised_turns: 0, images: 0, unique_tasks: 0, contributors: 0 };
-  const by_data_origin = {}, by_source_suite = {}, by_embodiment = {}, by_cot_source = {}, by_source_track = {};
+  const by_data_origin = {}, by_source_suite = {}, by_embodiment = {}, by_cot_source = {};
   const turn_histogram = {'1':0,'2-5':0,'6-10':0,'11-20':0,'21-50':0,'51+':0};
   const contribKeys = new Set();
   (dsList || []).forEach(d => {
@@ -2242,12 +2231,11 @@ function aggregateDashDatasets(dsList){
     if(d.source_suite) by_source_suite[d.source_suite] = (by_source_suite[d.source_suite] || 0) + eps;
     if(d.embodiment) by_embodiment[d.embodiment] = (by_embodiment[d.embodiment] || 0) + eps;
     if(d.cot_source) by_cot_source[d.cot_source] = (by_cot_source[d.cot_source] || 0) + eps;
-    if(d.source_track) by_source_track[d.source_track] = (by_source_track[d.source_track] || 0) + eps;
     const h = d.turn_histogram || {};
     Object.keys(turn_histogram).forEach(k => { turn_histogram[k] += Number(h[k]) || 0; });
   });
   totals.contributors = contribKeys.size;
-  return { totals, by_data_origin, by_source_suite, by_embodiment, by_cot_source, by_source_track, turn_histogram };
+  return { totals, by_data_origin, by_source_suite, by_embodiment, by_cot_source, turn_histogram };
 }
 
 function clearCrossFilter(){
@@ -2364,7 +2352,6 @@ function renderDashCoverage(coverage, commCount){
 function dashFilterDisplayLabel(){
   if(!dashFilter.kind) return '';
   if(dashFilter.kind === 'data_origin') return originLabel(dashFilter.value);
-  if(dashFilter.kind === 'source_track') return trackLabel(dashFilter.value);
   if(dashFilter.kind === 'cot_source') return cotSourceLabel(dashFilter.value);
   return dashFilter.label || dashFilter.value || '';
 }
@@ -2377,7 +2364,7 @@ function renderDashboard(){
   const fullBucket = usePreview
     ? previewDash.bucket
     : ((dashScope === 'community' ? dash.community : dash.all) || {
-        totals:{}, by_data_origin:{}, by_source_suite:{}, by_embodiment:{}, by_cot_source:{}, by_source_track:{}, turn_histogram:{}
+        totals:{}, by_data_origin:{}, by_source_suite:{}, by_embodiment:{}, by_cot_source:{}, turn_histogram:{}
       });
 
   let activeBucket = fullBucket;
@@ -2398,34 +2385,21 @@ function renderDashboard(){
   const coverageRows = usePreview ? previewDash.coverage : (dash.coverage || []);
   document.getElementById('scopeCommunityBtn').classList.toggle('on', dashScope === 'community');
   document.getElementById('scopeAllBtn').classList.toggle('on', dashScope === 'all');
-  document.getElementById('donutModeTrack').classList.toggle('on', dashDonutMode === 'track');
-  document.getElementById('donutModeCot').classList.toggle('on', dashDonutMode === 'cot');
   const pb = document.getElementById('dashPreviewBadge');
   pb.style.display = usePreview ? 'inline-flex' : 'none';
   pb.textContent = LANG === 'zh' ? 'Preview · 示例数据' : 'Preview · Sample Data';
-  document.getElementById('dashRightDonutTitle').textContent = dashDonutMode === 'track'
-    ? (LANG === 'zh' ? '采集方式分布' : 'Collection Mode')
-    : (LANG === 'zh' ? 'CoT 来源分布' : 'CoT Source');
 
-  const rightKind = dashDonutMode === 'track' ? 'source_track' : 'cot_source';
   const originBucket = dashFilter.kind === 'data_origin' ? fullBucket : activeBucket;
-  const rightBucket = dashFilter.kind === rightKind ? fullBucket : activeBucket;
+  const cotBucket = dashFilter.kind === 'cot_source' ? fullBucket : activeBucket;
   const chipSuiteBucket = dashFilter.kind === 'source_suite' ? fullBucket : activeBucket;
   const chipEmbBucket = dashFilter.kind === 'embodiment' ? fullBucket : activeBucket;
 
   renderDashKpis(activeBucket.totals || {});
   renderDashDonut('dashOriginDonut', originBucket.by_data_origin, originLabel, 'data_origin');
-  renderDashDonut('dashTrackDonut', dashDonutMode === 'track' ? rightBucket.by_source_track : rightBucket.by_cot_source, dashDonutMode === 'track' ? trackLabel : cotSourceLabel, rightKind);
+  renderDashDonut('dashCotDonut', cotBucket.by_cot_source, cotSourceLabel, 'cot_source');
   renderDashHistogram(activeBucket.turn_histogram);
   renderDashChips(chipEmbBucket.by_embodiment, chipSuiteBucket.by_source_suite);
   renderDashCoverage(coverageRows, usePreview ? PREVIEW_DATASETS.length : commCount);
-}
-
-function trackLabel(k){
-  const m = LANG === 'zh'
-    ? { native_agentic: '闭环在线 Rollout', offline_demo_converted: '离线示教转换' }
-    : { native_agentic: 'Closed-Loop Rollout', offline_demo_converted: 'Offline Demo' };
-  return m[k] || k;
 }
 
 function cotSourceLabel(k){
