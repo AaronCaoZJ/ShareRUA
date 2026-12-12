@@ -236,20 +236,30 @@ button,a{font:inherit}
 button{cursor:pointer}
 button:disabled{opacity:.42;cursor:default}
 header{background:#fff;border-bottom:1px solid var(--ring);padding:16px 26px;position:sticky;top:0;z-index:20}
+body.embedded header{position:static;padding:10px 20px;background:#fbfcfe}
+body.embedded header h1{display:none}
+body.embedded header .sub{margin-top:0;color:var(--ink2)}
+body.embedded main{padding:16px 20px 36px}
 .header-inner{max-width:1440px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
 header h1{font-size:19px;margin:0;letter-spacing:-.01em}
 header .sub{font-size:12.5px;color:var(--muted);margin-top:2px}
 .badges{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;background:var(--surface);color:var(--ink2)}
+.badge.uid-chip{display:inline-block;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
 .badge.ok{background:var(--green-wash);color:var(--green)}
 .badge.blue{background:var(--blue-wash);color:var(--blue)}
 .badge.warn{background:var(--amber-wash);color:var(--amber)}
 .badge.bad{background:var(--red-wash);color:var(--red)}
 main{max-width:1440px;margin:0 auto;padding:20px 26px 56px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px;margin-bottom:18px}
-.tile{background:var(--card);border:1px solid var(--ring);border-radius:12px;padding:13px 16px}
-.tile .v{font-size:23px;font-weight:750;color:var(--blue);line-height:1.2}
-.tile .k{font-size:12px;color:var(--ink2);margin-top:3px}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:18px}
+@media(max-width:980px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{
+  background:var(--card);border:1px solid var(--ring);border-radius:12px;padding:13px 12px;
+  text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;
+}
+.tile .v{font-size:21px;font-weight:750;color:var(--blue);line-height:1.25;word-break:break-word}
+.tile .k{font-size:12px;color:var(--ink2);margin-top:4px;line-height:1.4}
 .layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:18px;align-items:start}
 @media(max-width:980px){.layout{grid-template-columns:1fr}}
 .elist{background:var(--card);border:1px solid var(--ring);border-radius:13px;padding:10px;max-height:780px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
@@ -271,7 +281,7 @@ main{max-width:1440px;margin:0 auto;padding:20px 26px 56px}
 .ecard .meta{font-size:11.5px;color:var(--ink2)}
 .viewer{background:var(--card);border:1px solid var(--ring);border-radius:13px;padding:18px;min-width:0}
 .vhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}
-.ctrls{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.ctrls{display:flex;gap:7px;align-items:center;flex-wrap:wrap;flex-shrink:0}
 .btn{font-size:12.5px;padding:5px 12px;border-radius:8px;border:1px solid var(--ring);background:#fff;color:var(--ink)}
 .btn:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}
 .btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -280,14 +290,14 @@ main{max-width:1440px;margin:0 auto;padding:20px 26px 56px}
 .strip button{border:1px solid var(--ring);min-width:30px;height:28px;padding:0 7px;border-radius:6px;font:600 12px var(--mono);background:var(--surface);color:var(--ink2)}
 .strip button.sup{border-color:#bfd4fe}
 .strip button.on{background:var(--blue);border-color:var(--blue);color:#fff}
-.io-grid{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,0.96fr);gap:16px;align-items:start}
+.io-grid{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,0.96fr);gap:16px;align-items:stretch}
 @media(max-width:960px){.io-grid{grid-template-columns:1fr}}
-.panel{border:1px solid var(--ring);border-radius:11px;overflow:hidden;background:#fff;min-width:0}
+.panel{border:1px solid var(--ring);border-radius:11px;overflow:hidden;background:#fff;min-width:0;display:flex;flex-direction:column}
 .panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 13px;border-bottom:1px solid var(--ring);background:#f8f9fc}
 .panel-head.asst{background:#f3f7ff}
 .role-pill{font:700 11px var(--mono);padding:2px 8px;border-radius:5px;background:#e6eaf2;color:var(--ink)}
 .panel-head.asst .role-pill{background:#dbeafe;color:#1d4ed8}
-.panel-body{padding:13px}
+.panel-body{padding:13px;flex:1}
 .lbl{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin:12px 0 5px}
 .lbl:first-child{margin-top:0}
 .cams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
@@ -300,8 +310,13 @@ pre.box{margin:0;white-space:pre-wrap;word-break:break-word;font:12px/1.6 var(--
 pre.box.sys{background:#fafafa;color:var(--ink2);max-height:130px;overflow-y:auto}
 pre.box.think{background:var(--blue-wash);color:#1e3a8a;border-color:#bfd4fe;font-family:system-ui,-apple-system,sans-serif;font-size:13.2px;line-height:1.68}
 pre.box.act{background:var(--green-wash);color:#065f46;border-color:#a7f3d0}
-details.drawer{margin-top:14px;border:1px solid var(--ring);border-radius:10px;background:#fff;padding:9px 13px}
-details.drawer summary{cursor:pointer;font-weight:650;font-size:13px;color:var(--ink2)}
+details.drawer{margin-top:12px;border:1px solid var(--ring);border-radius:10px;background:#fbfcfe;padding:10px 14px}
+details.drawer summary{
+  cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;
+  font-weight:650;font-size:13px;color:var(--ink);
+}
+details.drawer summary::-webkit-details-marker{display:none}
+details.drawer .drawer-hint{font-size:12px;font-weight:500;color:var(--muted)}
 details.drawer pre{margin-top:10px;max-height:300px;overflow:auto}
 #lightbox{position:fixed;inset:0;background:rgba(15,23,42,.82);display:none;place-items:center;z-index:100;padding:24px;cursor:zoom-out}
 #lightbox.open{display:grid}
@@ -349,11 +364,11 @@ details.drawer pre{margin-top:10px;max-height:300px;overflow:auto}
         </div>
       </div>
       <details class="drawer">
-        <summary>物理观测与动作契约（contract.json）</summary>
+        <summary><span>物理观测与动作契约（contract.json）</span><span class="drawer-hint">展开 / 收起 ▾</span></summary>
         <pre class="box" id="contractBox"></pre>
       </details>
       <details class="drawer">
-        <summary>当前轮次原始 RUA 轨迹 JSONL 消息（rollouts.jsonl literal）</summary>
+        <summary><span>当前轮次原始消息 (JSON)</span><span class="drawer-hint">展开 / 收起 ▾</span></summary>
         <pre class="box" id="rawMsgBox"></pre>
       </details>
     </section>
@@ -405,10 +420,17 @@ function zoomImg(src){
   $('lightbox').classList.add('open');
 }
 
+(function(){
+  let embedded = false;
+  try { embedded = new URLSearchParams(window.location.search).get('embed') === '1' || window.self !== window.top; }
+  catch(_) { embedded = true; }
+  if(embedded) document.body.classList.add('embedded');
+})();
+
 function initHeader(){
   const m = PAYLOAD.meta;
-  $('docTitle').textContent = m.title + ' · ShareRUA 轨迹检视面板';
-  $('docSub').textContent = `Benchmark: ${m.benchmark_id} · Embodiment: ${m.embodiment} · 仅展示模型真实输入与监督输出（不含任何未来信息泄露）`;
+  $('docTitle').textContent = m.title;
+  $('docSub').textContent = `Benchmark: ${m.benchmark_id} · Embodiment: ${m.embodiment}`;
   const valCls = m.validation_status === 'PASS' ? 'ok' : (m.validation_status === 'FAIL' ? 'bad' : 'warn');
   const splitCls = m.dataset_split === 'eval' ? 'warn' : (m.dataset_split === 'train' ? 'ok' : 'blue');
   const tierBadge = m.outcome_tier === 'success_complete'
@@ -431,10 +453,10 @@ function initHeader(){
   const dofStr = m.action_dim > 0 ? `${m.action_dim} DoF · ` : '';
   const tiles = [
     [`${PAYLOAD.episodes.length} / ${s.total_episodes}`, `抽样 / 总轨迹${s.unique_layouts ? ` (${s.unique_layouts} layouts)` : ''}`],
-    [s.total_supervised_turns.toLocaleString(), '总监督决策轮次 (Supervised Turns)'],
+    [s.total_supervised_turns.toLocaleString(), '总监督轮次'],
     [`${s.cameras_declared} 路`, `声明相机 (${(m.cameras || []).join(', ') || '-'})`],
     [m.control_mode || '-', `动作空间 (${dofStr}${m.action_frame || 'base'})`],
-    [s.avg_rationale_words ? `${s.avg_rationale_words} words` : 'None', '平均 <think> 英文依据词数']
+    [s.avg_rationale_words ? `${s.avg_rationale_words} words` : 'None', '平均 <think> 词数']
   ];
   $('statsGrid').innerHTML = tiles.map(([v,k]) => `<div class="tile"><div class="v">${esc(v)}</div><div class="k">${esc(k)}</div></div>`).join('');
   $('contractBox').textContent = JSON.stringify(PAYLOAD.contract, null, 2);
@@ -497,7 +519,7 @@ function selectTurn(k){
   const em = ep.meta || {};
   const layoutTag = em.layout_id || em.initial_state_id || em.scene_id || em.seed || '';
   $('epBadges').innerHTML = [
-    `<span class="badge blue">${esc(ep.uid)}</span>`,
+    `<span class="badge blue uid-chip" title="${esc(ep.uid)}">${esc(ep.uid)}</span>`,
     `<span class="badge">轮次 ${turnIdx + 1} / ${ep.turns.length} (msg #${t.assistant_msg_index})</span>`,
     layoutTag ? `<span class="badge">layout: ${esc(layoutTag)}</span>` : '',
     em.split ? `<span class="badge ${em.split === 'eval' ? 'warn' : 'ok'}">split: ${esc(em.split)}</span>` : '',
@@ -514,9 +536,9 @@ function selectTurn(k){
   const camGridCls = nCams <= 1 ? 'cams single' : (nCams % 2 === 1 ? 'cams odd' : 'cams');
   const camsHtml = nCams
     ? `<div class="lbl">同步相机观测（点击图片放大）</div><div class="${camGridCls}">${t.images.map(im =>
-        `<figure><img src="${im.data}" alt="${esc(im.camera)}" onclick="zoomImg(this.src)"><figcaption>[${esc(im.camera)}] · ${esc(im.path)}</figcaption></figure>`
+        `<figure><img src="${im.data}" alt="${esc(im.camera)}" onclick="zoomImg(this.src)"><figcaption title="${esc(im.path)}">${esc(im.camera)}</figcaption></figure>`
       ).join('')}</div>`
-    : `<div class="lbl">同步相机观测</div><pre class="box">(本轮无新增图片，沿用上文视觉上下文)</pre>`;
+    : `<div class="lbl">同步相机观测</div><pre class="box">(本轮无新增图片)</pre>`;
 
   const sysHtml = ep.system
     ? `<div class="lbl">System Prompt / 任务与动作协议</div><pre class="box sys">${esc(ep.system)}</pre>`
@@ -529,9 +551,9 @@ function selectTurn(k){
 
   const cotHtml = t.rationale !== null
     ? `<div class="lbl">&lt;think&gt; 动作依据 (${t.rationale_words} words)</div><pre class="box think">${esc(t.rationale)}</pre>`
-    : `<div class="lbl">&lt;think&gt; 动作依据</div><pre class="box" style="color:var(--muted)">(无显式 &lt;think&gt; 推理文本，直接监督结构化动作)</pre>`;
+    : `<div class="lbl">&lt;think&gt; 动作依据</div><pre class="box" style="color:var(--muted)">(无 &lt;think&gt; 文本)</pre>`;
 
-  $('asstPanel').innerHTML = `${cotHtml}<div class="lbl">结构化输出动作 (Recorded Action Target)</div><pre class="box act">${esc(t.action)}</pre>`;
+  $('asstPanel').innerHTML = `${cotHtml}<div class="lbl">输出动作 (Action)</div><pre class="box act">${esc(t.action)}</pre>`;
   $('rawMsgBox').textContent = JSON.stringify(t.raw_messages, null, 2);
 }
 
@@ -540,7 +562,10 @@ $('prevBtn').onclick = () => { stopPlay(); selectTurn(turnIdx - 1); };
 $('nextBtn').onclick = () => { stopPlay(); selectTurn(turnIdx + 1); };
 document.addEventListener('keydown', e => {
   if(e.altKey || e.ctrlKey || e.metaKey) return;
-  if(e.key === 'Escape') $('lightbox').classList.remove('open');
+  if(e.key === 'Escape'){
+    if($('lightbox').classList.contains('open')) $('lightbox').classList.remove('open');
+    else if(window.self !== window.top){ try{ window.parent.postMessage({type:'sharerua-close-modal'}, '*'); }catch(_){} }
+  }
   if(e.key === 'ArrowLeft'){ e.preventDefault(); stopPlay(); selectTurn(turnIdx - 1); }
   if(e.key === 'ArrowRight'){ e.preventDefault(); stopPlay(); selectTurn(turnIdx + 1); }
 });

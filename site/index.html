@@ -182,6 +182,7 @@ main{max-width:1240px;margin:0 auto;padding:16px 24px 64px}
 @media(max-width:560px){.kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kpi-box{
   background:var(--bg);border:1px solid var(--border);border-radius:11px;padding:12px 14px;
+  text-align:center;
 }
 .kpi-box .v{font:800 22px/1.15 var(--mono);color:var(--ink)}
 .kpi-box .k{font-size:12px;color:var(--muted);margin-top:3px}
@@ -192,19 +193,23 @@ main{max-width:1240px;margin:0 auto;padding:16px 24px 64px}
   background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;
   min-width:0;display:flex;flex-direction:column;gap:10px;
 }
-.chart-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.chart-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;min-height:28px}
 .chart-card h4{margin:0;font-size:13.8px;color:var(--ink);font-weight:700}
-.donut-wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.donut-legend{flex:1;min-width:140px;display:flex;flex-direction:column;gap:4px}
+#dashOriginDonut,#dashTrackDonut{flex:1;display:flex;align-items:center}
+.donut-wrap{display:flex;align-items:center;gap:12px;width:100%}
+.donut-wrap svg{flex-shrink:0}
+.donut-legend{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .legend-row{
   display:flex;justify-content:space-between;align-items:center;gap:8px;
-  font-size:12px;color:var(--ink2);padding:3px 6px;border-radius:7px;transition:background .12s,color .12s;
+  font-size:11.8px;color:var(--ink2);padding:3px 6px;border-radius:7px;transition:background .12s,color .12s;
 }
 .legend-row.clickable{cursor:pointer}
 .legend-row.clickable:hover{background:#eef2ff;color:var(--blue-dark)}
 .legend-row.active{background:var(--blue-wash);color:var(--blue-dark);font-weight:700}
 .legend-left{display:flex;align-items:center;gap:6px;min-width:0}
-.legend-dot{width:9px;height:9px;border-radius:3px;flex-shrink:0}
+.legend-left span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.legend-val{font-family:var(--mono);font-size:11.4px;font-weight:600;white-space:nowrap;flex-shrink:0}
+.legend-dot{width:8px;height:8px;border-radius:3px;flex-shrink:0}
 .cross-chip{
   border:1px solid transparent;appearance:none;-webkit-appearance:none;outline:none;
   cursor:pointer;transition:border-color .14s,background .14s,transform .12s,box-shadow .14s;
@@ -247,8 +252,15 @@ details.cov-drawer summary::-webkit-details-marker{display:none}
 .toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .search-input{
   padding:6px 12px;border-radius:8px;border:1px solid var(--border);
-  background:#fff;min-width:220px;font-size:13px;color:var(--ink);
+  background:#fff;min-width:248px;font-size:13px;color:var(--ink);
 }
+.gallery-head{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px;
+}
+.gallery-head h2{margin:0;font-size:17px;letter-spacing:-.01em;white-space:nowrap}
+.gallery-head .search-input{margin-left:auto}
+.more-filters-bar{display:none;gap:6px;flex-wrap:wrap;margin:-4px 0 14px;padding-top:10px;border-top:1px dashed var(--border)}
+.more-filters-bar.open{display:flex}
 .search-input:focus{outline:2px solid var(--blue-ring);border-color:var(--blue)}
 .ds-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 @media(max-width:1040px){.ds-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -257,9 +269,11 @@ details.cov-drawer summary::-webkit-details-marker{display:none}
   background:#fff;border:1px solid var(--border);border-radius:13px;padding:18px 18px 16px;
   display:flex;flex-direction:column;gap:10px;transition:border-color .16s,box-shadow .16s,transform .16s;
 }
+.ds-card.clickable{cursor:pointer}
 .ds-card:hover{border-color:#93c5fd;box-shadow:0 8px 24px rgba(15,23,42,.05);transform:translateY(-2px)}
 .ds-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.ds-card h3{margin:3px 0 0;font-size:15.5px;line-height:1.35;letter-spacing:-.01em}
+.ds-card h3{margin:3px 0 0;font-size:15.5px;line-height:1.35;letter-spacing:-.01em;transition:color .14s}
+.ds-card.clickable:hover h3{color:var(--blue-dark)}
 .ds-card .desc{
   margin:0;font-size:13px;color:var(--ink2);line-height:1.55;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
@@ -271,8 +285,6 @@ details.cov-drawer summary::-webkit-details-marker{display:none}
 .meta-list{display:flex;gap:6px;flex-wrap:wrap}
 .ds-actions{display:flex;gap:7px;flex-wrap:nowrap;margin-top:auto;padding-top:6px;border-top:1px solid #f1f5f9}
 .ds-actions .btn.sm{white-space:nowrap}
-.more-filters-bar{display:none;gap:6px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px dashed var(--border)}
-.more-filters-bar.open{display:flex}
 
 /* Dataset Field-Test Verification & Author Q&A Modal */
 .fb-meta-strip{
@@ -643,22 +655,31 @@ pre.codeblock{
   display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.3);
   animation:popCard .24s cubic-bezier(.22,1,.36,1);
 }
+.modal-card.narrow{width:min(820px,94vw)}
 @keyframes popCard{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
 .modal-head{
   padding:12px 18px;border-bottom:1px solid var(--border);
   display:flex;justify-content:space-between;align-items:center;gap:12px;
 }
-.modal-head h3{margin:0;font-size:15.5px}
+.modal-head h3{
+  margin:0;font-size:15.5px;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.modal-head-actions{display:flex;gap:8px;align-items:center;flex-shrink:0}
 .modal-body{padding:16px 18px;overflow:auto;flex:1}
-.modal-iframe{width:100%;height:78vh;border:0;background:var(--bg)}
+.modal-iframe{width:100%;height:78vh;border:0;background:var(--bg);display:block}
 
 /* Wishlist Collection Details Modal */
 .wd-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
 @media(max-width:780px){.wd-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.wd-kpi{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
-.wd-kpi .k{font-size:11.5px;color:var(--muted);margin-bottom:2px}
+.wd-kpi{
+  background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px;
+  text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;
+}
+.wd-kpi .k{font-size:11.5px;color:var(--muted);margin-bottom:3px}
 .wd-kpi .v{font:750 15.5px/1.25 var(--mono);color:var(--ink)}
-.wd-kpi .s{font-size:11.5px;color:var(--ink2);margin-top:3px;line-height:1.4}
+.wd-kpi .s{font-size:11.5px;color:var(--ink2);margin-top:4px;line-height:1.4}
+.wd-table th.col-c,.wd-table td.col-c{text-align:center;white-space:nowrap}
 .wd-sec{margin-top:16px}
 .wd-sec-head{
   display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
@@ -720,7 +741,7 @@ footer{
       <div class="hero-copy">
         <h1 data-i18n="hero_title">ShareRUA · 机器人交互轨迹共享社区</h1>
         <p class="lead" data-i18n="hero_lead">
-          我们相信丰富多样的 RUA 交互轨迹是训练通用具身智能的重要数据，而大家在研究 RoboHarness、RoboRSI 与 RUA 过程中产出的大量评测、RL rollout 和交互轨迹，往往在实验结束后散落在各个实验室的硬盘里，难以跨平台复用。<strong>ShareRUA</strong> 希望改变这件事，把分散在仿真与真机上的多轮轨迹汇成开放共享的数据池。你保留数据的完整开源归属，我们用统一规范与校验确保每一条轨迹真正可用。
+          我们相信丰富多样的 RUA 交互轨迹是训练通用具身智能的重要数据，而大家在研究 RoboHarness、RoboRSI 与 RUA 过程中产出的大量评测、RL rollout 和交互轨迹，往往在实验结束后散落在各个实验室的硬盘里，难以跨平台复用。<strong>ShareRUA</strong> 希望把分散在仿真与真机上的多轮轨迹汇成开放共享的数据池，与社区一起通过统一规范、可视化检视与实测反馈，沉淀真正好用的机器人交互数据。
         </p>
         <div class="incentive-pills">
           <button type="button" class="incentive-pill" data-i18n="inc_1"
@@ -747,10 +768,10 @@ footer{
 
 <main>
   <div class="tabs" role="tablist">
-    <button class="tab-btn active" id="tabBtn-explore" onclick="switchTab('explore')" data-i18n="tab_explore">📊 总览与数据 (Explore)</button>
-    <button class="tab-btn" id="tabBtn-wishlist" onclick="switchTab('wishlist')" data-i18n="tab_wishlist">🎯 征集方向 (Wishlist)</button>
-    <button class="tab-btn" id="tabBtn-contributors" onclick="switchTab('contributors')" data-i18n="tab_contributors">🏆 贡献者与署名 (Contributors)</button>
-    <button class="tab-btn" id="tabBtn-contribute" onclick="switchTab('contribute')" data-i18n="tab_contribute">🛠️ 参与贡献与自检 (Contribute)</button>
+    <button class="tab-btn active" id="tabBtn-explore" onclick="switchTab('explore')" data-i18n="tab_explore">📊 总览与数据</button>
+    <button class="tab-btn" id="tabBtn-wishlist" onclick="switchTab('wishlist')" data-i18n="tab_wishlist">🎯 征集方向</button>
+    <button class="tab-btn" id="tabBtn-contributors" onclick="switchTab('contributors')" data-i18n="tab_contributors">🏆 贡献者与署名</button>
+    <button class="tab-btn" id="tabBtn-contribute" onclick="switchTab('contribute')" data-i18n="tab_contribute">🛠️ 参与贡献与自检</button>
   </div>
 
   <!-- TAB 1: EXPLORE (Compact Telemetry + Slim Dataset Gallery) -->
@@ -759,7 +780,6 @@ footer{
       <div class="panel-head">
         <div>
           <h2 data-i18n="dash_title">数据总览</h2>
-          <p data-i18n="dash_sub">由 PR 中 Code Agent 填写的 <code>dataset_meta</code> 与 <code>sharerua validate</code> 自动统计驱动。</p>
         </div>
         <div class="chip-row">
           <span class="pill amber" id="dashPreviewBadge" style="display:none">Preview · 示例数据</span>
@@ -773,7 +793,7 @@ footer{
       <div class="chart-row">
         <div class="chart-card">
           <div class="chart-card-head">
-            <h4 data-i18n="dash_origin_title">数据来源 (data_origin)</h4>
+            <h4 data-i18n="dash_origin_title">数据来源</h4>
             <span class="sub-muted">Episodes</span>
           </div>
           <div id="dashOriginDonut"></div>
@@ -811,25 +831,20 @@ footer{
 
     <!-- Dataset Gallery -->
     <div class="panel" id="datasetGalleryPanel">
-      <div class="panel-head">
-        <div>
-          <h2 data-i18n="datasets_title">已收录轨迹数据集</h2>
-          <p data-i18n="datasets_sub">合并 <code>contributions/&lt;slug&gt;/</code> PR 后自动上线；预览页在网站构建时从贡献者 HF 仓库拉取。</p>
-        </div>
+      <div class="gallery-head">
+        <h2 data-i18n="datasets_title">已收录轨迹数据集</h2>
+        <div class="chip-row" id="datasetFilters"></div>
         <input class="search-input" id="datasetSearch" type="search" placeholder="搜索数据集、场景、模型或贡献者..." oninput="cardPager.datasets.page=1;renderDatasets()">
       </div>
+      <div class="more-filters-bar" id="datasetMoreFilters"></div>
       <div class="cross-filter-bar" id="crossFilterBar"></div>
-      <div class="toolbar" style="flex-direction:column;align-items:stretch;gap:0">
-        <div class="chip-row" id="datasetFilters"></div>
-        <div class="more-filters-bar" id="datasetMoreFilters"></div>
-      </div>
       <div class="paged-stage">
         <div id="datasetSideNav"></div>
         <div class="ds-grid" id="datasetGrid"></div>
       </div>
       <div id="datasetPager"></div>
       <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-        <span class="sub-muted" data-i18n="explore_contrib_hint">🏆 所有有效贡献者均会登上「贡献者与署名」页面，并纳入 ShareRUA Technical Report 共同署名名单。</span>
+        <span class="sub-muted" data-i18n="explore_contrib_hint">🏆 每位社区贡献者都将展示在贡献者榜单，并受邀共同署名 ShareRUA 技术报告。</span>
         <button class="btn sm" onclick="switchTab('contributors')" data-i18n="btn_view_contributors">查看贡献者榜单 →</button>
       </div>
     </div>
@@ -840,14 +855,14 @@ footer{
     <div class="open-banner">
       <div>
         <strong style="font-size:15px" data-i18n="wish_banner_t">不限于下方列表，欢迎发掘并贡献任何新的 Benchmark、Robot Harness 或真机轨迹！</strong>
-        <p data-i18n="wish_banner_d">无论你的多轮轨迹来自评测 rollout、RL rollout、遥操作/脚本示教，还是公开数据集整理，都可以直接用 <code>custom_&lt;name&gt;</code> 提交，或通过 PR 提议新场景。</p>
+        <p data-i18n="wish_banner_d">无论轨迹来自评测、RL、遥操作示教还是公开数据整理，都可以直接提交列表外的新场景。</p>
       </div>
       <button class="btn pri" onclick="showCustomPromptModal()" data-i18n="wish_custom_btn">✨ 贡献列表外新场景（复制指令）</button>
     </div>
 
     <div class="panel">
       <div class="quota-strip" id="wave1QuotaStrip" data-i18n="wave1_quota_strip">
-        <span>💡 同一场景欢迎多位贡献者用不同方法或不同 CoT 模式并行贡献，互不冲突；真机同时欢迎「成功完成」与「正确接近目标」两类（分开提交）。完整配额与分轨细则见仓库 <a href="https://github.com/shareRUA/shareRUA/blob/main/docs/collection-policy.md" target="_blank" rel="noopener">征集说明文档</a>。</span>
+        <span>💡 同一场景支持多方法 / 多 CoT 并行贡献，train 与 eval 轨迹均欢迎，真机按完成度分轨提交。完整配额与规范见 <a href="https://github.com/shareRUA/shareRUA/blob/main/docs/collection-policy.md" target="_blank" rel="noopener">征集说明文档</a>。</span>
       </div>
       <div class="toolbar">
         <div class="chip-row" id="bountyFilters"></div>
@@ -859,14 +874,14 @@ footer{
         <div class="wish-grid" id="bountyGrid"></div>
       </div>
       <div id="bountyPager"></div>
-      <p class="scene-note" data-i18n="scene_note">场景参考：部分仿真场景参考了 <a href="https://starvla.github.io/blogs/starRoboEval/" target="_blank" rel="noopener">starRoboEval</a> 已接入的环境，以及 RoboLab、RoboWild、RoboUniverse-10K 与真机赛道；列表持续开放扩展，欢迎通过 PR 提议或直接贡献新场景。</p>
+      <p class="scene-note" data-i18n="scene_note">参考环境涵盖 <a href="https://starvla.github.io/blogs/starRoboEval/" target="_blank" rel="noopener">starRoboEval</a>、RoboLab、RoboWild、RoboUniverse-10K 与真机赛道，持续开放扩展。</p>
     </div>
 
     <div class="panel">
       <div class="panel-head">
         <div>
           <h3 data-i18n="pub_pool_title">🧭 待认领整理的公开轨迹源</h3>
-          <p data-i18n="pub_pool_sub">没有私有机器人或算力也可以参与：认领以下公开数据源，用 Code Agent 对齐契约与留出集后提 PR，同样计入有效贡献与报告署名。</p>
+          <p data-i18n="pub_pool_sub">没有私有机器人或算力也可以参与：认领以下公开数据源，用 Code Agent 完成格式对齐后提交即可。</p>
         </div>
       </div>
       <div class="table-wrap">
@@ -881,7 +896,7 @@ footer{
       <div class="panel-head">
         <div>
           <h2 data-i18n="contrib_wall_title">🏆 社区贡献者榜单 &amp; 报告署名名单</h2>
-          <p data-i18n="contrib_wall_sub">所有通过审核并合并 PR 的有效贡献者均自动展示于此，并受邀共同署名最终发布的 <strong>ShareRUA Technical Report</strong>。</p>
+          <p data-i18n="contrib_wall_sub">每位合并贡献的社区成员都会自动展示于此，并受邀共同署名 <strong>ShareRUA Technical Report</strong>。</p>
         </div>
         <div class="chip-row">
           <span class="pill amber" id="contribPreviewBadge" style="display:none">Preview · 示例展示</span>
@@ -897,18 +912,17 @@ footer{
     <div class="panel">
       <div class="panel-head">
         <div>
-          <h3 data-i18n="contrib_policy_title">📝 署名统计与质量迭代说明</h3>
-          <p data-i18n="contrib_policy_sub">清晰透明的贡献认定与版本迭代规则，保护每一位贡献者的工作成果。</p>
+          <h3 data-i18n="contrib_policy_title">📝 贡献形式与署名保障</h3>
         </div>
       </div>
       <div class="policy-grid">
         <div class="reward-card">
-          <h4 data-i18n="pol_1_t">哪些贡献计入榜单与技术报告署名？</h4>
-          <p data-i18n="pol_1_d">新增仿真/真机轨迹（评测 rollout、RL rollout、示教）、认领清洗公开轨迹源、为既有数据补充高质量关键帧 CoT，以及质量显著提升的替换版本，通过审核合并后均自动计入榜单与报告署名。</p>
+          <h4 data-i18n="pol_1_t">支持哪些形式的贡献？</h4>
+          <p data-i18n="pol_1_d">新增仿真或真机轨迹（评测、RL、遥操作/脚本示教）、整理公开轨迹源、补充高质量关键帧 CoT，以及数据集质量升级，合并后均自动计入榜单与报告署名。</p>
         </div>
         <div class="reward-card">
-          <h4 data-i18n="pol_2_t">数据质量升级与替换版本署名保留</h4>
-          <p data-i18n="pol_2_d">若后续社区提交了修正契约、CoT 或留出集问题的更高质量替换版本（详见 README 的 <code>replacement_dataset</code> 流程），原作者的 HF 仓库与署名记录依然完整保留，是否替换由维护者在三方 PR 讨论后决定。</p>
+          <h4 data-i18n="pol_2_t">持续迭代与署名永久保留</h4>
+          <p data-i18n="pol_2_d">随着社区持续优化数据质量与标注细节，原作者的 Hugging Face 仓库归属与技术报告署名始终完整保留。</p>
         </div>
       </div>
     </div>
@@ -920,21 +934,20 @@ footer{
       <div class="panel-head">
         <div>
           <h2 data-i18n="inc_sec_title">🏆 社区激励与署名计划</h2>
-          <p data-i18n="inc_sec_sub">我们珍视每一份规范、可复现的轨迹贡献（新增采集/评测/RL rollout、公开数据清洗对齐、关键帧 CoT 增广均计为有效贡献）。</p>
         </div>
       </div>
       <div class="reward-grid">
         <div class="reward-card">
           <h4 data-i18n="rw_1_t">1. 公开贡献者榜单展示</h4>
-          <p data-i18n="rw_1_d">有效 PR 合并后，自动在「贡献者与署名」页面展示你的姓名、所属机构、GitHub/HF 主页、贡献类型与有效轨迹规模。</p>
+          <p data-i18n="rw_1_d">合并后自动展示你的姓名、机构、GitHub/HF 主页、贡献类型与轨迹规模。</p>
         </div>
         <div class="reward-card">
           <h4 data-i18n="rw_2_t">2. 保留 HF 完整归属</h4>
-          <p data-i18n="rw_2_d">全量数据开源在你自己的 Hugging Face 账号/组织下，下载量与引用都归你所有；审核通过后，我们会把它加入 shareRUA 的 Hugging Face Collection。</p>
+          <p data-i18n="rw_2_d">全量数据托管在你自己的 Hugging Face 账号/组织下，下载量与引用归你所有，并同步收录进 shareRUA Collection。</p>
         </div>
         <div class="reward-card">
-          <h4 data-i18n="rw_3_t">3. 项目 Technical Report 共同署名</h4>
-          <p data-i18n="rw_3_d">项目阶段性发布 <strong>ShareRUA 技术报告</strong>时，所有有效贡献者均可作为共同作者署名（请在 <code>submission.json</code> 中准确填写姓名与单位）。</p>
+          <h4 data-i18n="rw_3_t">3. Technical Report 共同署名</h4>
+          <p data-i18n="rw_3_d">阶段性发布 <strong>ShareRUA 技术报告</strong>时，所有社区贡献者均受邀作为共同作者署名。</p>
         </div>
       </div>
     </div>
@@ -942,46 +955,50 @@ footer{
     <div class="panel">
       <div class="panel-head">
         <div>
-          <h2 data-i18n="wf_title">3 步用 Code Agent 贡献轨迹</h2>
-          <p data-i18n="wf_sub">仓库内置 <code>AGENTS.md</code> 与 <code>skills/</code> 规范，把数据交给任意 Code Agent 即可自动跑通闭环。</p>
+          <h2 data-i18n="wf_title">🤖 Code Agent 自动化贡献流程</h2>
         </div>
       </div>
       <div class="step-grid">
         <div class="step-card">
           <div class="step-badge">1</div>
-          <h4 data-i18n="wf_1_t">Clone 并让 Agent 对齐契约</h4>
-          <p data-i18n="wf_1_d">在根目录启动你常用的 Code Agent，探查原数据并与你确认 <code>contract.json</code>（相机/坐标系/夹爪）与 <code>dataset_meta</code>。</p>
+          <h4 data-i18n="wf_1_t">核对数据与物理信息</h4>
+          <p data-i18n="wf_1_d">在仓库目录启动你的 Code Agent 并告知原数据路径，由它自动探查并与你确认相机视角、坐标系与动作定义。</p>
         </div>
         <div class="step-card">
           <div class="step-badge">2</div>
-          <h4 data-i18n="wf_2_t">确定性校验 + 生成 review.html.zip</h4>
-          <p data-i18n="wf_2_d">运行 <code>sharerua validate</code> 与 <code>pack-submission</code>，卡死防泄露规范，浏览器打开 <code>review.html</code> 肉眼确认画面与动作。</p>
+          <h4 data-i18n="wf_2_t">自动体检与可视化确认</h4>
+          <p data-i18n="wf_2_d">自动完成格式校验，并在浏览器逐帧确认画面、推理与动作。</p>
         </div>
         <div class="step-card">
           <div class="step-badge">3</div>
-          <h4 data-i18n="wf_3_t">上传至你的 HF + 提轻量 JSON PR</h4>
-          <p data-i18n="wf_3_d">全量数据（含 <code>review.html</code>）传到你的 HF 仓库；PR 仅提交 <code>contributions/&lt;slug&gt;/</code> 三个 JSON，并把 <code>review.html.zip</code> 拖进 PR 对话。</p>
+          <h4 data-i18n="wf_3_t">发布到你的 HF 并提交 PR</h4>
+          <p data-i18n="wf_3_d">全量数据上传至你自己的 Hugging Face 仓库，只需提交轻量 PR 即可自动收录上榜。</p>
         </div>
       </div>
-      <pre class="codeblock">git clone https://github.com/shareRUA/shareRUA.git
+      <details class="cov-drawer" style="margin-top:4px">
+        <summary>
+          <span data-i18n="cli_drawer_title">💻 展开开发者命令行参考（可选，通常由 Code Agent 自动代跑）</span>
+          <span class="sub-muted" data-i18n="cov_expand_hint">点击展开 / 收起 ▾</span>
+        </summary>
+        <pre class="codeblock" style="margin-top:10px">git clone https://github.com/shareRUA/shareRUA.git
 cd shareRUA && pip install -e .
 
 # 5 秒跑通内置样例
 python3 -m sharerua validate examples/minimal_cup_place
 python3 -m sharerua build-review examples/minimal_cup_place
 
-# 转换完成后，打包轻量 PR 回执与 review.html.zip（不提交 .html 进 git）
+# 转换完成后，打包轻量 PR 回执与预览压缩包
 python3 -m sharerua pack-submission /path/to/my_converted_rua_data
 
 # 上传全量数据到你自己的 Hugging Face 组织/账号
 hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; /path/to/my_converted_rua_data --repo-type dataset</pre>
+      </details>
     </div>
 
     <div class="panel">
       <div class="panel-head">
         <div>
-          <h3 data-i18n="checker_title">🧪 本地 <code>rollouts.jsonl</code> 浏览器快速自检（不上传任何文件）</h3>
-          <p data-i18n="checker_sub">拖拽转换好的 <code>rollouts.jsonl</code> 到下方，立即检查角色边界、<code>supervise</code> 下标与防泄露规则。</p>
+          <h3 data-i18n="checker_title">🧪 本地轨迹快速自检</h3>
         </div>
       </div>
       <label class="dropzone" id="dropzone">
@@ -996,12 +1013,12 @@ hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; /path/to/my_converted_rua_dat
 
 <!-- Modal -->
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
-  <div class="modal-card">
+  <div class="modal-card" id="modalCard">
     <div class="modal-head">
       <h3 id="modalTitle">Preview</h3>
-      <div style="display:flex;gap:8px;align-items:center">
+      <div class="modal-head-actions">
         <a class="btn sm" id="modalNewTab" href="#" target="_blank" rel="noopener" style="display:none">↗ 新窗口打开</a>
-        <button class="btn sm" onclick="closeModal()">✕ 关闭</button>
+        <button class="btn sm" id="modalCloseBtn" onclick="closeModal()" data-i18n="modal_close">✕ 关闭</button>
       </div>
     </div>
     <div class="modal-body" id="modalBody"></div>
@@ -1119,6 +1136,13 @@ function renderSideNavHtml(key, pg){
 
 window.addEventListener('keydown', e => {
   if(e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+  if(e.key === 'Escape'){
+    if(document.getElementById('modal').classList.contains('open')){
+      e.preventDefault();
+      closeModal();
+    }
+    return;
+  }
   if(e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
   const tag = (document.activeElement && document.activeElement.tagName || '').toUpperCase();
   if(tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (document.activeElement && document.activeElement.isContentEditable)) return;
@@ -1447,69 +1471,69 @@ const I18N = {
     nav_contributors: '贡献者',
     nav_contribute: '参与贡献',
     hero_title: 'ShareRUA · 机器人交互轨迹共享社区',
-    hero_lead: '我们相信丰富多样的 RUA 交互轨迹是训练通用具身智能的重要数据，而大家在研究 RoboHarness、RoboRSI 与 RUA 过程中产出的大量评测、RL rollout 和交互轨迹，往往在实验结束后散落在各个实验室的硬盘里，难以跨平台复用。<strong>ShareRUA</strong> 希望改变这件事，把分散在仿真与真机上的多轮轨迹汇成开放共享的数据池。你保留数据的完整开源归属，我们用统一规范与校验确保每一条轨迹真正可用。',
+    hero_lead: '我们相信丰富多样的 RUA 交互轨迹是训练通用具身智能的重要数据，而大家在研究 RoboHarness、RoboRSI 与 RUA 过程中产出的大量评测、RL rollout 和交互轨迹，往往在实验结束后散落在各个实验室的硬盘里，难以跨平台复用。<strong>ShareRUA</strong> 希望把分散在仿真与真机上的多轮轨迹汇成开放共享的数据池，与社区一起通过统一规范、可视化检视与实测反馈，沉淀真正好用的机器人交互数据。',
     cta_contribute: '🚀 贡献轨迹',
     cta_sample: '🔍 预览交互样例',
     inc_1: '🏆 公开贡献者榜单 <span class="qdot">ⓘ</span>',
     inc_2: '🤗 HF 归属保留 <span class="qdot">ⓘ</span>',
     inc_3: '📝 技术报告共同署名 <span class="qdot">ⓘ</span>',
-    tab_explore: '📊 总览与数据 (Explore)',
-    tab_wishlist: '🎯 征集方向 (Wishlist)',
-    tab_contributors: '🏆 贡献者与署名 (Contributors)',
-    tab_contribute: '🛠️ 参与贡献与自检 (Contribute)',
+    tab_explore: '📊 总览与数据',
+    tab_wishlist: '🎯 征集方向',
+    tab_contributors: '🏆 贡献者与署名',
+    tab_contribute: '🛠️ 参与贡献与自检',
     dash_title: '数据总览',
-    dash_sub: '由 PR 中 Code Agent 填写的 <code>dataset_meta</code> 与 <code>sharerua validate</code> 自动统计驱动。',
+    dash_sub: '实时汇总社区已验证的多轮机器人轨迹规模、来源分布与场景覆盖。',
     dash_scope_comm: '仅社区数据',
     dash_scope_all: '含示例',
-    dash_origin_title: '数据来源 (data_origin)',
+    dash_origin_title: '数据来源',
     dash_hist_title: '多轮长度分布 & 本体',
     cov_expand_hint: '点击展开 / 收起 ▾',
     datasets_title: '已收录轨迹数据集',
-    datasets_sub: '合并 <code>contributions/&lt;slug&gt;/</code> PR 后自动上线；预览页在网站构建时从贡献者 HF 仓库拉取。',
-    explore_contrib_hint: '🏆 所有有效贡献者均会登上「贡献者与署名」页面，并纳入 ShareRUA Technical Report 共同署名名单。',
+    datasets_sub: '支持在线交互检视多视角轨迹、直达 Hugging Face 下载，以及查看社区实测反馈。',
+    explore_contrib_hint: '🏆 每位社区贡献者都将展示在贡献者榜单，并受邀共同署名 ShareRUA 技术报告。',
     btn_view_contributors: '查看贡献者榜单 →',
     contrib_wall_title: '🏆 社区贡献者榜单 & 报告署名名单',
-    contrib_wall_sub: '所有通过审核并合并 PR 的有效贡献者均自动展示于此，并受邀共同署名最终发布的 <strong>ShareRUA Technical Report</strong>。',
+    contrib_wall_sub: '每位合并贡献的社区成员都会自动展示于此，并受邀共同署名 <strong>ShareRUA Technical Report</strong>。',
     contrib_scope_real: '仅真实榜单',
     contrib_scope_preview: '含示例预览',
     btn_join_wall: '+ 如何加入榜单与署名',
-    contrib_policy_title: '📝 署名统计与质量迭代说明',
-    contrib_policy_sub: '清晰透明的贡献认定与版本迭代规则，保护每一位贡献者的工作成果。',
-    pol_1_t: '哪些贡献计入榜单与技术报告署名？',
-    pol_1_d: '新增仿真/真机轨迹（评测 rollout、RL rollout、示教）、认领清洗公开轨迹源、为既有数据补充高质量关键帧 CoT，以及质量显著提升的替换版本，通过审核合并后均自动计入榜单与报告署名。',
-    pol_2_t: '数据质量升级与替换版本署名保留',
-    pol_2_d: '若后续社区提交了修正契约、CoT 或留出集问题的更高质量替换版本（详见 README 的 <code>replacement_dataset</code> 流程），原作者的 HF 仓库与署名记录依然完整保留，是否替换由维护者在三方 PR 讨论后决定。',
+    contrib_policy_title: '📝 贡献形式与署名保障',
+    contrib_policy_sub: '多种方式均可参与，始终尊重并保留每一位贡献者的成果与署名。',
+    pol_1_t: '支持哪些形式的贡献？',
+    pol_1_d: '新增仿真或真机轨迹（评测、RL、遥操作/脚本示教）、整理公开轨迹源、补充高质量关键帧 CoT，以及数据集质量升级，合并后均自动计入榜单与报告署名。',
+    pol_2_t: '持续迭代与署名永久保留',
+    pol_2_d: '随着社区持续优化数据质量与标注细节，原作者的 Hugging Face 仓库归属与技术报告署名始终完整保留。',
     wish_banner_t: '不限于下方列表，欢迎发掘并贡献任何新的 Benchmark、Robot Harness 或真机轨迹！',
-    wish_banner_d: '无论你的多轮轨迹来自评测 rollout、RL rollout、遥操作/脚本示教，还是公开数据集整理，都可以直接用 <code>custom_&lt;name&gt;</code> 提交，或通过 PR 提议新场景。',
+    wish_banner_d: '无论轨迹来自评测、RL、遥操作示教还是公开数据整理，都可以直接提交列表外的新场景。',
     wish_custom_btn: '✨ 贡献列表外新场景（复制指令）',
-    wave1_quota_strip: '<span>💡 同一场景支持多位贡献者按不同方法 / CoT 并行贡献；评测集轨迹同样欢迎，只需按 train / eval 分组提交；真机两类轨迹分开。细则与动作空间规范见仓库 <a href="https://github.com/shareRUA/shareRUA/blob/main/docs/collection-policy.md" target="_blank" rel="noopener">征集说明文档</a>。</span>',
+    wave1_quota_strip: '<span>💡 同一场景支持多方法 / 多 CoT 并行贡献，train 与 eval 轨迹均欢迎，真机按完成度分轨提交。完整配额与规范见 <a href="https://github.com/shareRUA/shareRUA/blob/main/docs/collection-policy.md" target="_blank" rel="noopener">征集说明文档</a>。</span>',
     th_scene: '场景 / Benchmark',
     th_cat: '类型',
     th_status: '状态',
     th_prog: '已收录 / 目标',
     th_action: '操作',
-    scene_note: '场景参考：部分仿真场景参考了 <a href="https://starvla.github.io/blogs/starRoboEval/" target="_blank" rel="noopener">starRoboEval</a> 已接入的环境，以及 RoboLab、RoboWild、RoboUniverse-10K 与真机赛道；列表持续开放扩展，欢迎通过 PR 提议或直接贡献新场景。',
+    scene_note: '参考环境涵盖 <a href="https://starvla.github.io/blogs/starRoboEval/" target="_blank" rel="noopener">starRoboEval</a>、RoboLab、RoboWild、RoboUniverse-10K 与真机赛道，持续开放扩展。',
     pub_pool_title: '🧭 待认领整理的公开轨迹源',
-    pub_pool_sub: '没有私有机器人或算力也可以参与：认领以下公开数据源，用 Code Agent 对齐契约与留出集后提 PR，同样计入有效贡献与报告署名。',
+    pub_pool_sub: '没有私有机器人或算力也可以参与：认领以下公开数据源，用 Code Agent 完成格式对齐后提交即可。',
     inc_sec_title: '🏆 社区激励与署名计划',
-    inc_sec_sub: '我们珍视每一份规范、可复现的轨迹贡献（新增采集/评测/RL rollout、公开数据清洗对齐、关键帧 CoT 增广均计为有效贡献）。',
+    inc_sec_sub: '欢迎各类可复现的多轮轨迹贡献：新增采集与评测、公开数据整理、或关键帧 CoT 增广。',
     rw_1_t: '1. 公开贡献者榜单展示',
-    rw_1_d: '有效 PR 合并后，自动在「贡献者与署名」页面展示你的姓名、所属机构、GitHub/HF 主页、贡献类型与有效轨迹规模。',
+    rw_1_d: '合并后自动展示你的姓名、机构、GitHub/HF 主页、贡献类型与轨迹规模。',
     rw_2_t: '2. 保留 HF 完整归属',
-    rw_2_d: '全量数据开源在你自己的 Hugging Face 账号/组织下，下载量与引用都归你所有；审核通过后，我们会把它加入 shareRUA 的 Hugging Face Collection。',
-    rw_3_t: '3. 项目 Technical Report 共同署名',
-    rw_3_d: '项目阶段性发布 <strong>ShareRUA 技术报告</strong>时，所有有效贡献者均可作为共同作者署名（请在 <code>submission.json</code> 中准确填写姓名与单位）。',
-    wf_title: '3 步用 Code Agent 贡献轨迹',
-    wf_sub: '仓库内置 <code>AGENTS.md</code> 与 <code>skills/</code> 规范，把数据交给任意 Code Agent 即可自动跑通闭环。',
-    wf_1_t: 'Clone 并让 Agent 对齐契约',
-    wf_1_d: '在根目录启动你常用的 Code Agent，探查原数据并与你确认 <code>contract.json</code> 与 <code>dataset_meta</code>（契约与动作空间规范详见仓库文档）。',
-    wf_2_t: '确定性校验 + 生成 review.html.zip',
-    wf_2_d: '运行 <code>sharerua validate</code> 与 <code>pack-submission</code>，卡死防泄露规范，浏览器打开 <code>review.html</code> 肉眼确认画面与动作。',
-    wf_3_t: '上传至你的 HF + 提轻量 JSON PR',
-    wf_3_d: '全量数据（含 <code>review.html</code>）传到你的 HF 仓库；PR 仅提交 <code>contributions/&lt;slug&gt;/</code> 三个 JSON，并把 <code>review.html.zip</code> 拖进 PR 对话。',
-    checker_title: '🧪 本地 <code>rollouts.jsonl</code> 浏览器快速自检（不上传任何文件）',
-    checker_sub: '拖拽转换好的 <code>rollouts.jsonl</code> 到下方，立即检查角色边界、<code>supervise</code> 下标与防泄露规则。',
-    drop_prompt: '点击选择或拖拽本地 rollouts.jsonl 到这里'
+    rw_2_d: '全量数据托管在你自己的 Hugging Face 账号/组织下，下载量与引用归你所有，并同步收录进 shareRUA Collection。',
+    rw_3_t: '3. Technical Report 共同署名',
+    rw_3_d: '阶段性发布 <strong>ShareRUA 技术报告</strong>时，所有社区贡献者均受邀作为共同作者署名。',
+    wf_title: '🤖 Code Agent 自动化贡献流程',
+    wf_1_t: '核对数据与物理信息',
+    wf_1_d: '在仓库目录启动你的 Code Agent 并告知原数据路径，由它自动探查并与你确认相机视角、坐标系与动作定义。',
+    wf_2_t: '自动体检与可视化确认',
+    wf_2_d: '自动完成格式校验，并在浏览器逐帧确认画面、推理与动作。',
+    wf_3_t: '发布到你的 HF 并提交 PR',
+    wf_3_d: '全量数据上传至你自己的 Hugging Face 仓库，只需提交轻量 PR 即可自动收录上榜。',
+    cli_drawer_title: '💻 展开开发者命令行参考（可选，通常由 Code Agent 自动代跑）',
+    checker_title: '🧪 本地轨迹快速自检',
+    drop_prompt: '点击选择或拖拽本地 rollouts.jsonl 到这里',
+    modal_close: '✕ 关闭'
   },
   en: {
     brand_sub: 'Open Robot-Use Data Hub',
@@ -1518,7 +1542,7 @@ const I18N = {
     nav_contributors: 'Contributors',
     nav_contribute: 'Contribute',
     hero_title: 'ShareRUA · Open Robot-Use Data Hub',
-    hero_lead: 'We believe rich and diverse RUA interaction trajectories are vital data for training general embodied intelligence, yet vast numbers of evaluation, RL rollout, and interaction trajectories produced while researching RoboHarness, RoboRSI, and RUA sit unused on lab hard drives after experiments end, rarely reused across platforms. <strong>ShareRUA</strong> aims to change that by pooling multi-turn simulation and real-robot trajectories into an open shared commons. You keep full open-source ownership, while unified specs and validation ensure every trajectory is genuinely reusable.',
+    hero_lead: 'We believe rich and diverse RUA interaction trajectories are vital data for training general embodied intelligence, yet vast numbers of evaluation, RL rollout, and interaction trajectories produced while researching RoboHarness, RoboRSI, and RUA sit unused on lab hard drives after experiments end, rarely reused across platforms. <strong>ShareRUA</strong> pools multi-turn simulation and real-robot trajectories into an open shared commons, working with the community through unified specs, visual inspection, and real-world training feedback to curate genuinely usable robot data.',
     cta_contribute: '🚀 Contribute Trajectories',
     cta_sample: '🔍 Preview Sample Viewer',
     inc_1: '🏆 Contributors Wall <span class="qdot">ⓘ</span>',
@@ -1529,58 +1553,58 @@ const I18N = {
     tab_contributors: '🏆 Contributors',
     tab_contribute: '🛠️ Contribute &amp; Checker',
     dash_title: 'Trajectory Telemetry',
-    dash_sub: 'Powered by <code>dataset_meta</code> filled by your Code Agent and automated <code>sharerua validate</code> stats.',
+    dash_sub: 'Live overview of verified multi-turn robot trajectories, data origins, and scene coverage.',
     dash_scope_comm: 'Community Only',
     dash_scope_all: 'Include Examples',
-    dash_origin_title: 'Data Origin (data_origin)',
+    dash_origin_title: 'Data Origin',
     dash_hist_title: 'Turn Length &amp; Embodiments',
     cov_expand_hint: 'Toggle details ▾',
     datasets_title: 'Registered Trajectory Datasets',
-    datasets_sub: 'Published automatically upon merging <code>contributions/&lt;slug&gt;/</code> PRs; interactive previews are fetched from contributor HF repos at build time.',
-    explore_contrib_hint: '🏆 All valid contributors are spotlighted on the Contributors page and invited to co-author the ShareRUA Technical Report.',
+    datasets_sub: 'Inspect multi-view trajectories online, download directly on Hugging Face, and view community field-test notes.',
+    explore_contrib_hint: '🏆 Every community contributor is featured on the Contributors Wall and invited to co-author the ShareRUA Technical Report.',
     btn_view_contributors: 'View Contributors Wall →',
     contrib_wall_title: '🏆 Contributors Wall &amp; Report Co-Authors',
-    contrib_wall_sub: 'Every contributor with a validated, merged PR is featured here and invited to co-author the final <strong>ShareRUA Technical Report</strong>.',
+    contrib_wall_sub: 'Every contributor with a merged dataset is featured here and invited to co-author the <strong>ShareRUA Technical Report</strong>.',
     contrib_scope_real: 'Verified Only',
     contrib_scope_preview: 'With Preview Samples',
     btn_join_wall: '+ Join Wall &amp; Report',
-    contrib_policy_title: '📝 Authorship Credit &amp; Quality Iterations',
-    contrib_policy_sub: 'Transparent credit attribution that protects every contributor\'s work as datasets evolve.',
-    pol_1_t: 'What Counts Toward the Wall &amp; Report Co-Authorship?',
-    pol_1_d: 'New simulation or real-robot trajectories (eval/RL rollouts, demos), normalized public trajectory datasets, grounded keyframe CoT augmentations, and accepted quality replacements all earn full credit upon merge.',
-    pol_2_t: 'Quality Replacements &amp; Preserved Authorship',
-    pol_2_d: 'If a later contributor submits a higher-quality replacement fixing contract, CoT, or holdout issues (see README <code>replacement_dataset</code> workflow), the original HF repo and authorship remain intact; replacement decisions follow an open three-party PR review.',
+    contrib_policy_title: '📝 Contribution Ways &amp; Attribution',
+    contrib_policy_sub: 'Multiple ways to contribute, with lasting credit for every contributor.',
+    pol_1_t: 'What Ways Can You Contribute?',
+    pol_1_d: 'New simulation or real-robot trajectories (eval, RL, teleop/scripted demos), normalized public sources, keyframe CoT augmentations, and dataset quality upgrades all receive full credit and report co-authorship.',
+    pol_2_t: 'Iterative Upgrades &amp; Lasting Credit',
+    pol_2_d: 'As the community refines data quality and annotations over time, original authors always retain full Hugging Face ownership and Technical Report co-authorship.',
     wish_banner_t: 'Not limited to this list: discover and contribute any benchmark, robot harness, or real-robot setup!',
-    wish_banner_d: 'Evaluation rollouts, RL rollouts, teleop/scripted demos, and cleaned public datasets are all welcome. Submit directly with <code>custom_&lt;name&gt;</code> or propose new scenes via PR.',
+    wish_banner_d: 'Evaluation rollouts, RL rollouts, teleop demos, and normalized public datasets are all welcome, including new scenes beyond this list.',
     wish_custom_btn: '✨ Contribute New Scene (Copy Prompt)',
-    wave1_quota_strip: '<span>💡 Multiple contributors can share the same scene across distinct methods or CoT patterns; eval-split trajectories are also welcome when explicitly tagged into the eval split; real-robot success and partial tiers stay separate. See the repo <a href="https://github.com/shareRUA/shareRUA/blob/main/docs/collection-policy.md" target="_blank" rel="noopener">Collection Guide</a> for full rules.</span>',
+    wave1_quota_strip: '<span>💡 Multiple methods and CoT patterns can coexist in the same scene; both train and eval splits are welcome; real-robot tracks separate complete and partial runs. See the <a href="https://github.com/shareRUA/shareRUA/blob/main/docs/collection-policy.md" target="_blank" rel="noopener">Collection Guide</a> for details.</span>',
     th_scene: 'Scene / Benchmark',
     th_cat: 'Category',
     th_status: 'Status',
     th_prog: 'Contributed / Target',
     th_action: 'Actions',
-    scene_note: 'Scene reference: simulation scenes draw in part from environments integrated in <a href="https://starvla.github.io/blogs/starRoboEval/" target="_blank" rel="noopener">starRoboEval</a> alongside RoboLab, RoboWild, RoboUniverse-10K, and real-robot tracks; this list stays open, so feel free to propose or contribute any new scene via PR.',
+    scene_note: 'Reference environments include <a href="https://starvla.github.io/blogs/starRoboEval/" target="_blank" rel="noopener">starRoboEval</a>, RoboLab, RoboWild, RoboUniverse-10K, and real-robot tracks, continuously open to expansion.',
     pub_pool_title: '🧭 Public Trajectory Sources Ready for Normalization',
-    pub_pool_sub: 'No private robot lab needed: normalize any public source below with a Code Agent and open a PR for full leaderboard credit &amp; report co-authorship.',
+    pub_pool_sub: 'No private robot lab needed: pick a public source below and normalize it with a Code Agent to contribute.',
     inc_sec_title: '🏆 Contributor Incentives &amp; Authorship Plan',
-    inc_sec_sub: 'Every audited, reproducible contribution (new rollouts, public dataset normalization, or keyframe CoT augmentation) receives full community credit.',
+    inc_sec_sub: 'All reproducible multi-turn trajectory contributions are welcome: new rollouts, public dataset normalization, or keyframe CoT augmentation.',
     rw_1_t: '1. Public Contributors Wall',
-    rw_1_d: 'Merged PRs automatically list your name, affiliation, GitHub/HF links, contribution types, and verified trajectory volume on the homepage.',
+    rw_1_d: 'Automatically spotlights your name, affiliation, GitHub/HF links, contribution types, and trajectory volume.',
     rw_2_t: '2. Full HF Ownership',
-    rw_2_d: 'Publish under your own Hugging Face user or organization so downloads and citations stay yours; once the submission is approved, we add it to the shareRUA Hugging Face Collection.',
-    rw_3_t: '3. ShareRUA Technical Report Co-Authorship',
-    rw_3_d: 'All valid contributors are invited as co-authors on the final <strong>ShareRUA Technical Report</strong> (tracked via <code>submission.json -&gt; contributors</code>).',
-    wf_title: 'Contribute in 3 Steps with a Code Agent',
-    wf_sub: 'Built-in <code>AGENTS.md</code> and <code>skills/</code> guide any Code Agent through the full pipeline end to end.',
-    wf_1_t: 'Clone &amp; Align Contract',
-    wf_1_d: 'Launch your preferred Code Agent in the repo root to inspect raw data and confirm <code>contract.json</code> and <code>dataset_meta</code> (see repo docs for action space &amp; contract specs).',
-    wf_2_t: 'Validate &amp; Build review.html.zip',
-    wf_2_d: 'Run <code>sharerua validate</code> and <code>pack-submission</code>, then inspect <code>review.html</code> in your browser.',
-    wf_3_t: 'Publish on Your HF + Open JSON PR',
-    wf_3_d: 'Upload full data (with <code>review.html</code>) to your HF repo; commit only 3 JSONs under <code>contributions/&lt;slug&gt;/</code> and attach <code>review.html.zip</code> to the PR.',
-    checker_title: '🧪 Browser-Side <code>rollouts.jsonl</code> Checker (Zero Upload)',
-    checker_sub: 'Drop your converted <code>rollouts.jsonl</code> below to verify roles, <code>supervise</code> indices, and anti-leakage rules locally.',
-    drop_prompt: 'Click or drag &amp; drop a local rollouts.jsonl file here'
+    rw_2_d: 'Host full data under your own Hugging Face user or organization so downloads and citations stay yours, featured in the shareRUA Collection.',
+    rw_3_t: '3. Technical Report Co-Authorship',
+    rw_3_d: 'All community contributors are invited as co-authors on the periodic <strong>ShareRUA Technical Report</strong>.',
+    wf_title: '🤖 Automated Contribution via Code Agent',
+    wf_1_t: 'Align Data &amp; Physical Semantics',
+    wf_1_d: 'Start your Code Agent in the repo and point it at your data; it inspects samples and confirms cameras, frames, and action space with you.',
+    wf_2_t: 'Auto-Validate &amp; Visual Preview',
+    wf_2_d: 'Automatically validates format and lets you inspect frames, reasoning, and actions turn by turn in your browser.',
+    wf_3_t: 'Publish on Your HF &amp; Open PR',
+    wf_3_d: 'Host the full dataset on your own Hugging Face repo and open a lightweight PR to go live on the hub.',
+    cli_drawer_title: '💻 Expand Developer CLI Reference (optional; usually handled by your Code Agent)',
+    checker_title: '🧪 Local Trajectory Quick Checker',
+    drop_prompt: 'Click or drag &amp; drop a local rollouts.jsonl file here',
+    modal_close: '✕ Close'
   }
 };
 
@@ -1720,9 +1744,9 @@ function animateCounter(el, target){
 
 function renderDashKpis(totals){
   const specs = LANG === 'zh' ? [
-    [totals.datasets || 0, '数据集 (Datasets)'],
-    [totals.episodes || 0, '多轮轨迹 (Episodes)'],
-    [totals.supervised_turns || 0, '监督轮次 (Turns)'],
+    [totals.datasets || 0, '数据集'],
+    [totals.episodes || 0, '多轮轨迹'],
+    [totals.supervised_turns || 0, '监督轮次'],
     [totals.images || 0, '多视角图像帧'],
     [totals.unique_tasks || 0, '去重任务数'],
     [totals.contributors || 0, '贡献者 / 团队']
@@ -1742,6 +1766,7 @@ function renderDashKpis(totals){
 
 let crossFilter = { kind: null, value: null, label: '' };
 let showMoreDatasetFilters = false;
+let showAllDashEmbs = false;
 
 function toggleCrossFilter(kind, value, label){
   if(crossFilter.kind === kind && crossFilter.value === value){
@@ -1778,14 +1803,14 @@ function renderDashDonut(id, dict, labelFn, filterKind){
     host.innerHTML = `<div class="empty-state">${LANG==='zh'?'等待首份社区 PR 点亮':'Awaiting first merged PR'}</div>`;
     return;
   }
-  const r = 44, cx = 56, cy = 56, circ = 2 * Math.PI * r;
+  const r = 36, cx = 47, cy = 47, circ = 2 * Math.PI * r;
   let off = 0;
   const segs = entries.map(([k, v], i) => {
     const len = (Number(v) / total) * circ;
     const c = CHART_PALETTE[i % CHART_PALETTE.length];
     const lbl = labelFn(k);
     const active = crossFilter.kind === filterKind && crossFilter.value === k;
-    const sw = active ? 17 : 14;
+    const sw = active ? 14 : 12;
     const s = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-dasharray="${len.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})" style="cursor:pointer" onclick="toggleCrossFilter('${esc(filterKind)}','${esc(k)}','${esc(lbl)}')"><title>${esc(lbl)}: ${v}</title></circle>`;
     off += len;
     return s;
@@ -1795,15 +1820,15 @@ function renderDashDonut(id, dict, labelFn, filterKind){
     const c = CHART_PALETTE[i % CHART_PALETTE.length];
     const lbl = labelFn(k);
     const active = crossFilter.kind === filterKind && crossFilter.value === k;
-    return `<div class="legend-row clickable ${active?'active':''}" onclick="toggleCrossFilter('${esc(filterKind)}','${esc(k)}','${esc(lbl)}')" title="${LANG==='zh'?'点击联动筛选下方数据集':'Click to filter datasets below'}"><span class="legend-left"><i class="legend-dot" style="background:${c}"></i><span>${esc(lbl)}</span></span><span style="font-family:var(--mono);font-weight:600">${Number(v).toLocaleString()} (${pct}%)</span></div>`;
+    return `<div class="legend-row clickable ${active?'active':''}" onclick="toggleCrossFilter('${esc(filterKind)}','${esc(k)}','${esc(lbl)}')" title="${esc(lbl)}: ${Number(v).toLocaleString()} (${pct}%)"><span class="legend-left"><i class="legend-dot" style="background:${c}"></i><span>${esc(lbl)}</span></span><span class="legend-val">${Number(v).toLocaleString()} (${pct}%)</span></div>`;
   }).join('');
   host.innerHTML = `
     <div class="donut-wrap">
-      <svg width="112" height="112" viewBox="0 0 112 112">
-        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="14"></circle>
+      <svg width="94" height="94" viewBox="0 0 94 94">
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="12"></circle>
         ${segs}
-        <text x="${cx}" y="${cy + 2}" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="800" font-family="ui-monospace,monospace">${total.toLocaleString()}</text>
-        <text x="${cx}" y="${cy + 15}" text-anchor="middle" fill="#64748b" font-size="9.5">eps</text>
+        <text x="${cx}" y="${cy + 2}" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="800" font-family="ui-monospace,monospace">${total.toLocaleString()}</text>
+        <text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="#64748b" font-size="9">eps</text>
       </svg>
       <div class="donut-legend">${legend}</div>
     </div>`;
@@ -1837,12 +1862,21 @@ function renderDashHistogram(hist){
 
 function renderDashChips(byEmb, bySuite){
   const host = document.getElementById('dashChips');
-  const emb = Object.entries(byEmb || {}).filter(([,v]) => Number(v) > 0);
-  const suite = Object.entries(bySuite || {}).filter(([,v]) => Number(v) > 0);
+  const emb = Object.entries(byEmb || {}).filter(([,v]) => Number(v) > 0).sort((a,b) => Number(b[1]) - Number(a[1]));
+  const suite = Object.entries(bySuite || {}).filter(([,v]) => Number(v) > 0).sort((a,b) => Number(b[1]) - Number(a[1]));
   if(!emb.length && !suite.length){ host.innerHTML = ''; return; }
+  const MAX_EMB = 2;
+  const activeOutside = crossFilter.kind === 'embodiment' && emb.slice(MAX_EMB).some(([k]) => k === crossFilter.value);
+  const expanded = showAllDashEmbs || activeOutside;
+  const shownEmb = expanded ? emb : emb.slice(0, MAX_EMB);
+  const hiddenN = emb.length - shownEmb.length;
+  const toggleBtn = emb.length > MAX_EMB
+    ? `<button type="button" class="pill cross-chip" onclick="showAllDashEmbs=!showAllDashEmbs;renderDashboard()">${expanded ? (LANG==='zh'?'收起 ▴':'Less ▴') : (LANG==='zh'?`+${hiddenN} 本体 ▾`:`+${hiddenN} more ▾`)}</button>`
+    : '';
   host.innerHTML = `<div class="meta-list">${
-    emb.map(([k,v]) => `<button type="button" class="pill blue cross-chip ${crossFilter.kind==='embodiment'&&crossFilter.value===k?'active':''}" onclick="toggleCrossFilter('embodiment','${esc(k)}','${esc(k)}')">${esc(k)} · ${v}</button>`).join('') +
-    suite.map(([k,v]) => `<button type="button" class="pill green cross-chip ${crossFilter.kind==='source_suite'&&crossFilter.value===k?'active':''}" onclick="toggleCrossFilter('source_suite','${esc(k)}','${esc(k)}')">${esc(k)} · ${v}</button>`).join('')
+    suite.map(([k,v]) => `<button type="button" class="pill green cross-chip ${crossFilter.kind==='source_suite'&&crossFilter.value===k?'active':''}" onclick="toggleCrossFilter('source_suite','${esc(k)}','${esc(k)}')">${esc(k)} · ${v}</button>`).join('') +
+    shownEmb.map(([k,v]) => `<button type="button" class="pill blue cross-chip ${crossFilter.kind==='embodiment'&&crossFilter.value===k?'active':''}" onclick="toggleCrossFilter('embodiment','${esc(k)}','${esc(k)}')">${esc(k)} · ${v}</button>`).join('') +
+    toggleBtn
   }</div>`;
 }
 
@@ -1850,8 +1884,8 @@ function renderDashCoverage(coverage, commCount){
   const rows = [...(coverage || [])].sort((a,b) => (b.contributed_episodes - a.contributed_episodes) || (b.target_episodes - a.target_episodes));
   const covered = rows.filter(r => r.contributed_episodes > 0).length;
   document.getElementById('covSummaryTitle').textContent = LANG === 'zh'
-    ? `场景目标覆盖进度（已点亮 ${covered} / ${rows.length} 个已列举场景 · 不限于列表）`
-    : `Scene Coverage Progress (${covered} / ${rows.length} cataloged scenes lit · open to more)`;
+    ? `场景覆盖进度（已点亮 ${covered} / ${rows.length}）`
+    : `Scene Coverage (${covered} / ${rows.length} scenes lit)`;
   document.getElementById('dashCoverage').innerHTML = `<div class="cov-grid">${rows.map(r => {
     const pct = r.target_episodes > 0 ? Math.min(100, Math.round((r.contributed_episodes / r.target_episodes) * 100)) : 0;
     return `
@@ -1992,7 +2026,7 @@ function renderDatasets(){
     document.getElementById('datasetGrid').innerHTML = `
       <div class="empty-state" style="grid-column:1/-1;padding:26px">
         <div style="font-weight:700;color:var(--ink);margin-bottom:4px">${LANG==='zh'?'当前筛选条件下暂无数据集':'No datasets match the current filter'}</div>
-        <div style="margin-bottom:12px">${LANG==='zh'?'所有有效贡献者均会登上贡献者榜，并共同署名最终的 ShareRUA 技术报告。':'All valid contributors appear on the Contributors Wall and co-author the final ShareRUA Technical Report.'}</div>
+        <div style="margin-bottom:12px">${LANG==='zh'?'可调整筛选条件，或前往「征集方向」探索更多场景。':'Adjust your filters or explore more scenes in the Wishlist.'}</div>
         ${crossFilter.kind ? `<button class="btn sm" onclick="clearCrossFilter()" style="margin-right:6px">✕ ${LANG==='zh'?'清除联动筛选':'Clear Cross-Filter'}</button>` : ''}
         <button class="btn sm pri" onclick="switchTab('wishlist')">🎯 ${LANG==='zh'?'查看征集方向或贡献新场景':'Browse Wishlist or Submit New Scene'}</button>
       </div>`;
@@ -2010,11 +2044,12 @@ function renderDatasets(){
           : d.is_superseded
             ? `<span class="pill amber">♻️ ${LANG==='zh'?'已替换':'Superseded'}</span>`
             : `<span class="pill green">✓ ${esc(d.validation_status)}</span>`;
+      const hasReview = Boolean(d.review_url || d.hf_review_url);
       const reviewBtn = d.review_url
         ? `<button class="btn sm pri" onclick="openReviewBySlug('${esc(d.slug)}')">🔍 ${LANG==='zh'?'预览轨迹':'Preview'}</button>`
         : (d.hf_review_url ? `<a class="btn sm pri" href="${esc(d.hf_review_url)}" target="_blank" rel="noopener">🔍 ${LANG==='zh'?'预览轨迹':'Preview'}</a>` : '');
       return `
-        <article class="ds-card">
+        <article class="ds-card ${hasReview?'clickable':''}"${hasReview ? ` onclick="handleDatasetCardClick('${esc(d.slug)}',event)"` : ''}>
           <div class="ds-card-top">
             <div>
               <div class="sub-muted">${esc(d.benchmark_id)} · ${esc(d.embodiment)}</div>
@@ -2097,17 +2132,17 @@ function renderContributors(){
     : ((CATALOG.summary && CATALOG.summary.community_episodes) || contribs.reduce((acc, c) => acc + (Number(c.episodes) || 0), 0));
 
   document.getElementById('contribStats').innerHTML = [
-    [contribs.length, LANG==='zh' ? '贡献者 / 团队 (Co-Authors)' : 'Contributors / Teams'],
+    [contribs.length, LANG==='zh' ? '贡献者 / 团队' : 'Contributors / Teams'],
     [affList.length, LANG==='zh' ? '参与机构 / 实验室' : 'Affiliations / Labs'],
-    [totalEps.toLocaleString(), LANG==='zh' ? '已验证轨迹数 (Episodes)' : 'Verified Episodes']
+    [totalEps.toLocaleString(), LANG==='zh' ? '已验证轨迹数' : 'Verified Episodes']
   ].map(([v, k]) => `<div class="kpi-box"><div class="v">${esc(v)}</div><div class="k">${esc(k)}</div></div>`).join('');
 
   if(!contribs.length){
     document.getElementById('contributorsBox').innerHTML = `
       <div class="empty-state" style="text-align:left;padding:16px 18px;background:var(--bg)">
         🌱 ${LANG==='zh'
-          ? '<strong>首位社区贡献者虚位以待！</strong> 合并你的首个 <code>contributions/&lt;slug&gt;/</code> PR 后，你的头像徽章、所属机构、GitHub/HF 主页与有效轨迹量将自动点亮此页，并纳入最终 <strong>ShareRUA Technical Report</strong> 共同署名名单。'
-          : '<strong>Be the first on the Contributors Wall!</strong> Merge your first validated <code>contributions/&lt;slug&gt;/</code> PR to appear here with your profile, affiliation, and volume, and join the <strong>ShareRUA Technical Report</strong> co-author roster.'}
+          ? '<strong>首位社区贡献者虚位以待！</strong> 合并你的首个轨迹贡献 PR 后，你的信息、机构、GitHub/HF 主页与轨迹规模将自动点亮此页，并加入 <strong>ShareRUA Technical Report</strong> 共同署名名单。'
+          : '<strong>Be the first on the Contributors Wall!</strong> Once your first trajectory PR merges, your profile, affiliation, and volume will light up this wall and join the <strong>ShareRUA Technical Report</strong> co-author roster.'}
       </div>`;
     return;
   }
@@ -2163,7 +2198,7 @@ function renderContributors(){
     <div class="report-authors">
       <div class="report-authors-head">
         <span>📝 ${LANG==='zh'?'ShareRUA Technical Report · 共同署名预览':'ShareRUA Technical Report · Co-Author Roster Preview'}</span>
-        <span class="sub-muted" style="font-weight:500">${LANG==='zh'?'按合并 PR 的 submission.json 自动汇总':'Auto-generated from merged submission.json'}</span>
+        <span class="sub-muted" style="font-weight:500">${LANG==='zh'?'随已合并社区贡献自动汇总更新':'Auto-updated from merged community contributions'}</span>
       </div>
       <div class="report-author-line">${authorSpans}</div>
       <div class="report-aff-line">${affSpans}</div>
@@ -2244,20 +2279,19 @@ function showCustomPromptModal(){
 }
 
 function openPromptDialog(title, prompt){
+  document.getElementById('modalCard').classList.add('narrow');
   document.getElementById('modalTitle').textContent = title;
   document.getElementById('modalNewTab').style.display = 'none';
-  document.getElementById('modalBody').style.padding = '16px 18px';
+  document.getElementById('modalBody').style.padding = '16px 20px';
   const copiedMsg = LANG==='zh' ? '✓ 已复制到剪贴板!' : '✓ Copied to clipboard!';
   document.getElementById('modalBody').innerHTML = `
     <p style="margin:0 0 10px;color:var(--ink2);font-size:13.2px">${LANG==='zh'
       ? '在克隆好的 <code>shareRUA</code> 目录下打开你常用的 <strong>Code Agent</strong>，粘贴以下指令（替换你的本地数据路径）：'
       : 'Open your preferred <strong>Code Agent</strong> in the cloned <code>shareRUA</code> repo and paste this prompt (replacing your local data path):'}</p>
     <pre class="codeblock" id="promptText">${esc(prompt)}</pre>
-    <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
       <button class="btn pri" onclick="navigator.clipboard.writeText(document.getElementById('promptText').textContent);this.textContent='${copiedMsg}'">📋 ${LANG==='zh'?'复制指令':'Copy Prompt'}</button>
-      <span class="sub-muted">${LANG==='zh'
-        ? 'Agent 会自动调用 <code>sharerua validate</code> 并生成 <code>review.html.zip</code>。'
-        : 'The agent will run <code>sharerua validate</code> and generate <code>review.html.zip</code> automatically.'}</span>
+      <button class="btn" onclick="closeModal()">${LANG==='zh'?'关闭':'Close'}</button>
     </div>`;
   document.getElementById('modal').classList.add('open');
 }
@@ -2342,7 +2376,16 @@ function handleWishCardClick(benchId, ev){
 function openReviewBySlug(slug){
   const all = [...(CATALOG.datasets || []), ...PREVIEW_DATASETS];
   const d = all.find(x => x.slug === slug);
-  if(d && d.review_url) openReviewModal(d.review_url, d.title || slug);
+  if(!d) return;
+  if(d.review_url) openReviewModal(d.review_url, d.title || slug);
+  else if(d.hf_review_url) window.open(d.hf_review_url, '_blank', 'noopener');
+}
+
+function handleDatasetCardClick(slug, ev){
+  if(ev && ev.target && ev.target.closest('a,button')) return;
+  const sel = window.getSelection ? window.getSelection().toString() : '';
+  if(sel && sel.trim()) return;
+  openReviewBySlug(slug);
 }
 
 function buildVerifyTemplate(d){
@@ -2407,6 +2450,7 @@ function openDatasetFeedbackModal(slug){
   const ghDiscUrl = `https://github.com/${GISCUS_CONFIG.repo}/discussions?discussions_q=${encodeURIComponent(term)}`;
   const ghNewDiscUrl = `https://github.com/${GISCUS_CONFIG.repo}/discussions/new?category=${encodeURIComponent(GISCUS_CONFIG.category)}&title=${encodeURIComponent(term + ' · ' + d.title)}`;
 
+  document.getElementById('modalCard').classList.add('narrow');
   document.getElementById('modalTitle').textContent = (LANG==='zh' ? '🧪 实测背书 & 采集答疑 · ' : '🧪 Field Verification & Q&A · ') + (d.title || d.slug);
   const nt = document.getElementById('modalNewTab');
   nt.style.display = 'inline-flex';
@@ -2417,7 +2461,7 @@ function openDatasetFeedbackModal(slug){
   body.style.padding = '18px 20px';
   body.innerHTML = `
     <div class="fb-meta-strip">
-      <span><strong>${esc(d.benchmark_id)}</strong> · ${esc(d.embodiment)} · <code>${esc(term)}</code> · 👤 ${esc(who)}</span>
+      <span><strong>${esc(d.benchmark_id)}</strong> · ${esc(d.embodiment)} · 👤 ${esc(who)}</span>
       <a class="btn sm" href="${esc(hfDiscUrl)}" target="_blank" rel="noopener">🤗 ${LANG==='zh'?'HF 讨论区':'HF Discussions'}</a>
     </div>
 
@@ -2427,10 +2471,10 @@ function openDatasetFeedbackModal(slug){
           <strong>✅ ${LANG==='zh'?'提交「实测可用」背书':'Post "Verified in Training" Report'}</strong>
         </div>
         <p>${LANG==='zh'
-          ? '下载训完或跑通评测后，确认坐标系与夹爪方向无误、数据有效，复制下方结构化模板贴到讨论区，帮同行快速判断数据可用性。'
-          : 'After training or evaluating on this dataset, confirm coordinate frames and gripper polarity match contract.json and share a structured verification note.'}</p>
+          ? '训练或评测跑通后，确认坐标系、夹爪方向与契约一致，复制模板分享实测结论。'
+          : 'After training or evaluating, confirm frames and gripper polarity match contract.json and share your run.'}</p>
         <div style="margin-top:auto;padding-top:4px">
-          <button type="button" class="btn sm pri" onclick="copyFeedbackTemplate('verify','${esc(d.slug)}',this)">📋 ${LANG==='zh'?'一键复制实测背书模板':'Copy Verification Template'}</button>
+          <button type="button" class="btn sm pri" onclick="copyFeedbackTemplate('verify','${esc(d.slug)}',this)">📋 ${LANG==='zh'?'复制实测背书模板':'Copy Verification Template'}</button>
         </div>
       </div>
 
@@ -2439,23 +2483,23 @@ function openDatasetFeedbackModal(slug){
           <strong>❓ ${LANG==='zh'?'向原作者提问采集细节':'Ask Authors Collection Details'}</strong>
         </div>
         <p>${LANG==='zh'
-          ? '对相机标定、控制频率、环境版本或某条具体 episode 有疑问？复制模板自动带上 @原作者，在下方直接提问并通知作者回复。'
-          : 'Need details on camera calibration, control Hz, env version, or a specific episode? Copy the @author template and ask directly below.'}</p>
+          ? '对相机标定、控制频率、环境版本或某条轨迹有疑问？复制模板自动 @原作者 提问。'
+          : 'Questions on camera calibration, control Hz, env version, or an episode? Copy the @author template.'}</p>
         <div style="margin-top:auto;padding-top:4px">
-          <button type="button" class="btn sm" onclick="copyFeedbackTemplate('question','${esc(d.slug)}',this)">📋 ${LANG==='zh'?'一键复制提问模板':'Copy Author Q&A Template'}</button>
+          <button type="button" class="btn sm" onclick="copyFeedbackTemplate('question','${esc(d.slug)}',this)">📋 ${LANG==='zh'?'复制提问模板':'Copy Author Q&A Template'}</button>
         </div>
       </div>
     </div>
 
     <div class="fb-thread-wrap">
       <div class="fb-thread-head">
-        <h4>💬 ${LANG==='zh'?'历史实测记录与问答（按':'Verified Runs & Author Q&A (bound to'} <code>${esc(term)}</code>${LANG==='zh'?' 绑定）':')'}</h4>
+        <h4>💬 ${LANG==='zh'?'历史实测记录与问答':'Verified Runs & Author Q&A'}</h4>
         <a class="btn sm" href="${esc(ghNewDiscUrl)}" target="_blank" rel="noopener">↗ ${LANG==='zh'?'在 GitHub 新建讨论':'New on GitHub'}</a>
       </div>
       <div class="sub-muted" style="margin:-4px 0 10px;font-size:12px">
         ${LANG==='zh'
-          ? '💡 快捷表态（GitHub 账号防刷单票）：<strong>👍</strong> 认可数据质量与契约一致 · <strong>🚀</strong> 已用于实际训练 / 复现有效 · 详细反馈请复制上方模板留言。'
-          : '💡 Quick vote (one per GitHub account): <strong>👍</strong> Verified quality &amp; contract · <strong>🚀</strong> Used in real training / reproduction · Copy a template above for detailed notes.'}
+          ? '💡 快捷表态：<strong>👍</strong> 认可数据质量 · <strong>🚀</strong> 已用于训练复现 · 详细反馈可复制上方模板留言。'
+          : '💡 Quick vote: <strong>👍</strong> Verified quality · <strong>🚀</strong> Used in training / reproduction · Copy a template above for detailed notes.'}
       </div>
       <div id="giscusMount"></div>
     </div>`;
@@ -2510,9 +2554,9 @@ function mountGiscusThread(host, term, d, ghDiscUrl){
       </div>
     </div>
     <div class="fb-giscus-note">
-      <span>🔌 ${LANG==='zh'
-        ? '站内实时讨论区由 <strong>giscus (GitHub Discussions)</strong> 驱动：在仓库开启 Discussions 后，将 <code>giscus.app</code> 生成的 <code>repoId</code> 与 <code>categoryId</code> 填入 <code>site/index.html</code> 顶部 <code>GISCUS_CONFIG</code> 即可立刻启用真评论。'
-        : 'Powered by <strong>giscus (GitHub Discussions)</strong>: enable Discussions on the repo and fill <code>repoId</code> &amp; <code>categoryId</code> in <code>GISCUS_CONFIG</code> inside <code>site/index.html</code> to go live.'}</span>
+      <span>💬 ${LANG==='zh'
+        ? '社区实测背书与作者答疑同步自 <strong>GitHub Discussions</strong>，点击右侧可直接浏览或发起讨论。'
+        : 'Field-test reports and author Q&A sync with <strong>GitHub Discussions</strong>. Click right to browse or post directly.'}</span>
       <a class="btn sm" href="${esc(ghDiscUrl)}" target="_blank" rel="noopener">↗ GitHub Discussions</a>
     </div>`;
 }
@@ -2541,35 +2585,25 @@ function renderBounties(){
     });
   });
 
-  const commCountOf = b => ((dsByBench[b.id] && dsByBench[b.id].comm.length) || b.contributed_datasets || 0);
   const highN = allB.filter(b => b.priority === 'high').length;
   const simN = allB.filter(b => b.source_suite === 'Simulation').length;
   const realN = allB.filter(b => b.source_suite === 'RealWorld').length;
-  const collectingN = allB.filter(b => b.status === 'collecting' || commCountOf(b) > 0).length;
-  const contributedN = allB.filter(b => commCountOf(b) > 0).length;
 
   const filters = [
     ['all', LANG==='zh' ? `全部 (${allB.length})` : `All (${allB.length})`],
     ['high', LANG==='zh' ? `🔥 高优先级 (${highN})` : `🔥 High Priority (${highN})`],
     ['Simulation', LANG==='zh' ? `🧪 仿真环境 (${simN})` : `🧪 Simulation (${simN})`],
-    ['RealWorld', LANG==='zh' ? `🦾 真机 (${realN})` : `🦾 Real Robot (${realN})`],
-    ['collecting', LANG==='zh' ? `🟡 征集中 (${collectingN})` : `🟡 Collecting (${collectingN})`]
+    ['RealWorld', LANG==='zh' ? `🦾 真机 (${realN})` : `🦾 Real Robot (${realN})`]
   ];
-  if(contributedN > 0){
-    filters.push(['contributed', LANG==='zh' ? `✅ 已有贡献 (${contributedN})` : `✅ Contributed (${contributedN})`]);
-  }
   document.getElementById('bountyFilters').innerHTML = filters.map(([id, lbl]) =>
     `<button class="chip ${bountyFilter===id?'on':''}" onclick="bountyFilter='${id}';cardPager.bounties.page=1;renderBounties()">${esc(lbl)}</button>`
   ).join('');
 
   const q = (document.getElementById('bountySearch').value || '').trim().toLowerCase();
   const list = allB.filter(b => {
-    const cc = commCountOf(b);
     if(bountyFilter === 'high' && b.priority !== 'high') return false;
     if(bountyFilter === 'Simulation' && b.source_suite !== 'Simulation') return false;
     if(bountyFilter === 'RealWorld' && b.source_suite !== 'RealWorld') return false;
-    if(bountyFilter === 'collecting' && b.status !== 'collecting' && cc === 0) return false;
-    if(bountyFilter === 'contributed' && cc === 0) return false;
     if(q && !`${b.id} ${b.name} ${b.category} ${b.wanted_description}`.toLowerCase().includes(q)) return false;
     return true;
   });
@@ -2672,8 +2706,8 @@ function renderBounties(){
       backContribHtml = `
         <div class="back-contrib-empty">
           <div>🌱 ${LANG==='zh'
-            ? `<strong>暂无社区贡献者</strong>：成为 <code>${esc(b.id)}</code> 首位贡献者，合并 PR 后将在此展示你的姓名、机构、GitHub/HF 主页与 <code>review.html</code> 预览链接，并纳入技术报告署名。`
-            : `<strong>No community contributors yet.</strong> Be the first to submit <code>${esc(b.id)}</code>; merged PRs display contributor info, HF links, and <code>review.html</code> preview right here.`}</div>
+            ? `<strong>暂无社区贡献者</strong>，欢迎成为 <code>${esc(b.id)}</code> 首位贡献者！`
+            : `<strong>No community contributors yet.</strong> Be the first to contribute <code>${esc(b.id)}</code>!`}</div>
           ${pubRefs.length ? `<div class="bci-links" style="margin-top:6px"><span class="sub-muted" style="font-size:11.2px">🧭 ${LANG==='zh'?'可认领公开源:':'Claimable sources:'}</span>${pubRefs.map(p => `<a class="mini-link hf" href="https://huggingface.co/datasets/${esc(p.hf_repo)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🤗 ${esc(p.name)}</a>`).join('')}</div>` : ''}
         </div>`;
     }
@@ -2696,7 +2730,7 @@ function renderBounties(){
                 onmouseleave="hideHoldoutTip()"
                 onfocus="showHoldoutTip(event,'${esc(b.id)}')"
                 onblur="hideHoldoutTip()"
-                onclick="toggleWishFlip('${esc(b.id)}',event)">🛡️ ${LANG==='zh'?'train / eval 分组 (悬浮查看)':'Train / Eval Split (hover)'}</button>
+                onclick="toggleWishFlip('${esc(b.id)}',event)">🛡️ ${LANG==='zh'?'train / eval':'Train / Eval'}</button>
               ${(b.collection_details && b.collection_details.total_tasks > 0) ? `<span class="pill">📐 ${b.collection_details.total_tasks.toLocaleString()} tasks</span>` : ''}
               <span class="pill">📷 ${camCount} ${LANG==='zh'?'路相机':'cams'}</span>
               ${(b.collection_details && b.collection_details.contract_ref && b.collection_details.contract_ref.action_dim) ? `<span class="pill">⚙️ ${b.collection_details.contract_ref.action_dim} DoF</span>` : ''}
@@ -2790,11 +2824,12 @@ function openWishDetailModal(benchId){
   const pct = target > 0 ? Math.min(100, Math.round((cur / target) * 100)) : 0;
   const pubRefs = (CATALOG.reference_public_sources || []).filter(p => (p.benchmarks || []).includes(b.id));
 
+  document.getElementById('modalCard').classList.remove('narrow');
   document.getElementById('modalTitle').textContent = `📋 ${b.name} · ${LANG==='zh'?'征集详情与任务清单':'Collection Details & Task Breakdown'}`;
   const nt = document.getElementById('modalNewTab');
   if(cd.scores_anchor){
     nt.href = cd.scores_anchor;
-    nt.textContent = LANG==='zh' ? '↗ 评测细项参考 (scores.html)' : '↗ Eval Scope Ref';
+    nt.textContent = LANG==='zh' ? '↗ 评测细项参考' : '↗ Eval Scope Ref';
     nt.style.display = 'inline-flex';
   } else if(b.eval_doc_url && !b.eval_doc_url.includes('starRoboEval')){
     nt.href = b.eval_doc_url;
@@ -2827,18 +2862,15 @@ function openWishDetailModal(benchId){
         <div class="s">${(b.cameras_expected || []).map(c => esc(c)).join(', ')}</div>
       </div>
       <div class="wd-kpi">
-        <div class="k">${LANG==='zh'?'参考动作空间 (非强制)':'Action Space (Reference)'}</div>
+        <div class="k">${LANG==='zh'?'参考动作空间':'Action Space'}</div>
         <div class="v">${cref.action_dim ? `${cref.action_dim} DoF` : 'Custom'}</div>
-        <div class="s">${esc(cref.embodiment || b.category)} · ${LANG==='zh'?'支持在 contract.json 自由声明':'Custom allowed in contract.json'}</div>
+        <div class="s">${esc(cref.embodiment || b.category)}</div>
       </div>
     </div>`;
 
   const holdoutHtml = `
     <div class="holdout-box" style="margin-bottom:12px">
-      <div>🛡️ <strong>${LANG==='zh'?'train / eval 分组规则':'Train / Eval Split Rule'}:</strong> ${esc(b.holdout_rule)}</div>
-      <div style="margin-top:4px;color:var(--ink2);font-size:12px">${LANG==='zh'
-        ? '说明：标注「分离到 eval 分组」并不是不征集，评测轨迹同样欢迎，只需按 train / eval 显式分组，避免混入训练集。'
-        : 'Note: Eval splits are also welcome for collection; simply separate them explicitly into the eval split (training_eligible=false) so train splits stay clean.'}</div>
+      <div>🛡️ <strong>${LANG==='zh'?'train / eval 分组':'Train / Eval Split'}:</strong> ${esc(b.holdout_rule)}</div>
       ${cd.native_layout_universe ? `<div style="margin-top:5px;color:var(--ink2)">📐 <strong>${LANG==='zh'?'场景 / Layout 范围':'Scene / Layout Scope'}:</strong> ${esc(cd.native_layout_universe)}</div>` : (cd.layouts_or_seeds ? `<div style="margin-top:5px;color:var(--ink2)">📐 <strong>${LANG==='zh'?'布局 / 种子划分':'Layouts & Seeds'}:</strong> ${esc(cd.layouts_or_seeds)}</div>` : '')}
     </div>`;
 
@@ -2846,27 +2878,26 @@ function openWishDetailModal(benchId){
   const groupsHtml = groups.length ? `
     <div class="wd-sec">
       <div class="wd-sec-head">
-        <h4>📊 ${LANG==='zh'?'细分赛道 / 任务分组与 train / eval 划分':'Task Groups & Train / Eval Split'}</h4>
-        <span class="sub-muted">${LANG==='zh'?'均欢迎贡献，请按 train 分组与 eval 分组分别提交':'Both train and eval splits are welcome when cleanly separated'}</span>
+        <h4>📊 ${LANG==='zh'?'任务分组与 train / eval 划分':'Task Groups & Train / Eval Split'}</h4>
       </div>
       <div class="table-wrap">
-        <table>
+        <table class="wd-table">
           <thead><tr>
             <th>${LANG==='zh'?'分组 / 套件':'Group / Suite'}</th>
-            <th>${LANG==='zh'?'任务数':'Tasks'}</th>
+            <th class="col-c">${LANG==='zh'?'任务数':'Tasks'}</th>
             <th>${LANG==='zh'?'单个方法轨迹规模':'Single-Method Scale'}</th>
-            <th>${LANG==='zh'?'分组归属':'Split'}</th>
+            <th class="col-c">${LANG==='zh'?'分组归属':'Split'}</th>
             <th>${LANG==='zh'?'说明':'Notes'}</th>
           </tr></thead>
           <tbody>
             ${groups.map(g => `
               <tr>
                 <td><strong>${esc(g.name)}</strong></td>
-                <td><code>${g.tasks > 0 ? g.tasks.toLocaleString() : 'Open'}</code></td>
+                <td class="col-c"><code>${g.tasks > 0 ? g.tasks.toLocaleString() : 'Open'}</code></td>
                 <td>${esc(g.per_method_scale || g.eval_episodes || '-')}</td>
-                <td>${g.collection_policy === 'holdout'
-                  ? `<span class="pill amber">🛡️ ${LANG==='zh'?'分离到 eval 分组':'Separate to Eval Split'}</span>`
-                  : `<span class="pill green">✅ ${LANG==='zh'?'归入 train 分组':'Train Split'}</span>`}</td>
+                <td class="col-c">${g.collection_policy === 'holdout'
+                  ? `<span class="pill amber">🛡️ eval</span>`
+                  : `<span class="pill green">✅ train</span>`}</td>
                 <td style="color:var(--ink2)">${esc(g.note || '')}</td>
               </tr>`).join('')}
           </tbody>
@@ -2892,7 +2923,7 @@ function openWishDetailModal(benchId){
               <div class="wd-task-group-title">
                 <span>${esc(g.group)}</span>
                 <span class="pill">${(g.tasks||[]).length}</span>
-                ${isUnseen ? `<span class="pill amber" style="font-size:10.5px">🛡️ ${LANG==='zh'?'注意分离到 eval 分组':'Separate to Eval Split'}</span>` : ''}
+                ${isUnseen ? `<span class="pill amber" style="font-size:10.5px">🛡️ eval</span>` : ''}
               </div>
               <div class="wd-task-chips">
                 ${(g.tasks || []).map(t => `<span class="wd-task-chip ${isUnseen?'holdout':''}" data-task="${esc(t)}">${esc(t)}</span>`).join('')}
@@ -2911,7 +2942,7 @@ function openWishDetailModal(benchId){
   const contractHtml = `
     <div class="wd-sec">
       <div class="wd-sec-head">
-        <h4>⚙️ ${LANG==='zh'?'参考物理契约 (非强制，支持自定义声明)':'Example Physical Contract (Reference Only)'}</h4>
+        <h4>⚙️ ${LANG==='zh'?'参考物理契约':'Reference Physical Contract'}</h4>
         <a class="sub-muted" href="https://github.com/shareRUA/shareRUA/blob/main/docs/physical-contract.md#2-action-space-recommendation-custom-allowed" target="_blank" rel="noopener">${LANG==='zh'?'契约与动作空间规范见仓库文档 →':'Action space & contract spec in repo →'}</a>
       </div>
       <div class="wd-contract-box">
@@ -2951,7 +2982,7 @@ function openWishDetailModal(benchId){
 
   const footerHtml = `
     <div class="wd-footer">
-      <a class="sub-muted" href="https://github.com/shareRUA/shareRUA/blob/main/docs/collection-policy.md" target="_blank" rel="noopener">📖 ${LANG==='zh'?'查看仓库完整配额与分轨规范 (docs/collection-policy.md)':'Full quota & split rules in repo (docs/collection-policy.md)'}</a>
+      <a class="sub-muted" href="https://github.com/shareRUA/shareRUA/blob/main/docs/collection-policy.md" target="_blank" rel="noopener">📖 ${LANG==='zh'?'查看完整配额与分轨规范':'Full quota & split rules'}</a>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn pri" onclick="showPromptModal('${esc(b.id)}')">🤖 ${LANG==='zh'?'复制 Code Agent 转换指令':'Copy Code Agent Prompt'}</button>
         <button class="btn" onclick="closeModal()">${LANG==='zh'?'关闭':'Close'}</button>
@@ -2964,13 +2995,17 @@ function openWishDetailModal(benchId){
 }
 
 function openReviewModal(url, title){
-  document.getElementById('modalTitle').textContent = `🔍 ${title} · review.html`;
+  document.getElementById('modalCard').classList.remove('narrow');
+  document.getElementById('modalTitle').textContent = `🔍 ${title}`;
   const nt = document.getElementById('modalNewTab');
-  nt.href = url;
+  const bust = Date.now();
+  const newTabHref = /^https?:\/\//i.test(url) ? url : `${url}${url.includes('?') ? '&' : '?'}v=${bust}`;
+  nt.href = newTabHref;
   nt.textContent = LANG==='zh' ? '↗ 新窗口打开' : '↗ Open in New Tab';
   nt.style.display = 'inline-flex';
   document.getElementById('modalBody').style.padding = '0';
-  document.getElementById('modalBody').innerHTML = `<iframe class="modal-iframe" src="${esc(url)}"></iframe>`;
+  const iframeSrc = /^https?:\/\//i.test(url) ? url : `${url}${url.includes('?') ? '&' : '?'}embed=1&v=${bust}`;
+  document.getElementById('modalBody').innerHTML = `<iframe class="modal-iframe" src="${esc(iframeSrc)}"></iframe>`;
   document.getElementById('modal').classList.add('open');
 }
 
@@ -2982,8 +3017,12 @@ function openSampleReview(){
 
 function closeModal(){
   document.getElementById('modal').classList.remove('open');
+  document.getElementById('modalCard').classList.remove('narrow');
   document.getElementById('modalBody').innerHTML = '';
 }
+window.addEventListener('message', e => {
+  if(e && e.data && e.data.type === 'sharerua-close-modal') closeModal();
+});
 
 /* Browser-side local rollouts.jsonl checker */
 const dz = document.getElementById('dropzone');
@@ -3038,7 +3077,7 @@ async function inspectLocalJsonl(file){
   document.getElementById('localCheckResult').innerHTML = `
     <div style="padding:12px 14px;border-radius:10px;border:1px solid ${ok?'var(--green-ring)':'#fecaca'};background:${ok?'var(--green-wash)':'var(--red-wash)'}">
       <div style="font-weight:700;color:${ok?'var(--green)':'var(--red)'}">
-        ${ok ? (LANG==='zh' ? '✓ Structure Check PASSED (请继续在终端运行 python3 -m sharerua validate 完成图像解码与 SHA256 校验)' : '✓ Structure Check PASSED (run python3 -m sharerua validate locally for image decoding & SHA256 checks)') : `✕ Found ${errors.length} issue(s)`}
+        ${ok ? (LANG==='zh' ? '✓ 格式检查通过（完整图像校验可运行 sharerua validate）' : '✓ Structure check passed (run sharerua validate for full image verification)') : `✕ Found ${errors.length} issue(s)`}
       </div>
       <div style="font-size:12.8px;margin-top:3px;color:var(--ink2)">
         <code>${esc(file.name)}</code> · Episodes: <strong>${lines.length}</strong> · Supervised Turns: <strong>${totalTurns}</strong> · Images: <strong>${totalImgs}</strong>
