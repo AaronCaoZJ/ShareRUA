@@ -195,10 +195,28 @@ main{max-width:1240px;margin:0 auto;padding:16px 24px 64px}
 .chart-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .chart-card h4{margin:0;font-size:13.8px;color:var(--ink);font-weight:700}
 .donut-wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.donut-legend{flex:1;min-width:140px;display:flex;flex-direction:column;gap:6px}
-.legend-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--ink2)}
+.donut-legend{flex:1;min-width:140px;display:flex;flex-direction:column;gap:4px}
+.legend-row{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  font-size:12px;color:var(--ink2);padding:3px 6px;border-radius:7px;transition:background .12s,color .12s;
+}
+.legend-row.clickable{cursor:pointer}
+.legend-row.clickable:hover{background:#eef2ff;color:var(--blue-dark)}
+.legend-row.active{background:var(--blue-wash);color:var(--blue-dark);font-weight:700}
 .legend-left{display:flex;align-items:center;gap:6px;min-width:0}
 .legend-dot{width:9px;height:9px;border-radius:3px;flex-shrink:0}
+.cross-chip{
+  cursor:pointer;transition:border-color .14s,background .14s,transform .12s;
+}
+.cross-chip:hover{border-color:#93c5fd;transform:translateY(-1px)}
+.cross-chip.active{background:var(--blue)!important;border-color:var(--blue)!important;color:#fff!important}
+.cross-filter-bar{
+  display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:8px 12px;border-radius:9px;margin-bottom:12px;
+  background:var(--blue-wash);border:1px solid var(--blue-ring);
+  font-size:12.5px;color:var(--blue-dark);
+}
+.cross-filter-bar.on{display:flex}
 .empty-state{
   padding:18px 12px;text-align:center;color:var(--muted);font-size:12.5px;
   border:1px dashed var(--border);border-radius:9px;background:#fff;
@@ -229,19 +247,29 @@ details.cov-drawer summary::-webkit-details-marker{display:none}
   background:#fff;min-width:220px;font-size:13px;color:var(--ink);
 }
 .search-input:focus{outline:2px solid var(--blue-ring);border-color:var(--blue)}
-.ds-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ds-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 @media(max-width:1040px){.ds-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.ds-grid{grid-template-columns:1fr}}
 .ds-card{
-  background:#fff;border:1px solid var(--border);border-radius:12px;padding:15px 16px;
-  display:flex;flex-direction:column;gap:9px;transition:border-color .14s;
+  background:#fff;border:1px solid var(--border);border-radius:13px;padding:18px 18px 16px;
+  display:flex;flex-direction:column;gap:10px;transition:border-color .16s,box-shadow .16s,transform .16s;
 }
-.ds-card:hover{border-color:#93c5fd}
-.ds-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.ds-card h3{margin:2px 0 0;font-size:15.5px;line-height:1.3}
-.ds-card .desc{margin:0;font-size:13px;color:var(--ink2)}
-.meta-list{display:flex;gap:5px;flex-wrap:wrap}
-.ds-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.ds-card:hover{border-color:#93c5fd;box-shadow:0 8px 24px rgba(15,23,42,.05);transform:translateY(-2px)}
+.ds-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ds-card h3{margin:3px 0 0;font-size:15.5px;line-height:1.35;letter-spacing:-.01em}
+.ds-card .desc{
+  margin:0;font-size:13px;color:var(--ink2);line-height:1.55;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.ds-meta-line{
+  font-size:12px;color:var(--muted);line-height:1.45;
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+}
+.meta-list{display:flex;gap:6px;flex-wrap:wrap}
+.ds-actions{display:flex;gap:7px;flex-wrap:nowrap;margin-top:auto;padding-top:6px;border-top:1px solid #f1f5f9}
+.ds-actions .btn.sm{white-space:nowrap}
+.more-filters-bar{display:none;gap:6px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px dashed var(--border)}
+.more-filters-bar.open{display:flex}
 
 /* Wishlist Cards */
 .open-banner{
@@ -682,7 +710,7 @@ footer{
     <button class="tab-btn" id="tabBtn-contribute" onclick="switchTab('contribute')" data-i18n="tab_contribute">🛠️ 参与贡献与自检 (Contribute)</button>
   </div>
 
-  <!-- TAB 1: EXPLORE (Compact Telemetry + Dataset Gallery + Contributors Wall) -->
+  <!-- TAB 1: EXPLORE (Compact Telemetry + Slim Dataset Gallery) -->
   <section class="section active" id="sec-explore">
     <div class="panel">
       <div class="panel-head">
@@ -739,7 +767,7 @@ footer{
     </div>
 
     <!-- Dataset Gallery -->
-    <div class="panel">
+    <div class="panel" id="datasetGalleryPanel">
       <div class="panel-head">
         <div>
           <h2 data-i18n="datasets_title">已收录轨迹数据集</h2>
@@ -747,8 +775,10 @@ footer{
         </div>
         <input class="search-input" id="datasetSearch" type="search" placeholder="搜索数据集、场景、模型或贡献者..." oninput="cardPager.datasets.page=1;renderDatasets()">
       </div>
-      <div class="toolbar">
+      <div class="cross-filter-bar" id="crossFilterBar"></div>
+      <div class="toolbar" style="flex-direction:column;align-items:stretch;gap:0">
         <div class="chip-row" id="datasetFilters"></div>
+        <div class="more-filters-bar" id="datasetMoreFilters"></div>
       </div>
       <div class="paged-stage">
         <div id="datasetSideNav"></div>
@@ -1516,10 +1546,15 @@ const CHART_PALETTE = ['#2563eb','#059669','#7c3aed','#d97706','#0891b2','#db277
 
 function toggleLang(){
   LANG = LANG === 'zh' ? 'en' : 'zh';
+  document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : 'en';
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const k = el.getAttribute('data-i18n');
     if(I18N[LANG][k]) el.innerHTML = I18N[LANG][k];
   });
+  const dsSearch = document.getElementById('datasetSearch');
+  if(dsSearch) dsSearch.placeholder = LANG === 'zh' ? '搜索数据集、场景、模型或贡献者...' : 'Search datasets, benchmarks, models, or contributors...';
+  const bSearch = document.getElementById('bountySearch');
+  if(bSearch) bSearch.placeholder = LANG === 'zh' ? '搜索 LIBERO, RoboLab, RoboWild, RoboUniverse...' : 'Search LIBERO, RoboLab, RoboWild, RoboUniverse...';
   renderDashboard();
   renderDatasets();
   renderBounties();
@@ -1654,7 +1689,37 @@ function renderDashKpis(totals){
   specs.forEach(([val], i) => animateCounter(document.getElementById('kpiV-' + i), Number(val) || 0));
 }
 
-function renderDashDonut(id, dict, labelFn){
+let crossFilter = { kind: null, value: null, label: '' };
+let showMoreDatasetFilters = false;
+
+function toggleCrossFilter(kind, value, label){
+  if(crossFilter.kind === kind && crossFilter.value === value){
+    crossFilter = { kind: null, value: null, label: '' };
+  } else {
+    crossFilter = { kind, value, label };
+  }
+  cardPager.datasets.page = 1;
+  renderDashboard();
+  renderDatasets();
+  if(crossFilter.kind){
+    const panel = document.getElementById('datasetGalleryPanel');
+    if(panel){
+      const top = panel.getBoundingClientRect().top;
+      if(top > window.innerHeight - 140){
+        window.scrollTo({ top: window.scrollY + top - 80, behavior: 'smooth' });
+      }
+    }
+  }
+}
+
+function clearCrossFilter(){
+  crossFilter = { kind: null, value: null, label: '' };
+  cardPager.datasets.page = 1;
+  renderDashboard();
+  renderDatasets();
+}
+
+function renderDashDonut(id, dict, labelFn, filterKind){
   const host = document.getElementById(id);
   const entries = Object.entries(dict || {}).filter(([,v]) => Number(v) > 0);
   const total = entries.reduce((a, [,v]) => a + Number(v), 0);
@@ -1667,14 +1732,19 @@ function renderDashDonut(id, dict, labelFn){
   const segs = entries.map(([k, v], i) => {
     const len = (Number(v) / total) * circ;
     const c = CHART_PALETTE[i % CHART_PALETTE.length];
-    const s = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${c}" stroke-width="14" stroke-dasharray="${len.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"><title>${esc(labelFn(k))}: ${v}</title></circle>`;
+    const lbl = labelFn(k);
+    const active = crossFilter.kind === filterKind && crossFilter.value === k;
+    const sw = active ? 17 : 14;
+    const s = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-dasharray="${len.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})" style="cursor:pointer" onclick="toggleCrossFilter('${esc(filterKind)}','${esc(k)}','${esc(lbl)}')"><title>${esc(lbl)}: ${v}</title></circle>`;
     off += len;
     return s;
   }).join('');
   const legend = entries.map(([k, v], i) => {
     const pct = Math.round((Number(v) / total) * 100);
     const c = CHART_PALETTE[i % CHART_PALETTE.length];
-    return `<div class="legend-row"><span class="legend-left"><i class="legend-dot" style="background:${c}"></i><span>${esc(labelFn(k))}</span></span><span style="font-family:var(--mono);font-weight:600">${Number(v).toLocaleString()} (${pct}%)</span></div>`;
+    const lbl = labelFn(k);
+    const active = crossFilter.kind === filterKind && crossFilter.value === k;
+    return `<div class="legend-row clickable ${active?'active':''}" onclick="toggleCrossFilter('${esc(filterKind)}','${esc(k)}','${esc(lbl)}')" title="${LANG==='zh'?'点击联动筛选下方数据集':'Click to filter datasets below'}"><span class="legend-left"><i class="legend-dot" style="background:${c}"></i><span>${esc(lbl)}</span></span><span style="font-family:var(--mono);font-weight:600">${Number(v).toLocaleString()} (${pct}%)</span></div>`;
   }).join('');
   host.innerHTML = `
     <div class="donut-wrap">
@@ -1720,8 +1790,8 @@ function renderDashChips(byEmb, bySuite){
   const suite = Object.entries(bySuite || {}).filter(([,v]) => Number(v) > 0);
   if(!emb.length && !suite.length){ host.innerHTML = ''; return; }
   host.innerHTML = `<div class="meta-list">${
-    emb.map(([k,v]) => `<span class="pill blue">${esc(k)} · ${v}</span>`).join('') +
-    suite.map(([k,v]) => `<span class="pill green">${esc(k)} · ${v}</span>`).join('')
+    emb.map(([k,v]) => `<button type="button" class="pill blue cross-chip ${crossFilter.kind==='embodiment'&&crossFilter.value===k?'active':''}" onclick="toggleCrossFilter('embodiment','${esc(k)}','${esc(k)}')">${esc(k)} · ${v}</button>`).join('') +
+    suite.map(([k,v]) => `<button type="button" class="pill green cross-chip ${crossFilter.kind==='source_suite'&&crossFilter.value===k?'active':''}" onclick="toggleCrossFilter('source_suite','${esc(k)}','${esc(k)}')">${esc(k)} · ${v}</button>`).join('')
   }</div>`;
 }
 
@@ -1731,8 +1801,6 @@ function renderDashCoverage(coverage, commCount){
   document.getElementById('covSummaryTitle').textContent = LANG === 'zh'
     ? `场景目标覆盖进度（已点亮 ${covered} / ${rows.length} 个已列举场景 · 不限于列表）`
     : `Scene Coverage Progress (${covered} / ${rows.length} cataloged scenes lit · open to more)`;
-  const drawer = document.getElementById('covDrawer');
-  if(commCount > 0) drawer.setAttribute('open', '');
   document.getElementById('dashCoverage').innerHTML = `<div class="cov-grid">${rows.map(r => {
     const pct = r.target_episodes > 0 ? Math.min(100, Math.round((r.contributed_episodes / r.target_episodes) * 100)) : 0;
     return `
@@ -1767,8 +1835,8 @@ function renderDashboard(){
     : (LANG === 'zh' ? 'CoT 来源分布' : 'CoT Source');
 
   renderDashKpis(bucket.totals || {});
-  renderDashDonut('dashOriginDonut', bucket.by_data_origin, originLabel);
-  renderDashDonut('dashTrackDonut', dashDonutMode === 'track' ? bucket.by_source_track : bucket.by_cot_source, dashDonutMode === 'track' ? trackLabel : cotSourceLabel);
+  renderDashDonut('dashOriginDonut', bucket.by_data_origin, originLabel, 'data_origin');
+  renderDashDonut('dashTrackDonut', dashDonutMode === 'track' ? bucket.by_source_track : bucket.by_cot_source, dashDonutMode === 'track' ? trackLabel : cotSourceLabel, dashDonutMode === 'track' ? 'source_track' : 'cot_source');
   renderDashHistogram(bucket.turn_histogram);
   renderDashChips(bucket.by_embodiment, bucket.by_source_suite);
   renderDashCoverage(coverageRows, usePreview ? PREVIEW_DATASETS.length : commCount);
@@ -1804,19 +1872,43 @@ function outcomeTierPill(d){
 }
 
 function renderDatasets(){
-  const filters = [
+  const primaryFilters = [
     ['all', LANG==='zh'?'全部':'All'],
-    ['community', LANG==='zh'?'社区贡献':'Community'],
     ['real_world', LANG==='zh'?'🦾 真机':'🦾 Real Robot'],
     ['success_complete', LANG==='zh'?'✅ 成功完成':'✅ Goal Complete'],
-    ['goal_directed_partial', LANG==='zh'?'🎯 正确接近':'🎯 Goal Partial'],
+    ['goal_directed_partial', LANG==='zh'?'🎯 正确接近':'🎯 Goal Partial']
+  ];
+  const secondaryFilters = [
+    ['community', LANG==='zh'?'社区贡献':'Community'],
     ['native_agentic', trackLabel('native_agentic')],
     ['offline_demo_converted', trackLabel('offline_demo_converted')],
     ['example', LANG==='zh'?'内置样例':'Template']
   ];
-  document.getElementById('datasetFilters').innerHTML = filters.map(([id, lbl]) =>
-    `<button class="chip ${datasetFilter===id?'on':''}" onclick="datasetFilter='${id}';cardPager.datasets.page=1;renderDatasets()">${esc(lbl)}</button>`
-  ).join('');
+  const secActive = secondaryFilters.some(([id]) => id === datasetFilter);
+  document.getElementById('datasetFilters').innerHTML =
+    primaryFilters.map(([id, lbl]) =>
+      `<button class="chip ${datasetFilter===id?'on':''}" onclick="datasetFilter='${id}';cardPager.datasets.page=1;renderDatasets()">${esc(lbl)}</button>`
+    ).join('') +
+    `<button class="chip ${(showMoreDatasetFilters||secActive)?'on':''}" onclick="showMoreDatasetFilters=!showMoreDatasetFilters;renderDatasets()">${LANG==='zh'?'更多筛选':'More filters'} ${(showMoreDatasetFilters||secActive)?'▴':'▾'}</button>`;
+
+  const moreEl = document.getElementById('datasetMoreFilters');
+  if(moreEl){
+    moreEl.classList.toggle('open', showMoreDatasetFilters || secActive);
+    moreEl.innerHTML = secondaryFilters.map(([id, lbl]) =>
+      `<button class="chip ${datasetFilter===id?'on':''}" onclick="datasetFilter='${id}';cardPager.datasets.page=1;renderDatasets()">${esc(lbl)}</button>`
+    ).join('');
+  }
+
+  const cfBar = document.getElementById('crossFilterBar');
+  if(cfBar){
+    if(crossFilter.kind){
+      cfBar.classList.add('on');
+      cfBar.innerHTML = `<span>🔎 ${LANG==='zh'?'图表联动筛选中：':'Cross-filtered by:'} <strong>${esc(crossFilter.label || crossFilter.value)}</strong></span><button type="button" class="btn sm" onclick="clearCrossFilter()">✕ ${LANG==='zh'?'清除联动':'Clear'}</button>`;
+    } else {
+      cfBar.classList.remove('on');
+      cfBar.innerHTML = '';
+    }
+  }
 
   const q = (document.getElementById('datasetSearch').value || '').trim().toLowerCase();
   const baseDatasets = isPreviewActive()
@@ -1831,6 +1923,11 @@ function renderDatasets(){
     if(datasetFilter === 'goal_directed_partial' && ot !== 'goal_directed_partial' && ot !== 'split_by_episode_meta') return false;
     if(datasetFilter === 'native_agentic' && d.source_track !== 'native_agentic') return false;
     if(datasetFilter === 'offline_demo_converted' && d.source_track !== 'offline_demo_converted') return false;
+    if(crossFilter.kind === 'data_origin' && d.data_origin !== crossFilter.value) return false;
+    if(crossFilter.kind === 'source_track' && d.source_track !== crossFilter.value) return false;
+    if(crossFilter.kind === 'cot_source' && d.cot_source !== crossFilter.value) return false;
+    if(crossFilter.kind === 'embodiment' && d.embodiment !== crossFilter.value) return false;
+    if(crossFilter.kind === 'source_suite' && d.source_suite !== crossFilter.value) return false;
     if(q){
       const who = (d.contributors || []).map(c => `${c.name} ${c.affiliation||''}`).join(' ');
       const hay = `${d.slug} ${d.title} ${d.benchmark_id} ${d.embodiment} ${who} ${(d.dataset_meta&&d.dataset_meta.policy_or_agent)||''}`.toLowerCase();
@@ -1843,8 +1940,9 @@ function renderDatasets(){
   if(!list.length){
     document.getElementById('datasetGrid').innerHTML = `
       <div class="empty-state" style="grid-column:1/-1;padding:26px">
-        <div style="font-weight:700;color:var(--ink);margin-bottom:4px">${LANG==='zh'?'等待第一份社区 PR 点亮此分类':'Waiting for the first community PR in this category'}</div>
+        <div style="font-weight:700;color:var(--ink);margin-bottom:4px">${LANG==='zh'?'当前筛选条件下暂无数据集':'No datasets match the current filter'}</div>
         <div style="margin-bottom:12px">${LANG==='zh'?'所有有效贡献者均会登上贡献者榜，并共同署名最终的 ShareRUA 技术报告。':'All valid contributors appear on the Contributors Wall and co-author the final ShareRUA Technical Report.'}</div>
+        ${crossFilter.kind ? `<button class="btn sm" onclick="clearCrossFilter()" style="margin-right:6px">✕ ${LANG==='zh'?'清除联动筛选':'Clear Cross-Filter'}</button>` : ''}
         <button class="btn sm pri" onclick="switchTab('wishlist')">🎯 ${LANG==='zh'?'查看征集方向或贡献新场景':'Browse Wishlist or Submit New Scene'}</button>
       </div>`;
     document.getElementById('datasetSideNav').innerHTML = '';
@@ -1853,6 +1951,17 @@ function renderDatasets(){
     document.getElementById('datasetGrid').innerHTML = dsPg.visible.map(d => {
       const who = (d.contributors || []).map(c => c.affiliation ? `${c.name} (${c.affiliation})` : c.name).join(', ');
       const hfHref = d.is_preview ? (d.hf_org_url || 'https://huggingface.co/shareRUA') : `https://huggingface.co/datasets/${d.hf_dataset_id}`;
+      const policy = (d.dataset_meta && d.dataset_meta.policy_or_agent) ? ` · ${d.dataset_meta.policy_or_agent}` : '';
+      const statusBadge = d.is_preview
+        ? `<span class="pill amber">${LANG==='zh'?'示例预览':'Preview'}</span>`
+        : d.is_example
+          ? `<span class="pill">Example</span>`
+          : d.is_superseded
+            ? `<span class="pill amber">♻️ ${LANG==='zh'?'已替换':'Superseded'}</span>`
+            : `<span class="pill green">✓ ${esc(d.validation_status)}</span>`;
+      const reviewBtn = d.review_url
+        ? `<button class="btn sm pri" onclick="openReviewBySlug('${esc(d.slug)}')">🔍 ${LANG==='zh'?'预览轨迹':'Preview'}</button>`
+        : (d.hf_review_url ? `<a class="btn sm pri" href="${esc(d.hf_review_url)}" target="_blank" rel="noopener">🔍 ${LANG==='zh'?'预览轨迹':'Preview'}</a>` : '');
       return `
         <article class="ds-card">
           <div class="ds-card-top">
@@ -1860,24 +1969,22 @@ function renderDatasets(){
               <div class="sub-muted">${esc(d.benchmark_id)} · ${esc(d.embodiment)}</div>
               <h3>${esc(d.title)}</h3>
             </div>
-            ${d.is_preview ? `<span class="pill amber">${LANG==='zh'?'示例预览':'Preview'}</span>` : d.is_example ? `<span class="pill purple">Example</span>` : d.is_superseded ? `<span class="pill amber">♻️ ${LANG==='zh'?'已替换':'Superseded'}</span>` : `<span class="pill green">✓ ${esc(d.validation_status)}</span>`}
+            ${statusBadge}
           </div>
           <p class="desc">${esc(d.summary)}</p>
           <div class="meta-list">
-            <span class="pill">${contribTypeLabel(d.contribution_type)}</span>
-            ${outcomeTierPill(d)}
+            <span class="pill">${d.episodes.toLocaleString()} eps · ${d.supervised_turns.toLocaleString()} turns</span>
             ${actionSpacePill(d)}
-            ${d.data_origin ? `<span class="pill purple">${esc(originLabel(d.data_origin))}</span>` : ''}
-            ${(d.dataset_meta && d.dataset_meta.policy_or_agent) ? `<span class="pill">🤖 ${esc(d.dataset_meta.policy_or_agent)}</span>` : ''}
-            <span class="pill blue">${d.episodes.toLocaleString()} eps · ${d.supervised_turns.toLocaleString()} turns</span>
-            ${d.in_sharerua_collection ? `<a class="pill green" href="${esc(d.sharerua_collection_url || 'https://huggingface.co/shareRUA')}" target="_blank" rel="noopener">⭐ HF shareRUA</a>` : ''}
+            ${d.source_suite === 'RealWorld' ? outcomeTierPill(d) : ''}
           </div>
-          <div class="sub-muted">👤 <strong>${esc(who || 'Community')}</strong> · <code>${esc(d.license)}</code></div>
+          <div class="ds-meta-line">
+            <span>👤 <strong>${esc(who || 'Community')}</strong>${esc(policy)}</span>
+            <span>· <code>${esc(d.license)}</code></span>
+          </div>
           <div class="ds-actions">
-            ${d.review_url ? `<button class="btn sm pri" onclick="openReviewBySlug('${esc(d.slug)}')">🔍 预览 review.html</button>` : ''}
-            ${d.hf_review_url ? `<a class="btn sm" href="${esc(d.hf_review_url)}" target="_blank" rel="noopener">🤗 HF review</a>` : ''}
-            ${d.contract_url ? `<a class="btn sm" href="${esc(d.contract_url)}" target="_blank" rel="noopener">📄 contract</a>` : ''}
-            ${d.hf_dataset_id && !d.is_example ? `<a class="btn sm" href="${esc(hfHref)}" target="_blank" rel="noopener">🤗 HF</a>` : ''}
+            ${reviewBtn}
+            ${d.contract_url ? `<a class="btn sm" href="${esc(d.contract_url)}" target="_blank" rel="noopener">📄 ${LANG==='zh'?'物理契约':'Contract'}</a>` : ''}
+            ${d.hf_dataset_id && !d.is_example ? `<a class="btn sm" href="${esc(hfHref)}" target="_blank" rel="noopener">🤗 ${LANG==='zh'?'HF 数据集':'HF Dataset'}</a>` : ''}
           </div>
         </article>`;
     }).join('');
@@ -2072,29 +2179,34 @@ function buildAgentPrompt(b){
 function showPromptModal(benchId){
   const b = (CATALOG.benchmarks || []).find(x => x.id === benchId);
   if(!b) return;
-  openPromptDialog(`🤖 Code Agent 转换指令 · ${b.name}`, buildAgentPrompt(b));
+  openPromptDialog(LANG==='zh' ? `🤖 Code Agent 转换指令 · ${b.name}` : `🤖 Code Agent Conversion Prompt · ${b.name}`, buildAgentPrompt(b));
 }
 
 function showCustomPromptModal(){
   const customBench = {
     id: 'custom_<benchmark_name>',
-    name: '自定义新 Benchmark / 新真机场景',
-    cameras_expected: ['按源数据实际相机视角'],
-    holdout_rule: '请确认该基准/场景的官方评测集或留出划分，确保测试集不混入训练数据。'
+    name: LANG==='zh' ? '自定义新 Benchmark / 新真机场景' : 'Custom Benchmark / Real-Robot Setup',
+    cameras_expected: [LANG==='zh' ? '按源数据实际相机视角' : 'Actual camera views in your source data'],
+    holdout_rule: LANG==='zh' ? '请确认该基准/场景的官方评测集或留出划分，确保测试集不混入训练数据。' : 'Confirm official train/eval splits so eval trajectories are never mixed into train.'
   };
-  openPromptDialog('✨ 通用转换指令 · 贡献列表外的新场景', buildAgentPrompt(customBench));
+  openPromptDialog(LANG==='zh' ? '✨ 通用转换指令 · 贡献列表外的新场景' : '✨ Universal Prompt · Contribute a New Scene', buildAgentPrompt(customBench));
 }
 
 function openPromptDialog(title, prompt){
   document.getElementById('modalTitle').textContent = title;
   document.getElementById('modalNewTab').style.display = 'none';
   document.getElementById('modalBody').style.padding = '16px 18px';
+  const copiedMsg = LANG==='zh' ? '✓ 已复制到剪贴板!' : '✓ Copied to clipboard!';
   document.getElementById('modalBody').innerHTML = `
-    <p style="margin:0 0 10px;color:var(--ink2);font-size:13.2px">在克隆好的 <code>shareRUA</code> 目录下打开你常用的 <strong>Code Agent</strong>，粘贴以下指令（替换你的本地数据路径）：</p>
+    <p style="margin:0 0 10px;color:var(--ink2);font-size:13.2px">${LANG==='zh'
+      ? '在克隆好的 <code>shareRUA</code> 目录下打开你常用的 <strong>Code Agent</strong>，粘贴以下指令（替换你的本地数据路径）：'
+      : 'Open your preferred <strong>Code Agent</strong> in the cloned <code>shareRUA</code> repo and paste this prompt (replacing your local data path):'}</p>
     <pre class="codeblock" id="promptText">${esc(prompt)}</pre>
-    <div style="margin-top:12px;display:flex;gap:10px;align-items:center">
-      <button class="btn pri" onclick="navigator.clipboard.writeText(document.getElementById('promptText').textContent);this.textContent='✓ 已复制到剪贴板!'">📋 复制指令</button>
-      <span class="sub-muted">Agent 会自动调用 <code>sharerua validate</code> 并生成 <code>review.html.zip</code>。</span>
+    <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button class="btn pri" onclick="navigator.clipboard.writeText(document.getElementById('promptText').textContent);this.textContent='${copiedMsg}'">📋 ${LANG==='zh'?'复制指令':'Copy Prompt'}</button>
+      <span class="sub-muted">${LANG==='zh'
+        ? 'Agent 会自动调用 <code>sharerua validate</code> 并生成 <code>review.html.zip</code>。'
+        : 'The agent will run <code>sharerua validate</code> and generate <code>review.html.zip</code> automatically.'}</span>
     </div>`;
   document.getElementById('modal').classList.add('open');
 }
@@ -2303,13 +2415,12 @@ function renderBounties(){
               links.push(`<a class="mini-link hf" href="${esc(hfUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🤗 HF ${LANG==='zh'?'数据集':'Dataset'}</a>`);
             }
             if(d.review_url){
-              links.push(`<button type="button" class="mini-link pri" onclick="event.stopPropagation();openReviewBySlug('${esc(d.slug)}')">🔍 ${LANG==='zh'?'预览 review.html':'Preview review'}</button>`);
-            }
-            if(d.hf_review_url){
-              links.push(`<a class="mini-link" href="${esc(d.hf_review_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🤗 HF review</a>`);
+              links.push(`<button type="button" class="mini-link pri" onclick="event.stopPropagation();openReviewBySlug('${esc(d.slug)}')">🔍 ${LANG==='zh'?'预览轨迹':'Preview'}</button>`);
+            } else if(d.hf_review_url){
+              links.push(`<a class="mini-link pri" href="${esc(d.hf_review_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🔍 ${LANG==='zh'?'预览轨迹':'Preview'}</a>`);
             }
             if(d.contract_url){
-              links.push(`<a class="mini-link" href="${esc(d.contract_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">📄 contract.json</a>`);
+              links.push(`<a class="mini-link" href="${esc(d.contract_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">📄 ${LANG==='zh'?'物理契约':'Contract'}</a>`);
             }
             if(d.source_dataset_url){
               links.push(`<a class="mini-link" href="${esc(d.source_dataset_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🔗 ${LANG==='zh'?'原数据':'Source'}</a>`);
@@ -2706,7 +2817,7 @@ async function inspectLocalJsonl(file){
   document.getElementById('localCheckResult').innerHTML = `
     <div style="padding:12px 14px;border-radius:10px;border:1px solid ${ok?'var(--green-ring)':'#fecaca'};background:${ok?'var(--green-wash)':'var(--red-wash)'}">
       <div style="font-weight:700;color:${ok?'var(--green)':'var(--red)'}">
-        ${ok ? '✓ Structure Check PASSED (请继续在终端运行 python3 -m sharerua validate 完成图像解码与 SHA256 校验)' : `✕ Found ${errors.length} issue(s)`}
+        ${ok ? (LANG==='zh' ? '✓ Structure Check PASSED (请继续在终端运行 python3 -m sharerua validate 完成图像解码与 SHA256 校验)' : '✓ Structure Check PASSED (run python3 -m sharerua validate locally for image decoding & SHA256 checks)') : `✕ Found ${errors.length} issue(s)`}
       </div>
       <div style="font-size:12.8px;margin-top:3px;color:var(--ink2)">
         <code>${esc(file.name)}</code> · Episodes: <strong>${lines.length}</strong> · Supervised Turns: <strong>${totalTurns}</strong> · Images: <strong>${totalImgs}</strong>
