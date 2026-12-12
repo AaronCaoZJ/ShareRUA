@@ -1,4 +1,4 @@
-<h1 align="center">ShareRUA: Open Robot Interaction Data Hub</h1>
+<h1 align="center">ShareRUA: Open Robot-Use Data Hub</h1>
 
 <p align="center">
   <b>Open community hub and Code-Agent-guided toolkit for sharing multi-turn robot &amp; embodied-agent trajectories</b>
@@ -40,13 +40,13 @@ Every valid, merged trajectory contribution (new rollouts/demos, public dataset 
 First, clone the repo (all scripts in `datakit/scripts/` run directly on Python 3.9+ stdlib with zero mandatory dependencies; optional `pip install Pillow huggingface_hub` adds JPEG downscaling for `<dataset-name>.html` and the `hf` upload CLI):
 
 ```bash
-git clone https://github.com/shareRUA/shareRUA.git
-cd shareRUA
+git clone https://github.com/ShareRUA/ShareRUA.git
+cd ShareRUA
 ```
 
 ### Path A (Recommended): Guided Code Agent Concierge
 
-Open `shareRUA/` in **any Code Agent** (Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, etc.; they all pick up `AGENTS.md` automatically) and simply say:
+Open `ShareRUA/` in **any Code Agent** (Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, etc.; they all pick up `AGENTS.md` automatically) and simply say:
 
 > **"Help me share my robot dataset."** *(or in Chinese: **「帮我分享一份机器人轨迹数据」**)*
 
@@ -138,7 +138,7 @@ Every rule is written once, in [`datakit/docs/`](datakit/docs/README.md):
 
 ## Preview the portal in the contribution repository
 
-Contributors and reviewers work in `ShareRUA/shareRUA`. After running `datakit/scripts/pack_submission.py`, start the portal from the repository root to inspect your dataset card and locally generated trajectory preview:
+Contributors and reviewers work in `ShareRUA/ShareRUA`. After running `datakit/scripts/pack_submission.py`, start the portal from the repository root to inspect your dataset card and locally generated trajectory preview:
 
 ```bash
 python3 portal/scripts/build_site.py
@@ -155,13 +155,13 @@ python3 -m http.server 8766 --bind 127.0.0.1
 
 Open the same local URL. This serves the built portal, including its catalog and available trajectory viewers, with no publishing credentials or second repository checkout.
 
-You can also build the proposed merge locally, including before CI finishes. From your `ShareRUA/shareRUA` clone, set the PR number and run:
+You can also build the proposed merge locally, including before CI finishes. From your `ShareRUA/ShareRUA` clone, set the PR number and run:
 
 ```bash
 pr_number=123  # replace with the open PR number
-git fetch https://github.com/ShareRUA/shareRUA.git "refs/pull/$pr_number/merge" &&
-  git worktree add --detach "../shareRUA-pr-$pr_number" FETCH_HEAD &&
-  cd "../shareRUA-pr-$pr_number" &&
+git fetch https://github.com/ShareRUA/ShareRUA.git "refs/pull/$pr_number/merge" &&
+  git worktree add --detach "../ShareRUA-pr-$pr_number" FETCH_HEAD &&
+  cd "../ShareRUA-pr-$pr_number" &&
   python3 portal/scripts/build_site.py --fetch-reviews &&
   python3 -m http.server 8767 --bind 127.0.0.1 --directory portal/site
 ```
@@ -170,16 +170,16 @@ Visit <http://127.0.0.1:8767/#explore>. The worktree leaves your contribution ch
 
 ### Public website
 
-Website code, contribution PRs, and portal deployments belong to `ShareRUA/shareRUA`. When ready to publish, select **GitHub Actions** in this repository's Pages settings and set its Actions variable `PORTAL_PUBLISH_ENABLED` to `true`. Successful `main` builds then deploy `portal/site/` to `https://sharerua.github.io/shareRUA/`.
+Website code, contribution PRs, and portal deployments belong to `ShareRUA/ShareRUA`. When ready to publish, select **GitHub Actions** in this repository's Pages settings and set its Actions variable `PORTAL_PUBLISH_ENABLED` to `true`. Successful `main` builds then deploy `portal/site/` to `https://sharerua.github.io/ShareRUA/`.
 
-The organization homepage has one job. Publish [portal/org-home/index.html](portal/org-home/index.html) once as the root `index.html` of the Pages site for `ShareRUA/sharerua.github.io`. It sends visitors straight to `/shareRUA/#explore`. Later portal updates are recorded and deployed in the contribution repository.
+The organization homepage has one job. Publish [portal/org-home/index.html](portal/org-home/index.html) once as the root `index.html` of the Pages site for `ShareRUA/sharerua.github.io`. It sends visitors straight to `/ShareRUA/#explore`. Later portal updates are recorded and deployed in the contribution repository.
 
 ---
 
 ## Repository Structure
 
 ```text
-shareRUA/
+ShareRUA/
 ├── README.md / AGENTS.md / CLAUDE.md / GEMINI.md / LICENSE
 ├── .github/                              # CI guardrails, Pages deploy & PR template
 ├── dev-notes/                            # Internal engineering notes

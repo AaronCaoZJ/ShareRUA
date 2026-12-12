@@ -877,7 +877,7 @@ footer{
       <button type="button" class="nav-tab" id="tabBtn-contribute" onclick="switchTab('contribute')" data-i18n="nav_contribute"><svg class="sico sm" aria-hidden="true"><use href="#s-wrench"></use></svg> 参与贡献</button>
       <span class="nav-sep" aria-hidden="true"></span>
       <a href="https://huggingface.co/shareRUA" target="_blank" rel="noopener">🤗 Hugging Face</a>
-      <a href="https://github.com/shareRUA/shareRUA" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/ShareRUA/ShareRUA" target="_blank" rel="noopener">GitHub</a>
       <button class="lang-btn" onclick="toggleLang()">EN / 中文</button>
     </nav>
   </div>
@@ -1043,7 +1043,7 @@ footer{
         <div class="wish-grid" id="bountyGrid"></div>
       </div>
       <div id="bountyPager"></div>
-      <p class="scene-note" data-i18n="scene_note">常用参考涵盖 <a href="https://starvla.github.io/blogs/starRoboEval/" target="_blank" rel="noopener">starRoboEval</a>、RoboLab、RoboWild、RoboUniverse-10K 与常见真机平台，同一场景支持多方法 / CoT 并行贡献，详见 <a href="https://github.com/shareRUA/shareRUA/blob/main/docs/collection-policy.md" target="_blank" rel="noopener">征集说明文档 →</a></p>
+      <p class="scene-note" data-i18n="scene_note">常用参考涵盖 <a href="https://starvla.github.io/blogs/starRoboEval/" target="_blank" rel="noopener">starRoboEval</a>、RoboLab、RoboWild、RoboUniverse-10K 与常见真机平台，同一场景支持多方法 / CoT 并行贡献，详见 <a href="https://github.com/ShareRUA/ShareRUA/blob/main/datakit/docs/collection-policy.md" target="_blank" rel="noopener">征集说明文档 →</a></p>
     </div>
 
     <div class="panel" id="publicSourcesPanel">
@@ -1164,8 +1164,8 @@ footer{
           <span data-i18n="cli_drawer_title"><svg class="sico sm" aria-hidden="true"><use href="#s-terminal"></use></svg> 展开开发者命令行参考（可选，通常由 Code Agent 自动代跑）</span>
           <span class="sub-muted" data-i18n="cov_expand_hint">点击展开 / 收起 ▾</span>
         </summary>
-        <pre class="codeblock" style="margin-top:10px" data-i18n="cli_codeblock">git clone https://github.com/shareRUA/shareRUA.git
-cd shareRUA
+        <pre class="codeblock" style="margin-top:10px" data-i18n="cli_codeblock">git clone https://github.com/ShareRUA/ShareRUA.git
+cd ShareRUA
 
 # 5 秒跑通内置样例
 python3 datakit/scripts/validate.py datakit/examples/minimal_cup_place
@@ -1212,7 +1212,7 @@ hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; /path/to/my_converted_rua_dat
 <div class="holdout-popover" id="holdoutPopover" role="tooltip" aria-hidden="true"></div>
 
 <footer>
-  ShareRUA · Open Robot-Use Data Hub · <a href="https://huggingface.co/shareRUA" target="_blank" rel="noopener">Hugging Face shareRUA</a> · <a href="https://github.com/shareRUA/shareRUA" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/starVLA/starVLA" target="_blank" rel="noopener">StarVLA Ecosystem</a>
+  ShareRUA · Open Robot-Use Data Hub · <a href="https://huggingface.co/shareRUA" target="_blank" rel="noopener">Hugging Face shareRUA</a> · <a href="https://github.com/ShareRUA/ShareRUA" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/starVLA/starVLA" target="_blank" rel="noopener">StarVLA Ecosystem</a>
 </footer>
 
 <script src="data/catalog.js"></script>
@@ -1220,7 +1220,7 @@ hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; /path/to/my_converted_rua_dat
 const CATALOG = window.SHARERUA_CATALOG || {summary:{}, dashboard:{}, benchmarks:[], datasets:[], contributors:[], reference_public_sources:[]};
 // Configure GitHub Discussions (giscus) here once enabled on your repo (get IDs at https://giscus.app/)
 const GISCUS_CONFIG = {
-  repo: 'shareRUA/shareRUA',
+  repo: 'ShareRUA/ShareRUA',
   repoId: '',
   category: 'Dataset Verification',
   categoryId: '',
@@ -1723,13 +1723,13 @@ const I18N = {
     oc_pub_d: '没有私有机器人或算力也可参与：认领开源轨迹做格式对齐，或为现有数据补全关键帧推理。',
     oc_pub_btn: `${sico('s-down','sm')} 查看可认领公开源`,
     ref_scenes_title: `${sico('s-folder')} 常用参考场景`,
-    wave1_quota_strip: '同一场景支持多方法 / CoT 并行贡献 · <a href="https://github.com/shareRUA/shareRUA/blob/main/docs/collection-policy.md" target="_blank" rel="noopener">征集说明文档 →</a>',
+    wave1_quota_strip: '同一场景支持多方法 / CoT 并行贡献 · <a href="https://github.com/ShareRUA/ShareRUA/blob/main/datakit/docs/collection-policy.md" target="_blank" rel="noopener">征集说明文档 →</a>',
     th_scene: '场景 / Benchmark',
     th_cat: '类型',
     th_status: '状态',
     th_prog: '已收录 / 目标',
     th_action: '操作',
-    scene_note: '常用参考涵盖 <a href="https://starvla.github.io/blogs/starRoboEval/" target="_blank" rel="noopener">starRoboEval</a>、RoboLab、RoboWild、RoboUniverse-10K 与常见真机平台，同一场景支持多方法 / CoT 并行贡献，详见 <a href="https://github.com/shareRUA/shareRUA/blob/main/docs/collection-policy.md" target="_blank" rel="noopener">征集说明文档 →</a>',
+    scene_note: '常用参考涵盖 <a href="https://starvla.github.io/blogs/starRoboEval/" target="_blank" rel="noopener">starRoboEval</a>、RoboLab、RoboWild、RoboUniverse-10K 与常见真机平台，同一场景支持多方法 / CoT 并行贡献，详见 <a href="https://github.com/ShareRUA/ShareRUA/blob/main/datakit/docs/collection-policy.md" target="_blank" rel="noopener">征集说明文档 →</a>',
     pub_pool_title: `${sico('s-data')} 待认领整理的公开轨迹源`,
     pub_pool_sub: '没有私有机器人或算力也可以参与：认领以下公开数据源，用 Code Agent 完成格式对齐后提交即可。',
     inc_sec_title: `${sico('s-trophy','lg')} 社区激励与署名计划`,
@@ -1748,8 +1748,8 @@ const I18N = {
     wf_3_t: '发布到 Hugging Face 并提交 PR',
     wf_3_d: '全量数据上传至你自己的 Hugging Face 仓库，只需提交轻量 PR 即可自动收录上榜。',
     cli_drawer_title: `${sico('s-terminal','sm')} 展开开发者命令行参考（可选，通常由 Code Agent 自动代跑）`,
-    cli_codeblock: `git clone https://github.com/shareRUA/shareRUA.git
-cd shareRUA
+    cli_codeblock: `git clone https://github.com/ShareRUA/ShareRUA.git
+cd ShareRUA
 
 # 5 秒跑通内置样例
 python3 datakit/scripts/validate.py datakit/examples/minimal_cup_place
@@ -1812,13 +1812,13 @@ hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; /path/to/my_converted_rua_dat
     oc_pub_d: 'No private robot or compute needed: normalize open trajectory repos or add high-quality keyframe reasoning.',
     oc_pub_btn: `${sico('s-down','sm')} Browse Public Sources`,
     ref_scenes_title: `${sico('s-folder')} Reference Scenes`,
-    wave1_quota_strip: 'Multiple methods &amp; CoT lanes welcome per scene · <a href="https://github.com/shareRUA/shareRUA/blob/main/docs/collection-policy.md" target="_blank" rel="noopener">Collection Guide →</a>',
+    wave1_quota_strip: 'Multiple methods &amp; CoT lanes welcome per scene · <a href="https://github.com/ShareRUA/ShareRUA/blob/main/datakit/docs/collection-policy.md" target="_blank" rel="noopener">Collection Guide →</a>',
     th_scene: 'Scene / Benchmark',
     th_cat: 'Category',
     th_status: 'Status',
     th_prog: 'Contributed / Target',
     th_action: 'Actions',
-    scene_note: 'Reference tracks include <a href="https://starvla.github.io/blogs/starRoboEval/" target="_blank" rel="noopener">starRoboEval</a>, RoboLab, RoboWild, RoboUniverse-10K, and common real-robot setups. Multiple methods and CoT lanes are welcome per scene; see the <a href="https://github.com/shareRUA/shareRUA/blob/main/docs/collection-policy.md" target="_blank" rel="noopener">Collection Guide →</a>',
+    scene_note: 'Reference tracks include <a href="https://starvla.github.io/blogs/starRoboEval/" target="_blank" rel="noopener">starRoboEval</a>, RoboLab, RoboWild, RoboUniverse-10K, and common real-robot setups. Multiple methods and CoT lanes are welcome per scene; see the <a href="https://github.com/ShareRUA/ShareRUA/blob/main/datakit/docs/collection-policy.md" target="_blank" rel="noopener">Collection Guide →</a>',
     pub_pool_title: `${sico('s-data')} Public Trajectory Sources Ready for Normalization`,
     pub_pool_sub: 'No private robot lab needed: pick a public source below and normalize it with a Code Agent to contribute.',
     inc_sec_title: `${sico('s-trophy','lg')} Contributor Incentives &amp; Authorship Plan`,
@@ -1837,8 +1837,8 @@ hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; /path/to/my_converted_rua_dat
     wf_3_t: 'Publish on Hugging Face &amp; Open PR',
     wf_3_d: 'Host the full dataset on your own Hugging Face repo and open a lightweight PR to go live on the hub.',
     cli_drawer_title: `${sico('s-terminal','sm')} Expand Developer CLI Reference (optional; usually handled by your Code Agent)`,
-    cli_codeblock: `git clone https://github.com/shareRUA/shareRUA.git
-cd shareRUA
+    cli_codeblock: `git clone https://github.com/ShareRUA/ShareRUA.git
+cd ShareRUA
 
 # Run the built-in reference example in 5 seconds
 python3 datakit/scripts/validate.py datakit/examples/minimal_cup_place
@@ -3763,7 +3763,7 @@ function openWishDetailModal(benchId){
     <div class="wd-sec">
       <div class="wd-sec-head">
         <h4>⚙️ ${LANG==='zh'?'参考物理契约':'Reference Physical Contract'}</h4>
-        <a class="sub-muted" href="https://github.com/shareRUA/shareRUA/blob/main/docs/physical-contract.md#2-action-space-recommendation-custom-allowed" target="_blank" rel="noopener">${LANG==='zh'?'契约与动作空间规范见仓库文档 →':'Action space & contract spec in repo →'}</a>
+        <a class="sub-muted" href="https://github.com/ShareRUA/ShareRUA/blob/main/datakit/docs/physical-contract.md#2-action-space-recommendation-custom-allowed" target="_blank" rel="noopener">${LANG==='zh'?'契约与动作空间规范见仓库文档 →':'Action space & contract spec in repo →'}</a>
       </div>
       <div class="wd-contract-box">
         <div class="meta-list">
@@ -3802,7 +3802,7 @@ function openWishDetailModal(benchId){
 
   const footerHtml = `
     <div class="wd-footer">
-      <a class="sub-muted" href="https://github.com/shareRUA/shareRUA/blob/main/docs/collection-policy.md" target="_blank" rel="noopener">${sico('s-doc','sm')} ${LANG==='zh'?'查看完整配额与分轨规范':'Full quota & split rules'}</a>
+      <a class="sub-muted" href="https://github.com/ShareRUA/ShareRUA/blob/main/datakit/docs/collection-policy.md" target="_blank" rel="noopener">${sico('s-doc','sm')} ${LANG==='zh'?'查看完整配额与分轨规范':'Full quota & split rules'}</a>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn pri" onclick="showPromptModal('${esc(b.id)}')">${sico('s-bot','sm')} ${LANG==='zh'?'复制 Code Agent 转换指令':'Copy Code Agent Prompt'}</button>
         <button class="btn" onclick="closeModal()">${LANG==='zh'?'关闭':'Close'}</button>

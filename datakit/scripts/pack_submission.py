@@ -147,7 +147,7 @@ tags:
 
 {submission.get("summary", "Multi-turn Robot-Use Agent (RUA) trajectory dataset standardized with ShareRUA.")}
 
-Part of the **[ShareRUA Open Robot Interaction Data Hub](https://github.com/shareRUA/shareRUA)** (collected under **[Hugging Face `shareRUA`](https://huggingface.co/shareRUA)**).
+Part of the **[ShareRUA Open Robot-Use Data Hub](https://github.com/ShareRUA/ShareRUA)** (collected under **[Hugging Face `shareRUA`](https://huggingface.co/shareRUA)**).
 
 - **Benchmark / Scene**: `{submission.get("benchmark_id")}`
 - **Dataset Split**: `{dataset_split}` (`training_eligible: {training_eligible}`)
