@@ -1,0 +1,70 @@
+{
+  "schema_version": "sharerua.validation.v1",
+  "status": "PASS",
+  "validated_at": "2026-12-13T08:00:32Z",
+  "stats": {
+    "episodes": 3500,
+    "messages": 181612,
+    "assistant_turns": 89056,
+    "supervised_turns": 89056,
+    "image_references": 267168,
+    "unique_images_decoded": 267168,
+    "cameras_declared": 3,
+    "turns_with_think_rationale": 89056,
+    "avg_rationale_words": 95.2,
+    "json_structured_action_turns": 89056,
+    "unique_tasks": 35,
+    "unique_layouts": 3500,
+    "episodes_with_layout_id": 3500,
+    "episodes_missing_layout_id": 0,
+    "max_episodes_per_layout": 1,
+    "layout_cap_limit": 10,
+    "layouts_over_cap": 0,
+    "top_over_cap_layouts": [],
+    "success_episodes": 3500,
+    "outcome_tier_counts": {
+      "success_complete": 0,
+      "goal_directed_partial": 0,
+      "unlabeled": 3500
+    },
+    "split_counts": {
+      "train": 0,
+      "eval": 3500,
+      "unlabeled": 0
+    },
+    "turns_per_episode": {
+      "min": 3,
+      "median": 21,
+      "mean": 25.4,
+      "max": 83
+    },
+    "turn_histogram": {
+      "1": 0,
+      "2-5": 59,
+      "6-10": 389,
+      "11-20": 1194,
+      "21-50": 1550,
+      "51+": 308
+    },
+    "avg_images_per_episode": 76.3
+  },
+  "hashes": {
+    "rollouts_jsonl_sha256": "74d0e6518284178347926b2c137449fb546f68adbb055de39134dcbd919a4489",
+    "contract_json_sha256": "be4d24bb5053fb41c6737546b7749406302658d16eab96dd4baebaffd7536682",
+    "submission_json_sha256": "1894be877cb293bb2c7c767c381470333e42d6beb4465472e58a1f6bf2d02788"
+  },
+  "checks": {
+    "chat_roles_and_boundaries": true,
+    "all_referenced_images_decoded": true,
+    "causal_user_anti_leakage": true,
+    "holdout_split_check": true,
+    "layout_diversity_cap_ok": true,
+    "outcome_tier_separation_ok": true
+  },
+  "errors": [],
+  "error_count": 0,
+  "warnings": [
+    "rollouts.jsonl: 308 episode(s) exceed 50 turns and 308 episode(s) exceed 150 images; if converting high-frequency teleop (20-50Hz), consider sparse manipulation keyframes or action-chunked turns (horizon_steps_per_turn)"
+  ],
+  "warning_count": 1
+}
