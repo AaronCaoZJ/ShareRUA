@@ -25,7 +25,7 @@ All data rules live in [`docs/`](docs/README.md). Read the relevant document; do
 ## Agent Behavior Rules
 
 - In contributor work, write only to `workspace/<slug>/` (untracked) and the staged `contributions/<slug>/`. Never edit `site/`, `registry/`, `sharerua/`, `docs/`, `.github/`, or another contributor's folder.
-- Confirm the physical contract and attribution with the user before writing conversion code, and confirm a 2-3 episode `review.html` sample before bulk conversion.
+- Confirm the physical contract and attribution with the user before writing conversion code, and confirm a 2-3 episode HTML preview before bulk conversion.
 - Never upload to Hugging Face, push, or open a PR without the user's explicit permission.
 - Never leave placeholders (`TODO`, `<your-hf-org>`) in `submission.json`.
 

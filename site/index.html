@@ -1761,7 +1761,7 @@ cd shareRUA &amp;&amp; pip install -e .
 python3 -m sharerua validate examples/minimal_cup_place
 python3 -m sharerua build-review examples/minimal_cup_place
 
-# Pack lightweight PR receipt and review.html.zip after conversion
+# Pack lightweight PR receipt and the dataset-named preview ZIP after conversion
 python3 -m sharerua pack-submission /path/to/my_converted_rua_data
 
 # Upload the full dataset to your own Hugging Face user or org
@@ -2550,7 +2550,7 @@ Please proceed step by step:
    - Fill dataset_meta (data_origin, rollout_method, cot_pattern${isReal ? ', outcome_tier' : ''}, harness, policy_or_agent, environment, task_families, success_filter)
    - Ensure user messages never contain ground-truth actions or future outcome labels
 4. Run python3 -m sharerua validate <output_dir> until status is PASS.
-5. Run python3 -m sharerua pack-submission <output_dir> to produce review.html.zip and the lightweight JSON receipt under contributions/<slug>/ (never commit .html files into Git). Then guide me to upload the full dataset (including review.html) to my Hugging Face repo, attach review.html.zip to the PR discussion, and open a PR with contributions/<slug>/ only.`;
+5. Run python3 -m sharerua pack-submission <output_dir> to produce the dataset-named preview ZIP and the lightweight JSON receipt under contributions/<slug>/ (never commit .html files into Git). Then guide me to upload the full dataset (including the dataset-named HTML preview) to my Hugging Face repo, attach the dataset-named preview ZIP to the PR discussion, and open a PR with contributions/<slug>/ only.`;
   }
   const quotaLine = isReal
     ? '- 真机数据需求更大、单物理场景 setup 更宽松（每 setup 建议 ≤ 20 条）；请先与我确认本批轨迹属于「成功完成目标 (outcome_tier: "success_complete", meta.success=true)」还是「正确接近目标 (outcome_tier: "goal_directed_partial", meta.success=false)」，两类必须严格分开提交或设 outcome_tier="split_by_episode_meta" 并逐条写 meta.outcome_tier，严禁混标'
@@ -2568,7 +2568,7 @@ Please proceed step by step:
    - 填写 dataset_meta（data_origin、rollout_method、cot_pattern${isReal ? '、outcome_tier' : ''}、harness、policy_or_agent、environment、task_families、success_filter）
    - 确保 user 消息中绝不泄露 GT action 或未来成功标签
 4. 运行 python3 -m sharerua validate <输出目录> 直到 status 为 PASS。
-5. 运行 python3 -m sharerua pack-submission <输出目录> 生成 review.html.zip 与轻量 JSON 回执 contributions/<slug>/（严禁提交 .html 进仓库），告诉我如何将全量数据（含 review.html）上传到我自己的 Hugging Face 仓库、把 review.html.zip 拖进 PR 对话，并只提交 contributions/<slug>/ 发起 PR。`;
+5. 运行 python3 -m sharerua pack-submission <输出目录> 生成与 HF 数据集同名的预览 ZIP 与轻量 JSON 回执 contributions/<slug>/（严禁提交 .html 进仓库），告诉我如何将全量数据（含与数据集同名的 HTML 预览）上传到我自己的 Hugging Face 仓库、把预览 ZIP 拖进 PR 对话，并只提交 contributions/<slug>/ 发起 PR。`;
 }
 
 let allScenesCache = [];
@@ -2594,8 +2594,8 @@ Please proceed step by step:
    - Set hf_dataset_id to my own Hugging Face repo <my-hf-org>/<dataset-name>
    - Fill contributors accurately with my name, GitHub / Hugging Face handles, and affiliation
    - Ensure user messages never contain ground-truth actions or future outcome labels
-4. Run python3 -m sharerua validate <output_dir> until PASS, and build a 2-3 episode review.html sample for me to inspect before bulk conversion.
-5. Run python3 -m sharerua pack-submission <output_dir>, then guide me to upload the full converted dataset to Hugging Face, attach review.html.zip to the PR, and submit contributions/<slug>/ only.`
+4. Run python3 -m sharerua validate <output_dir> until PASS, and build a 2-3 episode HTML preview for me to inspect before bulk conversion.
+5. Run python3 -m sharerua pack-submission <output_dir>, then guide me to upload the full converted dataset to Hugging Face, attach the dataset-named preview ZIP to the PR, and submit contributions/<slug>/ only.`
     : `请先完整阅读仓库根目录的 AGENTS.md、docs/data-format.md、docs/physical-contract.md 和 docs/collection-policy.md。
 我想认领并整理公开轨迹源 "${p.name}"（Hugging Face：https://huggingface.co/datasets/${p.hf_repo}），将其转换为 ShareRUA 标准多轮 RUA 格式，对应目标场景：${benches}。
 
@@ -2610,7 +2610,7 @@ Please proceed step by step:
    - contributors 准确填写我的姓名、GitHub / Hugging Face 主页与所属单位
    - 确保 user 消息中绝不泄露 GT action 或未来成功标签
 4. 先试转 2-3 条样本跑 python3 -m sharerua validate 与 build-review 让我确认，再批量转换并确保全量 validate 为 PASS。
-5. 运行 python3 -m sharerua pack-submission <输出目录>，指导我将全量数据上传到 Hugging Face、把 review.html.zip 拖进 PR 对话，并只提交 contributions/<slug>/ 发起 PR。`;
+5. 运行 python3 -m sharerua pack-submission <输出目录>，指导我将全量数据上传到 Hugging Face、把预览 ZIP 拖进 PR 对话，并只提交 contributions/<slug>/ 发起 PR。`;
   openPromptDialog(`${sico('s-data')} ${esc(LANG==='zh' ? `认领公开源转换指令 · ${p.name}` : `Claim Public Source Prompt · ${p.name}`)}`, prompt);
 }
 

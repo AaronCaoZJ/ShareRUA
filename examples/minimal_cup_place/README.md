@@ -12,7 +12,7 @@ tags:
 
 # Minimal Cup-to-Plate Reference Example
 
-Built-in 2-episode multi-turn reference dataset demonstrating ShareRUA's physical contract, user/assistant boundary, and offline review.html viewer.
+Built-in 2-episode multi-turn reference dataset demonstrating ShareRUA's physical contract, user/assistant boundary, and offline trajectory preview.
 
 Part of the **[ShareRUA Open Trajectory Ecosystem](https://github.com/shareRUA/shareRUA)** (collected under **[Hugging Face `shareRUA`](https://huggingface.co/shareRUA)**).
 
@@ -26,7 +26,7 @@ Part of the **[ShareRUA Open Trajectory Ecosystem](https://github.com/shareRUA/s
 
 ## Visual Trajectory Inspection
 
-Open **`review.html`** in this repository locally in any browser to inspect multi-camera observations, physical states, `<think>` rationales, and supervised actions turn-by-turn.
+Open **`example-minimal-cup-place.html`** in this repository locally in any browser to inspect multi-camera observations, physical states, `<think>` rationales, and supervised actions turn-by-turn.
 
 ## Physical Observation & Action Contract (`contract.json`)
 

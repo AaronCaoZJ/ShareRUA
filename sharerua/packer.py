@@ -12,7 +12,7 @@ from sharerua.audit_pr import audit_contribution, format_audit_markdown
 from sharerua.registry import registry_exists
 from sharerua.review_builder import build_review_html
 from sharerua.site_builder import build_site_catalog
-from sharerua.validate import compute_action_dim, resolve_dataset_dir, validate_dataset
+from sharerua.validate import compute_action_dim, hf_preview_filename, resolve_dataset_dir, validate_dataset
 
 
 def _format_action_space_detail(contract: dict[str, Any]) -> str:
@@ -49,6 +49,7 @@ def render_hf_dataset_card(
         submission.get("dataset_split")
         or ("example" if submission.get("is_example") else ("train" if training_eligible else "eval"))
     )
+    preview_name = hf_preview_filename(submission["hf_dataset_id"])
     license_id = submission.get("license", "mit").lower()
     contributors = ", ".join(c.get("name", "") for c in submission.get("contributors", []) if c.get("name"))
 
@@ -109,7 +110,7 @@ Part of the **[ShareRUA Open Robot Interaction Data Hub](https://github.com/shar
 
 ## Visual Trajectory Inspection
 
-Open **`review.html`** in this repository locally in any browser to inspect synchronized multi-camera observations, physical states, `<think>` rationales, and supervised actions turn-by-turn.
+Download **`{preview_name}`** and open it in a browser to inspect synchronized multi-camera observations, physical states, `<think>` rationales, and supervised actions turn-by-turn.
 
 ## Physical Observation & Action Contract (`contract.json`)
 
@@ -153,7 +154,9 @@ def render_pr_description(
     audit: dict[str, Any] | None = None,
 ) -> str:
     slug = submission.get("slug", "dataset")
-    hf_id = submission.get("hf_dataset_id", "<your-hf-org>/<dataset-name>")
+    hf_id = submission["hf_dataset_id"]
+    preview_name = hf_preview_filename(hf_id)
+    attachment_name = Path(preview_name).with_suffix(".zip").name
     stats = report.get("stats", {})
     hashes = report.get("hashes", {})
     dmeta = submission.get("dataset_meta") if isinstance(submission.get("dataset_meta"), dict) else {}
@@ -186,14 +189,14 @@ def render_pr_description(
             f"- **`rollouts.jsonl` SHA256**: `{hashes.get('rollouts_jsonl_sha256')}`",
             "",
             "### Contributor Checklist",
-            "- [ ] Uploaded full dataset (`rollouts.jsonl`, `frames/`, `review.html`, `README.md`, `contract.json`, `submission.json`) to my public Hugging Face repository above.",
-            "- [ ] Dragged & dropped `review.html.zip` into this PR description or comment (NOT committed to Git).",
+            f"- [ ] Uploaded full dataset (`rollouts.jsonl`, `frames/`, `{preview_name}`, `README.md`, `contract.json`, `submission.json`) to my public Hugging Face repository above.",
+            f"- [ ] Dragged & dropped `{attachment_name}` into this PR description or comment (NOT committed to Git).",
             f"- [ ] Committed ONLY lightweight files under `contributions/{slug}/` (<= 1 MiB, zero `.html` / `.zip`, no edits to `site/data/`).",
             "- [ ] Confirmed `train` vs `eval` split isolation and (for real robots) strict `success_complete` vs `goal_directed_partial` separation.",
             "- [ ] Verified contributor names and affiliations in `submission.json` for the Contributors Wall and ShareRUA Technical Report.",
             "",
             "### Interactive Review Attachment",
-            f"<!-- Drag and drop workspace/{slug}/pr_attachments/review.html.zip right below this line -->",
+            f"<!-- Drag and drop workspace/{slug}/pr_attachments/{attachment_name} right below this line -->",
             "",
         ]
     )
@@ -243,15 +246,19 @@ def pack_submission(
     # Keep PR helper files outside dataset_dir so dataset_dir can be uploaded directly to Hugging Face
     pr_dir = pr_attachments_dir(dataset_dir, slug)
     pr_dir.mkdir(parents=True, exist_ok=True)
-    review_zip_path = pr_dir / "review.html.zip"
+    review_zip_path = pr_dir / review_path.with_suffix(".zip").name
     with zipfile.ZipFile(review_zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        zf.write(review_path, arcname="review.html")
+        zf.write(review_path, arcname=review_path.name)
 
-    # Remove any legacy PR helper files inside dataset_dir so HF upload stays clean
-    for legacy_name in ("review.html.zip", "PR_DESCRIPTION.md"):
-        legacy_path = dataset_dir / legacy_name
-        if legacy_path.exists():
-            legacy_path.unlink()
+    # Clean up files produced by earlier versions when repacking.
+    for old_path in (
+        dataset_dir / "review.html",
+        dataset_dir / "review.html.zip",
+        dataset_dir / "PR_DESCRIPTION.md",
+        pr_dir / "review.html.zip",
+    ):
+        if old_path.exists() and not old_path.samefile(review_path):
+            old_path.unlink()
 
     hf_card = render_hf_dataset_card(submission, contract, report)
     (dataset_dir / "README.md").write_text(hf_card, encoding="utf-8")

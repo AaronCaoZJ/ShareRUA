@@ -10,7 +10,7 @@ import urllib.error
 import urllib.request
 
 from sharerua.registry import load_registry, load_verified_registry, registry_exists
-from sharerua.validate import LEAKAGE_PATTERNS, validate_contract, validate_submission
+from sharerua.validate import LEAKAGE_PATTERNS, hf_preview_filename, validate_contract, validate_submission
 
 PAYLOAD_RE = re.compile(r"const\s+PAYLOAD\s*=\s*(\{.*?\});\s*\n\s*const\s+\$", re.DOTALL)
 MAX_CONTRIB_DIR_BYTES = 1 * 1024 * 1024  # 1 MiB guardrail for Git repo health
@@ -21,9 +21,9 @@ def inspect_review_html(
     declared_cameras: list[str],
     errors: list[str],
     warnings: list[str],
-    source_label: str = "review.html",
+    source_label: str = "trajectory preview",
 ) -> dict[str, Any]:
-    """Parse and inspect embedded ShareRUA PAYLOAD inside review.html."""
+    """Parse and inspect the embedded ShareRUA payload."""
     m = PAYLOAD_RE.search(html_text)
     if not m:
         errors.append(f"{source_label}: could not locate valid ShareRUA PAYLOAD JSON block")
@@ -68,6 +68,7 @@ def verify_hf_remote(
     warnings: list[str],
 ) -> dict[str, Any]:
     """Verify public accessibility and LFS SHA256 of rollouts.jsonl on Hugging Face Hub."""
+    preview_name = hf_preview_filename(hf_dataset_id)
     result: dict[str, Any] = {
         "checked": True,
         "hf_dataset_id": hf_dataset_id,
@@ -75,7 +76,7 @@ def verify_hf_remote(
         "is_public": False,
         "rollouts_jsonl_found": False,
         "rollouts_sha256_match": None,
-        "review_html_found": False,
+        "review_html_found": None,
     }
     meta_url = f"https://huggingface.co/api/datasets/{hf_dataset_id}"
     tree_url = f"https://huggingface.co/api/datasets/{hf_dataset_id}/tree/main"
@@ -119,7 +120,9 @@ def verify_hf_remote(
                 warnings.append(
                     "HF rollouts.jsonl is stored as regular Git blob (non-LFS); LFS OID comparison skipped"
                 )
-        result["review_html_found"] = "review.html" in files_by_path
+        result["review_html_found"] = preview_name in files_by_path
+        if not result["review_html_found"]:
+            errors.append(f"HF repo '{hf_dataset_id}' must contain root '{preview_name}'")
         if "contract.json" not in files_by_path:
             warnings.append(f"HF repo '{hf_dataset_id}' is missing contract.json (recommended alongside rollouts.jsonl)")
     except Exception as exc:
@@ -149,15 +152,15 @@ def audit_contribution(
     if total_bytes > MAX_CONTRIB_DIR_BYTES:
         errors.append(
             f"Contribution directory size ({total_bytes / (1024*1024):.2f} MiB) exceeds 1 MiB Git limit; "
-            "keep raw frames/videos and review.html on Hugging Face only"
+            "keep raw frames/videos and the preview HTML on Hugging Face only"
         )
 
     html_files = [f for f in contrib_dir.rglob("*.html") if f.is_file()]
     if html_files:
         names = ", ".join(str(f.relative_to(contrib_dir)) for f in html_files)
         errors.append(
-            f"Found committed HTML file(s) ({names}): review.html must be attached to the PR conversation "
-            "as review.html.zip (and uploaded to your HF repo), not committed"
+            f"Found committed HTML file(s) ({names}): attach the preview ZIP to the PR conversation "
+            "and upload the preview HTML to your HF repo"
         )
 
     forbidden_exts = {".mp4", ".tar", ".gz", ".zip", ".parquet", ".hdf5", ".h5", ".pt", ".safetensors", ".html"}
@@ -354,20 +357,19 @@ def audit_contribution(
 
     hf_check: dict[str, Any] = {"checked": False}
     hf_id = str(submission.get("hf_dataset_id", ""))
-    if verify_hf and hf_id and not is_example:
+    preview_name = hf_preview_filename(hf_id)
+    attachment_name = Path(preview_name).with_suffix(".zip").name if preview_name else None
+    if verify_hf and preview_name and not is_example:
         expected_sha = (report.get("hashes") or {}).get("rollouts_jsonl_sha256")
         hf_check = verify_hf_remote(hf_id, expected_sha, errors, warnings)
 
-    # Audit review.html in priority order:
-    # 1) --review-html local path
-    # 2) is_example + review_html_path inside repo
-    # 3) verify_hf fetch from HF resolve/main/review.html
-    # 4) warning if unavailable
     review_summary: dict[str, Any] = {}
     if review_html_path is not None:
         rpath = review_html_path.resolve()
         if not rpath.exists():
             errors.append(f"--review-html path not found: {rpath}")
+        elif preview_name and not is_example and rpath.name != preview_name:
+            errors.append(f"Preview HTML must be named '{preview_name}' (got '{rpath.name}')")
         else:
             html_text = rpath.read_text(encoding="utf-8", errors="replace")
             review_summary = inspect_review_html(html_text, declared_cameras, errors, warnings, str(rpath.name))
@@ -380,22 +382,24 @@ def audit_contribution(
             review_summary = inspect_review_html(
                 html_text, declared_cameras, errors, warnings, str(submission["review_html_path"])
             )
-    elif verify_hf and hf_id and not is_example:
-        resolve_url = f"https://huggingface.co/datasets/{hf_id}/resolve/main/review.html"
-        try:
-            req = urllib.request.Request(resolve_url, headers={"User-Agent": "sharerua-audit/0.1"})
-            with urllib.request.urlopen(req, timeout=20) as resp:
-                html_text = resp.read().decode("utf-8", errors="replace")
-            review_summary = inspect_review_html(html_text, declared_cameras, errors, warnings, resolve_url)
-        except Exception as exc:
-            errors.append(f"HF repo '{hf_id}' is missing or cannot serve root 'review.html' ({exc})")
+    elif verify_hf and preview_name and not is_example:
+        if hf_check.get("review_html_found") is not False:
+            resolve_url = f"https://huggingface.co/datasets/{hf_id}/resolve/main/{preview_name}"
+            try:
+                req = urllib.request.Request(resolve_url, headers={"User-Agent": "sharerua-audit/0.1"})
+                with urllib.request.urlopen(req, timeout=20) as resp:
+                    html_text = resp.read().decode("utf-8", errors="replace")
+                review_summary = inspect_review_html(html_text, declared_cameras, errors, warnings, resolve_url)
+            except Exception as exc:
+                errors.append(f"HF repo '{hf_id}' is missing or cannot serve root '{preview_name}' ({exc})")
     else:
         warnings.append(
-            "review.html not audited: download review.html.zip from the PR conversation and rerun with --review-html"
+            f"Preview HTML not audited: download {attachment_name or 'the preview ZIP'} "
+            "from the PR conversation, unzip it, and rerun with --review-html"
         )
 
     hf_review_url = (
-        f"https://huggingface.co/datasets/{hf_id}/blob/main/review.html" if hf_id and not is_example else None
+        f"https://huggingface.co/datasets/{hf_id}/blob/main/{preview_name}" if preview_name and not is_example else None
     )
 
     status = "PASS" if not errors else "FAIL"
@@ -411,6 +415,7 @@ def audit_contribution(
         "outcome_tier_counts": (report.get("stats") or {}).get("outcome_tier_counts") or {},
         "hf_dataset_id": hf_id,
         "hf_review_url": hf_review_url,
+        "preview_filename": preview_name,
         "size_mib": round(total_bytes / (1024 * 1024), 3),
         "reported_episodes": report.get("stats", {}).get("episodes", 0),
         "reported_supervised_turns": report.get("stats", {}).get("supervised_turns", 0),
@@ -426,6 +431,8 @@ def format_audit_markdown(audit: dict[str, Any]) -> str:
     icon = "✅" if audit["status"] == "PASS" else "❌"
     hf_id = audit.get("hf_dataset_id") or "-"
     hf_review_url = audit.get("hf_review_url")
+    preview_name = audit.get("preview_filename") or hf_preview_filename(hf_id)
+    attachment_name = Path(preview_name).with_suffix(".zip").name if preview_name else "preview ZIP"
     lines = [
         f"### {icon} ShareRUA PR Audit: `{audit['slug']}` ({audit['status']})",
         "",
@@ -440,7 +447,7 @@ def format_audit_markdown(audit: dict[str, Any]) -> str:
             ot_detail = f" (`success_complete={ot_counts.get('success_complete', 0)}`, `goal_directed_partial={ot_counts.get('goal_directed_partial', 0)}`)"
         lines.append(f"- **Outcome Tier**: `{audit['outcome_tier']}`{ot_detail}")
     if hf_review_url:
-        lines.append(f"- **HF `review.html`**: [`blob/main/review.html`]({hf_review_url})")
+        lines.append(f"- **HF preview**: [`{preview_name}`]({hf_review_url})")
     lines.extend(
         [
             f"- **Reported Volume**: `{audit.get('reported_episodes')}` episodes · `{audit.get('reported_supervised_turns')}` supervised turns",
@@ -462,7 +469,7 @@ def format_audit_markdown(audit: dict[str, Any]) -> str:
             )
     if audit.get("review_html"):
         lines.append(
-            f"- **Audited `review.html`**: `{audit['review_html'].get('embedded_episodes', 0)}` sampled episodes "
+            f"- **Audited preview**: `{audit['review_html'].get('embedded_episodes', 0)}` sampled episodes "
             f"(source: `{audit['review_html'].get('source', '-')}`)"
         )
     hf = audit.get("hf_remote_verification", {})
@@ -474,7 +481,7 @@ def format_audit_markdown(audit: dict[str, Any]) -> str:
         )
         lines.append(
             f"- **HF Remote Check**: reachable=`{hf.get('reachable')}`, public=`{hf.get('is_public')}`, "
-            f"rollouts.jsonl=`{hf.get('rollouts_jsonl_found')}` ({sha_note}), review.html=`{hf.get('review_html_found')}`"
+            f"rollouts.jsonl=`{hf.get('rollouts_jsonl_found')}` ({sha_note}), `{preview_name}`=`{hf.get('review_html_found')}`"
         )
     if audit["errors"]:
         lines.append("\n#### Blocking Errors")
@@ -485,7 +492,7 @@ def format_audit_markdown(audit: dict[str, Any]) -> str:
     if audit["status"] == "PASS":
         lines.append(
             "\n#### Maintainer Post-Merge Action\n"
-            "- [ ] Spot-check the `review.html.zip` attached in the PR conversation\n"
+            f"- [ ] Spot-check the `{attachment_name}` attached in the PR conversation\n"
             f"- [ ] Add `https://huggingface.co/datasets/{hf_id}` to the official **[Hugging Face `shareRUA` Collection](https://huggingface.co/shareRUA)**"
         )
     return "\n".join(lines) + "\n"

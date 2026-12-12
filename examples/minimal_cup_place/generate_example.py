@@ -132,13 +132,13 @@ def build_example(out_dir: Path) -> None:
         "schema_version": "sharerua.submission.v1",
         "slug": "example_cup_place",
         "title": "Minimal Cup-to-Plate Reference Example",
-        "summary": "Built-in 2-episode multi-turn reference dataset demonstrating ShareRUA's physical contract, user/assistant boundary, and offline review.html viewer.",
+        "summary": "Built-in 2-episode multi-turn reference dataset demonstrating ShareRUA's physical contract, user/assistant boundary, and offline trajectory preview.",
         "benchmark_id": "libero",
         "source_track": "offline_demo_converted",
         "cot_source": "retrospective_synthetic",
         "training_eligible": False,
         "is_example": True,
-        "review_html_path": "examples/minimal_cup_place/review.html",
+        "review_html_path": "examples/minimal_cup_place/example-minimal-cup-place.html",
         "contributors": [
             {"name": "ShareRUA Maintainers", "github": "shareRUA", "affiliation": "StarVLA Community"}
         ],

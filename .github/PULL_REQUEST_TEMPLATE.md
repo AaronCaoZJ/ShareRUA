@@ -12,11 +12,11 @@
 - **Contributors (Public Wall & ShareRUA Technical Report Co-Authorship)**: Name (Affiliation, @github)
 
 ### Checklist
-- [ ] Full dataset (`rollouts.jsonl`, `frames/`, `review.html`, `README.md`, `contract.json`, `submission.json`) is public on **my own Hugging Face repository**.
+- [ ] Full dataset (`rollouts.jsonl`, `frames/`, `<dataset-name>.html`, `README.md`, `contract.json`, `submission.json`) is public on **my own Hugging Face repository**.
 - [ ] `python3 -m sharerua validate workspace/<slug>` returned `status: "PASS"`.
-- [ ] Visually inspected `review.html` (synchronized cameras, zero GT/future leakage in `user` messages, accurate physical units/gripper sign).
-- [ ] **Dragged & dropped `review.html.zip` below** (not committed into Git).
+- [ ] Visually inspected `<dataset-name>.html` (synchronized cameras, zero GT/future leakage in `user` messages, accurate physical units/gripper sign).
+- [ ] **Dragged & dropped `<dataset-name>.zip` below** (not committed into Git).
 - [ ] Committed **ONLY** `contributions/<slug>/` (`<= 1 MiB`, zero `.html` / `.zip`, zero edits to `site/*` or other contributors' folders).
 
-### Interactive `review.html.zip` Attachment
-<!-- Drag and drop workspace/<slug>/pr_attachments/review.html.zip here -->
+### Interactive `<dataset-name>.zip` Attachment
+<!-- Drag and drop workspace/<slug>/pr_attachments/<dataset-name>.zip here -->

@@ -11,7 +11,7 @@ from typing import Any
 import urllib.request
 
 from sharerua.registry import load_registry, load_verified_registry
-from sharerua.validate import TURN_HIST_BUCKETS, compute_action_dim
+from sharerua.validate import TURN_HIST_BUCKETS, compute_action_dim, hf_preview_filename
 
 
 def _aggregate_dashboard(items: list[dict[str, Any]]) -> dict[str, Any]:
@@ -121,24 +121,20 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
             is_example = bool(submission.get("is_example", False))
             ctype = submission.get("contribution_type", "new_dataset")
             hf_id = str(submission.get("hf_dataset_id", ""))
+            preview_name = hf_preview_filename(hf_id)
             bid = str(submission.get("benchmark_id", "custom"))
             dmeta = submission.get("dataset_meta") if isinstance(submission.get("dataset_meta"), dict) else {}
             source_suite = benchmarks_by_id[bid]["source_suite"] if bid in benchmarks_by_id else "Custom"
 
             dest_rev = reviews_dir / f"{slug}.html"
             review_rel: str | None = None
-            local_rev = sub_dir / "review.html"
-
-            if local_rev.exists():
-                shutil.copy2(local_rev, dest_rev)
-                review_rel = f"reviews/{slug}.html"
-            elif is_example and submission.get("review_html_path"):
+            if is_example and submission.get("review_html_path"):
                 example_rev = (repo_root / str(submission["review_html_path"])).resolve()
                 if example_rev.exists():
                     shutil.copy2(example_rev, dest_rev)
                     review_rel = f"reviews/{slug}.html"
-            elif fetch_reviews and hf_id and not is_example:
-                resolve_url = f"https://huggingface.co/datasets/{hf_id}/resolve/main/review.html"
+            elif fetch_reviews and preview_name and not is_example:
+                resolve_url = f"https://huggingface.co/datasets/{hf_id}/resolve/main/{preview_name}"
                 try:
                     req = urllib.request.Request(resolve_url, headers={"User-Agent": "sharerua-site-builder/0.1"})
                     with urllib.request.urlopen(req, timeout=20) as resp:
@@ -146,13 +142,13 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                     review_rel = f"reviews/{slug}.html"
                 except Exception:
                     review_rel = None
-            elif not fetch_reviews and not is_example:
+            elif not fetch_reviews and preview_name and not is_example:
                 ws_rev = next(
                     (
                         p
                         for p in (
-                            repo_root / "workspace" / slug / "hf_dataset" / "review.html",
-                            repo_root / "workspace" / slug / "review.html",
+                            repo_root / "workspace" / slug / "hf_dataset" / preview_name,
+                            repo_root / "workspace" / slug / preview_name,
                         )
                         if p.exists()
                     ),
@@ -163,8 +159,8 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                     review_rel = f"reviews/{slug}.html"
 
             hf_review_url = (
-                f"https://huggingface.co/datasets/{hf_id}/blob/main/review.html"
-                if hf_id and not is_example
+                f"https://huggingface.co/datasets/{hf_id}/blob/main/{preview_name}"
+                if preview_name and not is_example
                 else None
             )
 

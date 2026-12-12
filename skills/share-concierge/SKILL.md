@@ -24,7 +24,7 @@ Rules referenced below live in [`docs/`](../../docs/README.md). Read the relevan
 
 ## Step 0: Resume or Greet
 
-Look in `workspace/` first. If a dataset is in progress, summarize what exists (`hf_dataset/contract.json`, `hf_dataset/rollouts.jsonl`, `hf_dataset/validation_report.json`, `hf_dataset/review.html`, and `pr_attachments/PR_DESCRIPTION.md`) and offer to continue from the next unfinished step.
+Look in `workspace/` first. If a dataset is in progress, summarize what exists (`hf_dataset/contract.json`, `hf_dataset/rollouts.jsonl`, `hf_dataset/validation_report.json`, `hf_dataset/<dataset-name>.html`, and `pr_attachments/PR_DESCRIPTION.md`) and offer to continue from the next unfinished step.
 
 Otherwise greet the user, show the roadmap, and start Step 1:
 
@@ -64,7 +64,7 @@ Wait for approval or corrections.
    python3 -m sharerua build-review workspace/<slug> --max-episodes 3
    ```
 3. Fix errors until `PASS`.
-4. Give the user the path to `workspace/<slug>/hf_dataset/review.html` and ask for a 30-second check: camera order correct? USER panel free of leakage? ASSISTANT actions and gripper sign match the images?
+4. Give the user the path to `workspace/<slug>/hf_dataset/<dataset-name>.html` and ask for a 30-second check: camera order correct? USER panel free of leakage? ASSISTANT actions and gripper sign match the images?
 
 Wait for the green light.
 
@@ -79,8 +79,8 @@ Convert everything, then run `validate` and `build-review --max-episodes 5` agai
 ## Step 5: Package, Preview, Upload, PR
 
 1. Run `python3 -m sharerua pack-submission workspace/<slug>` (also refreshes the local git-ignored `site/` preview).
-2. Offer the user an optional local portal preview (`python3 -m http.server 8765 -d site`) so they can see how their card, stats, and `review.html` will appear on the homepage; remind them that `site/data/`, `site/reviews/`, and `site/contracts/` are git-ignored and will not enter the PR (official `⭐ HF shareRUA` certification is added by maintainers in `registry/verified.json` upon merge).
+2. Offer the user an optional local portal preview (`python3 -m http.server 8765 -d site`) so they can see how their card, stats, and `<dataset-name>.html` will appear on the homepage; remind them that `site/data/`, `site/reviews/`, and `site/contracts/` are git-ignored and will not enter the PR (official `⭐ HF shareRUA` certification is added by maintainers in `registry/verified.json` upon merge).
 3. Check whether `hf` (or `huggingface-cli`) is installed and logged in, then give the upload commands from [submission.md](../../docs/submission.md#3-packaging-upload-and-pr).
 4. After the user uploads, offer to run `python3 -m sharerua audit-pr contributions/<slug> --verify-hf --markdown`.
-5. Give the final steps: `git status` shows only `contributions/<slug>/`; commit it; open the PR with `workspace/<slug>/pr_attachments/PR_DESCRIPTION.md`; drag `workspace/<slug>/pr_attachments/review.html.zip` into the PR.
+5. Give the final steps: `git status` shows only `contributions/<slug>/`; commit it; open the PR with `workspace/<slug>/pr_attachments/PR_DESCRIPTION.md`; drag `workspace/<slug>/pr_attachments/<dataset-name>.zip` into the PR.
 6. Congratulate them and mention what happens after merge (Maintainer adds to HF Collection + `registry/verified.json`, CI rebuilds the live portal, Contributors Wall, Technical Report).

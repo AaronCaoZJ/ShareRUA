@@ -104,7 +104,7 @@
     },
     "review_html_path": {
       "type": "string",
-      "description": "Repo-relative path to a small demo review.html; ONLY permitted for official examples (is_example: true). Community contributions must NOT commit review.html."
+      "description": "Repo-relative path to a small demo preview HTML; ONLY permitted for official examples (is_example: true). Community contributions must NOT commit preview HTML."
     },
     "contributors": {
       "type": "array",

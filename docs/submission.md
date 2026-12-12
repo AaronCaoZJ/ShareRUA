@@ -51,11 +51,13 @@ Leave uncertain optional fields empty rather than guessing.
 
 ## 2. What Goes Where
 
+Use the repository name from `hf_dataset_id` as the file stem, preserving its case. For `my-org/my-dataset`, upload `my-dataset.html` at the root of the Hugging Face dataset repository and attach `my-dataset.zip` (containing `my-dataset.html`) to the PR.
+
 | Location | Contents |
 | --- | --- |
-| **Your Hugging Face dataset repo** (`workspace/<slug>/hf_dataset/`) | Pure dataset files: `rollouts.jsonl`, `frames/`, `contract.json`, `submission.json`, `validation_report.json`, `review.html`, `README.md` (optional `converter.py`) |
+| **Your Hugging Face dataset repo** (`workspace/<slug>/hf_dataset/`) | Pure dataset files: `rollouts.jsonl`, `frames/`, `contract.json`, `submission.json`, `validation_report.json`, `<dataset-name>.html`, `README.md` (optional `converter.py`) |
 | **Git PR: `contributions/<slug>/`** | Only `submission.json`, `contract.json`, `validation_report.json`, and optional `converter.py`. Total `<= 1 MiB`, no `.html`, no `.zip`, no media |
-| **PR conversation** (`workspace/<slug>/pr_attachments/`) | Paste `PR_DESCRIPTION.md` and drag & drop `review.html.zip` so reviewers can open the viewer without downloading the dataset |
+| **PR conversation** (`workspace/<slug>/pr_attachments/`) | Paste `PR_DESCRIPTION.md` and drag & drop `<dataset-name>.zip` so reviewers can open the viewer without downloading the dataset |
 
 A data PR touches exactly one `contributions/<slug>/` folder and nothing else (not `site/`, `registry/`, `sharerua/`, `.github/`, or another contributor's folder). CI enforces this. Proposing a new benchmark is a separate PR type, see [`registry/README.md`](../registry/README.md).
 
@@ -64,12 +66,12 @@ A data PR touches exactly one `contributions/<slug>/` folder and nothing else (n
 ## 3. Packaging, Upload, and PR
 
 ```bash
-# Validates, builds review.html(.zip), the HF README.md and PR_DESCRIPTION.md,
+# Validates, builds the dataset-named HTML preview and ZIP, the HF README.md and PR_DESCRIPTION.md,
 # stages contributions/<slug>/, refreshes the local git-ignored site/ preview,
 # and runs a local audit-pr preflight
 python3 -m sharerua pack-submission workspace/<slug>
 
-# Optional: preview how your card and review.html look on the portal locally
+# Optional: preview how your card and <dataset-name>.html look on the portal locally
 # (generated site/data/, site/reviews/, site/contracts/ are git-ignored and never enter the PR)
 python3 -m http.server 8765 -d site
 
@@ -82,7 +84,7 @@ hf upload <your-org>/<dataset-name> workspace/<slug>/hf_dataset --repo-type data
 python3 -m sharerua audit-pr contributions/<slug> --verify-hf --markdown
 ```
 
-Then commit only `contributions/<slug>/`, open a PR with the contents of `workspace/<slug>/pr_attachments/PR_DESCRIPTION.md`, and attach `workspace/<slug>/pr_attachments/review.html.zip`.
+Then commit only `contributions/<slug>/`, open a PR with the contents of `workspace/<slug>/pr_attachments/PR_DESCRIPTION.md`, and attach `workspace/<slug>/pr_attachments/<dataset-name>.zip`.
 
 ---
 
@@ -92,10 +94,10 @@ On every PR, CI runs `sharerua audit-pr --verify-hf`, which checks:
 1. Required JSON files exist, the folder is `<= 1 MiB`, and no `.html` / `.zip` / media was committed.
 2. `validation_report.json` reports `PASS`.
 3. Lane coexistence and Wave-1 caps against the registry and existing contributions ([collection-policy.md](collection-policy.md#2-lanes-and-parallel-coexistence)).
-4. The HF repo is public, contains `rollouts.jsonl` and `review.html`, and its LFS SHA256 matches the receipt.
-5. `review.html` embeds real images, matches the declared cameras, and has no leakage in user text.
+4. The HF repo is public, contains `rollouts.jsonl` and `<dataset-name>.html`, and its LFS SHA256 matches the receipt.
+5. `<dataset-name>.html` embeds real images, matches the declared cameras, and has no leakage in user text.
 
-Maintainers then spot-check physical plausibility and visual grounding in `review.html` and give one of three verdicts:
+Maintainers then spot-check physical plausibility and visual grounding in `<dataset-name>.html` and give one of three verdicts:
 
 | Verdict | Meaning |
 | --- | --- |

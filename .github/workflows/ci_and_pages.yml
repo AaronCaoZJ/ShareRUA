@@ -30,7 +30,7 @@ jobs:
         run: |
           bad_files=$(find contributions -type f \( -name '*.html' -o -name '*.zip' -o -size +1M \) -not -path 'contributions/_template/*')
           if [ -n "$bad_files" ]; then
-            echo "ERROR: Do not commit review.html, .zip, or >1 MiB files into contributions/. Attach review.html.zip in the PR conversation and upload review.html to your Hugging Face dataset repo."
+            echo "ERROR: Do not commit preview HTML, ZIP, or >1 MiB files into contributions/. Attach the dataset-named ZIP to the PR and upload the dataset-named HTML to Hugging Face."
             echo "$bad_files"
             exit 1
           fi
@@ -63,7 +63,7 @@ jobs:
               echo "" >> "$GITHUB_STEP_SUMMARY"
             fi
           done
-      - name: Build Community Web Hub Catalog (site/ with HF review.html previews)
+      - name: Build Community Web Hub Catalog (site/ with Hugging Face previews)
         run: python3 -m sharerua build-site --fetch-reviews
       - name: Upload Pages Artifact
         if: github.event_name != 'pull_request'

@@ -15,7 +15,7 @@
 
 We believe rich and diverse Robot-Use Agent (RUA) interaction trajectories are vital data for training general embodied intelligence. Yet vast numbers of evaluation rollouts, RL rollouts, teleoperation demonstrations, and interaction logs sit unused on lab drives after experiments end.
 
-**ShareRUA** pools multi-turn simulation and real-robot trajectories into an open shared commons. You keep full open-source ownership under **your own Hugging Face namespace**, while unified specs, deterministic validation, and an offline `review.html` viewer ensure every trajectory is genuinely reusable.
+**ShareRUA** pools multi-turn simulation and real-robot trajectories into an open shared commons. You keep full open-source ownership under **your own Hugging Face namespace**, while unified specs, deterministic validation, and an offline `<dataset-name>.html` viewer ensure every trajectory is genuinely reusable.
 
 ## Two Parts of This Repository
 
@@ -37,7 +37,7 @@ Every valid, merged trajectory contribution (new rollouts/demos, public dataset 
 
 ## Contribute Trajectories (Two Ways)
 
-First, clone the repo (the core `sharerua` CLI runs on Python 3.9+ stdlib with zero mandatory dependencies; optional `pip install -e ".[all]"` adds Pillow JPEG downscaling for `review.html` and the `hf` upload CLI):
+First, clone the repo (the core `sharerua` CLI runs on Python 3.9+ stdlib with zero mandatory dependencies; optional `pip install -e ".[all]"` adds Pillow JPEG downscaling for `<dataset-name>.html` and the `hf` upload CLI):
 
 ```bash
 git clone https://github.com/shareRUA/shareRUA.git
@@ -53,9 +53,9 @@ Open `shareRUA/` in **any Code Agent** (Claude Code, Codex, Cursor, GitHub Copil
 The agent automatically enters **ShareRUA Guided Share Concierge** mode ([`skills/share-concierge/SKILL.md`](skills/share-concierge/SKILL.md)) and guides you step by step:
 1. **Light Intake & Auto-Probe**: Asks 2-3 simple questions (raw path, scene/method, split/tier), inspects your raw files and sample frames itself, and checks `registry/benchmarks/` + existing `contributions/`.
 2. **Human-Readable Confirmation Card**: Summarizes cameras, physical action space/units/gripper sign, `train`/`eval` split, and author attribution for a quick yes/edit check before writing conversion code.
-3. **2-3 Episode Visual Check First**: Converts a 2-3 episode sample, passes `sharerua validate`, builds `review.html`, and walks you through a 30-second visual sanity check before bulk conversion.
+3. **2-3 Episode Visual Check First**: Converts a 2-3 episode sample, passes `sharerua validate`, builds `<dataset-name>.html`, and walks you through a 30-second visual sanity check before bulk conversion.
 4. **Full Conversion & `validate PASS`**: Converts the full dataset respecting per-layout diversity caps and verifies zero leakage.
-5. **Upload to Your HF & Lightweight PR**: Runs `pack-submission`, checks remote HF SHA256 after you upload, and prepares `contributions/<slug>/` + `PR_DESCRIPTION.md` + `review.html.zip`.
+5. **Upload to Your HF & Lightweight PR**: Runs `pack-submission`, checks remote HF SHA256 after you upload, and prepares `contributions/<slug>/` + `PR_DESCRIPTION.md` + `<dataset-name>.zip`.
 
 *(If you stop halfway and reopen the session later, the concierge detects existing progress under `workspace/<slug>/` and resumes cleanly.)*
 
@@ -69,25 +69,25 @@ If you prefer writing your own converter directly:
    python3 -m sharerua build-review examples/minimal_cup_place
    ```
 2. **Read [`docs/data-format.md`](docs/data-format.md) and [`docs/physical-contract.md`](docs/physical-contract.md)** and export your dataset into an untracked folder `workspace/<slug>/` (`rollouts.jsonl`, `frames/`, `contract.json`, `submission.json`).
-3. **Validate & visually audit `review.html`**:
+3. **Validate & visually audit `<dataset-name>.html`**:
    ```bash
    python3 -m sharerua validate workspace/<slug>
    python3 -m sharerua build-review workspace/<slug> --max-episodes 5
    ```
-   Open `workspace/<slug>/review.html` in your browser to verify synchronized camera order, zero leakage in the `USER` panel, and accurate actions in the `ASSISTANT` panel.
+   Open `workspace/<slug>/hf_dataset/<dataset-name>.html` in your browser (use the repository name from `hf_dataset_id`, without the owner) to verify synchronized camera order, zero leakage in the `USER` panel, and accurate actions in the `ASSISTANT` panel.
 4. **Package, upload to your own Hugging Face, and open a lightweight PR**:
    ```bash
-   # Build HF README.md, review.html.zip, PR_DESCRIPTION.md & stage JSON receipts in contributions/<slug>/
+   # Build HF README.md, <dataset-name>.zip, PR_DESCRIPTION.md & stage JSON receipts in contributions/<slug>/
    python3 -m sharerua pack-submission workspace/<slug>
 
-   # Upload full dataset (including rollouts.jsonl, frames/, review.html) to YOUR HF namespace
+   # Upload full dataset (including rollouts.jsonl, frames/, <dataset-name>.html) to YOUR HF namespace
    hf auth login
    hf repo create <your-hf-org>/<dataset-name> --repo-type dataset --exist-ok
    hf upload <your-hf-org>/<dataset-name> workspace/<slug>/hf_dataset --repo-type dataset
    ```
    *(On older `huggingface_hub` versions, replace `hf` with `huggingface-cli`.)*
 
-   Commit **only `contributions/<slug>/`**, paste `workspace/<slug>/pr_attachments/PR_DESCRIPTION.md` into your PR, and drag & drop `workspace/<slug>/pr_attachments/review.html.zip` into the PR description or comment. What belongs on Hugging Face versus in the PR is defined in [`docs/submission.md`](docs/submission.md#2-what-goes-where).
+   Commit **only `contributions/<slug>/`**, paste `workspace/<slug>/pr_attachments/PR_DESCRIPTION.md` into your PR, and drag & drop `workspace/<slug>/pr_attachments/<dataset-name>.zip` into the PR description or comment. What belongs on Hugging Face versus in the PR is defined in [`docs/submission.md`](docs/submission.md#2-what-goes-where).
 
 ---
 
@@ -97,7 +97,7 @@ Every rule is written once, in [`docs/`](docs/README.md):
 
 | Document | Covers |
 | --- | --- |
-| [data-format.md](docs/data-format.md) | `rollouts.jsonl` format, anti-leakage rule, numeric precision, turn granularity, `review.html` |
+| [data-format.md](docs/data-format.md) | `rollouts.jsonl` format, anti-leakage rule, numeric precision, turn granularity, `<dataset-name>.html` |
 | [physical-contract.md](docs/physical-contract.md) | `contract.json`, verifying physical semantics, action space recommendation |
 | [collection-policy.md](docs/collection-policy.md) | Wave-1 scale, lanes and coexistence, per-layout caps, train/eval splits, real-robot outcome tiers |
 | [submission.md](docs/submission.md) | `submission.json`, Hugging Face vs Git, PR review, replacements |
@@ -137,8 +137,8 @@ shareRUA/
 │   └── schemas/                        # contract & submission JSON Schemas
 ├── sharerua/                           # 5 irreplaceable deterministic CLI tools (zero mandatory deps)
 │   ├── validate.py                     # Format, anti-leakage, split, tier & placeholder validator
-│   ├── review_builder.py               # Standalone offline review.html generator
-│   ├── packer.py                       # HF Dataset Card, review.html.zip, PR_DESCRIPTION.md & staging
+│   ├── review_builder.py               # Standalone offline <dataset-name>.html generator
+│   ├── packer.py                       # HF Dataset Card, <dataset-name>.zip, PR_DESCRIPTION.md & staging
 │   ├── audit_pr.py                     # PR hygiene, Wave-1 coexistence & remote HF SHA256 auditor
 │   └── site_builder.py                 # Static portal catalog compiler
 ├── examples/minimal_cup_place/         # Self-contained 2-episode example ready to validate & preview

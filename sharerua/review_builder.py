@@ -1,4 +1,4 @@
-"""Standalone offline review.html builder modeled after ShareRUA's review(1).html."""
+"""Build standalone offline trajectory previews."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from sharerua.validate import compute_action_dim, resolve_dataset_dir, split_assistant_content
+from sharerua.validate import compute_action_dim, hf_preview_filename, resolve_dataset_dir, split_assistant_content
 
 _SIPS_BIN = shutil.which("sips")
 
@@ -35,7 +35,7 @@ def encode_preview_image(image_path: Path, max_side: int = 560, quality: int = 8
     except ImportError:
         pass
 
-    # Zero-dependency macOS fallback using built-in `sips` so HD PNGs do not bloat review.html.zip
+    # Zero-dependency macOS fallback using built-in `sips` so HD PNGs do not bloat the ZIP attachment
     if _SIPS_BIN and image_path.stat().st_size > 40_000:
         try:
             with tempfile.TemporaryDirectory() as tmpdir:
@@ -583,7 +583,7 @@ def build_review_html(
     output_path: Path | None = None,
     max_episodes: int = 5,
 ) -> Path:
-    """Build standalone offline review.html for up to max_episodes rollouts."""
+    """Build an offline trajectory preview for up to max_episodes rollouts."""
     dataset_dir = resolve_dataset_dir(dataset_dir)
     rollouts_path = dataset_dir / "rollouts.jsonl"
     contract_path = dataset_dir / "contract.json"
@@ -654,7 +654,8 @@ def build_review_html(
     safe_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
     html = REVIEW_HTML_TEMPLATE.replace("__PAGE_TITLE__", title).replace("__PAYLOAD_JSON__", safe_json)
 
-    target = output_path.resolve() if output_path else (dataset_dir / "review.html")
+    filename = hf_preview_filename(str(submission.get("hf_dataset_id", "")))
+    target = output_path.resolve() if output_path else dataset_dir / (filename or f"{dataset_dir.name}.html")
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(html, encoding="utf-8")
     return target

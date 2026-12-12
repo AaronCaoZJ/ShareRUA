@@ -219,7 +219,7 @@ def validate_submission(submission: dict[str, Any], errors: list[str], warnings:
             )
     hf_id = submission.get("hf_dataset_id", "")
     if isinstance(hf_id, str) and hf_id.strip() and not submission.get("is_example", False):
-        if "/" not in hf_id.strip() or any(ch.isspace() for ch in hf_id.strip()):
+        if not hf_preview_filename(hf_id):
             errors.append(
                 f"submission.json: 'hf_dataset_id' must be a valid '<org-or-user>/<dataset-name>' repo ID (got {hf_id!r})"
             )
@@ -320,6 +320,12 @@ def validate_submission(submission: dict[str, Any], errors: list[str], warnings:
                 warnings.append(
                     f"submission.json: dataset_meta.{rec_field} is recommended to populate the ShareRUA Data Dashboard"
                 )
+
+
+def hf_preview_filename(hf_dataset_id: str) -> str | None:
+    """Return the preview filename for a namespaced Hugging Face dataset ID."""
+    match = re.fullmatch(r"[A-Za-z0-9_.-]+/([A-Za-z0-9_.-]+)", hf_dataset_id.strip())
+    return f"{match[1]}.html" if match else None
 
 
 def resolve_dataset_dir(dataset_dir: Path) -> Path:

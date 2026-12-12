@@ -1,6 +1,6 @@
 ---
 name: maintainer-review-pr
-description: Maintainer mode. Audit an incoming ShareRUA Pull Request (contributions/<slug>/), verify the external Hugging Face dataset and review.html, and produce a structured verdict.
+description: Maintainer mode. Audit an incoming ShareRUA Pull Request (contributions/<slug>/), verify the external Hugging Face dataset and <dataset-name>.html, and produce a structured verdict.
 ---
 
 # Maintainer: Review a Pull Request
@@ -18,15 +18,15 @@ Run `git diff --name-status origin/main...HEAD` (or read the PR file list).
 
 ```bash
 python3 -m sharerua audit-pr contributions/<slug> --verify-hf --markdown
-# also audit the review.html attached to the PR (unzipped):
-python3 -m sharerua audit-pr contributions/<slug> --verify-hf --review-html /tmp/review.html --markdown
+# also audit the <dataset-name>.html attached to the PR (unzipped):
+python3 -m sharerua audit-pr contributions/<slug> --verify-hf --review-html "/tmp/<dataset-name>.html" --markdown
 ```
 
 Read the lane status (`PARALLEL_NON_CONFLICTING` or `POTENTIAL_OVERLAP`), Wave-1 cap projections, HF visibility and SHA256 match, and any errors or warnings.
 
 ## 3. Spot-Check by Eye
 
-Open `review.html` and look at 2-3 episodes:
+Open `<dataset-name>.html` and look at 2-3 episodes:
 1. **Contract**: frame, units, quaternion order, control mode explicit and plausible; gripper values match what the images show. Custom action spaces are fine if declared truthfully.
 2. **Grounding**: images follow the declared camera order; `<think>` (if present) describes what is visible at that step and does not use future knowledge; `cot_source` and `cot_pattern` are honest.
 3. **Splits**: nothing from the benchmark's eval split (see its `holdout_rule`) appears in a train split.
@@ -49,7 +49,7 @@ When the maintainer approves (one-step certification before merging):
      "verified_by": "<maintainer-github>",
      "collection_url": "https://huggingface.co/shareRUA",
      "superseded_by": "",
-     "note": "Spot-checked review.html and added to official shareRUA Collection."
+     "note": "Spot-checked <dataset-name>.html and added to official shareRUA Collection."
    }
    ```
 3. Run `python3 -m unittest discover -s tests -v` and `python3 -m sharerua build-site` if checking locally, then merge into `main` so GitHub Actions publishes the updated portal. (Future option: automate steps 1-2 via a label-triggered GitHub Action.)
@@ -58,7 +58,7 @@ When the maintainer approves (one-step certification before merging):
 
 For `contribution_type: "replacement_dataset"` (policy in [submission.md](../../docs/submission.md#5-replacing-an-existing-submission)):
 
-1. **Check the claim**: the `reason` must cite concrete evidence (affected episodes, measured mismatch, failing check), and `quality_issue` must be the root cause. Find the defect in the original `review.html` if you can.
+1. **Check the claim**: the `reason` must cite concrete evidence (affected episodes, measured mismatch, failing check), and `quality_issue` must be the root cause. Find the defect in the original `<dataset-name>.html` if you can.
 2. **Compare**: run the same audit on the original. The replacement must not regress contract correctness, split isolation, CoT grounding, `cot_source` honesty, or coverage.
 3. **Discuss**: post findings in the PR, @-mention the original author, give a stated window (default 7 days), and link the thread in `supersedes.discussion_url`. Silence does not block a decision, but the notification must be visible. Prefer letting the original author fix their own data if they offer.
 4. **Decide** and state the evidence you relied on.

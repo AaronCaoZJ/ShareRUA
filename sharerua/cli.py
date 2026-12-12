@@ -14,13 +14,13 @@ from sharerua.audit_pr import audit_contribution, format_audit_markdown
 from sharerua.packer import pack_submission, pr_attachments_dir
 from sharerua.review_builder import build_review_html
 from sharerua.site_builder import build_site_catalog
-from sharerua.validate import resolve_dataset_dir, validate_dataset
+from sharerua.validate import hf_preview_filename, resolve_dataset_dir, validate_dataset
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="sharerua",
-        description="Validate RUA trajectory data, build offline review.html, audit PRs, and build the ShareRUA Hub.",
+        description="Validate RUA trajectory data, build offline trajectory previews, audit PRs, and build the ShareRUA Hub.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -39,14 +39,14 @@ def main(argv: list[str] | None = None) -> int:
         help="Fail validation if any single layout exceeds --max-per-layout instead of warning",
     )
 
-    p_rev = sub.add_parser("build-review", help="Build standalone offline review.html for visual inspection")
+    p_rev = sub.add_parser("build-review", help="Build a standalone trajectory preview for visual inspection")
     p_rev.add_argument("dataset_dir", type=Path, help="Dataset directory containing rollouts.jsonl and contract.json")
-    p_rev.add_argument("--output", type=Path, default=None, help="Output HTML path (defaults to <dataset_dir>/review.html)")
+    p_rev.add_argument("--output", type=Path, default=None, help="Output HTML path (defaults to <dataset-name>.html inside the dataset directory)")
     p_rev.add_argument("--max-episodes", type=int, default=5, help="Maximum sampled episodes to embed (default: 5)")
 
     p_pack = sub.add_parser(
         "pack-submission",
-        help="Validate, generate HF README.md + review.html(.zip), and stage conflict-free JSON PR artifacts in contributions/<slug>/",
+        help="Validate, generate the HF README and dataset-named preview and ZIP, and stage conflict-free JSON PR artifacts in contributions/<slug>/",
     )
     p_pack.add_argument("dataset_dir", type=Path, help="Validated dataset directory with submission.json")
     p_pack.add_argument(
@@ -55,7 +55,7 @@ def main(argv: list[str] | None = None) -> int:
         default=Path(__file__).resolve().parent.parent,
         help="Path to the shareRUA git repository root",
     )
-    p_pack.add_argument("--max-episodes", type=int, default=5, help="Episodes to embed in review.html")
+    p_pack.add_argument("--max-episodes", type=int, default=5, help="Episodes to embed in the preview")
     p_pack.add_argument(
         "--preview-site",
         action="store_true",
@@ -83,7 +83,7 @@ def main(argv: list[str] | None = None) -> int:
         "--review-html",
         type=Path,
         default=None,
-        help="Optional local path to an unzipped review.html downloaded from the PR conversation",
+        help="Optional local path to an unzipped preview HTML downloaded from the PR conversation",
     )
     p_aud.add_argument("--markdown", action="store_true", help="Output GitHub PR review summary in Markdown")
 
@@ -97,7 +97,7 @@ def main(argv: list[str] | None = None) -> int:
     p_site.add_argument(
         "--fetch-reviews",
         action="store_true",
-        help="Fetch review.html from each contributor's public Hugging Face repo into site/reviews/ (for GitHub Pages build)",
+        help="Fetch previews from each contributor's public Hugging Face repo into site/reviews/ (for GitHub Pages build)",
     )
 
     args = parser.parse_args(argv)
@@ -132,11 +132,12 @@ def main(argv: list[str] | None = None) -> int:
         hf_id = json.loads((hf_dir / "submission.json").read_text(encoding="utf-8")).get(
             "hf_dataset_id", "<your-hf-org>/<dataset-name>"
         )
+        review_html_file = hf_dir / hf_preview_filename(hf_id)
         preflight = audit_contribution(
             contrib_dir,
             repo_root=args.repo_root,
             verify_hf=False,
-            review_html_path=hf_dir / "review.html",
+            review_html_path=review_html_file,
         )
         pr_dir = pr_attachments_dir(hf_dir, contrib_dir.name)
         print(f"Staged lightweight PR submission files in: {contrib_dir}")
@@ -146,15 +147,14 @@ def main(argv: list[str] | None = None) -> int:
         w1 = preflight.get("coexistence_and_quota") or {}
         if w1.get("status"):
             print(f"Wave-1 coexistence status: {w1['status']}")
-        review_html_file = hf_dir / "review.html"
-        review_zip_file = pr_dir / "review.html.zip"
+        review_zip_file = pr_dir / review_html_file.with_suffix(".zip").name
         if review_html_file.exists() and review_zip_file.exists():
             html_mib = review_html_file.stat().st_size / (1024 * 1024)
             zip_mib = review_zip_file.stat().st_size / (1024 * 1024)
-            print(f"Review viewer size: review.html={html_mib:.2f} MiB, review.html.zip={zip_mib:.2f} MiB")
+            print(f"Review viewer size: {review_html_file.name}={html_mib:.2f} MiB, {review_zip_file.name}={zip_mib:.2f} MiB")
             if zip_mib > 10.0:
                 print(
-                    f"WARNING: review.html.zip is {zip_mib:.2f} MiB (> 10 MiB GitHub PR attachment comfort limit). "
+                    f"WARNING: {review_zip_file.name} is {zip_mib:.2f} MiB (> 10 MiB GitHub PR attachment comfort limit). "
                     "Install Pillow or re-run with --max-episodes 3 so PR drag-and-drop succeeds."
                 )
         print("\nNext steps:")

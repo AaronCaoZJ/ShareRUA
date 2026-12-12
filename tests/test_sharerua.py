@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import io
 import json
 from pathlib import Path
 import shutil
 import tempfile
 import unittest
+from unittest.mock import patch
+from zipfile import ZipFile
 
 from sharerua.audit_pr import audit_contribution
 from sharerua.packer import pack_submission
@@ -223,33 +226,60 @@ class ShareRUATestSuite(unittest.TestCase):
             slug_root = td_p / "pack_demo"
             hf_dir = slug_root / "hf_dataset"
             shutil.move(str(ds), str(hf_dir))
+            (hf_dir / "review.html").write_text("old preview", encoding="utf-8")
+            pr_dir = slug_root / "pr_attachments"
+            pr_dir.mkdir()
+            (pr_dir / "review.html.zip").write_bytes(b"old attachment")
 
             # Passing either workspace/<slug> or workspace/<slug>/hf_dataset auto-resolves hf_dataset/
             contrib_dir = pack_submission(slug_root, repo_root=fake_repo, max_review_episodes=2)
-            pr_dir = slug_root / "pr_attachments"
+            preview_path = hf_dir / "libero-sft-v1.html"
+            attachment_path = pr_dir / "libero-sft-v1.zip"
             self.assertTrue((contrib_dir / "submission.json").exists())
             self.assertTrue((contrib_dir / "contract.json").exists())
             self.assertTrue((contrib_dir / "validation_report.json").exists())
             self.assertFalse((contrib_dir / "review.html").exists())
-            self.assertTrue((hf_dir / "review.html").exists())
+            self.assertTrue(preview_path.exists())
+            self.assertFalse((hf_dir / "review.html").exists())
             # PR helper files live in workspace/<slug>/pr_attachments/ so hf_dataset/ stays pure for HF upload
             self.assertFalse((hf_dir / "review.html.zip").exists())
             self.assertFalse((hf_dir / "PR_DESCRIPTION.md").exists())
-            self.assertTrue((pr_dir / "review.html.zip").exists())
+            self.assertFalse((pr_dir / "review.html.zip").exists())
+            self.assertTrue(attachment_path.exists())
             self.assertTrue((pr_dir / "PR_DESCRIPTION.md").exists())
+            self.assertIn(attachment_path.name, (pr_dir / "PR_DESCRIPTION.md").read_text(encoding="utf-8"))
+            with ZipFile(attachment_path) as archive:
+                self.assertEqual(archive.namelist(), [preview_path.name])
+                self.assertEqual(archive.read(preview_path.name), preview_path.read_bytes())
 
             hf_card = (hf_dir / "README.md").read_text(encoding="utf-8")
             self.assertIn("7 DoF", hf_card)
             self.assertIn("stepwise_visual_cot", hf_card)
             self.assertIn("`train`", hf_card)
+            self.assertIn(preview_path.name, hf_card)
 
-            rev_html = (hf_dir / "review.html").read_text(encoding="utf-8")
+            rev_html = preview_path.read_text(encoding="utf-8")
             self.assertIn('"action_dim": 7', rev_html)
             self.assertIn('"dataset_split": "train"', rev_html)
 
-            audit = audit_contribution(contrib_dir, repo_root=fake_repo, verify_hf=False, review_html_path=hf_dir / "review.html")
+            audit = audit_contribution(contrib_dir, repo_root=fake_repo, review_html_path=preview_path)
             self.assertEqual(audit["status"], "PASS", audit)
             self.assertEqual(audit["coexistence_and_quota"]["status"], "PARALLEL_NON_CONFLICTING")
+
+            for remote_name in (preview_path.name, "review.html"):
+                with self.subTest(remote_name=remote_name):
+                    tree = json.dumps([{"path": name} for name in ("rollouts.jsonl", "contract.json", remote_name)])
+                    with patch("sharerua.audit_pr.urllib.request.urlopen") as fetch:
+                        fetch.side_effect = [io.BytesIO(b'{"private": false}'), io.BytesIO(tree.encode())]
+                        if remote_name == preview_path.name:
+                            fetch.side_effect = [*fetch.side_effect, io.BytesIO(preview_path.read_bytes())]
+                        remote = audit_contribution(contrib_dir, repo_root=fake_repo, verify_hf=True)
+                        if remote_name == preview_path.name:
+                            self.assertEqual(remote["status"], "PASS", remote)
+                            self.assertTrue(fetch.call_args.args[0].full_url.endswith(f"/resolve/main/{remote_name}"))
+                        else:
+                            self.assertEqual(remote["status"], "FAIL")
+                            self.assertTrue(any(preview_path.name in error for error in remote["errors"]))
 
     def test_placeholder_metadata_rejected(self) -> None:
         with tempfile.TemporaryDirectory(prefix="sharerua_test_ph_") as td:
@@ -386,7 +416,7 @@ class ShareRUATestSuite(unittest.TestCase):
             )
             contrib_bad = pack_submission(ds_bad, repo_root=fake_repo, max_review_episodes=2)
             audit_bad = audit_contribution(
-                contrib_bad, repo_root=fake_repo, verify_hf=False, review_html_path=ds_bad / "review.html"
+                contrib_bad, repo_root=fake_repo, verify_hf=False, review_html_path=ds_bad / "self-cert.html"
             )
             self.assertEqual(audit_bad["status"], "FAIL")
             self.assertTrue(any("in_sharerua_collection" in e for e in audit_bad["errors"]), audit_bad["errors"])
@@ -404,7 +434,7 @@ class ShareRUATestSuite(unittest.TestCase):
             )
             contrib_clean = pack_submission(ds_clean, repo_root=fake_repo, max_review_episodes=2)
             audit_clean = audit_contribution(
-                contrib_clean, repo_root=fake_repo, verify_hf=False, review_html_path=ds_clean / "review.html"
+                contrib_clean, repo_root=fake_repo, verify_hf=False, review_html_path=ds_clean / "clean-contrib.html"
             )
             self.assertEqual(audit_clean["status"], "PASS", audit_clean)
 

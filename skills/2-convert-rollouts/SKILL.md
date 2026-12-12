@@ -25,7 +25,7 @@ Rules: [data-format.md](../../docs/data-format.md) (format, anti-leakage, precis
 - Tool-calling traces (`role="tool"`, `assistant.tool_calls`): map tool execution outputs (and returned camera frames) into `role="user"` feedback turns, and serialize `tool_calls` into the `assistant` `content` string. If a final assistant message has no `tool_calls` (a completion summary), keep it as plain visible text rather than wrapping it in `<think>` alone.
 - Text-only feedback turns between camera turns are fine.
 - If an episode has an unsupervised prefix (e.g. an error before a teacher recovery), list only the supervised `assistant` indices in `supervise`.
-- Keep `review.html.zip` under 10 MiB for GitHub PR attachment (thumbnails are auto-compressed when Pillow or macOS `sips` is available; otherwise pass `--max-episodes 3`).
+- Keep `<dataset-name>.zip` under 10 MiB for GitHub PR attachment (thumbnails are auto-compressed when Pillow or macOS `sips` is available; otherwise pass `--max-episodes 3`).
 
 ## 4. Demonstrations (`offline_demo_converted`): Common Pitfalls
 
