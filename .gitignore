@@ -30,8 +30,8 @@ site/data/
 site/contracts/
 contributions/*/*.html
 
-# Local personal working notes & progress tracking (not tracked by git)
-PR_readmes_Jinhui/
+# Binary git bundles (keep large archive bundles out of git history)
+*.bundle
 
 test/
 test_output/
