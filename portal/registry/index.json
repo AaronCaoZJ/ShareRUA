@@ -23,7 +23,7 @@
     "reference_trainer_starRUA": "https://github.com/starVLA/starVLA/tree/main/starRUA",
     "scene_reference_starRoboEval": "https://starvla.github.io/blogs/starRoboEval/",
     "huggingface_org": "https://huggingface.co/shareRUA",
-    "github_repo": "https://github.com/ShareRUA/ShareRUA"
+    "github_repo": "https://github.com/rua-index/ShareRUA"
   },
   "reference_public_sources": [
     {

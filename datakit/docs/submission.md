@@ -90,7 +90,7 @@ Then commit only `contributions/<slug>/`, open a PR with the contents of `worksp
 
 ## 4. Review
 
-To inspect the full portal with an open PR applied, download its `portal-preview` artifact from the Actions run in `ShareRUA/ShareRUA`. The [local preview instructions](../../README.md#preview-the-portal-in-the-contribution-repository) cover your working copy, an open PR and the merged branch.
+To inspect the full portal with an open PR applied, download its `portal-preview` artifact from the Actions run in `rua-index/ShareRUA`. The [local preview instructions](../../README.md#preview-the-portal-in-the-contribution-repository) cover your working copy, an open PR and the merged branch.
 
 On every PR, CI runs `portal/scripts/audit_pr.py --verify-hf`, which checks:
 1. Required JSON files exist, the folder is `<= 1 MiB`, and no `.html` / `.zip` / media was committed.

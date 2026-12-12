@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="https://sharerua.github.io/"><img src="https://img.shields.io/badge/Community_Hub-sharerua.github.io-2563eb?style=for-the-badge" alt="Community Hub"></a>
+  <a href="https://rua-index.github.io/ShareRUA/"><img src="https://img.shields.io/badge/Community_Hub-rua--index.github.io/ShareRUA-2563eb?style=for-the-badge" alt="Community Hub"></a>
   <a href="https://huggingface.co/shareRUA"><img src="https://img.shields.io/badge/Hugging_Face-shareRUA-f59e0b?style=for-the-badge&logo=huggingface" alt="Hugging Face shareRUA"></a>
   <a href="https://github.com/starVLA/starVLA/tree/main/starRUA"><img src="https://img.shields.io/badge/Reference_Trainer-StarRUA-059669?style=for-the-badge" alt="Reference trainer: StarRUA"></a>
   <a href="https://starvla.github.io/blogs/starRoboEval/"><img src="https://img.shields.io/badge/Scene_Reference-starRoboEval-7c3aed?style=for-the-badge" alt="Scene Reference starRoboEval"></a>
@@ -24,7 +24,7 @@ This repo serves two distinct roles so contributors never have to wade through w
 | Part | Directories | Who Uses It |
 | --- | --- | --- |
 | **1. Data-Sharing Kit (`datakit/`)** | `AGENTS.md`, `datakit/` (`scripts/`, `docs/`, `skills/`, `examples/`), `workspace/` (local) -> `contributions/<slug>/` | **Contributors & Code Agents**: convert, validate, visually inspect, and submit trajectory datasets. |
-| **2. Community Portal & CI (`portal/`)** | `portal/` (`site/`, `registry/`, `scripts/`, `org-home/`, `tests/`), `.github/` | **Maintainers & GitHub Actions**: powers `sharerua.github.io` and automated PR verification. **Do not edit `portal/` in data PRs.** |
+| **2. Community Portal & CI (`portal/`)** | `portal/` (`site/`, `registry/`, `scripts/`, `org-home/`, `tests/`), `.github/` | **Maintainers & GitHub Actions**: powers `rua-index.github.io/ShareRUA` and automated PR verification. **Do not edit `portal/` in data PRs.** |
 
 ## Contributor Incentives & Report Co-Authorship
 
@@ -40,7 +40,7 @@ Every valid, merged trajectory contribution (new rollouts/demos, public dataset 
 First, clone the repo (all scripts in `datakit/scripts/` run directly on Python 3.9+ stdlib with zero mandatory dependencies; optional `pip install Pillow huggingface_hub` adds JPEG downscaling for `<dataset-name>.html` and the `hf` upload CLI):
 
 ```bash
-git clone https://github.com/ShareRUA/ShareRUA.git
+git clone https://github.com/rua-index/ShareRUA.git
 cd ShareRUA
 ```
 
@@ -138,7 +138,7 @@ Every rule is written once, in [`datakit/docs/`](datakit/docs/README.md):
 
 ## Preview the portal in the contribution repository
 
-Contributors and reviewers work in `ShareRUA/ShareRUA`. After running `datakit/scripts/pack_submission.py`, start the portal from the repository root to inspect your dataset card and locally generated trajectory preview:
+Contributors and reviewers work in `rua-index/ShareRUA`. After running `datakit/scripts/pack_submission.py`, start the portal from the repository root to inspect your dataset card and locally generated trajectory preview:
 
 ```bash
 python3 portal/scripts/build_site.py
@@ -155,11 +155,11 @@ python3 -m http.server 8766 --bind 127.0.0.1
 
 Open the same local URL. This serves the built portal, including its catalog and available trajectory viewers, with no publishing credentials or second repository checkout.
 
-You can also build the proposed merge locally, including before CI finishes. From your `ShareRUA/ShareRUA` clone, set the PR number and run:
+You can also build the proposed merge locally, including before CI finishes. From your `rua-index/ShareRUA` clone, set the PR number and run:
 
 ```bash
 pr_number=123  # replace with the open PR number
-git fetch https://github.com/ShareRUA/ShareRUA.git "refs/pull/$pr_number/merge" &&
+git fetch https://github.com/rua-index/ShareRUA.git "refs/pull/$pr_number/merge" &&
   git worktree add --detach "../ShareRUA-pr-$pr_number" FETCH_HEAD &&
   cd "../ShareRUA-pr-$pr_number" &&
   python3 portal/scripts/build_site.py --fetch-reviews &&
@@ -170,9 +170,9 @@ Visit <http://127.0.0.1:8767/#explore>. The worktree leaves your contribution ch
 
 ### Public website
 
-Website code, contribution PRs, and portal deployments belong to `ShareRUA/ShareRUA`. When ready to publish, select **GitHub Actions** in this repository's Pages settings and set its Actions variable `PORTAL_PUBLISH_ENABLED` to `true`. Successful `main` builds then deploy `portal/site/` to `https://sharerua.github.io/ShareRUA/`.
+Website code, contribution PRs, and portal deployments belong to `rua-index/ShareRUA`. When ready to publish, select **GitHub Actions** in this repository's Pages settings and set its Actions variable `PORTAL_PUBLISH_ENABLED` to `true`. Successful `main` builds then deploy `portal/site/` to `https://rua-index.github.io/ShareRUA/`.
 
-The organization homepage has one job. Publish [portal/org-home/index.html](portal/org-home/index.html) once as the root `index.html` of the Pages site for `ShareRUA/sharerua.github.io`. It sends visitors straight to `/ShareRUA/#explore`. Later portal updates are recorded and deployed in the contribution repository.
+The organization homepage has one job. Publish [portal/org-home/index.html](portal/org-home/index.html) once as the root `index.html` of the Pages site for `rua-index/rua-index.github.io`. It sends visitors straight to `/ShareRUA/#explore`. Later portal updates are recorded and deployed in the contribution repository.
 
 ---
 
@@ -209,7 +209,7 @@ ShareRUA/
     ├── site/                             #   Community Web Hub source (GitHub Pages; data files are generated)
     ├── registry/                         #   Benchmark registry & official certification (verified.json)
     ├── scripts/                          #   audit_pr.py, build_site.py, registry.py
-    ├── org-home/                         #   Redirect index.html for ShareRUA/sharerua.github.io
+    ├── org-home/                         #   Redirect index.html for rua-index/rua-index.github.io
     └── tests/                            #   Zero-dependency unittest regression suite
 ```
 
