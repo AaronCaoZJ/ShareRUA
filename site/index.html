@@ -206,9 +206,12 @@ main{max-width:1240px;margin:0 auto;padding:16px 24px 64px}
 .legend-left{display:flex;align-items:center;gap:6px;min-width:0}
 .legend-dot{width:9px;height:9px;border-radius:3px;flex-shrink:0}
 .cross-chip{
-  cursor:pointer;transition:border-color .14s,background .14s,transform .12s;
+  border:1px solid transparent;appearance:none;-webkit-appearance:none;outline:none;
+  cursor:pointer;transition:border-color .14s,background .14s,transform .12s,box-shadow .14s;
 }
-.cross-chip:hover{border-color:#93c5fd;transform:translateY(-1px)}
+.cross-chip:hover{border-color:#93c5fd;box-shadow:0 2px 6px rgba(37,99,235,.10);transform:translateY(-1px)}
+.cross-chip.green:hover{border-color:#86efac;box-shadow:0 2px 6px rgba(5,150,105,.10)}
+.cross-chip:focus-visible{box-shadow:0 0 0 2px rgba(37,99,235,.28)}
 .cross-chip.active{background:var(--blue)!important;border-color:var(--blue)!important;color:#fff!important}
 .cross-filter-bar{
   display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
@@ -270,6 +273,46 @@ details.cov-drawer summary::-webkit-details-marker{display:none}
 .ds-actions .btn.sm{white-space:nowrap}
 .more-filters-bar{display:none;gap:6px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px dashed var(--border)}
 .more-filters-bar.open{display:flex}
+
+/* Dataset Field-Test Verification & Author Q&A Modal */
+.fb-meta-strip{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:10px 13px;border-radius:10px;background:var(--bg);border:1px solid var(--border);
+  margin-bottom:14px;font-size:12.4px;color:var(--ink2);
+}
+.fb-templates{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px;
+}
+@media(max-width:720px){.fb-templates{grid-template-columns:1fr}}
+.fb-tpl-card{
+  background:#fff;border:1px solid var(--border);border-radius:11px;padding:12px 14px;
+  display:flex;flex-direction:column;gap:7px;
+}
+.fb-tpl-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fb-tpl-head strong{font-size:13.4px;color:var(--ink)}
+.fb-tpl-card p{margin:0;font-size:12.2px;color:var(--muted);line-height:1.5}
+.fb-thread-wrap{
+  border-top:1px solid var(--border);padding-top:14px;
+}
+.fb-thread-head{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+  margin-bottom:10px;
+}
+.fb-thread-head h4{margin:0;font-size:13.8px;color:var(--ink)}
+.fb-sample-list{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.fb-sample-post{
+  background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:11px 13px;
+  font-size:12.5px;color:var(--ink2);line-height:1.55;
+}
+.fb-sample-meta{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+  margin-bottom:6px;font-size:11.8px;color:var(--muted);
+}
+.fb-giscus-note{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:10px 13px;border-radius:10px;background:var(--blue-wash);border:1px solid var(--blue-ring);
+  font-size:12.3px;color:var(--blue-dark);
+}
 
 /* Wishlist Cards */
 .open-banner{
@@ -974,6 +1017,14 @@ hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; /path/to/my_converted_rua_dat
 <script src="data/catalog.js"></script>
 <script>
 const CATALOG = window.SHARERUA_CATALOG || {summary:{}, dashboard:{}, benchmarks:[], datasets:[], contributors:[], reference_public_sources:[]};
+// Configure GitHub Discussions (giscus) here once enabled on your repo (get IDs at https://giscus.app/)
+const GISCUS_CONFIG = {
+  repo: 'shareRUA/shareRUA',
+  repoId: '',
+  category: 'Dataset Verification',
+  categoryId: '',
+  theme: 'light'
+};
 let LANG = 'zh';
 let bountyFilter = 'all';
 let datasetFilter = 'all';
@@ -1983,8 +2034,8 @@ function renderDatasets(){
           </div>
           <div class="ds-actions">
             ${reviewBtn}
-            ${d.contract_url ? `<a class="btn sm" href="${esc(d.contract_url)}" target="_blank" rel="noopener">📄 ${LANG==='zh'?'物理契约':'Contract'}</a>` : ''}
             ${d.hf_dataset_id && !d.is_example ? `<a class="btn sm" href="${esc(hfHref)}" target="_blank" rel="noopener">🤗 ${LANG==='zh'?'HF 数据集':'HF Dataset'}</a>` : ''}
+            <button type="button" class="btn sm" onclick="openDatasetFeedbackModal('${esc(d.slug)}')" title="${LANG==='zh'?'实测可用背书与原作者答疑':'Verified in Training & Author Q&A'}">🧪 ${LANG==='zh'?'实测与答疑':'Verify & Q&A'}</button>
           </div>
         </article>`;
     }).join('');
@@ -2294,6 +2345,178 @@ function openReviewBySlug(slug){
   if(d && d.review_url) openReviewModal(d.review_url, d.title || slug);
 }
 
+function buildVerifyTemplate(d){
+  const authors = (d.contributors || []).map(c => c.github ? '@' + c.github : c.name).filter(Boolean).join(', ');
+  if(LANG === 'zh'){
+    return `### ✅ 实测可用背书 (Verified in Training)
+- **数据集**: \`${d.slug}\`${d.hf_dataset_id ? ` (\`${d.hf_dataset_id}\`)` : ''}
+- **使用框架 / 模型**: <例如 StarVLA / LeRobot / OpenVLA / 自研>
+- **物理契约核验**: [x] 相机视角、坐标系、单位与夹爪开合方向均与 \`contract.json\` 一致，未发现符号反转
+- **训练与效果反馈**: <例如：微调 loss 正常收敛，评测成功率提升 / 数据可直接合入训练集>
+- **备注 / 注意事项**: <无，或填写需注意的预处理细节>${authors ? `\n- **原作者**: ${authors}` : ''}`;
+  }
+  return `### ✅ Verified in Training
+- **Dataset**: \`${d.slug}\`${d.hf_dataset_id ? ` (\`${d.hf_dataset_id}\`)` : ''}
+- **Framework / Policy**: <e.g., StarVLA / LeRobot / OpenVLA / Custom>
+- **Physical Contract Check**: [x] Camera views, coordinate frame, units, and gripper polarity match \`contract.json\` with no sign inversion
+- **Training & Eval Notes**: <e.g., Smooth loss convergence, downstream success gain, ready for training mix>
+- **Caveats**: <None, or note any preprocessing detail>${authors ? `\n- **Authors**: ${authors}` : ''}`;
+}
+
+function buildQuestionTemplate(d){
+  const mentions = (d.contributors || []).map(c => c.github ? '@' + c.github : c.name).filter(Boolean).join(' ');
+  if(LANG === 'zh'){
+    return `### ❓ 采集与复现细节提问
+- **数据集**: \`${d.slug}\`${d.hf_dataset_id ? ` (\`${d.hf_dataset_id}\`)` : ''}${mentions ? `\n- **提问对象**: ${mentions}` : ''}
+- **关注点**: <相机外参标定 / 控制频率 / 夹爪阈值 / 环境版本 / 具体 episode_id>
+- **问题描述**: <请描述你在下载训练或复现时遇到的具体细节问题>`;
+  }
+  return `### ❓ Collection & Reproduction Question
+- **Dataset**: \`${d.slug}\`${d.hf_dataset_id ? ` (\`${d.hf_dataset_id}\`)` : ''}${mentions ? `\n- **cc**: ${mentions}` : ''}
+- **Topic**: <Camera calibration / control Hz / gripper threshold / env version / specific episode_id>
+- **Question**: <Describe the specific collection or reproduction detail you want to confirm>`;
+}
+
+function copyFeedbackTemplate(kind, slug, btn){
+  const all = [...(CATALOG.datasets || []), ...PREVIEW_DATASETS];
+  const d = all.find(x => x.slug === slug);
+  if(!d) return;
+  const txt = kind === 'verify' ? buildVerifyTemplate(d) : buildQuestionTemplate(d);
+  const doneLbl = LANG==='zh' ? '✓ 已复制模板，直接粘贴到下方评论框' : '✓ Copied! Paste into discussion below';
+  const origLbl = btn.textContent;
+  const finish = () => {
+    btn.textContent = doneLbl;
+    setTimeout(() => { btn.textContent = origLbl; }, 2600);
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(finish).catch(() => { prompt('Copy template:', txt); });
+  } else {
+    prompt('Copy template:', txt);
+  }
+}
+
+function openDatasetFeedbackModal(slug){
+  const all = [...(CATALOG.datasets || []), ...PREVIEW_DATASETS];
+  const d = all.find(x => x.slug === slug);
+  if(!d) return;
+  const term = `dataset:${d.slug}`;
+  const who = (d.contributors || []).map(c => c.github ? `${c.name} (@${c.github})` : c.name).join(', ') || 'Community';
+  const hfDiscUrl = (d.hf_dataset_id && !d.is_example && !d.is_preview)
+    ? `https://huggingface.co/datasets/${d.hf_dataset_id}/discussions`
+    : 'https://huggingface.co/shareRUA';
+  const ghDiscUrl = `https://github.com/${GISCUS_CONFIG.repo}/discussions?discussions_q=${encodeURIComponent(term)}`;
+  const ghNewDiscUrl = `https://github.com/${GISCUS_CONFIG.repo}/discussions/new?category=${encodeURIComponent(GISCUS_CONFIG.category)}&title=${encodeURIComponent(term + ' · ' + d.title)}`;
+
+  document.getElementById('modalTitle').textContent = (LANG==='zh' ? '🧪 实测背书 & 采集答疑 · ' : '🧪 Field Verification & Q&A · ') + (d.title || d.slug);
+  const nt = document.getElementById('modalNewTab');
+  nt.style.display = 'inline-flex';
+  nt.href = ghDiscUrl;
+  nt.textContent = LANG==='zh' ? '↗ GitHub Discussions' : '↗ GitHub Discussions';
+
+  const body = document.getElementById('modalBody');
+  body.style.padding = '18px 20px';
+  body.innerHTML = `
+    <div class="fb-meta-strip">
+      <span><strong>${esc(d.benchmark_id)}</strong> · ${esc(d.embodiment)} · <code>${esc(term)}</code> · 👤 ${esc(who)}</span>
+      <a class="btn sm" href="${esc(hfDiscUrl)}" target="_blank" rel="noopener">🤗 ${LANG==='zh'?'HF 讨论区':'HF Discussions'}</a>
+    </div>
+
+    <div class="fb-templates">
+      <div class="fb-tpl-card">
+        <div class="fb-tpl-head">
+          <strong>✅ ${LANG==='zh'?'提交「实测可用」背书':'Post "Verified in Training" Report'}</strong>
+        </div>
+        <p>${LANG==='zh'
+          ? '下载训完或跑通评测后，确认坐标系与夹爪方向无误、数据有效，复制下方结构化模板贴到讨论区，帮同行快速判断数据可用性。'
+          : 'After training or evaluating on this dataset, confirm coordinate frames and gripper polarity match contract.json and share a structured verification note.'}</p>
+        <div style="margin-top:auto;padding-top:4px">
+          <button type="button" class="btn sm pri" onclick="copyFeedbackTemplate('verify','${esc(d.slug)}',this)">📋 ${LANG==='zh'?'一键复制实测背书模板':'Copy Verification Template'}</button>
+        </div>
+      </div>
+
+      <div class="fb-tpl-card">
+        <div class="fb-tpl-head">
+          <strong>❓ ${LANG==='zh'?'向原作者提问采集细节':'Ask Authors Collection Details'}</strong>
+        </div>
+        <p>${LANG==='zh'
+          ? '对相机标定、控制频率、环境版本或某条具体 episode 有疑问？复制模板自动带上 @原作者，在下方直接提问并通知作者回复。'
+          : 'Need details on camera calibration, control Hz, env version, or a specific episode? Copy the @author template and ask directly below.'}</p>
+        <div style="margin-top:auto;padding-top:4px">
+          <button type="button" class="btn sm" onclick="copyFeedbackTemplate('question','${esc(d.slug)}',this)">📋 ${LANG==='zh'?'一键复制提问模板':'Copy Author Q&A Template'}</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="fb-thread-wrap">
+      <div class="fb-thread-head">
+        <h4>💬 ${LANG==='zh'?'历史实测记录与问答（按':'Verified Runs & Author Q&A (bound to'} <code>${esc(term)}</code>${LANG==='zh'?' 绑定）':')'}</h4>
+        <a class="btn sm" href="${esc(ghNewDiscUrl)}" target="_blank" rel="noopener">↗ ${LANG==='zh'?'在 GitHub 新建讨论':'New on GitHub'}</a>
+      </div>
+      <div class="sub-muted" style="margin:-4px 0 10px;font-size:12px">
+        ${LANG==='zh'
+          ? '💡 快捷表态（GitHub 账号防刷单票）：<strong>👍</strong> 认可数据质量与契约一致 · <strong>🚀</strong> 已用于实际训练 / 复现有效 · 详细反馈请复制上方模板留言。'
+          : '💡 Quick vote (one per GitHub account): <strong>👍</strong> Verified quality &amp; contract · <strong>🚀</strong> Used in real training / reproduction · Copy a template above for detailed notes.'}
+      </div>
+      <div id="giscusMount"></div>
+    </div>`;
+
+  mountGiscusThread(document.getElementById('giscusMount'), term, d, ghDiscUrl);
+  document.getElementById('modal').classList.add('open');
+}
+
+function mountGiscusThread(host, term, d, ghDiscUrl){
+  if(!host) return;
+  if(GISCUS_CONFIG.repoId && GISCUS_CONFIG.categoryId){
+    host.innerHTML = '';
+    const s = document.createElement('script');
+    s.src = 'https://giscus.app/client.js';
+    s.async = true;
+    s.crossOrigin = 'anonymous';
+    s.setAttribute('data-repo', GISCUS_CONFIG.repo);
+    s.setAttribute('data-repo-id', GISCUS_CONFIG.repoId);
+    s.setAttribute('data-category', GISCUS_CONFIG.category);
+    s.setAttribute('data-category-id', GISCUS_CONFIG.categoryId);
+    s.setAttribute('data-mapping', 'specific');
+    s.setAttribute('data-term', term);
+    s.setAttribute('data-strict', '1');
+    s.setAttribute('data-reactions-enabled', '1');
+    s.setAttribute('data-emit-metadata', '0');
+    s.setAttribute('data-input-position', 'top');
+    s.setAttribute('data-theme', GISCUS_CONFIG.theme || 'light');
+    s.setAttribute('data-lang', LANG === 'zh' ? 'zh-CN' : 'en');
+    host.appendChild(s);
+    return;
+  }
+
+  host.innerHTML = `
+    <div class="fb-sample-list">
+      <div class="fb-sample-post">
+        <div class="fb-sample-meta">
+          <span><strong>@community-researcher</strong> · <span class="pill green" style="font-size:10.5px;padding:1px 6px">✅ ${LANG==='zh'?'实测可用 (示例排版)':'Verified (Sample Layout)'}</span></span>
+          <span>Framework: StarVLA</span>
+        </div>
+        <div>${LANG==='zh'
+          ? '已下载并在 <code>StarVLA</code> 上完成微调：<code>agentview</code> / <code>wrist</code> 视角与 <code>contract.json</code> 一致，<code>delta_eef_pose</code> 坐标系及夹爪开合方向无反转，loss 平滑收敛，验证集成功率提升明显。'
+          : 'Downloaded and fine-tuned with <code>StarVLA</code>: camera views, <code>delta_eef_pose</code> frame, and gripper polarity all match <code>contract.json</code> with clean loss convergence and measurable eval gains.'}</div>
+      </div>
+      <div class="fb-sample-post">
+        <div class="fb-sample-meta">
+          <span><strong>@robotics-dev</strong> → <strong>@${esc((d.contributors && d.contributors[0] && d.contributors[0].github) || 'author')}</strong> · <span class="pill" style="font-size:10.5px;padding:1px 6px">❓ ${LANG==='zh'?'采集细节问答 (示例)':'Author Q&A (Sample)'}</span></span>
+          <span>control_frequency_hz</span>
+        </div>
+        <div>${LANG==='zh'
+          ? '请问采集时的关键帧抽样间隔是否固定为 0.5s，还是按夹爪状态变化自适应切分？'
+          : 'Was keyframe sampling fixed at 0.5s intervals, or triggered adaptively around gripper state transitions?'}</div>
+      </div>
+    </div>
+    <div class="fb-giscus-note">
+      <span>🔌 ${LANG==='zh'
+        ? '站内实时讨论区由 <strong>giscus (GitHub Discussions)</strong> 驱动：在仓库开启 Discussions 后，将 <code>giscus.app</code> 生成的 <code>repoId</code> 与 <code>categoryId</code> 填入 <code>site/index.html</code> 顶部 <code>GISCUS_CONFIG</code> 即可立刻启用真评论。'
+        : 'Powered by <strong>giscus (GitHub Discussions)</strong>: enable Discussions on the repo and fill <code>repoId</code> &amp; <code>categoryId</code> in <code>GISCUS_CONFIG</code> inside <code>site/index.html</code> to go live.'}</span>
+      <a class="btn sm" href="${esc(ghDiscUrl)}" target="_blank" rel="noopener">↗ GitHub Discussions</a>
+    </div>`;
+}
+
 window.addEventListener('scroll', hideHoldoutTip, {passive:true});
 
 function renderBounties(){
@@ -2419,9 +2642,7 @@ function renderBounties(){
             } else if(d.hf_review_url){
               links.push(`<a class="mini-link pri" href="${esc(d.hf_review_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🔍 ${LANG==='zh'?'预览轨迹':'Preview'}</a>`);
             }
-            if(d.contract_url){
-              links.push(`<a class="mini-link" href="${esc(d.contract_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">📄 ${LANG==='zh'?'物理契约':'Contract'}</a>`);
-            }
+            links.push(`<button type="button" class="mini-link" onclick="event.stopPropagation();openDatasetFeedbackModal('${esc(d.slug)}')">🧪 ${LANG==='zh'?'实测与答疑':'Verify & Q&A'}</button>`);
             if(d.source_dataset_url){
               links.push(`<a class="mini-link" href="${esc(d.source_dataset_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🔗 ${LANG==='zh'?'原数据':'Source'}</a>`);
             }
@@ -2719,9 +2940,9 @@ function openWishDetailModal(benchId){
             </div>
             <div class="bci-people">👤 ${people || 'Community'}${actionSpacePill(d) ? ` ${actionSpacePill(d)}` : ''}${d.cot_pattern ? ` <span class="pill" style="font-size:10.5px">${esc(cotPatternLabel(d.cot_pattern))}</span>` : ''}${outcomeTierPill(d)} · ${esc(d.submitted_at || '')}</div>
             <div class="bci-links">
-              ${d.hf_dataset_id && !d.is_example ? `<a class="mini-link hf" href="${esc(hfUrl)}" target="_blank" rel="noopener">🤗 HF</a>` : ''}
-              ${d.review_url ? `<button type="button" class="mini-link pri" onclick="openReviewBySlug('${esc(d.slug)}')">🔍 ${LANG==='zh'?'预览 review.html':'Preview review'}</button>` : ''}
-              ${d.contract_url ? `<a class="mini-link" href="${esc(d.contract_url)}" target="_blank" rel="noopener">📄 contract.json</a>` : ''}
+              ${d.review_url ? `<button type="button" class="mini-link pri" onclick="openReviewBySlug('${esc(d.slug)}')">🔍 ${LANG==='zh'?'预览轨迹':'Preview'}</button>` : ''}
+              ${d.hf_dataset_id && !d.is_example ? `<a class="mini-link hf" href="${esc(hfUrl)}" target="_blank" rel="noopener">🤗 ${LANG==='zh'?'HF 数据集':'HF Dataset'}</a>` : ''}
+              <button type="button" class="mini-link" onclick="openDatasetFeedbackModal('${esc(d.slug)}')">🧪 ${LANG==='zh'?'实测与答疑':'Verify & Q&A'}</button>
             </div>
           </div>`;
       }).join('')}</div>` : `<div class="back-contrib-empty">🌱 ${LANG==='zh'?'该场景暂无社区合并数据，欢迎提交首份轨迹 PR！':'No community datasets merged for this scene yet.'}</div>`}
