@@ -172,7 +172,7 @@ Visit <http://127.0.0.1:8767/#explore>. The worktree leaves your contribution ch
 
 Website code, contribution PRs, and portal deployments belong to `rua-index/ShareRUA`. When ready to publish, select **GitHub Actions** in this repository's Pages settings and set its Actions variable `PORTAL_PUBLISH_ENABLED` to `true`. Successful `main` builds then deploy `portal/site/` to `https://rua-index.github.io/ShareRUA/`.
 
-The organization homepage has one job. Publish [portal/org-home/index.html](portal/org-home/index.html) once as the root `index.html` of the Pages site for `rua-index/rua-index.github.io`. It sends visitors straight to `/ShareRUA/#explore`. Later portal updates are recorded and deployed in the contribution repository.
+The organization homepage has one job. Publish [portal/org-home/index.html](portal/org-home/index.html) once as the root `index.html` of the Pages site for `rua-index/rua-index.github.io` (and/or `ShareRUA/sharerua.github.io`). It sends visitors straight to `https://rua-index.github.io/ShareRUA/#explore`. Later portal updates are recorded and deployed in the contribution repository.
 
 ---
 
