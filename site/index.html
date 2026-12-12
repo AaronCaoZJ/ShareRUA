@@ -60,19 +60,30 @@ code{font-family:var(--mono);font-size:.88em;background:var(--surface);padding:2
   max-width:1240px;margin:0 auto;padding:11px 24px;
   display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
 }
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;color:var(--ink);text-decoration:none}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;color:var(--ink);text-decoration:none;flex-shrink:0}
 .brand:hover{text-decoration:none}
 .brand-mark{
   width:30px;height:30px;display:block;flex-shrink:0;
 }
-.brand-sub{font-size:12px;font-weight:500;color:var(--muted)}
+.brand-sub{font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap}
+@media(max-width:1140px){.brand-sub{display:none}}
 .nav{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.nav-tab{
+  display:inline-flex;align-items:center;gap:5.5px;white-space:nowrap;
+  font-size:13.2px;font-weight:650;color:var(--ink2);
+  padding:6px 11px;border-radius:8px;border:1px solid transparent;background:transparent;
+  transition:background .14s,color .14s,border-color .14s;
+}
+.nav-tab:hover{background:var(--surface);color:var(--ink)}
+.nav-tab.active{background:var(--blue-wash);color:var(--blue-dark);border-color:var(--blue-ring)}
+.nav-sep{width:1px;height:18px;background:var(--border);margin:0 4px;flex-shrink:0}
+@media(max-width:760px){.nav-sep{display:none}}
 .nav a,.lang-btn{
-  font-size:13px;font-weight:600;color:var(--ink2);
+  font-size:13px;font-weight:600;color:var(--ink2);white-space:nowrap;
   padding:6px 10px;border-radius:8px;border:1px solid transparent;background:transparent;text-decoration:none;
 }
 .nav a:hover,.lang-btn:hover{background:var(--surface);color:var(--ink);text-decoration:none}
-.lang-btn{border-color:var(--border);background:#fff;margin-left:4px}
+.lang-btn{border-color:var(--border);background:#fff;margin-left:2px}
 
 /* Compact Hero */
 .hero{
@@ -124,20 +135,8 @@ code{font-family:var(--mono);font-size:.88em;background:var(--surface);padding:2
   font-size:10.5px;color:var(--muted);font-weight:600;margin-left:1px;
 }
 
-/* Main App Container & Clean Tabs */
-main{max-width:1240px;margin:0 auto;padding:16px 24px 64px}
-.tabs{
-  display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;
-  border-bottom:1px solid var(--border);
-}
-.tab-btn{
-  display:inline-flex;align-items:center;gap:6px;
-  padding:10px 16px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;
-  background:transparent;color:var(--muted);font-weight:650;font-size:14px;
-  transition:all .14s;
-}
-.tab-btn:hover{color:var(--ink)}
-.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+/* Main App Container */
+main{max-width:1240px;margin:0 auto;padding:18px 24px 64px}
 .section{display:none}
 .section.active{display:block;animation:fadeLift .28s cubic-bezier(.22,1,.36,1)}
 @keyframes fadeLift{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -546,59 +545,54 @@ tr:last-child td{border-bottom:0}
 /* Contributors Page */
 .contrib-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
 @media(max-width:720px){.contrib-stats{grid-template-columns:1fr}}
-.contrib-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:16px}
-@media(max-width:1040px){.contrib-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:640px){.contrib-grid{grid-template-columns:1fr}}
-.contrib-card{
-  background:#fff;border:1px solid var(--border);border-radius:13px;padding:16px 17px 15px;
-  display:flex;flex-direction:column;gap:10px;cursor:pointer;
-  transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease;
-}
-.contrib-card:hover{border-color:#93c5fd;box-shadow:0 8px 24px rgba(15,23,42,.05);transform:translateY(-2px)}
-.contrib-card .contrib-name-row strong{transition:color .14s}
-.contrib-card:hover .contrib-name-row strong{color:var(--blue-dark)}
-.contrib-card .ds-actions{flex-wrap:wrap;align-items:center}
-.contrib-view-hint{
-  margin-left:auto;font-size:11.8px;font-weight:650;color:var(--muted);
-  white-space:nowrap;transition:color .14s;
-}
-.contrib-card:hover .contrib-view-hint{color:var(--blue-dark)}
-.contrib-head{display:flex;align-items:center;gap:10px}
+.contrib-head{display:flex;align-items:center;gap:12px;min-width:0}
 .contrib-head-meta{min-width:0;flex:1}
 .contrib-name-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .avatar-badge{
-  width:38px;height:38px;border-radius:10px;flex-shrink:0;
+  width:42px;height:42px;border-radius:11px;flex-shrink:0;
   background:linear-gradient(135deg,#2563eb,#0d9488);color:#fff;
-  display:grid;place-items:center;font:800 14px var(--mono);
+  display:grid;place-items:center;font:800 15px var(--mono);
 }
 .contrib-preview-note{
   display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
   padding:9px 13px;border-radius:10px;margin-bottom:14px;
   background:var(--amber-wash);border:1px solid var(--amber-ring);color:var(--amber);font-size:12.4px;
 }
-.report-authors{
-  background:var(--bg);border:1px solid var(--border);border-radius:12px;
-  padding:14px 16px;margin-bottom:16px;
-}
-.report-authors-head{
-  display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
-  margin-bottom:8px;font-size:12.8px;font-weight:700;color:var(--ink);
-}
-.report-author-line{
-  font-size:14.2px;line-height:1.75;color:var(--ink);font-weight:600;
-}
-.report-author-line sup{font-size:10.5px;color:var(--blue-dark);margin-left:1px}
-.report-aff-line{
-  margin-top:6px;font-size:12px;color:var(--muted);line-height:1.65;
-  display:flex;gap:14px;flex-wrap:wrap;
-}
-.report-aff-line sup{font-size:10px;color:var(--blue-dark);margin-right:2px}
 .contrib-table-head{
   display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
-  margin:18px 2px 8px;
+  margin:4px 2px 10px;
 }
-.contrib-table-head h3{margin:0;font-size:14.5px;color:var(--ink)}
+.contrib-table-head h3{margin:0;font-size:14.8px;color:var(--ink)}
 .contrib-table th.col-c,.contrib-table td.col-c{text-align:center;white-space:nowrap}
+.contrib-table tbody tr{cursor:pointer;transition:background .14s ease}
+.contrib-table tbody tr:hover{background:#f8fbff}
+.contrib-table tbody tr .contrib-row-name{color:var(--ink);transition:color .14s}
+.contrib-table tbody tr:hover .contrib-row-name{color:var(--blue-dark)}
+.contrib-types-cell{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+
+/* Contributor Detail Modal */
+.cd-profile{
+  display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:14px 16px;border-radius:12px;background:var(--bg);border:1px solid var(--border);
+  margin-bottom:14px;
+}
+.cd-profile-links{display:flex;gap:7px;flex-wrap:wrap;align-items:center;flex-shrink:0}
+.cd-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+@media(max-width:600px){.cd-kpis{grid-template-columns:1fr}}
+.cd-meta{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.cd-meta-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.4px;color:var(--muted)}
+.cd-ds-list{display:flex;flex-direction:column;gap:10px}
+.cd-ds-item{
+  background:#fff;border:1px solid var(--border);border-radius:11px;padding:13px 15px;
+  display:flex;flex-direction:column;gap:8px;
+}
+.cd-ds-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.cd-ds-top h5{margin:2px 0 0;font-size:14.2px;color:var(--ink);line-height:1.35}
+.cd-ds-desc{
+  margin:0;font-size:12.6px;color:var(--ink2);line-height:1.5;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.cd-ds-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center;padding-top:4px;border-top:1px solid #f1f5f9}
 .policy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(max-width:780px){.policy-grid{grid-template-columns:1fr}}
 
@@ -815,16 +809,17 @@ footer{
 
 <header class="topbar">
   <div class="topbar-inner">
-    <a class="brand" href="#explore" onclick="switchTab('explore')">
+    <a class="brand" href="#explore" onclick="event.preventDefault();switchTab('explore')">
       <img class="brand-mark" src="assets/sharerua-logo.svg" width="30" height="30" alt="">
       <span>ShareRUA</span>
       <span class="brand-sub" data-i18n="brand_sub">机器人交互轨迹共享社区</span>
     </a>
-    <nav class="nav">
-      <a href="#explore" onclick="switchTab('explore')" data-i18n="nav_explore">总览与数据</a>
-      <a href="#wishlist" onclick="switchTab('wishlist')" data-i18n="nav_wishlist">开放征集</a>
-      <a href="#contributors" onclick="switchTab('contributors')" data-i18n="nav_contributors">贡献者</a>
-      <a href="#contribute" onclick="switchTab('contribute')" data-i18n="nav_contribute">参与贡献</a>
+    <nav class="nav" aria-label="Primary">
+      <button type="button" class="nav-tab active" id="tabBtn-explore" onclick="switchTab('explore')" aria-current="page" data-i18n="nav_explore"><svg class="sico sm" aria-hidden="true"><use href="#s-chart"></use></svg> 总览与数据</button>
+      <button type="button" class="nav-tab" id="tabBtn-wishlist" onclick="switchTab('wishlist')" data-i18n="nav_wishlist"><svg class="sico sm" aria-hidden="true"><use href="#s-compass"></use></svg> 开放征集</button>
+      <button type="button" class="nav-tab" id="tabBtn-contributors" onclick="switchTab('contributors')" data-i18n="nav_contributors"><svg class="sico sm" aria-hidden="true"><use href="#s-trophy"></use></svg> 贡献者</button>
+      <button type="button" class="nav-tab" id="tabBtn-contribute" onclick="switchTab('contribute')" data-i18n="nav_contribute"><svg class="sico sm" aria-hidden="true"><use href="#s-wrench"></use></svg> 参与贡献</button>
+      <span class="nav-sep" aria-hidden="true"></span>
       <a href="https://huggingface.co/shareRUA" target="_blank" rel="noopener">🤗 Hugging Face</a>
       <a href="https://github.com/shareRUA/shareRUA" target="_blank" rel="noopener">GitHub</a>
       <button class="lang-btn" onclick="toggleLang()">EN / 中文</button>
@@ -832,7 +827,7 @@ footer{
   </div>
 </header>
 
-<section class="hero">
+<section class="hero" id="heroBanner">
   <div class="hero-inner">
     <div class="hero-top">
       <div class="hero-copy">
@@ -864,13 +859,6 @@ footer{
 </section>
 
 <main>
-  <div class="tabs" role="tablist">
-    <button class="tab-btn active" id="tabBtn-explore" onclick="switchTab('explore')" data-i18n="tab_explore"><svg class="sico" aria-hidden="true"><use href="#s-chart"></use></svg> 总览与数据</button>
-    <button class="tab-btn" id="tabBtn-wishlist" onclick="switchTab('wishlist')" data-i18n="tab_wishlist"><svg class="sico" aria-hidden="true"><use href="#s-compass"></use></svg> 开放征集</button>
-    <button class="tab-btn" id="tabBtn-contributors" onclick="switchTab('contributors')" data-i18n="tab_contributors"><svg class="sico" aria-hidden="true"><use href="#s-trophy"></use></svg> 贡献者与署名</button>
-    <button class="tab-btn" id="tabBtn-contribute" onclick="switchTab('contribute')" data-i18n="tab_contribute"><svg class="sico" aria-hidden="true"><use href="#s-wrench"></use></svg> 参与贡献与自检</button>
-  </div>
-
   <!-- TAB 1: EXPLORE (Compact Telemetry + Slim Dataset Gallery) -->
   <section class="section active" id="sec-explore">
     <div class="panel">
@@ -1291,8 +1279,7 @@ window.addEventListener('keydown', e => {
   const activeSec = document.querySelector('.section.active');
   if(!activeSec) return;
   const key = activeSec.id === 'sec-wishlist' ? 'bounties'
-    : activeSec.id === 'sec-explore' ? 'datasets'
-    : activeSec.id === 'sec-contributors' ? 'contributors' : '';
+    : activeSec.id === 'sec-explore' ? 'datasets' : '';
   if(!key) return;
   const st = cardPager[key];
   if(!st || st.showAll || st.totalPages <= 1) return;
@@ -1609,10 +1596,10 @@ const sico = (name, cls='') => `<svg class="sico${cls?' '+cls:''}" aria-hidden="
 const I18N = {
   zh: {
     brand_sub: '机器人交互轨迹共享社区',
-    nav_explore: '总览与数据',
-    nav_wishlist: '开放征集',
-    nav_contributors: '贡献者',
-    nav_contribute: '参与贡献',
+    nav_explore: `${sico('s-chart','sm')} 总览与数据`,
+    nav_wishlist: `${sico('s-compass','sm')} 开放征集`,
+    nav_contributors: `${sico('s-trophy','sm')} 贡献者`,
+    nav_contribute: `${sico('s-wrench','sm')} 参与贡献`,
     hero_title: 'ShareRUA · 机器人交互轨迹共享社区',
     hero_lead: '我们相信丰富多样的 RUA 交互轨迹是训练通用具身智能的重要数据，而大家在研究 RoboHarness、RoboRSI 与 RUA 过程中产出的大量评测、RL rollout 和交互轨迹，往往在实验结束后散落在各个实验室的硬盘里，难以跨平台复用。<strong>ShareRUA</strong> 希望把分散在仿真与真机上的多轮轨迹汇成开放共享的数据池，与社区一起通过统一规范、可视化检视与实测反馈，沉淀真正好用的机器人交互数据。',
     cta_contribute: `${sico('s-rocket')} 贡献轨迹`,
@@ -1620,10 +1607,6 @@ const I18N = {
     inc_1: `${sico('s-trophy','sm')} 公开贡献者榜单 <span class="qdot">ⓘ</span>`,
     inc_2: '🤗 Hugging Face 归属保留 <span class="qdot">ⓘ</span>',
     inc_3: '📝 技术报告共同署名 <span class="qdot">ⓘ</span>',
-    tab_explore: `${sico('s-chart')} 总览与数据`,
-    tab_wishlist: `${sico('s-compass')} 开放征集`,
-    tab_contributors: `${sico('s-trophy')} 贡献者与署名`,
-    tab_contribute: `${sico('s-wrench')} 参与贡献与自检`,
     dash_title: '数据总览',
     dash_sub: '实时汇总社区已验证的多轮机器人轨迹规模、来源分布与场景覆盖。',
     dash_scope_comm: '仅社区数据',
@@ -1701,10 +1684,10 @@ hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; /path/to/my_converted_rua_dat
   },
   en: {
     brand_sub: 'Open Robot-Use Data Hub',
-    nav_explore: 'Explore',
-    nav_wishlist: 'Open Call',
-    nav_contributors: 'Contributors',
-    nav_contribute: 'Contribute',
+    nav_explore: `${sico('s-chart','sm')} Explore`,
+    nav_wishlist: `${sico('s-compass','sm')} Open Call`,
+    nav_contributors: `${sico('s-trophy','sm')} Contributors`,
+    nav_contribute: `${sico('s-wrench','sm')} Contribute`,
     hero_title: 'ShareRUA · Open Robot-Use Data Hub',
     hero_lead: 'We believe rich and diverse RUA interaction trajectories are vital data for training general embodied intelligence, yet vast numbers of evaluation, RL rollout, and interaction trajectories produced while researching RoboHarness, RoboRSI, and RUA sit unused on lab hard drives after experiments end, rarely reused across platforms. <strong>ShareRUA</strong> pools multi-turn simulation and real-robot trajectories into an open shared commons, working with the community through unified specs, visual inspection, and real-world training feedback to curate genuinely usable robot data.',
     cta_contribute: `${sico('s-rocket')} Contribute Trajectories`,
@@ -1712,10 +1695,6 @@ hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; /path/to/my_converted_rua_dat
     inc_1: `${sico('s-trophy','sm')} Contributors Wall <span class="qdot">ⓘ</span>`,
     inc_2: '🤗 Keep Hugging Face Credit <span class="qdot">ⓘ</span>',
     inc_3: '📝 Report Co-Authorship <span class="qdot">ⓘ</span>',
-    tab_explore: `${sico('s-chart')} Explore &amp; Data`,
-    tab_wishlist: `${sico('s-compass')} Open Call`,
-    tab_contributors: `${sico('s-trophy')} Contributors`,
-    tab_contribute: `${sico('s-wrench')} Contribute &amp; Checker`,
     dash_title: 'Trajectory Telemetry',
     dash_sub: 'Live overview of verified multi-turn robot trajectories, data origins, and scene coverage.',
     dash_scope_comm: 'Community Only',
@@ -1820,11 +1799,18 @@ function toggleLang(){
   renderBounties();
 }
 
-function switchTab(name){
+function switchTab(name, opts){
   ['explore','wishlist','contributors','contribute'].forEach(t => {
-    document.getElementById('tabBtn-' + t).classList.toggle('active', t === name);
+    const btn = document.getElementById('tabBtn-' + t);
+    if(btn){
+      btn.classList.toggle('active', t === name);
+      btn.setAttribute('aria-current', t === name ? 'page' : 'false');
+    }
     document.getElementById('sec-' + t).classList.toggle('active', t === name);
   });
+  if((!opts || !opts.keepScroll) && window.scrollY > 80){
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
   if(window.location.hash !== '#' + name){
     try{ history.replaceState(null, '', '#' + name); }catch(_){}
   }
@@ -1931,14 +1917,14 @@ function renderDashKpis(totals){
   const specs = LANG === 'zh' ? [
     [totals.datasets || 0, '数据集'],
     [totals.episodes || 0, '多轮轨迹'],
-    [totals.supervised_turns || 0, '监督轮次'],
+    [totals.supervised_turns || 0, '对话轮次'],
     [totals.images || 0, '多视角图像帧'],
     [totals.unique_tasks || 0, '去重任务数'],
     [totals.contributors || 0, '贡献者 / 团队']
   ] : [
     [totals.datasets || 0, 'Datasets'],
     [totals.episodes || 0, 'Episodes'],
-    [totals.supervised_turns || 0, 'Supervised Turns'],
+    [totals.supervised_turns || 0, 'Dialogue Turns'],
     [totals.images || 0, 'Camera Frames'],
     [totals.unique_tasks || 0, 'Unique Tasks'],
     [totals.contributors || 0, 'Contributors']
@@ -2294,7 +2280,7 @@ function filterByContributor(name){
   if(searchEl) searchEl.value = '';
   crossFilter = { kind: 'contributor', value: name, label: name };
   cardPager.datasets.page = 1;
-  switchTab('explore');
+  switchTab('explore', { keepScroll: true });
   renderDashboard();
   renderDatasets();
   const panel = document.getElementById('datasetGalleryPanel');
@@ -2304,12 +2290,127 @@ function filterByContributor(name){
   }
 }
 
-function handleContribCardClick(el, ev){
+let renderedContribsCache = [];
+
+function handleContribRowClick(idx, ev){
   if(ev && ev.target && ev.target.closest('a,button')) return;
   const sel = window.getSelection ? window.getSelection().toString() : '';
   if(sel && sel.trim()) return;
-  const name = el && el.getAttribute('data-contrib');
-  if(name) filterByContributor(name);
+  openContributorDetailModal(idx);
+}
+
+function openContributorDetailModal(idx){
+  const c = renderedContribsCache[idx];
+  if(!c) return;
+  hideHoldoutTip();
+  const initials = c.initials || (c.name || '?').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  const roleLabel = LANG==='zh' ? c.role_zh : c.role_en;
+  const targetName = (c.name || '').trim().toLowerCase();
+  const dsPool = c.is_preview ? PREVIEW_DATASETS : (CATALOG.datasets || []).filter(d => !d.is_example && !d.is_superseded);
+  const matchedDs = dsPool.filter(d =>
+    (d.contributors || []).some(p => (p.name || '').trim().toLowerCase() === targetName)
+  );
+  const sceneSet = new Set(c.benchmarks || []);
+  matchedDs.forEach(d => {
+    const bName = ((CATALOG.benchmarks || []).find(b => b.id === d.benchmark_id) || {}).name || d.benchmark_id;
+    if(bName) sceneSet.add(bName);
+  });
+  const scenes = Array.from(sceneSet);
+
+  document.getElementById('modalCard').classList.add('narrow');
+  document.getElementById('modalTitle').innerHTML = `${sico('s-user')} ${esc(c.name)}`;
+  const nt = document.getElementById('modalNewTab');
+  nt.style.display = 'none';
+
+  const dsCardsHtml = matchedDs.length ? `
+    <div class="cd-ds-list">
+      ${matchedDs.map(d => {
+        const hfHref = d.is_preview ? (d.hf_org_url || 'https://huggingface.co/shareRUA') : `https://huggingface.co/datasets/${d.hf_dataset_id}`;
+        const reviewBtn = d.review_url
+          ? `<button type="button" class="btn sm pri" onclick="openReviewBySlug('${esc(d.slug)}')">${sico('s-search','sm')} ${LANG==='zh'?'预览轨迹':'Preview'}</button>`
+          : (d.hf_review_url ? `<a class="btn sm pri" href="${esc(d.hf_review_url)}" target="_blank" rel="noopener">${sico('s-search','sm')} ${LANG==='zh'?'预览轨迹':'Preview'}</a>` : '');
+        return `
+          <div class="cd-ds-item">
+            <div class="cd-ds-top">
+              <div>
+                <div class="sub-muted">${esc(d.benchmark_id)} · ${esc(d.embodiment)}</div>
+                <h5>${esc(d.title)}</h5>
+              </div>
+              <span class="pill">${(d.episodes||0).toLocaleString()} eps · ${(d.supervised_turns||0).toLocaleString()} turns</span>
+            </div>
+            <p class="cd-ds-desc">${esc(d.summary || '')}</p>
+            <div class="meta-list">
+              ${actionSpacePill(d)}
+              ${cotSignalPill(d)}
+              ${d.source_suite === 'RealWorld' ? outcomeTierPill(d) : ''}
+            </div>
+            <div class="cd-ds-actions">
+              ${reviewBtn}
+              ${d.hf_dataset_id && !d.is_example ? `<a class="btn sm" href="${esc(hfHref)}" target="_blank" rel="noopener">🤗 ${LANG==='zh'?'数据集':'Dataset'}</a>` : ''}
+              <button type="button" class="btn sm" onclick="openDatasetFeedbackModal('${esc(d.slug)}')">${sico('s-flask','sm')} ${LANG==='zh'?'实测与答疑':'Verify & Q&A'}</button>
+            </div>
+          </div>`;
+      }).join('')}
+    </div>` : `<div class="empty-state" style="padding:14px">${LANG==='zh'?'暂无关联数据集记录':'No linked datasets yet'}</div>`;
+
+  document.getElementById('modalBody').innerHTML = `
+    <div class="cd-profile">
+      <div class="contrib-head">
+        <div class="avatar-badge">${esc(initials)}</div>
+        <div class="contrib-head-meta">
+          <div class="contrib-name-row">
+            <strong style="font-size:16px">${esc(c.name)}</strong>
+            ${c.is_preview ? `<span class="pill amber" style="font-size:11px;padding:1px 7px">${esc(roleLabel || (LANG==='zh'?'示例':'Sample'))}</span>` : ''}
+          </div>
+          <div class="sub-muted" style="margin-top:2px">${esc(c.affiliation || (LANG==='zh'?'独立贡献者':'Independent Contributor'))}</div>
+        </div>
+      </div>
+      <div class="cd-profile-links">
+        ${c.github ? `<a class="btn sm" href="https://github.com/${esc(c.github)}" target="_blank" rel="noopener">GitHub</a>` : ''}
+        ${c.hf ? `<a class="btn sm" href="https://huggingface.co/${esc(c.hf)}" target="_blank" rel="noopener">🤗 Hugging Face</a>` : ''}
+      </div>
+    </div>
+
+    <div class="cd-kpis">
+      <div class="wd-kpi">
+        <div class="k">${LANG==='zh'?'贡献数据集':'Datasets'}</div>
+        <div class="v">${Number(c.datasets || matchedDs.length).toLocaleString()}</div>
+      </div>
+      <div class="wd-kpi">
+        <div class="k">${LANG==='zh'?'已验证轨迹':'Verified Episodes'}</div>
+        <div class="v">${Number(c.episodes || 0).toLocaleString()}</div>
+      </div>
+      <div class="wd-kpi">
+        <div class="k">${LANG==='zh'?'对话轮次':'Dialogue Turns'}</div>
+        <div class="v">${Number(c.supervised_turns || 0).toLocaleString()}</div>
+      </div>
+    </div>
+
+    <div class="cd-meta">
+      <div class="cd-meta-row">
+        <span>${LANG==='zh'?'贡献形式：':'Types:'}</span>
+        ${(c.contribution_types || ['new_dataset']).map(t => `<span class="pill">${contribTypeLabel(t)}</span>`).join('')}
+      </div>
+      ${scenes.length ? `
+        <div class="cd-meta-row">
+          <span>${sico('s-folder','sm')} ${LANG==='zh'?'覆盖场景：':'Scenes:'}</span>
+          ${scenes.map(s => `<span class="pill blue">${esc(s)}</span>`).join('')}
+        </div>` : ''}
+    </div>
+
+    <div class="wd-sec" style="margin-top:0">
+      <div class="wd-sec-head">
+        <h4>${sico('s-data','sm')} ${LANG==='zh'?'已贡献数据集':'Contributed Datasets'} (${matchedDs.length})</h4>
+      </div>
+      ${dsCardsHtml}
+    </div>
+
+    <div class="wd-footer">
+      <div>${matchedDs.length ? `<button type="button" class="btn pri" data-contrib="${esc(c.name)}" onclick="closeModal();filterByContributor(this.getAttribute('data-contrib'))">${sico('s-chart','sm')} ${LANG==='zh'?'在总览页筛选 TA 的数据集 →':'Filter in Explore →'}</button>` : ''}</div>
+      <button type="button" class="btn" onclick="closeModal()">${LANG==='zh'?'关闭':'Close'}</button>
+    </div>`;
+
+  document.getElementById('modal').classList.add('open');
 }
 
 function setContribScope(scope){
@@ -2341,6 +2442,7 @@ function renderContributors(){
   const contribs = showingPreview
     ? SAMPLE_CONTRIBUTORS
     : (contribScope === 'preview' ? [...realContribs, ...SAMPLE_CONTRIBUTORS] : realContribs);
+  renderedContribsCache = contribs;
 
   const badge = document.getElementById('contribPreviewBadge');
   const hasPreviewItems = contribs.some(c => c.is_preview);
@@ -2386,41 +2488,6 @@ function renderContributors(){
       <button class="btn sm" onclick="setContribScope('real')">${LANG==='zh'?'查看真实空态':'View Live Only'}</button>
     </div>` : '';
 
-  const contribPg = paginateCards('contributors', contribs);
-  const cardsHtml = `<div class="contrib-grid">${contribPg.visible.map(c => {
-    const initials = c.initials || (c.name || '?').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-    const k = (c.github || c.hf || c.name || '').trim().toLowerCase();
-    const scenes = c.benchmarks || Array.from(benchByAuthor[k] || []);
-    const roleLabel = LANG==='zh' ? c.role_zh : c.role_en;
-    const dsCount = Number(c.datasets || 0);
-    const viewHint = LANG==='zh'
-      ? (dsCount > 0 ? `${dsCount} 份数据 →` : '查看数据 →')
-      : (dsCount === 1 ? '1 dataset →' : (dsCount > 1 ? `${dsCount} datasets →` : 'Datasets →'));
-    return `
-      <article class="contrib-card" data-contrib="${esc(c.name)}" onclick="handleContribCardClick(this,event)" title="${LANG==='zh'?'点击查看该贡献者的数据集':'Click to view datasets by this contributor'}">
-        <div class="contrib-head">
-          <div class="avatar-badge">${esc(initials)}</div>
-          <div class="contrib-head-meta">
-            <div class="contrib-name-row">
-              <strong>${esc(c.name)}</strong>
-              ${c.is_preview ? `<span class="pill amber" style="font-size:10.5px;padding:1px 6px">${esc(roleLabel || (LANG==='zh'?'示例':'Sample'))}</span>` : ''}
-            </div>
-            <div class="sub-muted">${esc(c.affiliation || (LANG==='zh'?'独立贡献者':'Independent Contributor'))}</div>
-          </div>
-        </div>
-        <div class="meta-list">
-          ${(c.contribution_types || ['new_dataset']).map(t => `<span class="pill">${contribTypeLabel(t)}</span>`).join('')}
-          <span class="pill blue">${(c.episodes || 0).toLocaleString()} eps · ${(c.supervised_turns || 0).toLocaleString()}t</span>
-        </div>
-        ${scenes.length ? `<div class="sub-muted" style="font-size:11.8px">${sico('s-folder','sm')} ${scenes.map(s => esc(s)).join(' · ')}</div>` : ''}
-        <div class="ds-actions" style="padding-top:6px">
-          ${c.github ? `<a class="btn sm" href="https://github.com/${esc(c.github)}" target="_blank" rel="noopener">GitHub</a>` : ''}
-          ${c.hf ? `<a class="btn sm" href="https://huggingface.co/${esc(c.hf)}" target="_blank" rel="noopener">🤗 Hugging Face</a>` : ''}
-          <span class="contrib-view-hint">${viewHint}</span>
-        </div>
-      </article>`;
-  }).join('')}</div>`;
-
   const tableHeadHtml = `
     <div class="contrib-table-head">
       <h3>${LANG==='zh'?'贡献统计明细':'Contribution Breakdown'}</h3>
@@ -2433,29 +2500,27 @@ function renderContributors(){
     ${tableHeadHtml}
     <div class="table-wrap">
       <table class="contrib-table">
-        <thead><tr><th class="col-c">#</th><th>Contributor</th><th>Affiliation</th><th>Types</th><th class="col-c">Datasets</th><th class="col-c">Episodes</th><th class="col-c">Turns</th></tr></thead>
+        <thead><tr><th class="col-c">#</th><th>Contributor</th><th>Affiliation</th><th>Types</th><th class="col-c">Datasets</th><th class="col-c">Episodes</th><th class="col-c">Turns</th><th class="col-c">${LANG==='zh'?'详情':'Details'}</th></tr></thead>
         <tbody>
           ${contribs.map((c, idx) => `
-            <tr>
+            <tr onclick="handleContribRowClick(${idx},event)" title="${LANG==='zh'?'点击查看贡献者与数据集详情':'Click to view contributor & dataset details'}">
               <td class="col-c"><strong>${idx+1}</strong></td>
               <td>
-                ${c.github ? `<a href="https://github.com/${esc(c.github)}" target="_blank" rel="noopener"><strong>${esc(c.name)}</strong></a>` : `<strong>${esc(c.name)}</strong>`}
+                <strong class="contrib-row-name">${esc(c.name)}</strong>
                 ${c.is_preview ? ` <span class="pill amber" style="font-size:10.5px;padding:1px 6px">${LANG==='zh'?'示例':'Sample'}</span>` : ''}
               </td>
               <td>${esc(c.affiliation || '-')}</td>
-              <td>${(c.contribution_types || ['new_dataset']).map(t => `<span class="pill">${contribTypeLabel(t)}</span>`).join(' ')}</td>
+              <td><div class="contrib-types-cell">${(c.contribution_types || ['new_dataset']).map(t => `<span class="pill">${contribTypeLabel(t)}</span>`).join('')}</div></td>
               <td class="col-c">${c.datasets}</td>
               <td class="col-c">${(c.episodes || 0).toLocaleString()}</td>
               <td class="col-c">${(c.supervised_turns || 0).toLocaleString()}</td>
+              <td class="col-c"><button type="button" class="btn sm" onclick="event.stopPropagation();openContributorDetailModal(${idx})">${sico('s-list','sm')} ${LANG==='zh'?'详情':'Details'}</button></td>
             </tr>`).join('')}
         </tbody>
       </table>
     </div>`;
 
-  const contribPagerHtml = renderPagerHtml('contributors', contribPg);
-  const contribSideNav = renderSideNavHtml('contributors', contribPg);
-  const contribStageHtml = `<div class="paged-stage">${contribSideNav}${cardsHtml}</div>`;
-  document.getElementById('contributorsBox').innerHTML = previewBanner + contribStageHtml + (contribPagerHtml ? `<div style="margin-bottom:16px">${contribPagerHtml}</div>` : '') + tableHtml;
+  document.getElementById('contributorsBox').innerHTML = previewBanner + tableHtml;
 }
 
 /* Wishlist Cards + 3D Flip Contributors Back */
@@ -3448,7 +3513,7 @@ async function inspectLocalJsonl(file){
         ${ok ? (LANG==='zh' ? '✓ 格式检查通过（完整图像校验可运行 sharerua validate）' : '✓ Structure check passed (run sharerua validate for full image verification)') : `✕ Found ${errors.length} issue(s)`}
       </div>
       <div style="font-size:12.8px;margin-top:3px;color:var(--ink2)">
-        <code>${esc(file.name)}</code> · Episodes: <strong>${lines.length}</strong> · Supervised Turns: <strong>${totalTurns}</strong> · Images: <strong>${totalImgs}</strong>
+        <code>${esc(file.name)}</code> · Episodes: <strong>${lines.length}</strong> · Dialogue Turns: <strong>${totalTurns}</strong> · Images: <strong>${totalImgs}</strong>
       </div>
       ${errors.length ? `<pre class="codeblock" style="margin-top:8px;max-height:170px">${esc(errors.slice(0,25).join('\n'))}</pre>` : ''}
     </div>`;
