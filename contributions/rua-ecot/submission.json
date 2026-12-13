@@ -2,7 +2,7 @@
   "schema_version": "sharerua.submission.v1",
   "slug": "rua-ecot",
   "title": "ECoT-Lite LIBERO-90",
-  "summary": "Successful LIBERO-90 replays with the original structured annotations where available. LIBERO-90 is a training suite. Up to 10 ordered controls per observation. Only the rationale at the start of each chunk is retained, with no padding.",
+  "summary": "Successful LIBERO-90 demonstrations paired with ECoT-Lite annotations where available. Each training turn contains up to ten ordered controls.",
   "benchmark_id": "libero",
   "source_track": "offline_demo_converted",
   "cot_source": "retrospective_synthetic",
@@ -34,6 +34,6 @@
     ],
     "environment": "libero",
     "language": "en",
-    "notes": "Matched ECoT-Lite annotations to successful LIBERO-90 demonstrations by task, demo ID and step. Kept missing rationales empty and preserved the original control order. [Previous layout and original files](https://huggingface.co/datasets/shareRUA/libero-90originaldemos-cotfilling/tree/3b1a36cd3ffff1405fe8a55c198f825854a81f56)."
+    "notes": "Matched ECoT-Lite annotations to successful LIBERO-90 demonstrations by task, demo ID and step. Kept missing rationales empty and preserved the original control order. [Previous layout and original files](https://huggingface.co/datasets/shareRUA/libero-90originaldemos-cotfilling/tree/3b1a36cd3ffff1405fe8a55c198f825854a81f56). [Original JSONL and camera frames](https://huggingface.co/datasets/shareRUA/libero-90originaldemos-cotfilling/tree/493b69295b02dfc38f92e842ec07fc2391f2e186)."
   }
 }

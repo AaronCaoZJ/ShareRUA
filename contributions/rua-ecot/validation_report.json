@@ -1,7 +1,8 @@
 {
   "schema_version": "sharerua.validation.v1",
   "status": "PASS",
-  "validated_at": "2026-12-13T07:55:57Z",
+  "storage_format": "parquet",
+  "validated_at": "2026-12-13T15:29:55Z",
   "stats": {
     "episodes": 3917,
     "messages": 120949,
@@ -51,7 +52,7 @@
   "hashes": {
     "rollouts_jsonl_sha256": "732eaf38511868147fcb29fe8d2d002a92fa50de8774d937cf0789e6be682ec9",
     "contract_json_sha256": "caae947ba3587da59e39f744f4944e82aa3cd9bc29e709157da8102b3f7a6e1b",
-    "submission_json_sha256": "cb5033bb61db6e902fc66bf41e014e64ebd55da03e400ad49d1dbb87c635e328"
+    "submission_json_sha256": "34ac2b898c45f411ddf38c7bf1bcbffcb3db70576e76d6682617e93abf8238d8"
   },
   "checks": {
     "chat_roles_and_boundaries": true,
@@ -64,5 +65,64 @@
   "errors": [],
   "error_count": 0,
   "warnings": [],
-  "warning_count": 0
+  "warning_count": 0,
+  "parquet_shards": [
+    {
+      "path": "data/train-00000-of-00007.parquet",
+      "split": "train",
+      "episodes": 582,
+      "images": 17212,
+      "size_bytes": 203366850,
+      "sha256": "bee55e49aeea5f2725ee3fbbe6800cab96470be097e43d0df47a95cb036bfb40"
+    },
+    {
+      "path": "data/train-00001-of-00007.parquet",
+      "split": "train",
+      "episodes": 576,
+      "images": 17432,
+      "size_bytes": 203829688,
+      "sha256": "61625c50861c0b649e9e98f115ca1f6b04d70cb41564efde1b33f3e1bc29ab2b"
+    },
+    {
+      "path": "data/train-00002-of-00007.parquet",
+      "split": "train",
+      "episodes": 568,
+      "images": 17264,
+      "size_bytes": 202546661,
+      "sha256": "45a5ee04513b43a7b8750a963d7219dcde80a4759c438379a8026c4b934095be"
+    },
+    {
+      "path": "data/train-00003-of-00007.parquet",
+      "split": "train",
+      "episodes": 584,
+      "images": 17306,
+      "size_bytes": 203452249,
+      "sha256": "1704cabb2cb1849ff3b70d602681264968556dc9bb11e63359df4d841bbfc902"
+    },
+    {
+      "path": "data/train-00004-of-00007.parquet",
+      "split": "train",
+      "episodes": 584,
+      "images": 17308,
+      "size_bytes": 203168456,
+      "sha256": "0dd14923ea497d1d8350ef383ef8b826f594794b0fb8d701e9b0b9ef9439faf8"
+    },
+    {
+      "path": "data/train-00005-of-00007.parquet",
+      "split": "train",
+      "episodes": 582,
+      "images": 17284,
+      "size_bytes": 202684364,
+      "sha256": "e0c0c96afd0b8f44b8638635159f12e19a6722ed2d5b3a57909169fc5846cdc8"
+    },
+    {
+      "path": "data/train-00006-of-00007.parquet",
+      "split": "train",
+      "episodes": 441,
+      "images": 13226,
+      "size_bytes": 153964869,
+      "sha256": "66fc55ee451dd2611374a7b0eec27283a8b13401de7e341be08a4417822ea0da"
+    }
+  ],
+  "validation_scope": "full"
 }
