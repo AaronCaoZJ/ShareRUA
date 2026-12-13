@@ -1,0 +1,146 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "franka_panda",
+  "cameras": [
+    {
+      "id": "agentview",
+      "role": "external_third_person",
+      "resolution": [
+        512,
+        512
+      ]
+    },
+    {
+      "id": "wrist",
+      "role": "eye_in_hand",
+      "resolution": [
+        512,
+        512
+      ]
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "robot_base",
+    "fields": [
+      {
+        "name": "arm.x",
+        "shape": [
+          1
+        ],
+        "unit": "cm",
+        "description": "Measured tool pose component in base frame"
+      },
+      {
+        "name": "arm.y",
+        "shape": [
+          1
+        ],
+        "unit": "cm",
+        "description": "Measured tool pose component in base frame"
+      },
+      {
+        "name": "arm.z",
+        "shape": [
+          1
+        ],
+        "unit": "cm",
+        "description": "Measured tool pose component in base frame"
+      },
+      {
+        "name": "arm.roll",
+        "shape": [
+          1
+        ],
+        "unit": "rad",
+        "description": "Measured tool pose component in base frame"
+      },
+      {
+        "name": "arm.pitch",
+        "shape": [
+          1
+        ],
+        "unit": "rad",
+        "description": "Measured tool pose component in base frame"
+      },
+      {
+        "name": "arm.yaw",
+        "shape": [
+          1
+        ],
+        "unit": "rad",
+        "description": "Measured tool pose component in base frame"
+      },
+      {
+        "name": "gripper.width",
+        "shape": [
+          1
+        ],
+        "unit": "cm",
+        "description": "Measured gap, not a command"
+      }
+    ]
+  },
+  "action_spec": {
+    "coordinate_frame": "robot_base",
+    "control_mode": "delta_eef_pose",
+    "horizon_steps_per_turn": 1,
+    "fields": [
+      {
+        "name": "arm.x",
+        "shape": [
+          1
+        ],
+        "unit": "cm",
+        "description": "Add to the corresponding measured pose component"
+      },
+      {
+        "name": "arm.y",
+        "shape": [
+          1
+        ],
+        "unit": "cm",
+        "description": "Add to the corresponding measured pose component"
+      },
+      {
+        "name": "arm.z",
+        "shape": [
+          1
+        ],
+        "unit": "cm",
+        "description": "Add to the corresponding measured pose component"
+      },
+      {
+        "name": "arm.roll",
+        "shape": [
+          1
+        ],
+        "unit": "rad",
+        "description": "Add to the corresponding measured pose component"
+      },
+      {
+        "name": "arm.pitch",
+        "shape": [
+          1
+        ],
+        "unit": "rad",
+        "description": "Add to the corresponding measured pose component"
+      },
+      {
+        "name": "arm.yaw",
+        "shape": [
+          1
+        ],
+        "unit": "rad",
+        "description": "Add to the corresponding measured pose component"
+      },
+      {
+        "name": "gripper.width",
+        "shape": [
+          1
+        ],
+        "unit": "signed_command",
+        "description": "Positive opens, negative closes, zero holds"
+      }
+    ]
+  }
+}
