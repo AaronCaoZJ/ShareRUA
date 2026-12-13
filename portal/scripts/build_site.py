@@ -219,6 +219,15 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
             in_collection = bool(cert.get("in_sharerua_collection", False)) and not is_example
             collection_url = str(cert.get("collection_url") or default_collection_url) if in_collection else ""
             superseded_by = str(cert.get("superseded_by") or "").strip() if not is_example else ""
+            raw_notice = cert.get("quality_notice") if (not is_example and isinstance(cert.get("quality_notice"), dict)) else None
+            quality_notice = (
+                {
+                    "summary": str(raw_notice.get("summary") or "").strip(),
+                    "discussion_url": str(raw_notice.get("discussion_url") or "").strip(),
+                }
+                if raw_notice and str(raw_notice.get("summary") or "").strip()
+                else None
+            )
 
             entry = {
                 "slug": slug,
@@ -250,6 +259,7 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                 "source_dataset_url": submission.get("source_dataset_url", ""),
                 "supersedes": submission.get("supersedes") if ctype == "replacement_dataset" else None,
                 "superseded_by": superseded_by,
+                "quality_notice": quality_notice,
                 "license": submission.get("license", "MIT"),
                 "holdout_verified": bool(submission.get("holdout_verified", False)),
                 "holdout_statement": submission.get("holdout_statement", ""),

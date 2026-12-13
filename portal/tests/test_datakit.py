@@ -465,6 +465,10 @@ class ShareRUATestSuite(unittest.TestCase):
                                 "in_sharerua_collection": True,
                                 "verified_at": "2026-12-10",
                                 "verified_by": "JinhuiYE",
+                                "quality_notice": {
+                                    "summary": "Gripper threshold caveat noted; author updating.",
+                                    "discussion_url": "https://github.com/rua-index/ShareRUA/discussions/42",
+                                },
                             }
                         },
                     },
@@ -478,6 +482,13 @@ class ShareRUATestSuite(unittest.TestCase):
             self.assertTrue(d_after["in_sharerua_collection"])
             self.assertEqual(d_after["verified_by"], "JinhuiYE")
             self.assertEqual(cat_after["summary"]["collected_in_hf_sharerua"], 1)
+            self.assertEqual(
+                d_after["quality_notice"],
+                {
+                    "summary": "Gripper threshold caveat noted; author updating.",
+                    "discussion_url": "https://github.com/rua-index/ShareRUA/discussions/42",
+                },
+            )
 
     def test_json_schemas_valid_and_clean(self) -> None:
         schemas_dir = REPO_ROOT / "datakit" / "docs" / "schemas"
@@ -977,6 +988,8 @@ class ShareRUATestSuite(unittest.TestCase):
             # Quickstart appears before collapsible ShareRUA Index Metadata
             self.assertLess(card.index("## Quickstart"), card.index("ShareRUA Index Metadata"))
             self.assertIn("<details>", card)
+            self.assertIn("dataset%3Acard_demo", card)
+            self.assertIn("category%3Adataset-verification", card)
             # No defensive boilerplate in the opening
             opening = card[: card.index("## Quickstart")]
             self.assertNotIn("holdout_verified", opening)

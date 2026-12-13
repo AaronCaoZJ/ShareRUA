@@ -354,9 +354,14 @@ details.cov-drawer summary::-webkit-details-marker{display:none}
   margin-bottom:14px;font-size:12.4px;color:var(--ink2);
 }
 .fb-templates{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-bottom:16px;
 }
-@media(max-width:720px){.fb-templates{grid-template-columns:1fr}}
+@media(max-width:760px){.fb-templates{grid-template-columns:1fr}}
+.fb-notice-banner{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:10px 13px;border-radius:10px;background:var(--amber-wash);border:1px solid #f59e0b66;
+  margin-bottom:14px;font-size:12.4px;color:var(--amber);line-height:1.5;
+}
 .fb-tpl-card{
   background:#fff;border:1px solid var(--border);border-radius:11px;padding:12px 14px;
   display:flex;flex-direction:column;gap:7px;
@@ -1218,11 +1223,13 @@ hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; workspace/&lt;slug&gt;/hf_dat
 <script src="data/catalog.js"></script>
 <script>
 const CATALOG = window.SHARERUA_CATALOG || {summary:{}, dashboard:{}, benchmarks:[], datasets:[], contributors:[], reference_public_sources:[]};
-// Configure GitHub Discussions (giscus) here once enabled on your repo (get IDs at https://giscus.app/)
+// Flip enabled to true once rua-index/ShareRUA is public and https://github.com/apps/giscus is installed
 const GISCUS_CONFIG = {
+  enabled: false,
   repo: 'rua-index/ShareRUA',
   repoId: 'R_kgDOWQ1kZw',
   category: 'Dataset Verification',
+  categorySlug: 'dataset-verification',
   categoryId: 'DIC_kwDOWQ1kZ84DNWB0',
   theme: 'light'
 };
@@ -2635,6 +2642,14 @@ function renderDatasets(){
       const reviewBtn = d.review_url
         ? `<button class="btn sm pri" onclick="openReviewBySlug('${esc(d.slug)}')">${sico('s-search','sm')} ${LANG==='zh'?'预览轨迹':'Preview'}</button>`
         : (d.hf_review_url ? `<a class="btn sm pri" href="${esc(d.hf_review_url)}" target="_blank" rel="noopener">${sico('s-search','sm')} ${LANG==='zh'?'预览轨迹':'Preview'}</a>` : '');
+      const qNotice = (!d.is_example && !d.is_preview && d.quality_notice && d.quality_notice.summary)
+        ? d.quality_notice
+        : null;
+      const qNoticePill = qNotice
+        ? (qNotice.discussion_url
+            ? `<a class="pill amber" href="${esc(qNotice.discussion_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="${esc(qNotice.summary)}">⚠️ ${LANG==='zh'?'质量提示':'Quality Notice'}</a>`
+            : `<span class="pill amber" title="${esc(qNotice.summary)}">⚠️ ${LANG==='zh'?'质量提示':'Quality Notice'}</span>`)
+        : '';
       return `
         <article class="ds-card ${hasReview?'clickable':''}"${hasReview ? ` onclick="handleDatasetCardClick('${esc(d.slug)}',event)"` : ''}>
           <div class="ds-card-top">
@@ -2648,6 +2663,7 @@ function renderDatasets(){
           <div class="meta-list">
             <span class="pill">${d.validation_scope === 'sample_verified' ? (LANG==='zh' ? `抽样 ${d.episodes.toLocaleString()} eps` : `${d.episodes.toLocaleString()} sample eps`) : `${d.episodes.toLocaleString()} eps`} · ${d.supervised_turns.toLocaleString()} turns</span>
             ${storageFormatPill(d)}
+            ${qNoticePill}
             ${splitPill}
             ${actionSpacePill(d)}
             ${cotSignalPill(d)}
@@ -3196,6 +3212,24 @@ function buildVerifyTemplate(d){
 - **Caveats**: <None, or note any preprocessing detail>${authors ? `\n- **Authors**: ${authors}` : ''}`;
 }
 
+function buildDefectTemplate(d){
+  const mentions = (d.contributors || []).map(c => c.github ? '@' + c.github : c.name).filter(Boolean).join(' ');
+  if(LANG === 'zh'){
+    return `### ⚠️ 数据质量问题反馈 (Data Quality Issue)
+- **数据集**: \`${d.slug}\`${d.hf_dataset_id ? ` (\`${d.hf_dataset_id}\`)` : ''}${mentions ? `\n- **通知原作者**: ${mentions}` : ''}
+- **问题类型**（保留适用项）: \`physical_contract_errors\` / \`cot_leakage\` / \`holdout_contamination\` / \`wrong_action_units\` / \`fabricated_rationales\` / \`low_coverage\` / \`other\`
+- **受影响样本 (\`uid\`)**: <请填写具体 episode uid 或范围>
+- **复现现象与证据**: <请描述观察到的坐标/夹爪反转、泄露字段、单位误差或坏帧情况>
+- **建议处理**: <希望原作者澄清/修复，或作为后续 replacement_dataset PR 的 discussion_url 依据>`;
+  }
+  return `### ⚠️ Data Quality Issue Report
+- **Dataset**: \`${d.slug}\`${d.hf_dataset_id ? ` (\`${d.hf_dataset_id}\`)` : ''}${mentions ? `\n- **cc Authors**: ${mentions}` : ''}
+- **Issue Category** (keep applicable): \`physical_contract_errors\` / \`cot_leakage\` / \`holdout_contamination\` / \`wrong_action_units\` / \`fabricated_rationales\` / \`low_coverage\` / \`other\`
+- **Affected Episode(s) (\`uid\`)**: <list specific uid(s) or range>
+- **Observed Evidence**: <describe coordinate/gripper sign flip, leakage, unit mismatch, or corrupt frames>
+- **Suggested Action**: <author clarification/fix, or cite this thread as supersedes.discussion_url for a replacement_dataset PR>`;
+}
+
 function buildQuestionTemplate(d){
   const mentions = (d.contributors || []).map(c => c.github ? '@' + c.github : c.name).filter(Boolean).join(' ');
   if(LANG === 'zh'){
@@ -3214,8 +3248,10 @@ function copyFeedbackTemplate(kind, slug, btn){
   const all = [...(CATALOG.datasets || []), ...PREVIEW_DATASETS];
   const d = all.find(x => x.slug === slug);
   if(!d) return;
-  const txt = kind === 'verify' ? buildVerifyTemplate(d) : buildQuestionTemplate(d);
-  const doneLbl = LANG==='zh' ? '✓ 已复制模板，直接粘贴到下方评论框' : '✓ Copied! Paste into discussion below';
+  const txt = kind === 'verify'
+    ? buildVerifyTemplate(d)
+    : (kind === 'defect' ? buildDefectTemplate(d) : buildQuestionTemplate(d));
+  const doneLbl = LANG==='zh' ? '✓ 已复制模板，直接粘贴到讨论区' : '✓ Copied! Paste into discussion';
   const origLbl = btn.textContent;
   const finish = () => {
     btn.textContent = doneLbl;
@@ -3232,75 +3268,107 @@ function openDatasetFeedbackModal(slug){
   const all = [...(CATALOG.datasets || []), ...PREVIEW_DATASETS];
   const d = all.find(x => x.slug === slug);
   if(!d) return;
+  const isDemo = Boolean(d.is_preview || d.is_example);
   const term = `dataset:${d.slug}`;
+  const catSlug = GISCUS_CONFIG.categorySlug || 'dataset-verification';
   const who = (d.contributors || []).map(c => c.github ? `${c.name} (@${c.github})` : c.name).join(', ') || 'Community';
-  const hfDiscUrl = (d.hf_dataset_id && !d.is_example && !d.is_preview)
+  const hfDiscUrl = (d.hf_dataset_id && !isDemo)
     ? `https://huggingface.co/datasets/${d.hf_dataset_id}/discussions`
     : 'https://huggingface.co/shareRUA';
-  const ghDiscUrl = `https://github.com/${GISCUS_CONFIG.repo}/discussions?discussions_q=${encodeURIComponent(term)}`;
-  const ghNewDiscUrl = `https://github.com/${GISCUS_CONFIG.repo}/discussions/new?category=${encodeURIComponent(GISCUS_CONFIG.category)}&title=${encodeURIComponent(term + ' · ' + d.title)}`;
+  const ghDiscUrl = `https://github.com/${GISCUS_CONFIG.repo}/discussions?discussions_q=${encodeURIComponent(`"${term}" category:${catSlug}`)}`;
+  const newBody = `Dataset: **${d.title || d.slug}** (\`${d.slug}\`)${d.hf_dataset_id ? `\nHugging Face: https://huggingface.co/datasets/${d.hf_dataset_id}` : ''}\n\n`;
+  const ghNewDiscUrl = `https://github.com/${GISCUS_CONFIG.repo}/discussions/new?category=${encodeURIComponent(catSlug)}&title=${encodeURIComponent(term)}&body=${encodeURIComponent(newBody)}`;
 
   document.getElementById('modalCard').classList.add('narrow');
-  document.getElementById('modalTitle').innerHTML = `${sico('s-flask')} ${esc((LANG==='zh' ? '实测背书 & 采集答疑 · ' : 'Field Verification & Q&A · ') + (d.title || d.slug))}`;
+  document.getElementById('modalTitle').innerHTML = `${sico('s-flask')} ${esc((LANG==='zh' ? '实测背书、质量反馈 & 答疑 · ' : 'Verification, Quality Issues & Q&A · ') + (d.title || d.slug))}`;
   const nt = document.getElementById('modalNewTab');
-  nt.style.display = 'inline-flex';
-  nt.href = ghDiscUrl;
-  nt.textContent = LANG==='zh' ? '↗ GitHub Discussions' : '↗ GitHub Discussions';
+  if(!isDemo){
+    nt.style.display = 'inline-flex';
+    nt.href = ghDiscUrl;
+    nt.textContent = '↗ GitHub Discussions';
+  } else {
+    nt.style.display = 'none';
+  }
+
+  const qNotice = (!isDemo && d.quality_notice && d.quality_notice.summary) ? d.quality_notice : null;
+  const qNoticeHtml = qNotice ? `
+    <div class="fb-notice-banner">
+      <span><strong>⚠️ ${LANG==='zh'?'维护者质量提示：':'Maintainer Quality Notice:'}</strong> ${esc(qNotice.summary)}</span>
+      ${qNotice.discussion_url ? `<a class="btn sm" href="${esc(qNotice.discussion_url)}" target="_blank" rel="noopener">↗ ${LANG==='zh'?'查看原讨论':'View Thread'}</a>` : ''}
+    </div>` : '';
 
   const body = document.getElementById('modalBody');
   body.style.padding = '18px 20px';
   body.innerHTML = `
     <div class="fb-meta-strip">
       <span><strong>${esc(d.benchmark_id)}</strong> · ${esc(d.embodiment)} · ${sico('s-user','sm')} ${esc(who)}</span>
-      <a class="btn sm" href="${esc(hfDiscUrl)}" target="_blank" rel="noopener">🤗 ${LANG==='zh'?'Hugging Face 讨论区':'Hugging Face Discussions'}</a>
+      <a class="btn sm" href="${esc(hfDiscUrl)}" target="_blank" rel="noopener">🤗 ${LANG==='zh'?'Hugging Face 仓库讨论区（辅助）':'Hugging Face Repo Discussions'}</a>
+    </div>
+    ${qNoticeHtml}
+    <div class="sub-muted" style="margin:-6px 0 12px;font-size:12px">
+      ${LANG==='zh'
+        ? 'ShareRUA 数据质量核验与问题反馈以 <strong>GitHub Discussions (Dataset Verification)</strong> 为主讨论区；右侧 Hugging Face 讨论区为原作者仓库侧辅助入口。'
+        : 'Quality verification and defect reports are tracked primarily in <strong>GitHub Discussions (Dataset Verification)</strong>; Hugging Face Discussions links to the author repository.'}
     </div>
 
     <div class="fb-templates">
       <div class="fb-tpl-card">
         <div class="fb-tpl-head">
-          <strong>${sico('s-check','sm')} ${LANG==='zh'?'提交「实测可用」背书':'Post "Verified in Training" Report'}</strong>
+          <strong>${sico('s-check','sm')} ${LANG==='zh'?'实测可用背书':'Verified in Training'}</strong>
         </div>
         <p>${LANG==='zh'
-          ? '训练或评测跑通后，确认坐标系、夹爪方向与契约一致，复制模板分享实测结论。'
-          : 'After training or evaluating, confirm frames and gripper polarity match contract.json and share your run.'}</p>
+          ? '训练或评测跑通后，确认坐标系、夹爪方向与契约一致，分享实测结论。'
+          : 'Confirm frames and gripper polarity match contract.json after training or evaluation.'}</p>
         <div style="margin-top:auto;padding-top:4px">
-          <button type="button" class="btn sm pri" onclick="copyFeedbackTemplate('verify','${esc(d.slug)}',this)">${sico('s-list','sm')} ${LANG==='zh'?'复制实测背书模板':'Copy Verification Template'}</button>
+          <button type="button" class="btn sm pri" onclick="copyFeedbackTemplate('verify','${esc(d.slug)}',this)">${sico('s-list','sm')} ${LANG==='zh'?'复制背书模板':'Copy Verified Template'}</button>
         </div>
       </div>
 
       <div class="fb-tpl-card">
         <div class="fb-tpl-head">
-          <strong>${sico('s-help','sm')} ${LANG==='zh'?'向原作者提问采集细节':'Ask Authors Collection Details'}</strong>
+          <strong>⚠️ ${LANG==='zh'?'质量问题反馈':'Report Quality Issue'}</strong>
         </div>
         <p>${LANG==='zh'
-          ? '对相机标定、控制频率、环境版本或某条轨迹有疑问？复制模板自动 @原作者 提问。'
+          ? '发现坐标/夹爪反转、泄露、单位错误或混入 eval 题？附具体 uid 反馈，可衔接后续修复或替换。'
+          : 'Spot sign flips, leakage, unit errors, or split contamination? Report affected uids to notify authors or back a replacement PR.'}</p>
+        <div style="margin-top:auto;padding-top:4px">
+          <button type="button" class="btn sm" onclick="copyFeedbackTemplate('defect','${esc(d.slug)}',this)">${sico('s-list','sm')} ${LANG==='zh'?'复制缺陷反馈模板':'Copy Issue Template'}</button>
+        </div>
+      </div>
+
+      <div class="fb-tpl-card">
+        <div class="fb-tpl-head">
+          <strong>${sico('s-help','sm')} ${LANG==='zh'?'采集与复现提问':'Author Q&A'}</strong>
+        </div>
+        <p>${LANG==='zh'
+          ? '对相机标定、控制频率、环境版本或某条轨迹有疑问？复制模板自动 @原作者。'
           : 'Questions on camera calibration, control Hz, env version, or an episode? Copy the @author template.'}</p>
         <div style="margin-top:auto;padding-top:4px">
-          <button type="button" class="btn sm" onclick="copyFeedbackTemplate('question','${esc(d.slug)}',this)">${sico('s-list','sm')} ${LANG==='zh'?'复制提问模板':'Copy Author Q&A Template'}</button>
+          <button type="button" class="btn sm" onclick="copyFeedbackTemplate('question','${esc(d.slug)}',this)">${sico('s-list','sm')} ${LANG==='zh'?'复制提问模板':'Copy Q&A Template'}</button>
         </div>
       </div>
     </div>
 
     <div class="fb-thread-wrap">
       <div class="fb-thread-head">
-        <h4>${sico('s-chat','sm')} ${LANG==='zh'?'历史实测记录与问答':'Verified Runs & Author Q&A'}</h4>
-        <a class="btn sm" href="${esc(ghNewDiscUrl)}" target="_blank" rel="noopener">↗ ${LANG==='zh'?'在 GitHub 新建讨论':'New on GitHub'}</a>
+        <h4>${sico('s-chat','sm')} ${LANG==='zh'?'社区讨论与质量记录':'Community Discussion & Quality Notes'}</h4>
+        ${!isDemo ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="${esc(ghDiscUrl)}" target="_blank" rel="noopener">↗ ${LANG==='zh'?'查看历史讨论':'View Discussions'}</a><a class="btn sm pri" href="${esc(ghNewDiscUrl)}" target="_blank" rel="noopener">＋ ${LANG==='zh'?'在 GitHub 发起讨论':'Start on GitHub'}</a></div>` : ''}
       </div>
       <div class="sub-muted" style="margin:-4px 0 10px;font-size:12px">
         ${LANG==='zh'
-          ? '快捷表态：<strong>👍</strong> 认可数据质量 · <strong>🚀</strong> 已用于训练复现 · 详细反馈可复制上方模板留言。'
+          ? '快捷表态：<strong>👍</strong> 认可数据质量 · <strong>🚀</strong> 已用于训练复现 · 详细反馈可复制上方对应模板发帖。'
           : 'Quick vote: <strong>👍</strong> Verified quality · <strong>🚀</strong> Used in training / reproduction · Copy a template above for detailed notes.'}
       </div>
       <div id="giscusMount"></div>
     </div>`;
 
-  mountGiscusThread(document.getElementById('giscusMount'), term, d, ghDiscUrl);
+  mountGiscusThread(document.getElementById('giscusMount'), term, d, ghDiscUrl, ghNewDiscUrl, isDemo);
   document.getElementById('modal').classList.add('open');
 }
 
-function mountGiscusThread(host, term, d, ghDiscUrl){
+function mountGiscusThread(host, term, d, ghDiscUrl, ghNewDiscUrl, isDemo){
   if(!host) return;
-  if(GISCUS_CONFIG.repoId && GISCUS_CONFIG.categoryId){
+  if(!isDemo && GISCUS_CONFIG.enabled && GISCUS_CONFIG.repoId && GISCUS_CONFIG.categoryId){
     host.innerHTML = '';
     const s = document.createElement('script');
     s.src = 'https://giscus.app/client.js';
@@ -3312,13 +3380,24 @@ function mountGiscusThread(host, term, d, ghDiscUrl){
     s.setAttribute('data-category-id', GISCUS_CONFIG.categoryId);
     s.setAttribute('data-mapping', 'specific');
     s.setAttribute('data-term', term);
-    s.setAttribute('data-strict', '1');
+    s.setAttribute('data-strict', '0');
     s.setAttribute('data-reactions-enabled', '1');
     s.setAttribute('data-emit-metadata', '0');
     s.setAttribute('data-input-position', 'top');
     s.setAttribute('data-theme', GISCUS_CONFIG.theme || 'light');
     s.setAttribute('data-lang', LANG === 'zh' ? 'zh-CN' : 'en');
     host.appendChild(s);
+    return;
+  }
+
+  if(!isDemo){
+    host.innerHTML = `
+      <div class="fb-giscus-note">
+        <span>💬 ${LANG==='zh'
+          ? `本数据集对应 GitHub Discussions 主题 <code>${esc(term)}</code>（<code>Dataset Verification</code> 分类）。请点击上方按钮在 GitHub 查看或发起讨论（页内嵌入评论将在仓库公开并启用 giscus App 后自动开启）。`
+          : `Tracked under GitHub Discussions topic <code>${esc(term)}</code> (<code>Dataset Verification</code>). Use the buttons above to view or start a thread on GitHub (embedded comments activate once the repo is public with the giscus App enabled).`}</span>
+        <a class="btn sm pri" href="${esc(ghNewDiscUrl)}" target="_blank" rel="noopener">↗ GitHub Discussions</a>
+      </div>`;
     return;
   }
 
@@ -3344,10 +3423,9 @@ function mountGiscusThread(host, term, d, ghDiscUrl){
       </div>
     </div>
     <div class="fb-giscus-note">
-      <span>💬 ${LANG==='zh'
-        ? '社区实测背书与作者答疑同步自 <strong>GitHub Discussions</strong>，点击右侧可直接浏览或发起讨论。'
-        : 'Field-test reports and author Q&A sync with <strong>GitHub Discussions</strong>. Click right to browse or post directly.'}</span>
-      <a class="btn sm" href="${esc(ghDiscUrl)}" target="_blank" rel="noopener">↗ GitHub Discussions</a>
+      <span>🧪 ${LANG==='zh'
+        ? '当前为示例预览条目，不关联真实 GitHub 讨论帖；真实社区数据集合并后，将自动绑定 <strong>GitHub Discussions (Dataset Verification)</strong>。'
+        : 'Sample preview entry (not linked to a live thread). Merged community datasets automatically bind to <strong>GitHub Discussions (Dataset Verification)</strong>.'}</span>
     </div>`;
 }
 

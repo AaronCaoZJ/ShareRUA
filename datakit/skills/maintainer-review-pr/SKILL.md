@@ -54,6 +54,15 @@ When the maintainer approves (one-step certification before merging):
    ```
 3. Run `python3 portal/tests/test_datakit.py -v` and `python3 portal/scripts/build_site.py` if checking locally, then merge into `main` so GitHub Actions publishes the updated portal. (Future option: automate steps 1-2 via a label-triggered GitHub Action.)
 
+If a confirmed quality issue is later reported in `Dataset Verification` Discussions (e.g. a gripper sign flip or unit caveat awaiting an author fix before any replacement), maintainers may temporarily add an optional `quality_notice` object to that slug in `portal/registry/verified.json`:
+```json
+"quality_notice": {
+  "summary": "Gripper sign caveat under author review; see linked discussion.",
+  "discussion_url": "https://github.com/rua-index/ShareRUA/discussions/..."
+}
+```
+Remove `quality_notice` once resolved.
+
 ## 5. Replacement PRs
 
 For `contribution_type: "replacement_dataset"` (policy in [submission.md](../../docs/submission.md#5-replacing-an-existing-submission)):

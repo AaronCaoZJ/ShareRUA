@@ -294,8 +294,15 @@ print(ep["uid"], len(ep["messages"]), ep.get("meta"))
     )
 
     # Collapsible ShareRUA index & audit metadata at the very bottom
+    slug_for_disc = str(submission.get("slug") or "").strip()
+    disc_url = (
+        f"https://github.com/rua-index/ShareRUA/discussions?discussions_q=%22dataset%3A{slug_for_disc}%22+category%3Adataset-verification"
+        if slug_for_disc
+        else "https://github.com/rua-index/ShareRUA/discussions/categories/dataset-verification"
+    )
     meta_rows = [
         ("Hub", "[ShareRUA Open Robot-Use Data Hub](https://github.com/rua-index/ShareRUA) · [Hugging Face `shareRUA`](https://huggingface.co/shareRUA)"),
+        ("Discussions", f"[Dataset Verification (`dataset:{slug_for_disc}`)]({disc_url})" if slug_for_disc else f"[Dataset Verification]({disc_url})"),
         ("Validation", f"`{report.get('status', 'UNVALIDATED')}` (`max_per_layout={stats.get('max_episodes_per_layout', 0)}`)"),
         ("Source Track", f"`{submission.get('source_track', '-')}`"),
         ("Data Origin", f"`{dmeta.get('data_origin', '-')}`"),
