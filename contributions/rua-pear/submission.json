@@ -2,7 +2,7 @@
   "schema_version": "sharerua.submission.v1",
   "slug": "rua-pear",
   "title": "LIBERO PEAR-27B Rollouts",
-  "summary": "PEAR policy trajectories, including the existing numerical corrections to the native rationale. All rollouts are reserved for evaluation. No license was declared upstream. Initial-state IDs fingerprint the first external image; they are not official simulator layout IDs.",
+  "summary": "PEAR-27B policy rollouts on LIBERO, with two camera views, controller actions and numerically corrected rationales. All episodes are reserved for evaluation.",
   "benchmark_id": "libero",
   "source_track": "offline_demo_converted",
   "cot_source": "retrospective_synthetic",
@@ -37,6 +37,6 @@
     ],
     "environment": "libero",
     "language": "en",
-    "notes": "Decoded 940 successful PEAR-27B trajectories, reconstructed both camera views from the image tensors, and corrected numerical references in 138 rationales without changing the corresponding actions. [Previous layout and original files](https://huggingface.co/datasets/shareRUA/libero-pear27b-rollout/tree/32a3312169cba8ba0789a2048c69a5184a29019b)."
+    "notes": "Decoded 940 successful PEAR-27B trajectories, reconstructed both camera views from the image tensors, and corrected numerical references in 138 rationales without changing the corresponding actions. [Previous layout and original files](https://huggingface.co/datasets/shareRUA/libero-pear27b-rollout/tree/32a3312169cba8ba0789a2048c69a5184a29019b). [Original JSONL and camera frames](https://huggingface.co/datasets/shareRUA/libero-pear27b-rollout/tree/84d16b422a88baa3e12760d3e556d34f58616b6b)."
   }
 }

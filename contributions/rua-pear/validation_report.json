@@ -1,7 +1,8 @@
 {
   "schema_version": "sharerua.validation.v1",
   "status": "PASS",
-  "validated_at": "2026-12-13T07:52:26Z",
+  "storage_format": "parquet",
+  "validated_at": "2026-12-13T15:24:49Z",
   "stats": {
     "episodes": 940,
     "messages": 26460,
@@ -51,7 +52,7 @@
   "hashes": {
     "rollouts_jsonl_sha256": "49eae6caabd3984db66c524df8a3a0c5a83680c78f5acc468f6ebc8b386d8582",
     "contract_json_sha256": "1af2a67e53727e1daa678ea68030ea30160109cb34c94bc4f4eeec4b9415adfa",
-    "submission_json_sha256": "f4735d9a78cce7238d286531178e4f1b16a4f6662274db18ae892724248c075e"
+    "submission_json_sha256": "d634b2b9c1bf855b43571bb47c61dee98266317850b2d5ab21d315531e17e0de"
   },
   "checks": {
     "chat_roles_and_boundaries": true,
@@ -64,5 +65,48 @@
   "errors": [],
   "error_count": 0,
   "warnings": [],
-  "warning_count": 0
+  "warning_count": 0,
+  "parquet_shards": [
+    {
+      "path": "data/eval-00000-of-00005.parquet",
+      "split": "eval",
+      "episodes": 128,
+      "images": 6122,
+      "size_bytes": 226022661,
+      "sha256": "2aa97d8f257095f339cb9b0cc2f965c2d27102b10d7e10a9991d6f9dd08c5958"
+    },
+    {
+      "path": "data/eval-00001-of-00005.parquet",
+      "split": "eval",
+      "episodes": 237,
+      "images": 6058,
+      "size_bytes": 223278322,
+      "sha256": "1391b59fdb3bce2fbfcfce4d3332f981dad7b82d49aa649b88e9e1cd053719bb"
+    },
+    {
+      "path": "data/eval-00002-of-00005.parquet",
+      "split": "eval",
+      "episodes": 221,
+      "images": 5194,
+      "size_bytes": 225679474,
+      "sha256": "9ea2a117088ea893de5ebf021fabdd8636384cfb2d39da603ed7fdd0433b241e"
+    },
+    {
+      "path": "data/eval-00003-of-00005.parquet",
+      "split": "eval",
+      "episodes": 254,
+      "images": 5816,
+      "size_bytes": 232179600,
+      "sha256": "fd1c2a4fb07038365bc316e62017f913411e62187ef5ac7216a7850a3956398e"
+    },
+    {
+      "path": "data/eval-00004-of-00005.parquet",
+      "split": "eval",
+      "episodes": 100,
+      "images": 2330,
+      "size_bytes": 91294367,
+      "sha256": "1468e2b03b6f69fd774576097d68f872573481aa0e6304d529efcb6a7e42c810"
+    }
+  ],
+  "validation_scope": "full"
 }
