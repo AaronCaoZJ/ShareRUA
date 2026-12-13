@@ -20,6 +20,7 @@ staging/
 *.tar.gz
 *.zip
 *.mp4
+!/portal/site/assets/guide/*.mp4
 *.hdf5
 *.h5
 *.parquet
