@@ -1,7 +1,8 @@
 {
   "schema_version": "sharerua.validation.v1",
   "status": "PASS",
-  "validated_at": "2026-12-13T07:53:30Z",
+  "storage_format": "parquet",
+  "validated_at": "2026-12-13T15:26:07Z",
   "stats": {
     "episodes": 1693,
     "messages": 57885,
@@ -51,7 +52,7 @@
   "hashes": {
     "rollouts_jsonl_sha256": "a5e9c2fc81f15091ef867ddd0c4d415f8f6a717b4af7230019a1fe3d3e0ca18e",
     "contract_json_sha256": "bed7b236504e489c9206e6f4e8f81000ca786c4c161f13df9f6b895285b9258c",
-    "submission_json_sha256": "d465a42708ad2f454794b95021a8ba029dcb6328083336f860b6d9c3e4d64f84"
+    "submission_json_sha256": "e203cdcdbc36d8677743dc88e7cd7dfbf541fff564ca5166a24a091c8170aba0"
   },
   "checks": {
     "chat_roles_and_boundaries": true,
@@ -66,5 +67,48 @@
   "warnings": [
     "rollouts.jsonl: 1 episode(s) exceed 50 turns and 1 episode(s) exceed 100 images; if converting high-frequency teleop (20-50Hz), consider sparse manipulation keyframes or action-chunked turns (horizon_steps_per_turn)"
   ],
-  "warning_count": 1
+  "warning_count": 1,
+  "parquet_shards": [
+    {
+      "path": "data/train-00000-of-00003.parquet",
+      "split": "train",
+      "episodes": 599,
+      "images": 15970,
+      "size_bytes": 205387098,
+      "sha256": "a60cf1670f0f40f757079f7c6cb84b2da902cf5632688600ea31b551388f5a18"
+    },
+    {
+      "path": "data/train-00001-of-00003.parquet",
+      "split": "train",
+      "episodes": 544,
+      "images": 15282,
+      "size_bytes": 205062349,
+      "sha256": "6993ecbd80cff8447c170a5fb7832e615766bab51692ce7b9ec3313abd16cecf"
+    },
+    {
+      "path": "data/train-00002-of-00003.parquet",
+      "split": "train",
+      "episodes": 171,
+      "images": 4318,
+      "size_bytes": 55666079,
+      "sha256": "e0c421cab0c8cffb335eb58349dfa0e931954604f6bb2d222fd6bdee0f03c92d"
+    },
+    {
+      "path": "data/eval-00000-of-00002.parquet",
+      "split": "eval",
+      "episodes": 310,
+      "images": 16910,
+      "size_bytes": 204205016,
+      "sha256": "982c0aca761f064e8a6ed7f701dccd2d3c922abe81628ec40d234ea3f761caf3"
+    },
+    {
+      "path": "data/eval-00001-of-00002.parquet",
+      "split": "eval",
+      "episodes": 69,
+      "images": 3712,
+      "size_bytes": 45185318,
+      "sha256": "d44a1f11ea84ca682b1234c23ad4fed2dccfedb9fc14e28a0cda597826015654"
+    }
+  ],
+  "validation_scope": "full"
 }

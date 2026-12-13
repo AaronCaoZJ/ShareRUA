@@ -2,7 +2,7 @@
   "schema_version": "sharerua.submission.v1",
   "slug": "rua-deepthink",
   "title": "DeepThinkVLA LIBERO",
-  "summary": "Decoded LIBERO demonstration rationales. The ten LIBERO-Long tasks are eval. Other demonstrations are train. The source has no per-episode outcome flag. Up to 10 ordered controls per observation. Only the rationale at the start of each chunk is retained, with no padding. Initial-state IDs fingerprint the first external image; they are not official simulator layout IDs.",
+  "summary": "LIBERO demonstrations paired with DeepThinkVLA rationales and up to ten ordered controls per observation. The ten LIBERO-Long tasks form the evaluation split.",
   "benchmark_id": "libero",
   "source_track": "offline_demo_converted",
   "cot_source": "retrospective_synthetic",
@@ -37,6 +37,6 @@
     ],
     "environment": "libero",
     "language": "en",
-    "notes": "Decoded the tokenized DeepThinkVLA rationales from the Parquet records and named the original seven LIBERO controller inputs without rescaling them. [Previous layout and original files](https://huggingface.co/datasets/shareRUA/libero-originaldemos-cotfilling/tree/7228a0dfa08f875d6669f599f8f5d6e822b2f29c)."
+    "notes": "Decoded the tokenized DeepThinkVLA rationales from the Parquet records and named the original seven LIBERO controller inputs without rescaling them. [Previous layout and original files](https://huggingface.co/datasets/shareRUA/libero-originaldemos-cotfilling/tree/7228a0dfa08f875d6669f599f8f5d6e822b2f29c). [Original JSONL and camera frames](https://huggingface.co/datasets/shareRUA/libero-originaldemos-cotfilling/tree/d801f62d0b01e4877197b13a525e5b22135d7946)."
   }
 }
