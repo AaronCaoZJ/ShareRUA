@@ -1,0 +1,38 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "Franka Panda",
+  "cameras": [
+    {
+      "id": "scene",
+      "role": "task RGB",
+      "resolution": [
+        500,
+        500
+      ]
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "environment grid",
+    "fields": [
+      {
+        "name": "observation",
+        "unit": "source",
+        "description": "Current input_image_path and completed previous plan feedback only."
+      }
+    ]
+  },
+  "action_spec": {
+    "control_mode": "discrete_gripper_plan",
+    "coordinate_frame": "environment grid",
+    "fields": [
+      {
+        "name": "executable_plan",
+        "unit": "source",
+        "description": "XYZ bins, RPY bins of 3 degrees, gripper 0 closed / 1 open.",
+        "shape": [
+          7
+        ]
+      }
+    ]
+  }
+}
