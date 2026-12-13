@@ -6,6 +6,7 @@ import argparse
 from collections import defaultdict
 from datetime import datetime, timezone
 import json
+import math
 import os
 from pathlib import Path
 import shutil
@@ -29,8 +30,103 @@ def _hf_fetch_headers() -> dict[str, str]:
     return headers
 
 
+RANKING_SCHEMA_VERSION = "sharerua.ranking.v1"
+SCENE_PIONEER_EPISODE_LIMIT = 1000
+SCENE_PIONEER_BONUS = 0.5
+MAX_EFFECTIVE_TURNS_PER_EPISODE = 50.0
+DEFAULT_ORG_LABEL = "Independent Contributors"
+
+
+def _normalize_org_name(raw: Any) -> str:
+    cleaned = " ".join(str(raw or "").strip().split())
+    return cleaned or DEFAULT_ORG_LABEL
+
+
+def compute_dataset_score(entry: dict[str, Any], *, pioneer_eps: int = 0) -> dict[str, Any]:
+    """Compute transparent sharerua.ranking.v1 credit (see datakit/docs/credit-and-ranking.md)."""
+    episodes = max(0, int(entry.get("episodes", 0)))
+    turns = max(0, int(entry.get("supervised_turns", 0)))
+    layouts = max(0, int(entry.get("unique_layouts", 0)))
+    storage_format = str(entry.get("storage_format") or "jsonl_frames")
+    validation_scope = str(
+        entry.get("validation_scope") or ("sample_verified" if storage_format == "custom_adapter" else "full")
+    )
+    is_lightweight_index = storage_format == "custom_adapter" or validation_scope == "sample_verified"
+
+    if episodes <= 0:
+        return {
+            "score": 0.0,
+            "base_scale": 0.0,
+            "origin_multiplier": 1.0,
+            "quality_multiplier": 1.0,
+            "pioneer_episodes": 0,
+            "pioneer_multiplier": 1.0,
+        }
+
+    if is_lightweight_index:
+        base_scale = 8.0 + 2.0 * math.sqrt(float(min(episodes, 25)))
+    else:
+        layouts_eff = float(layouts) if layouts > 0 else max(1.0, episodes * 0.25)
+        avg_turns_eff = min(MAX_EFFECTIVE_TURNS_PER_EPISODE, turns / float(episodes))
+        turn_depth_factor = 1.0 + 0.25 * (
+            math.log1p(avg_turns_eff) / math.log1p(MAX_EFFECTIVE_TURNS_PER_EPISODE)
+        )
+        diversity_factor = 1.0 + 0.25 * math.sqrt(min(layouts_eff, float(episodes)) / float(episodes))
+        base_scale = 10.0 * math.sqrt(float(episodes)) * turn_depth_factor * diversity_factor
+
+    source_suite = str(entry.get("source_suite") or "")
+    bid = str(entry.get("benchmark_id") or "")
+    ctype = str(entry.get("contribution_type") or "new_dataset")
+    data_origin = str(entry.get("data_origin") or "other")
+    source_track = str(entry.get("source_track") or "offline_demo_converted")
+    outcome_tier = str(entry.get("outcome_tier") or "")
+    is_real = source_suite == "RealWorld" or bid.startswith("real_")
+
+    if ctype == "keyframe_rationale_augmentation":
+        origin_mult = 0.6
+    elif ctype == "public_dataset_conversion" or data_origin == "public_dataset_conversion":
+        origin_mult = 0.7
+    elif is_real:
+        origin_mult = 1.5 if outcome_tier == "goal_directed_partial" else 2.5
+    elif source_track == "native_agentic" or data_origin in {"evaluation_rollout", "rl_rollout"}:
+        origin_mult = 1.5
+    else:
+        origin_mult = 1.0
+
+    if ctype == "replacement_dataset":
+        origin_mult *= 1.15
+
+    cot_source = str(entry.get("cot_source") or "none")
+    if cot_source in {"native", "online_policy"}:
+        cot_factor = 1.2
+    elif cot_source == "retrospective_synthetic":
+        cot_factor = 1.1
+    else:
+        cot_factor = 1.0
+
+    format_factor = 0.95 if storage_format == "jsonl_frames" else 1.0
+    quality_mult = cot_factor * format_factor
+
+    if is_lightweight_index:
+        eff_pioneer_eps = 0
+        pioneer_mult = 1.0
+    else:
+        eff_pioneer_eps = max(0, min(int(pioneer_eps), episodes))
+        pioneer_mult = 1.0 + SCENE_PIONEER_BONUS * (eff_pioneer_eps / float(episodes))
+
+    score = round(base_scale * origin_mult * quality_mult * pioneer_mult, 2)
+    return {
+        "score": score,
+        "base_scale": round(base_scale, 4),
+        "origin_multiplier": round(origin_mult, 4),
+        "quality_multiplier": round(quality_mult, 4),
+        "pioneer_episodes": eff_pioneer_eps,
+        "pioneer_multiplier": round(pioneer_mult, 4),
+    }
+
+
 def _aggregate_dashboard(items: list[dict[str, Any]]) -> dict[str, Any]:
-    pass_items = [d for d in items if d.get("validation_status") == "PASS"]
+    pass_items = [d for d in items if d.get("validation_status") == "PASS" and not d.get("is_superseded")]
     by_data_origin: dict[str, int] = defaultdict(int)
     by_source_suite: dict[str, int] = defaultdict(int)
     by_benchmark: dict[str, int] = defaultdict(int)
@@ -302,12 +398,50 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
             d["in_sharerua_collection"] = False
             d["sharerua_collection_url"] = ""
 
+    # Per-scene cold-start pioneer window: first 1,000 active full-standard episodes
+    # per benchmark_id (chronologically by submitted_at, then slug) earn the pioneer bonus.
+    pioneer_candidates = [
+        d
+        for d in datasets
+        if not d["is_example"]
+        and d["validation_status"] == "PASS"
+        and not d["is_superseded"]
+        and d.get("storage_format") != "custom_adapter"
+        and d.get("validation_scope") != "sample_verified"
+    ]
+    pioneer_candidates.sort(key=lambda d: (str(d.get("submitted_at") or "").strip() or "9999-99-99", str(d["slug"])))
+    scene_seen_eps: dict[str, int] = defaultdict(int)
+    pioneer_eps_by_slug: dict[str, int] = {}
+    for d in pioneer_candidates:
+        bid = str(d["benchmark_id"])
+        prior = scene_seen_eps[bid]
+        eps = max(0, int(d["episodes"]))
+        pioneer_eps = max(0, min(SCENE_PIONEER_EPISODE_LIMIT - prior, eps))
+        scene_seen_eps[bid] = prior + eps
+        pioneer_eps_by_slug[d["slug"]] = pioneer_eps
+
+    for d in datasets:
+        if not d["is_example"] and d["validation_status"] == "PASS" and not d["is_superseded"]:
+            score_info = compute_dataset_score(d, pioneer_eps=pioneer_eps_by_slug.get(d["slug"], 0))
+            d["ranking_score"] = score_info["score"]
+            d["pioneer_episodes"] = score_info["pioneer_episodes"]
+            d["pioneer_multiplier"] = score_info["pioneer_multiplier"]
+            d["is_scene_pioneer"] = score_info["pioneer_episodes"] > 0
+        else:
+            d["ranking_score"] = 0.0
+            d["pioneer_episodes"] = 0
+            d["pioneer_multiplier"] = 1.0
+            d["is_scene_pioneer"] = False
+
+    org_board: dict[str, dict[str, Any]] = {}
+
     for entry in datasets:
         is_example = entry["is_example"]
         bid = entry["benchmark_id"]
         ctype = entry["contribution_type"]
         if not is_example and entry["validation_status"] == "PASS":
-            if bid in benchmarks_by_id and not entry["is_superseded"]:
+            is_active = not entry["is_superseded"]
+            if bid in benchmarks_by_id and is_active:
                 b = benchmarks_by_id[bid]
                 b["contributed_datasets"] += 1
                 b["contributed_episodes"] += entry["episodes"]
@@ -315,32 +449,161 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                 if b["status"] == "wanted":
                     b["status"] = "collecting"
 
+            unique_people: list[tuple[str, dict[str, Any]]] = []
+            seen_person_keys: set[str] = set()
             for person in entry["contributors"]:
-                key = (person.get("github") or person.get("hf") or person.get("name", "")).strip()
-                if not key:
+                if not isinstance(person, dict):
                     continue
+                raw_key = (person.get("github") or person.get("hf") or person.get("name", "")).strip()
+                norm_key = raw_key.lower()
+                if not norm_key or norm_key in seen_person_keys:
+                    continue
+                seen_person_keys.add(norm_key)
+                unique_people.append((norm_key, person))
+
+            is_real = entry["source_suite"] == "RealWorld" or bid.startswith("real_")
+            has_cot = str(entry.get("cot_source") or "none") != "none"
+            is_parquet = entry.get("storage_format") == "parquet"
+            n_authors = max(1, len(unique_people))
+            person_score_share = entry["ranking_score"] / math.sqrt(float(n_authors)) if is_active else 0.0
+
+            org_members_on_entry: dict[str, tuple[str, list[tuple[str, str]]]] = {}
+            for norm_key, person in unique_people:
+                display_name = str(person.get("name") or person.get("github") or person.get("hf") or norm_key).strip()
                 rec = contributor_board.setdefault(
-                    key,
+                    norm_key,
                     {
-                        "name": person.get("name", key),
+                        "name": display_name,
                         "github": person.get("github", ""),
                         "hf": person.get("hf", ""),
                         "affiliation": person.get("affiliation", ""),
                         "datasets": 0,
                         "episodes": 0,
                         "supervised_turns": 0,
+                        "unique_layouts": 0,
+                        "real_robot_episodes": 0,
+                        "pioneer_episodes": 0,
+                        "pioneer_scenes": [],
+                        "has_real_robot": False,
+                        "has_parquet": False,
+                        "has_cot": False,
+                        "historical_superseded_datasets": 0,
+                        "_raw_score": 0.0,
+                        "contribution_score": 0.0,
                         "contribution_types": [],
                     },
                 )
-                rec["datasets"] += 1
-                rec["episodes"] += entry["episodes"]
-                rec["supervised_turns"] += entry["supervised_turns"]
+                if not rec["github"] and person.get("github"):
+                    rec["github"] = person.get("github", "")
+                if not rec["hf"] and person.get("hf"):
+                    rec["hf"] = person.get("hf", "")
+                if not rec["affiliation"] and person.get("affiliation"):
+                    rec["affiliation"] = person.get("affiliation", "")
                 if ctype not in rec["contribution_types"]:
                     rec["contribution_types"].append(ctype)
 
+                if is_active:
+                    rec["datasets"] += 1
+                    rec["episodes"] += entry["episodes"]
+                    rec["supervised_turns"] += entry["supervised_turns"]
+                    rec["unique_layouts"] += entry["unique_layouts"]
+                    rec["_raw_score"] += person_score_share
+                    if is_real:
+                        rec["real_robot_episodes"] += entry["episodes"]
+                        rec["has_real_robot"] = True
+                    if is_parquet:
+                        rec["has_parquet"] = True
+                    if has_cot:
+                        rec["has_cot"] = True
+                    if entry["is_scene_pioneer"]:
+                        rec["pioneer_episodes"] += entry["pioneer_episodes"]
+                        if bid not in rec["pioneer_scenes"]:
+                            rec["pioneer_scenes"].append(bid)
+                else:
+                    rec["historical_superseded_datasets"] += 1
+
+                org_display = _normalize_org_name(person.get("affiliation"))
+                org_key = org_display.lower()
+                if org_key not in org_members_on_entry:
+                    org_members_on_entry[org_key] = (org_display, [])
+                org_members_on_entry[org_key][1].append((norm_key, display_name))
+
+            k_orgs = max(1, len(org_members_on_entry))
+            org_score_share = entry["ranking_score"] / math.sqrt(float(k_orgs)) if is_active else 0.0
+            for org_key, (org_display, member_pairs) in org_members_on_entry.items():
+                orec = org_board.setdefault(
+                    org_key,
+                    {
+                        "affiliation": org_display,
+                        "datasets": 0,
+                        "episodes": 0,
+                        "supervised_turns": 0,
+                        "unique_layouts": 0,
+                        "real_robot_episodes": 0,
+                        "pioneer_episodes": 0,
+                        "pioneer_scenes": [],
+                        "has_real_robot": False,
+                        "has_parquet": False,
+                        "has_cot": False,
+                        "historical_superseded_datasets": 0,
+                        "_raw_score": 0.0,
+                        "contribution_score": 0.0,
+                        "contribution_types": [],
+                        "_member_keys": set(),
+                        "members": [],
+                        "member_count": 0,
+                    },
+                )
+                for m_key, m_name in member_pairs:
+                    if m_key not in orec["_member_keys"]:
+                        orec["_member_keys"].add(m_key)
+                        orec["members"].append(m_name)
+                if ctype not in orec["contribution_types"]:
+                    orec["contribution_types"].append(ctype)
+
+                if is_active:
+                    orec["datasets"] += 1
+                    orec["episodes"] += entry["episodes"]
+                    orec["supervised_turns"] += entry["supervised_turns"]
+                    orec["unique_layouts"] += entry["unique_layouts"]
+                    orec["_raw_score"] += org_score_share
+                    if is_real:
+                        orec["real_robot_episodes"] += entry["episodes"]
+                        orec["has_real_robot"] = True
+                    if is_parquet:
+                        orec["has_parquet"] = True
+                    if has_cot:
+                        orec["has_cot"] = True
+                    if entry["is_scene_pioneer"]:
+                        orec["pioneer_episodes"] += entry["pioneer_episodes"]
+                        if bid not in orec["pioneer_scenes"]:
+                            orec["pioneer_scenes"].append(bid)
+                else:
+                    orec["historical_superseded_datasets"] += 1
+
+    contributors_list: list[dict[str, Any]] = []
+    for rec in contributor_board.values():
+        rec["contribution_score"] = round(rec.pop("_raw_score", 0.0), 2)
+        contributors_list.append(rec)
+    contributors_list.sort(
+        key=lambda c: (-c["contribution_score"], -c["episodes"], -c["datasets"], c["name"].lower()),
+    )
+
+    organizations_list: list[dict[str, Any]] = []
+    for orec in org_board.values():
+        orec["contribution_score"] = round(orec.pop("_raw_score", 0.0), 2)
+        orec["member_count"] = len(orec.pop("_member_keys", set()))
+        organizations_list.append(orec)
+    organizations_list.sort(
+        key=lambda o: (-o["contribution_score"], -o["episodes"], -o["datasets"], o["affiliation"].lower()),
+    )
+
     community_datasets = [d for d in datasets if not d["is_example"]]
+    active_community_datasets = [
+        d for d in community_datasets if d["validation_status"] == "PASS" and not d["is_superseded"]
+    ]
     covered_benchmarks = sum(1 for b in benchmarks_by_id.values() if b["contributed_datasets"] > 0)
-    collected_count = sum(1 for d in community_datasets if d["in_sharerua_collection"])
+    collected_count = sum(1 for d in active_community_datasets if d["in_sharerua_collection"])
 
     coverage = [
         {
@@ -357,16 +620,23 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
     catalog = {
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "wave1_policy": wishlist.get("wave1_policy", {"wave_name": "Wave 1", "contributor_cap": 50, "max_episodes_per_layout": 10}),
+        "ranking_policy": {
+            "schema_version": RANKING_SCHEMA_VERSION,
+            "doc_url": "https://github.com/rua-index/ShareRUA/blob/main/datakit/docs/credit-and-ranking.md",
+            "scene_pioneer_episode_limit": SCENE_PIONEER_EPISODE_LIMIT,
+            "scene_pioneer_bonus": SCENE_PIONEER_BONUS,
+        },
         "ecosystem_links": wishlist.get("ecosystem_links", {}),
         "summary": {
             "total_benchmarks_tracked": len(benchmarks_by_id),
             "benchmarks_with_community_data": covered_benchmarks,
-            "community_datasets": len(community_datasets),
+            "community_datasets": len(active_community_datasets),
             "collected_in_hf_sharerua": collected_count,
             "example_datasets": len(datasets) - len(community_datasets),
-            "community_episodes": sum(d["episodes"] for d in community_datasets),
-            "community_supervised_turns": sum(d["supervised_turns"] for d in community_datasets),
-            "contributors_count": len(contributor_board),
+            "community_episodes": sum(d["episodes"] for d in active_community_datasets),
+            "community_supervised_turns": sum(d["supervised_turns"] for d in active_community_datasets),
+            "contributors_count": len(contributors_list),
+            "organizations_count": len(organizations_list),
         },
         "dashboard": {
             "community": _aggregate_dashboard(community_datasets),
@@ -375,11 +645,8 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
         },
         "benchmarks": list(benchmarks_by_id.values()),
         "datasets": datasets,
-        "contributors": sorted(
-            contributor_board.values(),
-            key=lambda c: (c["episodes"], c["datasets"]),
-            reverse=True,
-        ),
+        "contributors": contributors_list,
+        "organizations": organizations_list,
         "reference_public_sources": wishlist.get("reference_public_sources", []),
     }
 

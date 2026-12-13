@@ -133,6 +133,7 @@ Every rule is written once, in [`datakit/docs/`](datakit/docs/README.md):
 | [physical-contract.md](datakit/docs/physical-contract.md) | `contract.json`, verifying physical semantics, action space recommendation |
 | [collection-policy.md](datakit/docs/collection-policy.md) | Wave-1 scale, lanes and coexistence, per-layout caps, train/eval splits, real-robot outcome tiers |
 | [submission.md](datakit/docs/submission.md) | `submission.json`, Hugging Face vs Git, PR review, replacements |
+| [credit-and-ranking.md](datakit/docs/credit-and-ranking.md) | Transparent contribution ranking, per-scene cold-start pioneer weight, and Technical Report co-authorship |
 | [portal/registry/](portal/registry/README.md) | Tracked benchmarks, one file each; how to propose a new one |
 
 ---

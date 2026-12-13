@@ -623,7 +623,19 @@ tr:last-child td{border-bottom:0}
   margin:4px 2px 10px;
 }
 .contrib-table-head h3{margin:0;font-size:14.8px;color:var(--ink)}
+.contrib-toolbar{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  margin:2px 0 12px;padding:8px 10px;border-radius:10px;
+  background:var(--bg);border:1px solid var(--border);
+}
+.contrib-toolbar-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.contrib-toolbar-lbl{font-size:11.6px;font-weight:700;color:var(--muted);margin-right:2px}
+.contrib-rule-note{
+  font-size:12.2px;color:var(--muted);line-height:1.5;margin:0 2px 10px;
+}
+.contrib-rule-note a{color:var(--blue-dark);font-weight:600}
 .contrib-table th.col-c,.contrib-table td.col-c{text-align:center;white-space:nowrap}
+.contrib-table th.sort-active{color:var(--blue-dark)}
 .contrib-table tbody tr{cursor:pointer;transition:background .14s ease}
 .contrib-table tbody tr:hover{background:#f8fbff}
 .contrib-table tbody tr .contrib-row-name{color:var(--ink);transition:color .14s}
@@ -637,8 +649,8 @@ tr:last-child td{border-bottom:0}
   margin-bottom:14px;
 }
 .cd-profile-links{display:flex;gap:7px;flex-wrap:wrap;align-items:center;flex-shrink:0}
-.cd-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
-@media(max-width:600px){.cd-kpis{grid-template-columns:1fr}}
+.cd-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+@media(max-width:640px){.cd-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cd-meta{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
 .cd-meta-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.4px;color:var(--muted)}
 .cd-ds-list{display:flex;flex-direction:column;gap:10px}
@@ -1088,15 +1100,16 @@ footer{
         <div>
           <h3 data-i18n="contrib_policy_title">📝 贡献形式与署名保障</h3>
         </div>
+        <a class="btn sm" href="https://github.com/rua-index/ShareRUA/blob/main/datakit/docs/credit-and-ranking.md" target="_blank" rel="noopener" data-i18n="btn_ranking_doc">📖 透明计算与署名规则 →</a>
       </div>
       <div class="policy-grid">
         <div class="reward-card">
           <h4 data-i18n="pol_1_t">支持哪些形式的贡献？</h4>
-          <p data-i18n="pol_1_d">新增仿真或真机轨迹（评测、RL、遥操作/脚本示教）、整理公开轨迹源、补充高质量关键帧 CoT，以及数据集质量升级，合并后均自动计入榜单与报告署名。</p>
+          <p data-i18n="pol_1_d">新增仿真或真机轨迹（评测、RL、遥操作/脚本示教）、整理公开轨迹源、补充高质量关键帧 CoT，以及数据集质量升级，合并后均自动计入榜单与报告署名；每个独立场景的前 1,000 条标准轨迹还会获得场景先驱加成。</p>
         </div>
         <div class="reward-card">
-          <h4 data-i18n="pol_2_t">持续迭代与署名永久保留</h4>
-          <p data-i18n="pol_2_d">随着社区持续优化数据质量与标注细节，原作者的 Hugging Face 仓库归属与技术报告署名始终完整保留。</p>
+          <h4 data-i18n="pol_2_t">持续迭代、透明演进与署名永久保留</h4>
+          <p data-i18n="pol_2_d">榜单计算规则完全开源透明，并将随社区发展不断完善；即使后续有新版本替代旧数据，原作者的 Hugging Face 仓库归属、历史记录与技术报告署名也始终完整保留。</p>
         </div>
       </div>
     </div>
@@ -1222,7 +1235,7 @@ hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; workspace/&lt;slug&gt;/hf_dat
 
 <script src="data/catalog.js"></script>
 <script>
-const CATALOG = window.SHARERUA_CATALOG || {summary:{}, dashboard:{}, benchmarks:[], datasets:[], contributors:[], reference_public_sources:[]};
+const CATALOG = window.SHARERUA_CATALOG || {summary:{}, dashboard:{}, ranking_policy:{}, benchmarks:[], datasets:[], contributors:[], organizations:[], reference_public_sources:[]};
 // Flip enabled to true once rua-index/ShareRUA is public and https://github.com/apps/giscus is installed
 const GISCUS_CONFIG = {
   enabled: false,
@@ -1238,6 +1251,8 @@ let bountyFilter = 'all';
 let datasetFilter = 'all';
 let dashScope = ((CATALOG.dashboard && CATALOG.dashboard.community && CATALOG.dashboard.community.totals && CATALOG.dashboard.community.totals.datasets) > 0) ? 'community' : 'all';
 let contribScope = ((CATALOG.contributors || []).length > 0) ? 'real' : 'preview';
+let contribView = 'individuals';
+let contribSort = 'overall';
 const flippedWishCards = new Set();
 const CARD_PAGE_SIZE = 12;
 const cardPager = {
@@ -1392,6 +1407,30 @@ function setCardPage(key, page, showAll){
 
 const SAMPLE_CONTRIBUTORS = [
   {
+    name: 'OpenEmbodied Lab',
+    initials: 'OE',
+    affiliation: 'Example University Robotics Lab',
+    github: 'rua-index',
+    hf: 'shareRUA',
+    role_zh: '真机示例',
+    role_en: 'Real-Robot Sample',
+    contribution_types: ['new_dataset'],
+    benchmarks: ['Real-Robot: Franka'],
+    datasets: 1,
+    episodes: 540,
+    supervised_turns: 2890,
+    unique_layouts: 108,
+    real_robot_episodes: 540,
+    pioneer_episodes: 540,
+    pioneer_scenes: ['real_franka'],
+    has_real_robot: true,
+    has_parquet: true,
+    has_cot: true,
+    historical_superseded_datasets: 0,
+    contribution_score: 1218.5,
+    is_preview: true
+  },
+  {
     name: 'StarVLA Team',
     initials: 'SV',
     affiliation: 'StarVLA Community',
@@ -1404,6 +1443,15 @@ const SAMPLE_CONTRIBUTORS = [
     datasets: 2,
     episodes: 1850,
     supervised_turns: 9420,
+    unique_layouts: 410,
+    real_robot_episodes: 0,
+    pioneer_episodes: 1820,
+    pioneer_scenes: ['libero', 'robocasa365'],
+    has_real_robot: false,
+    has_parquet: true,
+    has_cot: true,
+    historical_superseded_datasets: 0,
+    contribution_score: 1412.0,
     is_preview: true
   },
   {
@@ -1419,27 +1467,21 @@ const SAMPLE_CONTRIBUTORS = [
     datasets: 2,
     episodes: 920,
     supervised_turns: 4680,
-    is_preview: true
-  },
-  {
-    name: 'OpenEmbodied Lab',
-    initials: 'OE',
-    affiliation: 'Example University Robotics Lab',
-    github: 'rua-index',
-    hf: 'shareRUA',
-    role_zh: '真机示例',
-    role_en: 'Real-Robot Sample',
-    contribution_types: ['new_dataset'],
-    benchmarks: ['Real-Robot: Franka'],
-    datasets: 1,
-    episodes: 540,
-    supervised_turns: 2890,
+    unique_layouts: 245,
+    real_robot_episodes: 0,
+    pioneer_episodes: 920,
+    pioneer_scenes: ['robotwin', 'robodojo'],
+    has_real_robot: false,
+    has_parquet: true,
+    has_cot: true,
+    historical_superseded_datasets: 0,
+    contribution_score: 1105.4,
     is_preview: true
   },
   {
     name: 'RoboHarness Contributors',
     initials: 'RH',
-    affiliation: 'Independent Researchers',
+    affiliation: 'Independent Contributors',
     github: 'rua-index',
     hf: 'shareRUA',
     role_zh: '社区示例',
@@ -1449,6 +1491,15 @@ const SAMPLE_CONTRIBUTORS = [
     datasets: 1,
     episodes: 680,
     supervised_turns: 3150,
+    unique_layouts: 170,
+    real_robot_episodes: 0,
+    pioneer_episodes: 680,
+    pioneer_scenes: ['calvin'],
+    has_real_robot: false,
+    has_parquet: true,
+    has_cot: true,
+    historical_superseded_datasets: 0,
+    contribution_score: 522.8,
     is_preview: true
   }
 ];
@@ -1664,7 +1715,7 @@ const PREVIEW_DATASETS = [
     sharerua_collection_url: 'https://huggingface.co/shareRUA',
     license: 'MIT',
     submitted_at: '2026-12-08',
-    contributors: [{ name: 'RoboHarness Contributors', github: 'rua-index', hf: 'shareRUA', affiliation: 'Independent Researchers' }],
+    contributors: [{ name: 'RoboHarness Contributors', github: 'rua-index', hf: 'shareRUA', affiliation: 'Independent Contributors' }],
     embodiment: 'franka_panda_single_arm',
     control_mode: 'relative_euler_eef',
     action_dim: 7,
@@ -1714,10 +1765,11 @@ const I18N = {
     btn_join_wall: '+ 如何加入榜单与署名',
     contrib_policy_title: '📝 贡献形式与署名保障',
     contrib_policy_sub: '多种方式均可参与，始终尊重并保留每一位贡献者的成果与署名。',
+    btn_ranking_doc: '📖 透明计算与署名规则 →',
     pol_1_t: '支持哪些形式的贡献？',
-    pol_1_d: '新增仿真或真机轨迹（评测、RL、遥操作/脚本示教）、整理公开轨迹源、补充高质量关键帧 CoT，以及数据集质量升级，合并后均自动计入榜单与报告署名。',
-    pol_2_t: '持续迭代与署名永久保留',
-    pol_2_d: '随着社区持续优化数据质量与标注细节，原作者的 Hugging Face 仓库归属与技术报告署名始终完整保留。',
+    pol_1_d: '新增仿真或真机轨迹（评测、RL、遥操作/脚本示教）、整理公开轨迹源、补充高质量关键帧 CoT，以及数据集质量升级，合并后均自动计入榜单与报告署名；每个独立场景的前 1,000 条标准轨迹还会获得场景先驱加成。',
+    pol_2_t: '持续迭代、透明演进与署名永久保留',
+    pol_2_d: '榜单计算规则完全开源透明，并将随社区发展不断完善；即使后续有新版本替代旧数据，原作者的 Hugging Face 仓库归属、历史记录与技术报告署名也始终完整保留。',
     wish_banner_t: `${sico('s-sparkles','lg')} 欢迎任意机器人交互轨迹，不限于下方参考列表`,
     wish_banner_d: '新仿真环境、自有真机平台与公开数据整理均可直接提交。',
     oc_sim_t: '任意仿真',
@@ -1803,10 +1855,11 @@ hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; workspace/&lt;slug&gt;/hf_dat
     btn_join_wall: '+ Join Wall &amp; Report',
     contrib_policy_title: '📝 Contribution Ways &amp; Attribution',
     contrib_policy_sub: 'Multiple ways to contribute, with lasting credit for every contributor.',
+    btn_ranking_doc: '📖 Transparent Rules &amp; Authorship →',
     pol_1_t: 'What Ways Can You Contribute?',
-    pol_1_d: 'New simulation or real-robot trajectories (eval, RL, teleop/scripted demos), normalized public sources, keyframe CoT augmentations, and dataset quality upgrades all receive full credit and report co-authorship.',
-    pol_2_t: 'Iterative Upgrades &amp; Lasting Credit',
-    pol_2_d: 'As the community refines data quality and annotations over time, original authors always retain full Hugging Face ownership and Technical Report co-authorship.',
+    pol_1_d: 'New simulation or real-robot trajectories (eval, RL, teleop/scripted demos), normalized public sources, keyframe CoT augmentations, and quality upgrades all earn credit and co-authorship. The first 1,000 standardized episodes on each unique scene also receive a Scene Pioneer weight.',
+    pol_2_t: 'Transparent Evolution &amp; Lasting Credit',
+    pol_2_d: 'The ranking methodology is open-source and refined transparently as ShareRUA grows. Even when a newer version supersedes an earlier dataset, original authors keep full Hugging Face ownership, historical wall credit, and Technical Report co-authorship.',
     wish_banner_t: `${sico('s-sparkles','lg')} All Robot Interaction Trajectories Welcome, Beyond This List`,
     wish_banner_d: 'New simulators, your own real-robot platforms, and normalized public datasets are all directly welcome.',
     oc_sim_t: 'Any Simulator',
@@ -2486,8 +2539,10 @@ function renderDatasets(){
     if(crossFilter.kind){
       const cfPrefix = crossFilter.kind === 'contributor'
         ? (LANG==='zh' ? '贡献者筛选：' : 'Contributor:')
-        : (LANG==='zh' ? '图表联动筛选中：' : 'Cross-filtered by:');
-      const cfClearLbl = crossFilter.kind === 'contributor'
+        : (crossFilter.kind === 'affiliation'
+          ? (LANG==='zh' ? '机构 / 实验室筛选：' : 'Organization:')
+          : (LANG==='zh' ? '图表联动筛选中：' : 'Cross-filtered by:'));
+      const cfClearLbl = (crossFilter.kind === 'contributor' || crossFilter.kind === 'affiliation')
         ? (LANG==='zh' ? '清除筛选' : 'Clear')
         : (LANG==='zh' ? '清除联动' : 'Clear');
       cfBar.classList.add('on');
@@ -2508,6 +2563,10 @@ function renderDatasets(){
     if(crossFilter.kind === 'contributor'){
       const target = (crossFilter.value || '').trim().toLowerCase();
       const hit = (d.contributors || []).some(p => (p.name || '').trim().toLowerCase() === target);
+      if(!hit) return false;
+    } else if(crossFilter.kind === 'affiliation'){
+      const target = (crossFilter.value || '').trim().toLowerCase();
+      const hit = (d.contributors || []).some(p => normalizeOrgLabel(p.affiliation).toLowerCase() === target);
       if(!hit) return false;
     }
     if(q){
@@ -2650,6 +2709,9 @@ function renderDatasets(){
             ? `<a class="pill amber" href="${esc(qNotice.discussion_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="${esc(qNotice.summary)}">⚠️ ${LANG==='zh'?'质量提示':'Quality Notice'}</a>`
             : `<span class="pill amber" title="${esc(qNotice.summary)}">⚠️ ${LANG==='zh'?'质量提示':'Quality Notice'}</span>`)
         : '';
+      const pioneerPill = (!d.is_example && !d.is_preview && !d.is_superseded && d.is_scene_pioneer)
+        ? `<span class="pill green" title="${LANG==='zh'?'该场景前 1,000 条冷启动先驱贡献（1.5x 场景先驱权重）':'First-1,000-episode cold-start pioneer contribution for this scene (1.5x pioneer weight)'}">${sico('s-sprout','sm')} ${LANG==='zh'?'场景先驱':'Scene Pioneer'}</span>`
+        : '';
       return `
         <article class="ds-card ${hasReview?'clickable':''}"${hasReview ? ` onclick="handleDatasetCardClick('${esc(d.slug)}',event)"` : ''}>
           <div class="ds-card-top">
@@ -2663,6 +2725,7 @@ function renderDatasets(){
           <div class="meta-list">
             <span class="pill">${d.validation_scope === 'sample_verified' ? (LANG==='zh' ? `抽样 ${d.episodes.toLocaleString()} eps` : `${d.episodes.toLocaleString()} sample eps`) : `${d.episodes.toLocaleString()} eps`} · ${d.supervised_turns.toLocaleString()} turns</span>
             ${storageFormatPill(d)}
+            ${pioneerPill}
             ${qNoticePill}
             ${splitPill}
             ${actionSpacePill(d)}
@@ -2688,6 +2751,11 @@ function renderDatasets(){
   renderContributors();
 }
 
+function normalizeOrgLabel(raw){
+  const cleaned = String(raw || '').trim().replace(/\s+/g, ' ');
+  return cleaned || 'Independent Contributors';
+}
+
 function filterByContributor(name){
   if(!name) return;
   datasetFilter = 'all';
@@ -2707,45 +2775,153 @@ function filterByContributor(name){
   }
 }
 
+function filterByAffiliation(affiliation){
+  if(!affiliation) return;
+  datasetFilter = 'all';
+  selectedDatasetTags.clear();
+  const searchEl = document.getElementById('datasetSearch');
+  if(searchEl) searchEl.value = '';
+  const norm = normalizeOrgLabel(affiliation);
+  crossFilter = { kind: 'affiliation', value: norm, label: norm };
+  cardPager.datasets.page = 1;
+  switchTab('explore', { keepScroll: true });
+  renderDashboard();
+  renderDatasets();
+  const panel = document.getElementById('datasetGalleryPanel');
+  if(panel){
+    const top = panel.getBoundingClientRect().top;
+    const stickyH = getStickyHeaderHeight();
+    window.scrollTo({ top: Math.max(0, window.scrollY + top - stickyH - 14), behavior: 'smooth' });
+  }
+}
+
 let renderedContribsCache = [];
+let renderedOrgsCache = [];
+
+function setContribView(view){
+  contribView = view === 'orgs' ? 'orgs' : 'individuals';
+  renderContributors();
+}
+
+function setContribSort(sortBy){
+  contribSort = ['overall','turns','layouts','episodes'].includes(sortBy) ? sortBy : 'overall';
+  renderContributors();
+}
+
+function sortRankingRows(rows, sortBy, nameField){
+  const copy = [...rows];
+  copy.sort((a, b) => {
+    const scoreA = Number(a.contribution_score || 0);
+    const scoreB = Number(b.contribution_score || 0);
+    const turnsA = Number(a.supervised_turns || 0);
+    const turnsB = Number(b.supervised_turns || 0);
+    const layA = Number(a.unique_layouts || 0);
+    const layB = Number(b.unique_layouts || 0);
+    const epsA = Number(a.episodes || 0);
+    const epsB = Number(b.episodes || 0);
+    let primary = 0;
+    if(sortBy === 'turns') primary = turnsB - turnsA;
+    else if(sortBy === 'layouts') primary = layB - layA;
+    else if(sortBy === 'episodes') primary = epsB - epsA;
+    else primary = scoreB - scoreA;
+    if(primary !== 0) return primary;
+    if(scoreB !== scoreA) return scoreB - scoreA;
+    if(epsB !== epsA) return epsB - epsA;
+    return String(a[nameField] || '').localeCompare(String(b[nameField] || ''));
+  });
+  return copy;
+}
+
+function contribHighlightPills(item){
+  const pills = [];
+  if((item.pioneer_scenes || []).length > 0){
+    const scList = item.pioneer_scenes.join(', ');
+    pills.push(`<span class="pill green" title="${esc(LANG==='zh' ? `场景冷启动先驱：${scList}` : `Scene cold-start pioneer: ${scList}`)}">${sico('s-sprout','sm')} ${LANG==='zh'?'场景先驱':'Scene Pioneer'}</span>`);
+  }
+  if(item.has_real_robot){
+    pills.push(`<span class="pill blue">${sico('s-arm','sm')} ${LANG==='zh'?'真机':'Real Robot'}</span>`);
+  }
+  if(item.has_cot){
+    pills.push(`<span class="pill">${sico('s-sparkles','sm')} CoT</span>`);
+  }
+  if(Number(item.datasets || 0) === 0 && Number(item.historical_superseded_datasets || 0) > 0){
+    pills.push(`<span class="pill amber">${LANG==='zh'?'历史署名保留':'Historical Credit'}</span>`);
+  }
+  return pills.join('');
+}
+
+function buildOrganizationsFromItems(contribs){
+  const map = {};
+  contribs.forEach(c => {
+    const aff = normalizeOrgLabel(c.affiliation);
+    const key = aff.toLowerCase();
+    if(!map[key]){
+      map[key] = {
+        affiliation: aff,
+        datasets: 0,
+        episodes: 0,
+        supervised_turns: 0,
+        unique_layouts: 0,
+        real_robot_episodes: 0,
+        pioneer_episodes: 0,
+        pioneer_scenes: [],
+        has_real_robot: false,
+        has_parquet: false,
+        has_cot: false,
+        historical_superseded_datasets: 0,
+        contribution_score: 0,
+        contribution_types: [],
+        members: [],
+        member_count: 0,
+        is_preview: Boolean(c.is_preview)
+      };
+    }
+    const o = map[key];
+    o.datasets += Number(c.datasets || 0);
+    o.episodes += Number(c.episodes || 0);
+    o.supervised_turns += Number(c.supervised_turns || 0);
+    o.unique_layouts += Number(c.unique_layouts || 0);
+    o.real_robot_episodes += Number(c.real_robot_episodes || 0);
+    o.pioneer_episodes += Number(c.pioneer_episodes || 0);
+    o.historical_superseded_datasets += Number(c.historical_superseded_datasets || 0);
+    o.contribution_score = Math.round((o.contribution_score + Number(c.contribution_score || 0)) * 100) / 100;
+    if(c.has_real_robot) o.has_real_robot = true;
+    if(c.has_parquet) o.has_parquet = true;
+    if(c.has_cot) o.has_cot = true;
+    if(c.is_preview) o.is_preview = true;
+    (c.pioneer_scenes || []).forEach(s => { if(!o.pioneer_scenes.includes(s)) o.pioneer_scenes.push(s); });
+    (c.contribution_types || []).forEach(t => { if(!o.contribution_types.includes(t)) o.contribution_types.push(t); });
+    if(c.name && !o.members.includes(c.name)) o.members.push(c.name);
+    o.member_count = o.members.length;
+  });
+  return Object.values(map);
+}
 
 function handleContribRowClick(idx, ev){
   if(ev && ev.target && ev.target.closest('a,button')) return;
   const sel = window.getSelection ? window.getSelection().toString() : '';
   if(sel && sel.trim()) return;
-  openContributorDetailModal(idx);
+  if(contribView === 'orgs') openOrgDetailModal(idx);
+  else openContributorDetailModal(idx);
 }
 
-function openContributorDetailModal(idx){
-  const c = renderedContribsCache[idx];
-  if(!c) return;
-  hideHoldoutTip();
-  const initials = c.initials || (c.name || '?').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-  const roleLabel = LANG==='zh' ? c.role_zh : c.role_en;
-  const targetName = (c.name || '').trim().toLowerCase();
-  const dsPool = c.is_preview ? PREVIEW_DATASETS : (CATALOG.datasets || []).filter(d => !d.is_example && !d.is_superseded);
-  const matchedDs = dsPool.filter(d =>
-    (d.contributors || []).some(p => (p.name || '').trim().toLowerCase() === targetName)
-  );
-  const sceneSet = new Set(c.benchmarks || []);
-  matchedDs.forEach(d => {
-    const bName = ((CATALOG.benchmarks || []).find(b => b.id === d.benchmark_id) || {}).name || d.benchmark_id;
-    if(bName) sceneSet.add(bName);
-  });
-  const scenes = Array.from(sceneSet);
-
-  document.getElementById('modalCard').classList.add('narrow');
-  document.getElementById('modalTitle').innerHTML = `${sico('s-user')} ${esc(c.name)}`;
-  const nt = document.getElementById('modalNewTab');
-  nt.style.display = 'none';
-
-  const dsCardsHtml = matchedDs.length ? `
+function renderMatchedDatasetsHtml(matchedDs){
+  if(!matchedDs.length){
+    return `<div class="empty-state" style="padding:14px">${LANG==='zh'?'暂无关联数据集记录':'No linked datasets yet'}</div>`;
+  }
+  return `
     <div class="cd-ds-list">
       ${matchedDs.map(d => {
         const hfHref = d.is_preview ? (d.hf_org_url || 'https://huggingface.co/shareRUA') : `https://huggingface.co/datasets/${d.hf_dataset_id}`;
         const reviewBtn = d.review_url
           ? `<button type="button" class="btn sm pri" onclick="openReviewBySlug('${esc(d.slug)}')">${sico('s-search','sm')} ${LANG==='zh'?'预览轨迹':'Preview'}</button>`
           : (d.hf_review_url ? `<a class="btn sm pri" href="${esc(d.hf_review_url)}" target="_blank" rel="noopener">${sico('s-search','sm')} ${LANG==='zh'?'预览轨迹':'Preview'}</a>` : '');
+        const supPill = d.is_superseded
+          ? `<span class="pill amber">${LANG==='zh'?'已由新版替代 · 保留历史署名':'Superseded · Credit Retained'}</span>`
+          : '';
+        const pioneerPill = (!d.is_superseded && d.is_scene_pioneer)
+          ? `<span class="pill green">${sico('s-sprout','sm')} ${LANG==='zh'?'场景先驱':'Scene Pioneer'}</span>`
+          : '';
         return `
           <div class="cd-ds-item">
             <div class="cd-ds-top">
@@ -2757,6 +2933,9 @@ function openContributorDetailModal(idx){
             </div>
             <p class="cd-ds-desc">${esc(d.summary || '')}</p>
             <div class="meta-list">
+              ${supPill}
+              ${pioneerPill}
+              ${storageFormatPill(d)}
               ${actionSpacePill(d)}
               ${cotSignalPill(d)}
               ${d.source_suite === 'RealWorld' ? outcomeTierPill(d) : ''}
@@ -2768,7 +2947,32 @@ function openContributorDetailModal(idx){
             </div>
           </div>`;
       }).join('')}
-    </div>` : `<div class="empty-state" style="padding:14px">${LANG==='zh'?'暂无关联数据集记录':'No linked datasets yet'}</div>`;
+    </div>`;
+}
+
+function openContributorDetailModal(idx){
+  const c = renderedContribsCache[idx];
+  if(!c) return;
+  hideHoldoutTip();
+  const initials = c.initials || (c.name || '?').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  const roleLabel = LANG==='zh' ? c.role_zh : c.role_en;
+  const targetName = (c.name || '').trim().toLowerCase();
+  const dsPool = c.is_preview ? PREVIEW_DATASETS : (CATALOG.datasets || []).filter(d => !d.is_example);
+  const matchedDs = dsPool.filter(d =>
+    (d.contributors || []).some(p => (p.name || '').trim().toLowerCase() === targetName)
+  );
+  const sceneSet = new Set(c.benchmarks || []);
+  matchedDs.forEach(d => {
+    const bName = ((CATALOG.benchmarks || []).find(b => b.id === d.benchmark_id) || {}).name || d.benchmark_id;
+    if(bName) sceneSet.add(bName);
+  });
+  const scenes = Array.from(sceneSet);
+  const highlights = contribHighlightPills(c);
+
+  document.getElementById('modalCard').classList.add('narrow');
+  document.getElementById('modalTitle').innerHTML = `${sico('s-user')} ${esc(c.name)}`;
+  const nt = document.getElementById('modalNewTab');
+  nt.style.display = 'none';
 
   document.getElementById('modalBody').innerHTML = `
     <div class="cd-profile">
@@ -2790,8 +2994,8 @@ function openContributorDetailModal(idx){
 
     <div class="cd-kpis">
       <div class="wd-kpi">
-        <div class="k">${LANG==='zh'?'贡献数据集':'Datasets'}</div>
-        <div class="v">${Number(c.datasets || matchedDs.length).toLocaleString()}</div>
+        <div class="k">${LANG==='zh'?'活跃数据集':'Active Datasets'}</div>
+        <div class="v">${Number(c.datasets || 0).toLocaleString()}</div>
       </div>
       <div class="wd-kpi">
         <div class="k">${LANG==='zh'?'已验证轨迹':'Verified Episodes'}</div>
@@ -2801,9 +3005,18 @@ function openContributorDetailModal(idx){
         <div class="k">${LANG==='zh'?'对话轮次':'Dialogue Turns'}</div>
         <div class="v">${Number(c.supervised_turns || 0).toLocaleString()}</div>
       </div>
+      <div class="wd-kpi">
+        <div class="k">${LANG==='zh'?'独立布局':'Unique Layouts'}</div>
+        <div class="v">${Number(c.unique_layouts || 0) > 0 ? Number(c.unique_layouts).toLocaleString() : '-'}</div>
+      </div>
     </div>
 
     <div class="cd-meta">
+      ${highlights ? `
+        <div class="cd-meta-row">
+          <span>${LANG==='zh'?'贡献亮点：':'Highlights:'}</span>
+          ${highlights}
+        </div>` : ''}
       <div class="cd-meta-row">
         <span>${LANG==='zh'?'贡献形式：':'Types:'}</span>
         ${(c.contribution_types || ['new_dataset']).map(t => `<span class="pill">${contribTypeLabel(t)}</span>`).join('')}
@@ -2817,13 +3030,106 @@ function openContributorDetailModal(idx){
 
     <div class="wd-sec" style="margin-top:0">
       <div class="wd-sec-head">
-        <h4>${sico('s-data','sm')} ${LANG==='zh'?'已贡献数据集':'Contributed Datasets'} (${matchedDs.length})</h4>
+        <h4>${sico('s-data','sm')} ${LANG==='zh'?'关联数据集':'Linked Datasets'} (${matchedDs.length})</h4>
       </div>
-      ${dsCardsHtml}
+      ${renderMatchedDatasetsHtml(matchedDs)}
     </div>
 
     <div class="wd-footer">
       <div>${matchedDs.length ? `<button type="button" class="btn pri" data-contrib="${esc(c.name)}" onclick="closeModal();filterByContributor(this.getAttribute('data-contrib'))">${sico('s-chart','sm')} ${LANG==='zh'?'在总览页筛选 TA 的数据集 →':'Filter in Explore →'}</button>` : ''}</div>
+      <button type="button" class="btn" onclick="closeModal()">${LANG==='zh'?'关闭':'Close'}</button>
+    </div>`;
+
+  document.getElementById('modal').classList.add('open');
+}
+
+function openOrgDetailModal(idx){
+  const o = renderedOrgsCache[idx];
+  if(!o) return;
+  hideHoldoutTip();
+  const orgName = normalizeOrgLabel(o.affiliation);
+  const initials = orgName.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  const targetOrg = orgName.toLowerCase();
+  const dsPool = o.is_preview
+    ? [...(CATALOG.datasets || []).filter(d => !d.is_example), ...PREVIEW_DATASETS]
+    : (CATALOG.datasets || []).filter(d => !d.is_example);
+  const matchedDs = dsPool.filter(d =>
+    (d.contributors || []).some(p => normalizeOrgLabel(p.affiliation).toLowerCase() === targetOrg)
+  );
+  const sceneSet = new Set();
+  matchedDs.forEach(d => {
+    const bName = ((CATALOG.benchmarks || []).find(b => b.id === d.benchmark_id) || {}).name || d.benchmark_id;
+    if(bName) sceneSet.add(bName);
+  });
+  const scenes = Array.from(sceneSet);
+  const highlights = contribHighlightPills(o);
+  const members = o.members || [];
+
+  document.getElementById('modalCard').classList.add('narrow');
+  document.getElementById('modalTitle').innerHTML = `${sico('s-trophy')} ${esc(orgName)}`;
+  const nt = document.getElementById('modalNewTab');
+  nt.style.display = 'none';
+
+  document.getElementById('modalBody').innerHTML = `
+    <div class="cd-profile">
+      <div class="contrib-head">
+        <div class="avatar-badge">${esc(initials)}</div>
+        <div class="contrib-head-meta">
+          <div class="contrib-name-row">
+            <strong style="font-size:16px">${esc(orgName)}</strong>
+            ${o.is_preview ? `<span class="pill amber" style="font-size:11px;padding:1px 7px">${LANG==='zh'?'示例':'Sample'}</span>` : ''}
+          </div>
+          <div class="sub-muted" style="margin-top:2px">${LANG==='zh' ? `${members.length || o.member_count || 0} 位参与成员` : `${members.length || o.member_count || 0} contributing member(s)`}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cd-kpis">
+      <div class="wd-kpi">
+        <div class="k">${LANG==='zh'?'活跃数据集':'Active Datasets'}</div>
+        <div class="v">${Number(o.datasets || 0).toLocaleString()}</div>
+      </div>
+      <div class="wd-kpi">
+        <div class="k">${LANG==='zh'?'已验证轨迹':'Verified Episodes'}</div>
+        <div class="v">${Number(o.episodes || 0).toLocaleString()}</div>
+      </div>
+      <div class="wd-kpi">
+        <div class="k">${LANG==='zh'?'对话轮次':'Dialogue Turns'}</div>
+        <div class="v">${Number(o.supervised_turns || 0).toLocaleString()}</div>
+      </div>
+      <div class="wd-kpi">
+        <div class="k">${LANG==='zh'?'独立布局':'Unique Layouts'}</div>
+        <div class="v">${Number(o.unique_layouts || 0) > 0 ? Number(o.unique_layouts).toLocaleString() : '-'}</div>
+      </div>
+    </div>
+
+    <div class="cd-meta">
+      ${highlights ? `
+        <div class="cd-meta-row">
+          <span>${LANG==='zh'?'贡献亮点：':'Highlights:'}</span>
+          ${highlights}
+        </div>` : ''}
+      ${members.length ? `
+        <div class="cd-meta-row">
+          <span>${sico('s-user','sm')} ${LANG==='zh'?'参与成员：':'Members:'}</span>
+          ${members.map(m => `<span class="pill">${esc(m)}</span>`).join('')}
+        </div>` : ''}
+      ${scenes.length ? `
+        <div class="cd-meta-row">
+          <span>${sico('s-folder','sm')} ${LANG==='zh'?'覆盖场景：':'Scenes:'}</span>
+          ${scenes.map(s => `<span class="pill blue">${esc(s)}</span>`).join('')}
+        </div>` : ''}
+    </div>
+
+    <div class="wd-sec" style="margin-top:0">
+      <div class="wd-sec-head">
+        <h4>${sico('s-data','sm')} ${LANG==='zh'?'机构关联数据集':'Organization Datasets'} (${matchedDs.length})</h4>
+      </div>
+      ${renderMatchedDatasetsHtml(matchedDs)}
+    </div>
+
+    <div class="wd-footer">
+      <div>${matchedDs.length ? `<button type="button" class="btn pri" data-org="${esc(orgName)}" onclick="closeModal();filterByAffiliation(this.getAttribute('data-org'))">${sico('s-chart','sm')} ${LANG==='zh'?'在总览页筛选该机构数据集 →':'Filter in Explore →'}</button>` : ''}</div>
       <button type="button" class="btn" onclick="closeModal()">${LANG==='zh'?'关闭':'Close'}</button>
     </div>`;
 
@@ -2843,23 +3149,22 @@ function setContribScope(scope){
 
 function renderContributors(){
   const realContribs = CATALOG.contributors || [];
+  const realOrgs = CATALOG.organizations || [];
   const showingPreview = contribScope === 'preview' && realContribs.length === 0;
-  const benchByAuthor = {};
-  (CATALOG.datasets || []).forEach(d => {
-    if(d.is_example || d.is_superseded) return;
-    const bName = ((CATALOG.benchmarks || []).find(b => b.id === d.benchmark_id) || {}).name || d.benchmark_id;
-    (d.contributors || []).forEach(p => {
-      const k = (p.github || p.hf || p.name || '').trim().toLowerCase();
-      if(!k) return;
-      if(!benchByAuthor[k]) benchByAuthor[k] = new Set();
-      if(bName) benchByAuthor[k].add(bName);
-    });
-  });
 
-  const contribs = showingPreview
+  const rawContribs = showingPreview
     ? SAMPLE_CONTRIBUTORS
     : (contribScope === 'preview' ? [...realContribs, ...SAMPLE_CONTRIBUTORS] : realContribs);
+  const rawOrgs = showingPreview
+    ? buildOrganizationsFromItems(SAMPLE_CONTRIBUTORS)
+    : (contribScope === 'preview'
+      ? buildOrganizationsFromItems([...realContribs, ...SAMPLE_CONTRIBUTORS])
+      : (realOrgs.length ? realOrgs : buildOrganizationsFromItems(realContribs)));
+
+  const contribs = sortRankingRows(rawContribs, contribSort, 'name');
+  const orgs = sortRankingRows(rawOrgs, contribSort, 'affiliation');
   renderedContribsCache = contribs;
+  renderedOrgsCache = orgs;
 
   const badge = document.getElementById('contribPreviewBadge');
   const hasPreviewItems = contribs.some(c => c.is_preview);
@@ -2868,23 +3173,14 @@ function renderContributors(){
   document.getElementById('contribScopeRealBtn').classList.toggle('on', contribScope === 'real');
   document.getElementById('contribScopePreviewBtn').classList.toggle('on', contribScope === 'preview');
 
-  const affList = [];
-  const affIndex = {};
-  contribs.forEach(c => {
-    const a = (c.affiliation || (LANG==='zh'?'独立贡献者':'Independent Contributor')).trim();
-    if(!(a in affIndex)){
-      affList.push(a);
-      affIndex[a] = affList.length;
-    }
-  });
   const totalEps = hasPreviewItems
     ? contribs.reduce((acc, c) => acc + (Number(c.episodes) || 0), 0)
     : ((CATALOG.summary && CATALOG.summary.community_episodes) || contribs.reduce((acc, c) => acc + (Number(c.episodes) || 0), 0));
 
   document.getElementById('contribStats').innerHTML = [
     [contribs.length, LANG==='zh' ? '贡献者 / 团队' : 'Contributors / Teams'],
-    [affList.length, LANG==='zh' ? '参与机构 / 实验室' : 'Affiliations / Labs'],
-    [totalEps.toLocaleString(), LANG==='zh' ? '已验证轨迹数' : 'Verified Episodes']
+    [orgs.length, LANG==='zh' ? '参与机构 / 实验室' : 'Organizations / Labs'],
+    [totalEps.toLocaleString(), LANG==='zh' ? '活跃已验证轨迹' : 'Active Verified Episodes']
   ].map(([v, k]) => `<div class="kpi-box"><div class="v">${esc(v)}</div><div class="k">${esc(k)}</div></div>`).join('');
 
   if(!contribs.length){
@@ -2905,39 +3201,119 @@ function renderContributors(){
       <button class="btn sm" onclick="setContribScope('real')">${LANG==='zh'?'查看真实空态':'View Live Only'}</button>
     </div>` : '';
 
-  const tableHeadHtml = `
-    <div class="contrib-table-head">
-      <h3>${LANG==='zh'?'贡献统计明细':'Contribution Breakdown'}</h3>
-      <span class="sub-muted">${LANG==='zh'
-        ? '综合数据质量、场景与真机稀缺度、推理价值及规模评定 · 随社区合并持续更新'
-        : 'Ranked holistically by quality, scene & real-robot value, reasoning depth & scale · Updated as PRs merge'}</span>
-    </div>`;
+  const ruleDocUrl = (CATALOG.ranking_policy && CATALOG.ranking_policy.doc_url) || 'https://github.com/rua-index/ShareRUA/blob/main/datakit/docs/credit-and-ranking.md';
+  const sortOptions = [
+    ['overall', LANG==='zh' ? '综合推荐' : 'Overall'],
+    ['turns', LANG==='zh' ? '对话轮次' : 'Turns'],
+    ['layouts', LANG==='zh' ? '布局多样性' : 'Layouts'],
+    ['episodes', LANG==='zh' ? '轨迹数' : 'Episodes']
+  ];
 
-  const tableHtml = `
-    ${tableHeadHtml}
-    <div class="table-wrap">
-      <table class="contrib-table">
-        <thead><tr><th class="col-c">#</th><th>Contributor</th><th>Affiliation</th><th>Types</th><th class="col-c">Datasets</th><th class="col-c">Episodes</th><th class="col-c">Turns</th><th class="col-c">${LANG==='zh'?'详情':'Details'}</th></tr></thead>
-        <tbody>
-          ${contribs.map((c, idx) => `
-            <tr onclick="handleContribRowClick(${idx},event)" title="${LANG==='zh'?'点击查看贡献者与数据集详情':'Click to view contributor & dataset details'}">
-              <td class="col-c"><strong>${idx+1}</strong></td>
-              <td>
-                <strong class="contrib-row-name">${esc(c.name)}</strong>
-                ${c.is_preview ? ` <span class="pill amber" style="font-size:10.5px;padding:1px 6px">${LANG==='zh'?'示例':'Sample'}</span>` : ''}
-              </td>
-              <td>${esc(c.affiliation || '-')}</td>
-              <td><div class="contrib-types-cell">${(c.contribution_types || ['new_dataset']).map(t => `<span class="pill">${contribTypeLabel(t)}</span>`).join('')}</div></td>
-              <td class="col-c">${c.datasets}</td>
-              <td class="col-c">${(c.episodes || 0).toLocaleString()}</td>
-              <td class="col-c">${(c.supervised_turns || 0).toLocaleString()}</td>
-              <td class="col-c"><button type="button" class="btn sm" onclick="event.stopPropagation();openContributorDetailModal(${idx})">${sico('s-list','sm')} ${LANG==='zh'?'详情':'Details'}</button></td>
-            </tr>`).join('')}
-        </tbody>
-      </table>
-    </div>`;
+  const toolbarHtml = `
+    <div class="contrib-toolbar">
+      <div class="contrib-toolbar-group" role="tablist" aria-label="${LANG==='zh'?'榜单视角':'Leaderboard view'}">
+        <span class="contrib-toolbar-lbl">${LANG==='zh'?'视角':'View'}</span>
+        <button type="button" class="chip ${contribView==='individuals'?'on':''}" onclick="setContribView('individuals')">${LANG==='zh'?'个人 / 团队':'Individuals'} (${contribs.length})</button>
+        <button type="button" class="chip ${contribView==='orgs'?'on':''}" onclick="setContribView('orgs')">${LANG==='zh'?'机构 / 实验室':'Organizations / Labs'} (${orgs.length})</button>
+      </div>
+      <div class="contrib-toolbar-group" aria-label="${LANG==='zh'?'排序维度':'Sort by'}">
+        <span class="contrib-toolbar-lbl">${LANG==='zh'?'排序':'Sort'}</span>
+        ${sortOptions.map(([k, lbl]) =>
+          `<button type="button" class="chip ${contribSort===k?'on':''}" onclick="setContribSort('${k}')">${esc(lbl)}</button>`
+        ).join('')}
+      </div>
+    </div>
+    <p class="contrib-rule-note">
+      ${LANG==='zh'
+        ? `默认「综合推荐」结合真机稀缺度、闭环交互、多轮深度、布局多样性、标准度及<strong>每场景前 1,000 条冷启动先驱权重 (1.5x)</strong> 公开计算；规则开源透明并将持续完善 · <a href="${esc(ruleDocUrl)}" target="_blank" rel="noopener">查看完整计算与署名规则 →</a>`
+        : `Default <strong>Overall</strong> ordering combines real-robot &amp; closed-loop value, turn depth, layout diversity, standardization, and a <strong>1.5x pioneer weight for the first 1,000 episodes per scene</strong>; fully open-source and continuously refined · <a href="${esc(ruleDocUrl)}" target="_blank" rel="noopener">View scoring &amp; authorship rules →</a>`}
+    </p>`;
 
-  document.getElementById('contributorsBox').innerHTML = previewBanner + tableHtml;
+  const fmtLayouts = v => Number(v || 0) > 0 ? Number(v).toLocaleString() : '-';
+
+  const tableHtml = contribView === 'orgs'
+    ? `
+      <div class="table-wrap">
+        <table class="contrib-table">
+          <thead>
+            <tr>
+              <th class="col-c">#</th>
+              <th>${LANG==='zh'?'机构 / 实验室':'Organization / Lab'}</th>
+              <th class="col-c">${LANG==='zh'?'成员':'Members'}</th>
+              <th>${LANG==='zh'?'贡献亮点与类型':'Highlights &amp; Types'}</th>
+              <th class="col-c">${LANG==='zh'?'数据集':'Datasets'}</th>
+              <th class="col-c ${contribSort==='episodes'?'sort-active':''}">${LANG==='zh'?'轨迹数':'Episodes'}</th>
+              <th class="col-c ${contribSort==='turns'?'sort-active':''}">${LANG==='zh'?'对话轮次':'Turns'}</th>
+              <th class="col-c ${contribSort==='layouts'?'sort-active':''}">${LANG==='zh'?'独立布局':'Layouts'}</th>
+              <th class="col-c">${LANG==='zh'?'详情':'Details'}</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${orgs.map((o, idx) => `
+              <tr onclick="handleContribRowClick(${idx},event)" title="${LANG==='zh'?'点击查看机构与数据集详情':'Click to view organization & dataset details'}">
+                <td class="col-c"><strong>${idx+1}</strong></td>
+                <td>
+                  <strong class="contrib-row-name">${esc(o.affiliation)}</strong>
+                  ${o.is_preview ? ` <span class="pill amber" style="font-size:10.5px;padding:1px 6px">${LANG==='zh'?'示例':'Sample'}</span>` : ''}
+                </td>
+                <td class="col-c" title="${esc((o.members || []).join(', '))}">${Number(o.member_count || (o.members || []).length || 0)}</td>
+                <td>
+                  <div class="contrib-types-cell">
+                    ${contribHighlightPills(o)}
+                    ${(o.contribution_types || ['new_dataset']).map(t => `<span class="pill">${contribTypeLabel(t)}</span>`).join('')}
+                  </div>
+                </td>
+                <td class="col-c">${o.datasets}</td>
+                <td class="col-c">${(o.episodes || 0).toLocaleString()}</td>
+                <td class="col-c">${(o.supervised_turns || 0).toLocaleString()}</td>
+                <td class="col-c">${fmtLayouts(o.unique_layouts)}</td>
+                <td class="col-c"><button type="button" class="btn sm" onclick="event.stopPropagation();openOrgDetailModal(${idx})">${sico('s-list','sm')} ${LANG==='zh'?'详情':'Details'}</button></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`
+    : `
+      <div class="table-wrap">
+        <table class="contrib-table">
+          <thead>
+            <tr>
+              <th class="col-c">#</th>
+              <th>${LANG==='zh'?'贡献者':'Contributor'}</th>
+              <th>${LANG==='zh'?'所属机构':'Affiliation'}</th>
+              <th>${LANG==='zh'?'贡献亮点与类型':'Highlights &amp; Types'}</th>
+              <th class="col-c">${LANG==='zh'?'数据集':'Datasets'}</th>
+              <th class="col-c ${contribSort==='episodes'?'sort-active':''}">${LANG==='zh'?'轨迹数':'Episodes'}</th>
+              <th class="col-c ${contribSort==='turns'?'sort-active':''}">${LANG==='zh'?'对话轮次':'Turns'}</th>
+              <th class="col-c ${contribSort==='layouts'?'sort-active':''}">${LANG==='zh'?'独立布局':'Layouts'}</th>
+              <th class="col-c">${LANG==='zh'?'详情':'Details'}</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${contribs.map((c, idx) => `
+              <tr onclick="handleContribRowClick(${idx},event)" title="${LANG==='zh'?'点击查看贡献者与数据集详情':'Click to view contributor & dataset details'}">
+                <td class="col-c"><strong>${idx+1}</strong></td>
+                <td>
+                  <strong class="contrib-row-name">${esc(c.name)}</strong>
+                  ${c.is_preview ? ` <span class="pill amber" style="font-size:10.5px;padding:1px 6px">${LANG==='zh'?'示例':'Sample'}</span>` : ''}
+                </td>
+                <td>${esc(c.affiliation || '-')}</td>
+                <td>
+                  <div class="contrib-types-cell">
+                    ${contribHighlightPills(c)}
+                    ${(c.contribution_types || ['new_dataset']).map(t => `<span class="pill">${contribTypeLabel(t)}</span>`).join('')}
+                  </div>
+                </td>
+                <td class="col-c">${c.datasets}</td>
+                <td class="col-c">${(c.episodes || 0).toLocaleString()}</td>
+                <td class="col-c">${(c.supervised_turns || 0).toLocaleString()}</td>
+                <td class="col-c">${fmtLayouts(c.unique_layouts)}</td>
+                <td class="col-c"><button type="button" class="btn sm" onclick="event.stopPropagation();openContributorDetailModal(${idx})">${sico('s-list','sm')} ${LANG==='zh'?'详情':'Details'}</button></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
+
+  document.getElementById('contributorsBox').innerHTML = previewBanner + toolbarHtml + tableHtml;
 }
 
 /* Wishlist Cards + 3D Flip Contributors Back */

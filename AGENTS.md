@@ -39,6 +39,7 @@ All data rules live in [`datakit/docs/`](datakit/docs/README.md). Read the relev
 | `contract.json`, physical semantics, action space | [datakit/docs/physical-contract.md](datakit/docs/physical-contract.md) |
 | Lanes, per-layout caps, train/eval, real-robot tiers | [datakit/docs/collection-policy.md](datakit/docs/collection-policy.md) |
 | `submission.json`, Hugging Face vs Git, PR, replacements | [datakit/docs/submission.md](datakit/docs/submission.md) |
+| Transparent credit, ranking, and Technical Report co-authorship | [datakit/docs/credit-and-ranking.md](datakit/docs/credit-and-ranking.md) |
 | Benchmark list and per-benchmark rules | [portal/registry/benchmarks/](portal/registry/benchmarks/) |
 
 ## Skills

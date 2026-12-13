@@ -1007,6 +1007,306 @@ class ShareRUATestSuite(unittest.TestCase):
             )
             self.assertEqual((staging / "README.md").read_text(encoding="utf-8"), custom_md)
 
+    def test_ranking_pioneer_superseded_and_organizations(self) -> None:
+        import math
+        from portal.scripts.build_site import (
+            RANKING_SCHEMA_VERSION,
+            SCENE_PIONEER_EPISODE_LIMIT,
+            build_site_catalog,
+            compute_dataset_score,
+        )
+
+        # 1. Direct unit checks on compute_dataset_score value ordering
+        real_orig = compute_dataset_score(
+            {
+                "episodes": 200,
+                "supervised_turns": 1600,
+                "unique_layouts": 100,
+                "source_suite": "RealWorld",
+                "benchmark_id": "real_franka",
+                "contribution_type": "new_dataset",
+                "data_origin": "teleop_demo",
+                "source_track": "offline_demo_converted",
+                "outcome_tier": "success_complete",
+                "cot_source": "retrospective_synthetic",
+                "storage_format": "parquet",
+            },
+            pioneer_eps=200,
+        )
+        real_partial = compute_dataset_score(
+            {
+                "episodes": 200,
+                "supervised_turns": 1600,
+                "unique_layouts": 100,
+                "source_suite": "RealWorld",
+                "benchmark_id": "real_franka",
+                "contribution_type": "new_dataset",
+                "data_origin": "teleop_demo",
+                "source_track": "offline_demo_converted",
+                "outcome_tier": "goal_directed_partial",
+                "cot_source": "retrospective_synthetic",
+                "storage_format": "parquet",
+            },
+            pioneer_eps=200,
+        )
+        big_public_sim = compute_dataset_score(
+            {
+                "episodes": 3000,
+                "supervised_turns": 24000,
+                "unique_layouts": 300,
+                "source_suite": "Simulation",
+                "benchmark_id": "libero",
+                "contribution_type": "public_dataset_conversion",
+                "data_origin": "public_dataset_conversion",
+                "source_track": "offline_demo_converted",
+                "cot_source": "none",
+                "storage_format": "parquet",
+            },
+            pioneer_eps=0,
+        )
+        custom_adapter = compute_dataset_score(
+            {
+                "episodes": 500,
+                "supervised_turns": 4000,
+                "unique_layouts": 200,
+                "source_suite": "Simulation",
+                "benchmark_id": "libero",
+                "contribution_type": "new_dataset",
+                "data_origin": "evaluation_rollout",
+                "source_track": "native_agentic",
+                "cot_source": "native",
+                "storage_format": "custom_adapter",
+                "validation_scope": "sample_verified",
+            },
+            pioneer_eps=500,
+        )
+        self.assertGreater(real_orig["score"], big_public_sim["score"])
+        self.assertGreater(real_orig["score"], real_partial["score"])
+        self.assertEqual(real_orig["pioneer_multiplier"], 1.5)
+        self.assertEqual(custom_adapter["pioneer_episodes"], 0)
+        self.assertEqual(custom_adapter["pioneer_multiplier"], 1.0)
+        self.assertLess(custom_adapter["score"], 50.0)
+
+        # 2. End-to-end build_site_catalog checks: pioneer window, superseded hygiene, multi-author & orgs
+        with tempfile.TemporaryDirectory(prefix="sharerua_test_rank_") as td:
+            fake_repo = Path(td) / "repo"
+            (fake_repo / "contributions").mkdir(parents=True)
+            (fake_repo / "portal" / "site").mkdir(parents=True)
+            shutil.copytree(REPO_ROOT / "portal" / "registry", fake_repo / "portal" / "registry")
+
+            base_contract = json.loads((EXAMPLE_DIR / "contract.json").read_text(encoding="utf-8"))
+
+            def _add_contrib(
+                slug: str,
+                *,
+                benchmark_id: str,
+                submitted_at: str,
+                episodes: int,
+                turns: int,
+                layouts: int,
+                contributors: list[dict],
+                contribution_type: str = "new_dataset",
+                data_origin: str = "evaluation_rollout",
+                source_track: str = "native_agentic",
+                cot_source: str = "native",
+                storage_format: str = "parquet",
+                validation_scope: str = "full",
+            ) -> None:
+                cdir = fake_repo / "contributions" / slug
+                cdir.mkdir(parents=True)
+                sub = {
+                    "schema_version": "sharerua.submission.v1",
+                    "slug": slug,
+                    "title": f"Dataset {slug}",
+                    "summary": f"Summary {slug}",
+                    "benchmark_id": benchmark_id,
+                    "contribution_type": contribution_type,
+                    "source_track": source_track,
+                    "cot_source": cot_source,
+                    "dataset_split": "train",
+                    "training_eligible": True,
+                    "is_example": False,
+                    "hf_dataset_id": f"demo/{slug}",
+                    "license": "MIT",
+                    "submitted_at": submitted_at,
+                    "contributors": contributors,
+                    "dataset_meta": {
+                        "data_origin": data_origin,
+                        "rollout_method": "test_method",
+                        "cot_pattern": "stepwise_visual_cot",
+                    },
+                }
+                rep = {
+                    "status": "PASS",
+                    "storage_format": storage_format,
+                    "validation_scope": validation_scope,
+                    "stats": {
+                        "episodes": episodes,
+                        "supervised_turns": turns,
+                        "image_references": turns * 2,
+                        "unique_tasks": 10,
+                        "unique_layouts": layouts,
+                    },
+                }
+                (cdir / "submission.json").write_text(json.dumps(sub, indent=2), encoding="utf-8")
+                (cdir / "validation_report.json").write_text(json.dumps(rep, indent=2), encoding="utf-8")
+                (cdir / "contract.json").write_text(json.dumps(base_contract, indent=2), encoding="utf-8")
+
+            # Scene 1 (robodojo): 600 -> 800 (straddles 1,000) -> 500 (post-pioneer)
+            _add_contrib(
+                "rd_pioneer_1",
+                benchmark_id="robodojo",
+                submitted_at="2026-12-01",
+                episodes=600,
+                turns=4800,
+                layouts=120,
+                contributors=[{"name": "Pioneer One", "github": "pioneer1", "affiliation": "Alpha Lab"}],
+            )
+            _add_contrib(
+                "rd_pioneer_2",
+                benchmark_id="robodojo",
+                submitted_at="2026-12-02",
+                episodes=800,
+                turns=6400,
+                layouts=160,
+                contributors=[{"name": "Pioneer Two", "github": "pioneer2", "affiliation": "Beta Lab"}],
+            )
+            _add_contrib(
+                "rd_post_3",
+                benchmark_id="robodojo",
+                submitted_at="2026-12-03",
+                episodes=500,
+                turns=4000,
+                layouts=100,
+                contributors=[{"name": "Post Three", "github": "post3", "affiliation": "Gamma Lab"}],
+            )
+
+            # Scene 2 (libero): Custom + Adapter arrives earlier, must NOT consume libero's pioneer window
+            _add_contrib(
+                "lib_custom_early",
+                benchmark_id="libero",
+                submitted_at="2026-11-15",
+                episodes=20,
+                turns=160,
+                layouts=10,
+                contributors=[{"name": "Custom Owner", "github": "custom_u", "affiliation": ""}],
+                storage_format="custom_adapter",
+                validation_scope="sample_verified",
+            )
+            # Multi-author (4 co-authors in one lab) full dataset on libero
+            _add_contrib(
+                "lib_team_full",
+                benchmark_id="libero",
+                submitted_at="2026-12-04",
+                episodes=400,
+                turns=3200,
+                layouts=80,
+                contributors=[
+                    {"name": f"Team Member {i}", "github": f"tm{i}", "affiliation": "Quad Lab"}
+                    for i in range(1, 5)
+                ],
+            )
+
+            # Scene 3 (calvin): v1 superseded by v2 (cross-lab replacement)
+            _add_contrib(
+                "calvin_v1",
+                benchmark_id="calvin",
+                submitted_at="2026-11-20",
+                episodes=300,
+                turns=2400,
+                layouts=60,
+                contributors=[{"name": "Original Alice", "github": "alice", "affiliation": "Orig Lab"}],
+            )
+            _add_contrib(
+                "calvin_v2",
+                benchmark_id="calvin",
+                submitted_at="2026-12-05",
+                episodes=320,
+                turns=2560,
+                layouts=64,
+                contribution_type="replacement_dataset",
+                contributors=[
+                    {"name": "Fixer Bob", "github": "bob", "affiliation": "Fix Lab A"},
+                    {"name": "Fixer Carol", "github": "carol", "affiliation": "Fix Lab B"},
+                ],
+            )
+
+            (fake_repo / "portal" / "registry" / "verified.json").write_text(
+                json.dumps(
+                    {
+                        "schema_version": "sharerua.verified.v1",
+                        "collection_url": "https://huggingface.co/shareRUA",
+                        "entries": {
+                            "calvin_v1": {
+                                "in_sharerua_collection": False,
+                                "superseded_by": "calvin_v2",
+                            }
+                        },
+                    },
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
+
+            cat = build_site_catalog(fake_repo, fetch_reviews=False)
+            self.assertEqual(cat["ranking_policy"]["schema_version"], RANKING_SCHEMA_VERSION)
+            self.assertEqual(cat["ranking_policy"]["scene_pioneer_episode_limit"], SCENE_PIONEER_EPISODE_LIMIT)
+
+            ds_by_slug = {d["slug"]: d for d in cat["datasets"]}
+            # Pioneer window verification on robodojo
+            self.assertEqual(ds_by_slug["rd_pioneer_1"]["pioneer_episodes"], 600)
+            self.assertEqual(ds_by_slug["rd_pioneer_1"]["pioneer_multiplier"], 1.5)
+            self.assertTrue(ds_by_slug["rd_pioneer_1"]["is_scene_pioneer"])
+            self.assertEqual(ds_by_slug["rd_pioneer_2"]["pioneer_episodes"], 400)
+            self.assertEqual(ds_by_slug["rd_pioneer_2"]["pioneer_multiplier"], 1.25)
+            self.assertTrue(ds_by_slug["rd_pioneer_2"]["is_scene_pioneer"])
+            self.assertEqual(ds_by_slug["rd_post_3"]["pioneer_episodes"], 0)
+            self.assertEqual(ds_by_slug["rd_post_3"]["pioneer_multiplier"], 1.0)
+            self.assertFalse(ds_by_slug["rd_post_3"]["is_scene_pioneer"])
+
+            # Custom + Adapter did NOT consume libero pioneer budget
+            self.assertEqual(ds_by_slug["lib_custom_early"]["pioneer_episodes"], 0)
+            self.assertEqual(ds_by_slug["lib_team_full"]["pioneer_episodes"], 400)
+            self.assertEqual(ds_by_slug["lib_team_full"]["pioneer_multiplier"], 1.5)
+
+            # Superseded dataset excluded from active totals, pioneer window, and active score
+            self.assertTrue(ds_by_slug["calvin_v1"]["is_superseded"])
+            self.assertEqual(ds_by_slug["calvin_v1"]["ranking_score"], 0.0)
+            self.assertEqual(ds_by_slug["calvin_v1"]["pioneer_episodes"], 0)
+            self.assertEqual(ds_by_slug["calvin_v2"]["pioneer_episodes"], 320)
+            self.assertEqual(ds_by_slug["calvin_v2"]["pioneer_multiplier"], 1.5)
+
+            expected_active_eps = 600 + 800 + 500 + 20 + 400 + 320  # calvin_v1 (300) NOT counted
+            self.assertEqual(cat["summary"]["community_datasets"], 6)
+            self.assertEqual(cat["summary"]["community_episodes"], expected_active_eps)
+            self.assertEqual(cat["dashboard"]["community"]["totals"]["episodes"], expected_active_eps)
+
+            # Alice keeps permanent Contributors Wall record without double-counting volume
+            c_by_gh = {c["github"]: c for c in cat["contributors"]}
+            self.assertIn("alice", c_by_gh)
+            self.assertEqual(c_by_gh["alice"]["datasets"], 0)
+            self.assertEqual(c_by_gh["alice"]["episodes"], 0)
+            self.assertEqual(c_by_gh["alice"]["contribution_score"], 0.0)
+            self.assertEqual(c_by_gh["alice"]["historical_superseded_datasets"], 1)
+
+            # Multi-author 1/sqrt(4) individual share vs single-count Organization aggregation
+            team_ds_score = ds_by_slug["lib_team_full"]["ranking_score"]
+            self.assertAlmostEqual(c_by_gh["tm1"]["contribution_score"], round(team_ds_score / 2.0, 2), places=2)
+            org_by_name = {o["affiliation"]: o for o in cat["organizations"]}
+            self.assertEqual(org_by_name["Quad Lab"]["datasets"], 1)
+            self.assertEqual(org_by_name["Quad Lab"]["episodes"], 400)
+            self.assertEqual(org_by_name["Quad Lab"]["member_count"], 4)
+            self.assertAlmostEqual(org_by_name["Quad Lab"]["contribution_score"], team_ds_score, places=2)
+
+            # Cross-lab 1/sqrt(2) split + blank affiliation fallback
+            calvin_v2_score = ds_by_slug["calvin_v2"]["ranking_score"]
+            self.assertAlmostEqual(
+                org_by_name["Fix Lab A"]["contribution_score"],
+                round(calvin_v2_score / math.sqrt(2.0), 2),
+                places=2,
+            )
+            self.assertIn("Independent Contributors", org_by_name)
+
 
 if __name__ == "__main__":
     unittest.main()
