@@ -1,0 +1,127 @@
+{
+  "schema_version": "sharerua.validation.v1",
+  "status": "PASS",
+  "storage_format": "parquet",
+  "validated_at": "2026-12-13T13:20:28Z",
+  "stats": {
+    "episodes": 1651,
+    "messages": 10604,
+    "assistant_turns": 5302,
+    "supervised_turns": 5302,
+    "image_references": 5302,
+    "unique_images_decoded": 5288,
+    "cameras_declared": 1,
+    "turns_with_think_rationale": 0,
+    "avg_rationale_words": 0.0,
+    "json_structured_action_turns": 5302,
+    "unique_tasks": 242,
+    "unique_layouts": 254,
+    "episodes_with_layout_id": 1651,
+    "episodes_missing_layout_id": 0,
+    "max_episodes_per_layout": 11,
+    "layout_cap_limit": 10,
+    "layouts_over_cap": 39,
+    "top_over_cap_layouts": [
+      {
+        "layout": "Arrange all banana on the right counter.::layout=long_horizon:32",
+        "episodes": 11
+      },
+      {
+        "layout": "Could you exchange drill and plum between sofa and sink?::layout=base:29",
+        "episodes": 11
+      },
+      {
+        "layout": "Detach the strawberry from the right of the sink.::layout=spatial_relationship:40",
+        "episodes": 11
+      },
+      {
+        "layout": "Displace the can from the left counter.::layout=base:32",
+        "episodes": 11
+      },
+      {
+        "layout": "Displace the orange from the TV stand.::layout=base:46",
+        "episodes": 11
+      }
+    ],
+    "success_episodes": 1651,
+    "outcome_tier_counts": {
+      "success_complete": 0,
+      "goal_directed_partial": 0,
+      "unlabeled": 1651
+    },
+    "split_counts": {
+      "train": 0,
+      "eval": 1651,
+      "unlabeled": 0
+    },
+    "turns_per_episode": {
+      "min": 1,
+      "median": 2,
+      "mean": 3.2,
+      "max": 15
+    },
+    "turn_histogram": {
+      "1": 614,
+      "2-5": 732,
+      "6-10": 295,
+      "11-20": 10,
+      "21-50": 0,
+      "51+": 0
+    },
+    "avg_images_per_episode": 3.2
+  },
+  "hashes": {
+    "rollouts_jsonl_sha256": "6656c3df51b2606850871e10ff3353f1970d7c09b10509ce10e153ee27f132d8",
+    "contract_json_sha256": "d0ab047cf86dc3c4a0704ea6922b32d326c127737dc1f85a147fd82d82ef1266",
+    "submission_json_sha256": "95e7c05eba65a572bd28449a0af498878d15c3719097a91b55c417fe5c1b0fcf"
+  },
+  "checks": {
+    "chat_roles_and_boundaries": true,
+    "all_referenced_images_decoded": true,
+    "causal_user_anti_leakage": true,
+    "holdout_split_check": true,
+    "layout_diversity_cap_ok": false,
+    "outcome_tier_separation_ok": true
+  },
+  "errors": [],
+  "error_count": 0,
+  "warnings": [
+    "Layout diversity cap (<= 10 trajectories/layout per method x CoT lane) exceeded on 39 layout(s) [max=11]: Arrange all banana on the right counter.::layout=long_horizon:32 (11), Could you exchange drill and plum between sofa and sink?::layout=base:29 (11), Detach the strawberry from the right of the sink.::layout=spatial_relationship:40 (11), Displace the can from the left counter.::layout=base:32 (11), Displace the orange from the TV stand.::layout=base:46 (11)"
+  ],
+  "warning_count": 1,
+  "validation_scope": "full",
+  "parquet_shards": [
+    {
+      "path": "data/eval-00000-of-00004.parquet",
+      "split": "eval",
+      "episodes": 538,
+      "images": 1753,
+      "size_bytes": 241353649,
+      "sha256": "4eb708b6369dadaa7194b12fede64198fbde7235f4812215542ac724126af35c"
+    },
+    {
+      "path": "data/eval-00001-of-00004.parquet",
+      "split": "eval",
+      "episodes": 528,
+      "images": 1744,
+      "size_bytes": 219867861,
+      "sha256": "4e73be8762457dd6bd97941a3da2ce4a84912c0d6ba94bfa39f9097d79e02bf9"
+    },
+    {
+      "path": "data/eval-00002-of-00004.parquet",
+      "split": "eval",
+      "episodes": 554,
+      "images": 1714,
+      "size_bytes": 214484338,
+      "sha256": "97c407c56bdfc2f0d2c15ea55615723a3c981d519a1c5e854fd3ce7fe10d149a"
+    },
+    {
+      "path": "data/eval-00003-of-00004.parquet",
+      "split": "eval",
+      "episodes": 31,
+      "images": 91,
+      "size_bytes": 11258858,
+      "sha256": "19b94ed93cf589ab49ade818f348f124ec858ef89987f10c05e5515c906edb70"
+    }
+  ]
+}
