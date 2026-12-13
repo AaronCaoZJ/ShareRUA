@@ -34,6 +34,6 @@
     ],
     "environment": "robodojo",
     "language": "en",
-    "notes": "Converted team Code Mode runs to shared-base EEF increments with absolute gripper openings. GPT-6.1 Sol and Terra supplied retrospective explanations. The per-layout cap retained 128 of 237 successful episodes. [Previous layout and original files](https://huggingface.co/datasets/shareRUA/robodojo-starroboharness-codemoderollout-cotfilling/tree/a6045d17a1ea6f49f4b6c5fcd3713f33f0258384)."
+    "notes": "Converted team Code Mode runs to shared-base EEF increments with absolute gripper openings. GPT-6.1 Sol and Terra supplied retrospective explanations. The per-layout cap retained 128 of 237 successful episodes. [Previous layout and original files](https://huggingface.co/datasets/shareRUA/robodojo-starroboharness-codemoderollout-cotfilling/tree/a6045d17a1ea6f49f4b6c5fcd3713f33f0258384). Parquet source snapshot: https://huggingface.co/datasets/shareRUA/robodojo-starroboharness-codemoderollout-cotfilling/tree/ac6af49176db1198a8d783f2b9627055c4b096da."
   }
 }

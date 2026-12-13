@@ -1,7 +1,8 @@
 {
   "schema_version": "sharerua.validation.v1",
   "status": "PASS",
-  "validated_at": "2026-12-13T07:52:45Z",
+  "storage_format": "parquet",
+  "validated_at": "2026-12-13T09:30:25Z",
   "stats": {
     "episodes": 128,
     "messages": 24040,
@@ -51,7 +52,7 @@
   "hashes": {
     "rollouts_jsonl_sha256": "8d7c9f4d9ba69cdb9734109e2a3ca1e521acbb48666c888d053232473eea6b18",
     "contract_json_sha256": "bdb43d7c9bc2422a7824b5a56c2c3ab7a453b448bf35c9e293f088f87a4f83e0",
-    "submission_json_sha256": "0d1609b2ad42a8cc28f5761497e05acbee8b220058de91ec7e35601eade2b84c"
+    "submission_json_sha256": "eb747b66326fceabbce57abc6b3e96d21c4d70e5c4ccb9de1c387ca99913aa1c"
   },
   "checks": {
     "chat_roles_and_boundaries": true,
@@ -66,5 +67,88 @@
   "warnings": [
     "rollouts.jsonl: 85 episode(s) exceed 50 turns and 85 episode(s) exceed 150 images; if converting high-frequency teleop (20-50Hz), consider sparse manipulation keyframes or action-chunked turns (horizon_steps_per_turn)"
   ],
-  "warning_count": 1
+  "warning_count": 1,
+  "validation_scope": "full",
+  "parquet_shards": [
+    {
+      "path": "data/eval-00000-of-00010.parquet",
+      "split": "eval",
+      "episodes": 15,
+      "images": 3846,
+      "size_bytes": 247115711,
+      "sha256": "04025e9ff1ab7103f01ffbe0d9e5c08bbaa5d0e54f1789c0f605fb8e76ce5138"
+    },
+    {
+      "path": "data/eval-00001-of-00010.parquet",
+      "split": "eval",
+      "episodes": 17,
+      "images": 4077,
+      "size_bytes": 256049145,
+      "sha256": "d35c1744035c78b98ee60ef5b7107cfe258b0291667a7d55fa710973d7d585ec"
+    },
+    {
+      "path": "data/eval-00002-of-00010.parquet",
+      "split": "eval",
+      "episodes": 12,
+      "images": 4068,
+      "size_bytes": 255941376,
+      "sha256": "90df269f680c08f605a3e4f0197380295203ea91d4bcd3ff5790ded6fa986d37"
+    },
+    {
+      "path": "data/eval-00003-of-00010.parquet",
+      "split": "eval",
+      "episodes": 7,
+      "images": 3621,
+      "size_bytes": 243150326,
+      "sha256": "72c7e149f2b9e7a4763c34f5247019195642136c06feccafdd27a648308ad525"
+    },
+    {
+      "path": "data/eval-00004-of-00010.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 3303,
+      "size_bytes": 227607756,
+      "sha256": "2f9e3659836e2a93a316cbccd8be754f4d22a6e1595022dc182719d5dc693394"
+    },
+    {
+      "path": "data/eval-00005-of-00010.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 3042,
+      "size_bytes": 209120939,
+      "sha256": "f3fb3c0793f3ab66b7af8877cdbf8820912ffcc2a6289e27d8b85a12ad56fd59"
+    },
+    {
+      "path": "data/eval-00006-of-00010.parquet",
+      "split": "eval",
+      "episodes": 15,
+      "images": 4095,
+      "size_bytes": 242139360,
+      "sha256": "516c92034232f4b682f05c77f049733a7a38fd571bd3043758b9029b1ba95451"
+    },
+    {
+      "path": "data/eval-00007-of-00010.parquet",
+      "split": "eval",
+      "episodes": 19,
+      "images": 4179,
+      "size_bytes": 257864637,
+      "sha256": "ef3519b5a88a09dd955a8b53d97a21107f7ea455b94b1a89dd819875311d2c5e"
+    },
+    {
+      "path": "data/eval-00008-of-00010.parquet",
+      "split": "eval",
+      "episodes": 31,
+      "images": 4305,
+      "size_bytes": 261279581,
+      "sha256": "7d6bb5d624e3f49f346389a32ad707cfbdfe09dc8eb8d25aba22026c7c8cd4c8"
+    },
+    {
+      "path": "data/eval-00009-of-00010.parquet",
+      "split": "eval",
+      "episodes": 6,
+      "images": 1332,
+      "size_bytes": 77971793,
+      "sha256": "10e597317947fd1bebbcc666bc69117daf895f6b21bc2bb398e424f498db4254"
+    }
+  ]
 }
