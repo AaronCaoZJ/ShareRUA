@@ -2,7 +2,7 @@
   "schema_version": "sharerua.submission.v1",
   "slug": "rua-datumwell",
   "title": "DROID Datumwell EmbodiedTrace",
-  "summary": "DROID contributors (Khazatsky et al.) and Datumwell. Successful episodes with an instruction only. Source validation and test are eval. Physical setup IDs are unavailable.",
+  "summary": "Successful DROID teleoperation demonstrations with Datumwell EmbodiedTrace explanations, three camera views and sparse absolute pose targets.",
   "benchmark_id": "real_franka",
   "source_track": "offline_demo_converted",
   "cot_source": "retrospective_synthetic",
@@ -34,7 +34,7 @@
     ],
     "environment": "real_franka",
     "language": "en",
-    "notes": "Kept the 77 successful DROID demonstrations with instructions. Used Datumwell sparse absolute pose targets and retrospective labels; excluded future observations from each decision input. [Previous layout and original files](https://huggingface.co/datasets/shareRUA/droid-teleopdemos-cotfilling/tree/29abece098d4736d932d17c004d1f8e693d71f86).",
+    "notes": "Kept the 77 successful DROID demonstrations with instructions. Used Datumwell sparse absolute pose targets and retrospective labels; excluded future observations from each decision input. [Previous layout and original files](https://huggingface.co/datasets/shareRUA/droid-teleopdemos-cotfilling/tree/29abece098d4736d932d17c004d1f8e693d71f86). [Original JSONL and camera frames](https://huggingface.co/datasets/shareRUA/droid-teleopdemos-cotfilling/tree/97e55900659379ebf52cdbe62338cb95f107c667).",
     "outcome_tier": "success_complete"
   }
 }

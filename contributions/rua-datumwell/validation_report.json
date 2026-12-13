@@ -1,7 +1,8 @@
 {
   "schema_version": "sharerua.validation.v1",
   "status": "PASS",
-  "validated_at": "2026-12-13T07:51:17Z",
+  "storage_format": "parquet",
+  "validated_at": "2026-12-13T15:22:58Z",
   "stats": {
     "episodes": 77,
     "messages": 6279,
@@ -51,7 +52,7 @@
   "hashes": {
     "rollouts_jsonl_sha256": "b8262e5955501967811db1f67d8e88da2376a3370c1d3f854743fc69c2519ca7",
     "contract_json_sha256": "605fdd2f18dab92da83555ad8da39646df1d78f55557258352dc089fe39e7f27",
-    "submission_json_sha256": "0ea9e56c96eeeae129639d39bd705cfefe63fdcf94272ab387d44ddb0f78f4bd"
+    "submission_json_sha256": "52e80f57a284d6536976fe52f3d7f3c45b96652b26682c8031776913e165a420"
   },
   "checks": {
     "chat_roles_and_boundaries": true,
@@ -67,5 +68,24 @@
     "rollouts.jsonl: 12 episode(s) exceed 50 turns and 12 episode(s) exceed 150 images; if converting high-frequency teleop (20-50Hz), consider sparse manipulation keyframes or action-chunked turns (horizon_steps_per_turn)",
     "rollouts.jsonl: 77/77 episode(s) lack meta.layout_id (or initial_state_id/scene_id/instance_id/seed); record layout_id so per-layout diversity (<= 10/layout) can be verified"
   ],
-  "warning_count": 2
+  "warning_count": 2,
+  "parquet_shards": [
+    {
+      "path": "data/train-00000-of-00001.parquet",
+      "split": "train",
+      "episodes": 59,
+      "images": 7065,
+      "size_bytes": 159372298,
+      "sha256": "a09646c7854277c2f993f8fb5dad9e0db2fdb2e6750fb950e6b00e8c52fa2d24"
+    },
+    {
+      "path": "data/eval-00000-of-00001.parquet",
+      "split": "eval",
+      "episodes": 18,
+      "images": 2238,
+      "size_bytes": 46973444,
+      "sha256": "06dc59a28d67b4cd682824f3e63fd911fd242ec9ed1c9a0ce6628b31567af667"
+    }
+  ],
+  "validation_scope": "full"
 }
