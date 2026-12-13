@@ -1,7 +1,8 @@
 {
   "schema_version": "sharerua.validation.v1",
   "status": "PASS",
-  "validated_at": "2026-12-13T08:00:32Z",
+  "storage_format": "parquet",
+  "validated_at": "2026-12-13T15:48:02Z",
   "stats": {
     "episodes": 3500,
     "messages": 181612,
@@ -51,7 +52,7 @@
   "hashes": {
     "rollouts_jsonl_sha256": "74d0e6518284178347926b2c137449fb546f68adbb055de39134dcbd919a4489",
     "contract_json_sha256": "be4d24bb5053fb41c6737546b7749406302658d16eab96dd4baebaffd7536682",
-    "submission_json_sha256": "1894be877cb293bb2c7c767c381470333e42d6beb4465472e58a1f6bf2d02788"
+    "submission_json_sha256": "c955871bdf28cf0ab3b8e5c2e3b2e3d36a870bbf64cf84d06ee2db770e102fcf"
   },
   "checks": {
     "chat_roles_and_boundaries": true,
@@ -66,5 +67,400 @@
   "warnings": [
     "rollouts.jsonl: 308 episode(s) exceed 50 turns and 308 episode(s) exceed 150 images; if converting high-frequency teleop (20-50Hz), consider sparse manipulation keyframes or action-chunked turns (horizon_steps_per_turn)"
   ],
-  "warning_count": 1
+  "warning_count": 1,
+  "parquet_shards": [
+    {
+      "path": "data/eval-00000-of-00049.parquet",
+      "split": "eval",
+      "episodes": 69,
+      "images": 5721,
+      "size_bytes": 264161491,
+      "sha256": "45d1da0a0c6b71b2e2bfa0066328db3e31e7f161e7ea576102a592a1e2217db7"
+    },
+    {
+      "path": "data/eval-00001-of-00049.parquet",
+      "split": "eval",
+      "episodes": 59,
+      "images": 5727,
+      "size_bytes": 265495862,
+      "sha256": "a556bf00989a9688caf531317b89d6af620f0268ea85e30f615afbb0332f8d85"
+    },
+    {
+      "path": "data/eval-00002-of-00049.parquet",
+      "split": "eval",
+      "episodes": 52,
+      "images": 5622,
+      "size_bytes": 261604090,
+      "sha256": "2418d8c3733a7654b901f3b2f9c19046838e6fe40b3444d2d6716917e81fc102"
+    },
+    {
+      "path": "data/eval-00003-of-00049.parquet",
+      "split": "eval",
+      "episodes": 53,
+      "images": 5625,
+      "size_bytes": 266037861,
+      "sha256": "78cfe90871672d56c6815d47b566a58ea4adabe389dc1cbbf06f556f093e1e69"
+    },
+    {
+      "path": "data/eval-00004-of-00049.parquet",
+      "split": "eval",
+      "episodes": 55,
+      "images": 5541,
+      "size_bytes": 266079997,
+      "sha256": "b7d0fac70cde7b7d21f0ae75be9b814235f96023b597386650b63ff8bbbf9754"
+    },
+    {
+      "path": "data/eval-00005-of-00049.parquet",
+      "split": "eval",
+      "episodes": 55,
+      "images": 5841,
+      "size_bytes": 264603653,
+      "sha256": "444c9b35a3b44b9018e46d9f913621b577dac1916c5425cd30ddf3947986b079"
+    },
+    {
+      "path": "data/eval-00006-of-00049.parquet",
+      "split": "eval",
+      "episodes": 55,
+      "images": 5940,
+      "size_bytes": 263510031,
+      "sha256": "183179ff8ff16ddffba535a4a2385265bd8e67126f9e0604c6ad24230384801d"
+    },
+    {
+      "path": "data/eval-00007-of-00049.parquet",
+      "split": "eval",
+      "episodes": 128,
+      "images": 5151,
+      "size_bytes": 262872216,
+      "sha256": "b698b0e625448760a1758faa8388de6da0dc5da9631a99ee38dfb0dda1484d90"
+    },
+    {
+      "path": "data/eval-00008-of-00049.parquet",
+      "split": "eval",
+      "episodes": 47,
+      "images": 3939,
+      "size_bytes": 265862720,
+      "sha256": "9e70390e06f3ab82d7ac87211871e335e45945a2294d97a8a4f14d2ff05a968e"
+    },
+    {
+      "path": "data/eval-00009-of-00049.parquet",
+      "split": "eval",
+      "episodes": 41,
+      "images": 4881,
+      "size_bytes": 262550703,
+      "sha256": "3076382973118d2604496b5bf1b84ca0916c2e061811dd45bff84f0fa0fe0ae3"
+    },
+    {
+      "path": "data/eval-00010-of-00049.parquet",
+      "split": "eval",
+      "episodes": 30,
+      "images": 5469,
+      "size_bytes": 256811180,
+      "sha256": "ebd82da0365f8c006f34a659e7e68b55043c1557dbcc05086589c7b33b0b29e5"
+    },
+    {
+      "path": "data/eval-00011-of-00049.parquet",
+      "split": "eval",
+      "episodes": 30,
+      "images": 5508,
+      "size_bytes": 258850702,
+      "sha256": "a52b25646baf484c215d3fc799fee0eb49295f656cb1558f131e29c1badc20b1"
+    },
+    {
+      "path": "data/eval-00012-of-00049.parquet",
+      "split": "eval",
+      "episodes": 38,
+      "images": 5517,
+      "size_bytes": 265536105,
+      "sha256": "8edf375c277e51ee475456014eef662600e621f024fa950dde5df18bd2b4467a"
+    },
+    {
+      "path": "data/eval-00013-of-00049.parquet",
+      "split": "eval",
+      "episodes": 72,
+      "images": 4845,
+      "size_bytes": 263661691,
+      "sha256": "b596d4e41efee7ab5006e59a2c06f14470d7365517e67946ac603782698650ec"
+    },
+    {
+      "path": "data/eval-00014-of-00049.parquet",
+      "split": "eval",
+      "episodes": 72,
+      "images": 5925,
+      "size_bytes": 265012802,
+      "sha256": "7ea98df839df17c288149050303d454021bd07335cc63e21e742d6d405938dce"
+    },
+    {
+      "path": "data/eval-00015-of-00049.parquet",
+      "split": "eval",
+      "episodes": 81,
+      "images": 5550,
+      "size_bytes": 263662787,
+      "sha256": "f4d1027b66ed0fcd4bcb13ebd5c70607d0e918f783d0446b633f4e261c8e5e84"
+    },
+    {
+      "path": "data/eval-00016-of-00049.parquet",
+      "split": "eval",
+      "episodes": 107,
+      "images": 5193,
+      "size_bytes": 263972483,
+      "sha256": "d51a1dbb51a04728a1fcaf3575b006bcd508e62460cf0bd43e4286309bd1b85a"
+    },
+    {
+      "path": "data/eval-00017-of-00049.parquet",
+      "split": "eval",
+      "episodes": 67,
+      "images": 5259,
+      "size_bytes": 257173375,
+      "sha256": "d60180cb7760a147a598067950cd8b40645282ba12906594fc8a06fe7a9431a9"
+    },
+    {
+      "path": "data/eval-00018-of-00049.parquet",
+      "split": "eval",
+      "episodes": 24,
+      "images": 5082,
+      "size_bytes": 257853676,
+      "sha256": "2343f7076a6274b1b740cf585de089252faf7887319906edaa5992e521b5f450"
+    },
+    {
+      "path": "data/eval-00019-of-00049.parquet",
+      "split": "eval",
+      "episodes": 24,
+      "images": 5115,
+      "size_bytes": 260852876,
+      "sha256": "e342d48fabfe1a7ef93cc17ddc519738fe8e51597c601e3bdeedda8102121a7b"
+    },
+    {
+      "path": "data/eval-00020-of-00049.parquet",
+      "split": "eval",
+      "episodes": 25,
+      "images": 5253,
+      "size_bytes": 265917358,
+      "sha256": "391ecd8e5a4998f4ac1d6ba418520e17218925fe8c5bf32b88c813061cc0b5a3"
+    },
+    {
+      "path": "data/eval-00021-of-00049.parquet",
+      "split": "eval",
+      "episodes": 107,
+      "images": 5508,
+      "size_bytes": 265483456,
+      "sha256": "17b6deaf415c4aab14070528fe368b480e6593b584c62055d3706c3ee5984560"
+    },
+    {
+      "path": "data/eval-00022-of-00049.parquet",
+      "split": "eval",
+      "episodes": 93,
+      "images": 5592,
+      "size_bytes": 265218417,
+      "sha256": "4aa3d46a96772a69a0f29bb46c77b85c14e9438a5499e97947267c610f9b85e0"
+    },
+    {
+      "path": "data/eval-00023-of-00049.parquet",
+      "split": "eval",
+      "episodes": 116,
+      "images": 5262,
+      "size_bytes": 265529614,
+      "sha256": "4ab04a30f6ffb1b0cdeabcea4eae398c1b7657259e3829215ca4ac778f416e51"
+    },
+    {
+      "path": "data/eval-00024-of-00049.parquet",
+      "split": "eval",
+      "episodes": 72,
+      "images": 5382,
+      "size_bytes": 264633531,
+      "sha256": "bbed6ecb19e402cde42658b8207143099cc2f11ad1746ade42a51314609dd1f3"
+    },
+    {
+      "path": "data/eval-00025-of-00049.parquet",
+      "split": "eval",
+      "episodes": 119,
+      "images": 5880,
+      "size_bytes": 265758908,
+      "sha256": "e0a35371f03e2a242dddd9a8039777588d9a2f33709c875953335b3b875d4f78"
+    },
+    {
+      "path": "data/eval-00026-of-00049.parquet",
+      "split": "eval",
+      "episodes": 92,
+      "images": 5799,
+      "size_bytes": 261845516,
+      "sha256": "f8a31d29ac4d07cb74a49139586368bfabeb6cca0c1c9bb91be1209eb84a747d"
+    },
+    {
+      "path": "data/eval-00027-of-00049.parquet",
+      "split": "eval",
+      "episodes": 57,
+      "images": 5769,
+      "size_bytes": 262516804,
+      "sha256": "5c267fa7d9937673f7f9be337a66fb4c808b193539bebc5564ed17d8d9a8edec"
+    },
+    {
+      "path": "data/eval-00028-of-00049.parquet",
+      "split": "eval",
+      "episodes": 51,
+      "images": 5772,
+      "size_bytes": 263324079,
+      "sha256": "85c83c0cc1fa6abffb227ce918b954f6a7436930d2164d83a38d2fa791ed50f0"
+    },
+    {
+      "path": "data/eval-00029-of-00049.parquet",
+      "split": "eval",
+      "episodes": 87,
+      "images": 5322,
+      "size_bytes": 264868177,
+      "sha256": "a8592e38db9354d59e45315010a49f1396c0af2839bc4477d4094edc9e724feb"
+    },
+    {
+      "path": "data/eval-00030-of-00049.parquet",
+      "split": "eval",
+      "episodes": 48,
+      "images": 5499,
+      "size_bytes": 265181628,
+      "sha256": "a51eaaa8e2b9d2d7153fed227a788579db73915f496f61bc88f1ab33d101140e"
+    },
+    {
+      "path": "data/eval-00031-of-00049.parquet",
+      "split": "eval",
+      "episodes": 33,
+      "images": 5469,
+      "size_bytes": 259851969,
+      "sha256": "c5badd02911b2588ec14fd2628a899d3f2d9ab0d6c2724bfb332f2913f4637ac"
+    },
+    {
+      "path": "data/eval-00032-of-00049.parquet",
+      "split": "eval",
+      "episodes": 33,
+      "images": 5460,
+      "size_bytes": 259316040,
+      "sha256": "9c70ae7a43461a80af3295cfe0674dfabe91a208a5a2cda036d84abe6b4bc09b"
+    },
+    {
+      "path": "data/eval-00033-of-00049.parquet",
+      "split": "eval",
+      "episodes": 38,
+      "images": 5394,
+      "size_bytes": 266031788,
+      "sha256": "9ea82ebc34c608e41fb93fd40d852ab18bd49b381d94dbca19eec961caafefa6"
+    },
+    {
+      "path": "data/eval-00034-of-00049.parquet",
+      "split": "eval",
+      "episodes": 39,
+      "images": 5280,
+      "size_bytes": 263287898,
+      "sha256": "11c2cda3bae3220872bfe83029a8878df506f1dac551e2e2c1966f0d67c67773"
+    },
+    {
+      "path": "data/eval-00035-of-00049.parquet",
+      "split": "eval",
+      "episodes": 68,
+      "images": 5487,
+      "size_bytes": 265940195,
+      "sha256": "411ca5a1f231d0ca9aa162adec1da920cba95b6a5002663e586f524541156ca4"
+    },
+    {
+      "path": "data/eval-00036-of-00049.parquet",
+      "split": "eval",
+      "episodes": 203,
+      "images": 6039,
+      "size_bytes": 265106033,
+      "sha256": "aa73a76d02b3a58b6aaafdc0d01fc61634b0bc5229f6e57a8848f29d369c08f0"
+    },
+    {
+      "path": "data/eval-00037-of-00049.parquet",
+      "split": "eval",
+      "episodes": 116,
+      "images": 5982,
+      "size_bytes": 265304870,
+      "sha256": "4e30fb16179dc73373a49602186ff6d45ddf9f9092c0a9fcd5fd81ddaa844d37"
+    },
+    {
+      "path": "data/eval-00038-of-00049.parquet",
+      "split": "eval",
+      "episodes": 106,
+      "images": 5994,
+      "size_bytes": 265392793,
+      "sha256": "b560432ce29ccba5f8150daabaa9c63ccec04da79c07d810731ec2624e14a2b8"
+    },
+    {
+      "path": "data/eval-00039-of-00049.parquet",
+      "split": "eval",
+      "episodes": 120,
+      "images": 6282,
+      "size_bytes": 263147136,
+      "sha256": "0e6b86b34e57722e5d14f1e52b684f3b3590b756c04977e1d1d632eb68764478"
+    },
+    {
+      "path": "data/eval-00040-of-00049.parquet",
+      "split": "eval",
+      "episodes": 54,
+      "images": 5649,
+      "size_bytes": 262355650,
+      "sha256": "660cfbace95cb36005670ccdd0251e1b3e70316c71da74c440149a436d3271db"
+    },
+    {
+      "path": "data/eval-00041-of-00049.parquet",
+      "split": "eval",
+      "episodes": 41,
+      "images": 5430,
+      "size_bytes": 259961206,
+      "sha256": "ae87a826e5d45e4f6c5026647de67933fcc5deebb924c3b12d0e7be5e79df311"
+    },
+    {
+      "path": "data/eval-00042-of-00049.parquet",
+      "split": "eval",
+      "episodes": 90,
+      "images": 5853,
+      "size_bytes": 265210304,
+      "sha256": "dc67d6ea3b76f20f7ddfd113d421b5b33d2aa8033b64c88ad4b03bff4c5acd2b"
+    },
+    {
+      "path": "data/eval-00043-of-00049.parquet",
+      "split": "eval",
+      "episodes": 135,
+      "images": 5589,
+      "size_bytes": 265694945,
+      "sha256": "d353fff820768ef1f03c412f9fe66e803e20aae76d1f08bc9832d6b84f2627d3"
+    },
+    {
+      "path": "data/eval-00044-of-00049.parquet",
+      "split": "eval",
+      "episodes": 93,
+      "images": 5586,
+      "size_bytes": 265207647,
+      "sha256": "d7509b8649cbc7dba780c9cd4dc03b8c9c1085fc73022743b5c6fef71188c628"
+    },
+    {
+      "path": "data/eval-00045-of-00049.parquet",
+      "split": "eval",
+      "episodes": 108,
+      "images": 6210,
+      "size_bytes": 264252610,
+      "sha256": "99076561981684f588d7efb81a06f727733bea248db8fd33f37266bf61927318"
+    },
+    {
+      "path": "data/eval-00046-of-00049.parquet",
+      "split": "eval",
+      "episodes": 93,
+      "images": 5799,
+      "size_bytes": 264565135,
+      "sha256": "5219c624ca356f5637c4619259b41fc671a20d29e863d147656350b0612ba958"
+    },
+    {
+      "path": "data/eval-00047-of-00049.parquet",
+      "split": "eval",
+      "episodes": 90,
+      "images": 6258,
+      "size_bytes": 263103050,
+      "sha256": "170c7b0df4d21621121aef2084f037a36affbdb06b4405462d68f0e3e07ae9c8"
+    },
+    {
+      "path": "data/eval-00048-of-00049.parquet",
+      "split": "eval",
+      "episodes": 14,
+      "images": 918,
+      "size_bytes": 40267834,
+      "sha256": "dbb8631b51611e32e5785fbcb4ceccf4d0af5eee6d030da7ecaf544652144a6b"
+    }
+  ],
+  "validation_scope": "full"
 }
