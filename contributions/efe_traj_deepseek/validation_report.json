@@ -1,0 +1,233 @@
+{
+  "schema_version": "sharerua.validation.v1",
+  "status": "PASS",
+  "storage_format": "parquet",
+  "validated_at": "2026-12-13T19:26:20Z",
+  "stats": {
+    "episodes": 607,
+    "unique_physical_episodes": 607,
+    "messages": 169739,
+    "assistant_turns": 83079,
+    "supervised_turns": 83079,
+    "masked_assistant_turns": 0,
+    "image_references": 11060,
+    "tool_returned_images": 161,
+    "unique_images_decoded": 161,
+    "cameras_declared": 1,
+    "contract_has_eef_state": false,
+    "observation_turns_with_state": 150,
+    "episodes_with_tools": 6,
+    "tool_call_turns": 1012,
+    "total_tool_calls": 85451,
+    "tool_response_messages": 85446,
+    "turns_with_think_rationale": 58041,
+    "avg_rationale_words": 679.0,
+    "json_structured_action_turns": 0,
+    "unique_tasks": 6,
+    "unique_layouts": 607,
+    "episodes_with_layout_id": 6,
+    "episodes_missing_layout_id": 0,
+    "max_episodes_per_layout": 1,
+    "layout_cap_limit": 10,
+    "layouts_over_cap": 0,
+    "top_over_cap_layouts": [],
+    "success_episodes": 0,
+    "outcome_tier_counts": {
+      "success_complete": 0,
+      "goal_directed_partial": 0,
+      "unlabeled": 6
+    },
+    "split_counts": {
+      "train": 0,
+      "eval": 6,
+      "unlabeled": 0
+    },
+    "turns_per_episode": {
+      "min": 111,
+      "median": 185,
+      "mean": 169.7,
+      "max": 197
+    },
+    "turn_histogram": {
+      "1": 0,
+      "2-5": 0,
+      "6-10": 0,
+      "11-20": 0,
+      "21-50": 0,
+      "51+": 6
+    },
+    "avg_images_per_episode": 26.8
+  },
+  "checks": {
+    "chat_roles_and_boundaries": true,
+    "tool_call_pairing_ok": true,
+    "all_referenced_images_decoded": true,
+    "causal_user_anti_leakage": true,
+    "holdout_split_check": true,
+    "layout_diversity_cap_ok": true,
+    "outcome_tier_separation_ok": true
+  },
+  "errors": [],
+  "error_count": 0,
+  "warnings": [
+    "rollouts.jsonl:1 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_assembling_gift_baskets_vsrub8q/main/w0): assistant message 22 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:1 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_assembling_gift_baskets_vsrub8q/main/w0): assistant message 32 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:1 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_assembling_gift_baskets_vsrub8q/main/w0): assistant message 48 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:1 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_assembling_gift_baskets_vsrub8q/main/w0): assistant message 52 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:1 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_assembling_gift_baskets_vsrub8q/main/w0): assistant message 60 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:1 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_assembling_gift_baskets_vsrub8q/main/w0): assistant message 64 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:1 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_assembling_gift_baskets_vsrub8q/main/w0): assistant message 68 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:1 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_assembling_gift_baskets_vsrub8q/main/w0): assistant message 70 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:1 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_assembling_gift_baskets_vsrub8q/main/w0): assistant message 74 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:1 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_assembling_gift_baskets_vsrub8q/main/w0): assistant message 81 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:1 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_assembling_gift_baskets_vsrub8q/main/w0): assistant message 83 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:1 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_assembling_gift_baskets_vsrub8q/main/w0): assistant message 87 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:1 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_assembling_gift_baskets_vsrub8q/main/w0): assistant message 91 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:1 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_assembling_gift_baskets_vsrub8q/main/w0): assistant message 95 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:1 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_assembling_gift_baskets_vsrub8q/main/w0): assistant message 99 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:1 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_assembling_gift_baskets_vsrub8q/main/w0): assistant message 103 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:1 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_assembling_gift_baskets_vsrub8q/main/w0): assistant message 107 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:1 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_assembling_gift_baskets_vsrub8q/main/w0): assistant message 111 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:1 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_assembling_gift_baskets_vsrub8q/main/w0): assistant message 115 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:1 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_assembling_gift_baskets_vsrub8q/main/w0): assistant message 141 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:1 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_assembling_gift_baskets_vsrub8q/main/w0): assistant message 149 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:1 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_assembling_gift_baskets_vsrub8q/main/w0): assistant message 153 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:1 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_assembling_gift_baskets_vsrub8q/main/w0): assistant message 161 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:3 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_store_produce_i00_stand_gj9sueh/main/w0): assistant message 78 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:3 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_store_produce_i00_stand_gj9sueh/main/w0): assistant message 100 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:3 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_store_produce_i00_stand_gj9sueh/main/w0): assistant message 266 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:3 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_store_produce_i00_stand_gj9sueh/main/w0): assistant message 284 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:4 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_clean_your_rusty_garden_hnxgd59/main/w0): assistant message 72 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:4 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_clean_your_rusty_garden_hnxgd59/main/w0): assistant message 114 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:4 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_clean_your_rusty_garden_hnxgd59/main/w0): assistant message 116 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:4 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_clean_your_rusty_garden_hnxgd59/main/w0): assistant message 118 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:4 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_clean_your_rusty_garden_hnxgd59/main/w0): assistant message 122 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:4 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_clean_your_rusty_garden_hnxgd59/main/w0): assistant message 128 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:4 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_clean_your_rusty_garden_hnxgd59/main/w0): assistant message 132 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:4 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_clean_your_rusty_garden_hnxgd59/main/w0): assistant message 138 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:4 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_clean_your_rusty_garden_hnxgd59/main/w0): assistant message 152 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:4 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_clean_your_rusty_garden_hnxgd59/main/w0): assistant message 163 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:4 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_clean_your_rusty_garden_hnxgd59/main/w0): assistant message 174 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:4 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_clean_your_rusty_garden_hnxgd59/main/w0): assistant message 178 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:4 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_clean_your_rusty_garden_hnxgd59/main/w0): assistant message 188 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:4 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_clean_your_rusty_garden_hnxgd59/main/w0): assistant message 204 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:4 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_clean_your_rusty_garden_hnxgd59/main/w0): assistant message 218 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:5 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_dispose_of_batteries_i0_r4uzude/main/w0): assistant message 27 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:5 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_dispose_of_batteries_i0_r4uzude/main/w0): assistant message 45 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:5 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_dispose_of_batteries_i0_r4uzude/main/w0): assistant message 67 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:5 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_dispose_of_batteries_i0_r4uzude/main/w0): assistant message 109 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:5 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_dispose_of_batteries_i0_r4uzude/main/w0): assistant message 125 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:5 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_dispose_of_batteries_i0_r4uzude/main/w0): assistant message 179 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:5 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_dispose_of_batteries_i0_r4uzude/main/w0): assistant message 211 calls tool 'write' not declared in top-level 'tools'",
+    "rollouts.jsonl:6 (efe_deepseek__dsh_deepseek_v4_1_flash_high__behavior_make_rose_centerpieces_w7te7xy/main/w0): assistant message 19 calls tool 'write' not declared in top-level 'tools'"
+  ],
+  "warning_count": 52,
+  "validation_scope": "full",
+  "parquet_shards": [
+    {
+      "path": "data/eval-b0000-00.parquet",
+      "split": "eval",
+      "episodes": 85,
+      "images": 1622,
+      "size_bytes": 220137659,
+      "sha256": "c5ea6987d6e3bc1e24105f90cff3a17e893c6215d6deec2d9b55415a6067a459"
+    },
+    {
+      "path": "data/eval-b0000-01.parquet",
+      "split": "eval",
+      "episodes": 8,
+      "images": 261,
+      "size_bytes": 42513362,
+      "sha256": "dccdf9667256d798c32eb445fba4bbf6531c2f72da6b15d1d387d2e1c48289d1"
+    },
+    {
+      "path": "data/eval-b0001-00.parquet",
+      "split": "eval",
+      "episodes": 104,
+      "images": 1556,
+      "size_bytes": 216470995,
+      "sha256": "45b63304271d606e8e637988bb3adf1125ec0f1e99aa0daba1b54c0b9f17365e"
+    },
+    {
+      "path": "data/eval-b0001-01.parquet",
+      "split": "eval",
+      "episodes": 9,
+      "images": 59,
+      "size_bytes": 10663720,
+      "sha256": "fd3feda82caa3e8ad135b60904b709d5926dc65ccef6a80dbc74257de2fea75e"
+    },
+    {
+      "path": "data/eval-b0002-00.parquet",
+      "split": "eval",
+      "episodes": 78,
+      "images": 1171,
+      "size_bytes": 177352144,
+      "sha256": "b068347724658d48fb978951fc197cfde0b4b3e2b23a12c8f39272201397f6e4"
+    },
+    {
+      "path": "data/eval-b0003-00.parquet",
+      "split": "eval",
+      "episodes": 58,
+      "images": 1343,
+      "size_bytes": 227721378,
+      "sha256": "cf1846bb0dfb7c49bb164cdc5d04e8f3b0ab2538d03cdd404d0744e60eb20840"
+    },
+    {
+      "path": "data/eval-b0003-01.parquet",
+      "split": "eval",
+      "episodes": 29,
+      "images": 420,
+      "size_bytes": 89657575,
+      "sha256": "2a63a975a49eea2ed4b78748cad6c7306e271f3d1a040c7a81e294dad4e0a45f"
+    },
+    {
+      "path": "data/eval-b0004-00.parquet",
+      "split": "eval",
+      "episodes": 52,
+      "images": 1237,
+      "size_bytes": 222979019,
+      "sha256": "bbe8df853fc8d3ee98decda2a5062f694ca141a56c3dfb7ffa6637bf072773b1"
+    },
+    {
+      "path": "data/eval-b0004-01.parquet",
+      "split": "eval",
+      "episodes": 44,
+      "images": 1306,
+      "size_bytes": 226207852,
+      "sha256": "bc2455b9c11d7e408f59fd3448761fa34ae8f2f2dea65b04ed733d3dcb1360e6"
+    },
+    {
+      "path": "data/eval-b0004-02.parquet",
+      "split": "eval",
+      "episodes": 6,
+      "images": 94,
+      "size_bytes": 12039387,
+      "sha256": "d662ec18607856b03880d711ed49760b798dc5ca7fe8b42864bfc7838c9dce34"
+    },
+    {
+      "path": "data/eval-b0005-00.parquet",
+      "split": "eval",
+      "episodes": 103,
+      "images": 1331,
+      "size_bytes": 205570740,
+      "sha256": "e582bf7a70619a8a434dee718d5f35024a971e7b753b72f89fdffcb1b89f462f"
+    },
+    {
+      "path": "data/eval-b0005-01.parquet",
+      "split": "eval",
+      "episodes": 12,
+      "images": 229,
+      "size_bytes": 33434010,
+      "sha256": "5f7caa57b4f2a33d3dd1897c0994450a341265e6b0fae2d71b0aac754320db70"
+    },
+    {
+      "path": "data/eval-b0006-00.parquet",
+      "split": "eval",
+      "episodes": 19,
+      "images": 431,
+      "size_bytes": 43035775,
+      "sha256": "cd12878e43a8046d096ce2e0c168665e704f9c0a78083473381264b23b0aa4db"
+    }
+  ],
+  "note": "Every shard was validated with datakit/scripts/validate.py (status PASS) before upload; stats are summed over 13 shards. 607 trials, 607 rows."
+}
