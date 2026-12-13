@@ -777,6 +777,44 @@ pre.codeblock{
 }
 .dropzone:hover{border-color:var(--blue);background:#e0edff}
 
+/* Bilingual Data Boundary Visual Guide (Contribute Tab + Preview Modal) */
+.guide-bar{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  margin-bottom:12px;
+}
+.guide-tabs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.guide-stage{
+  border:1px solid var(--border);border-radius:12px;overflow:hidden;
+  background:var(--bg);box-shadow:0 4px 16px rgba(15,23,42,.04);
+}
+.guide-media-wrap{
+  position:relative;width:100%;aspect-ratio:16/9;background:#f6f8fc;
+  display:flex;align-items:center;justify-content:center;
+}
+.guide-media-wrap video,
+.guide-media-wrap img{
+  width:100%;height:100%;object-fit:contain;display:block;background:#f6f8fc;
+}
+.guide-media-wrap img{cursor:zoom-in}
+.guide-caption{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:10px 14px;border-top:1px solid var(--border);background:#fff;
+  font-size:12.6px;color:var(--ink2);
+}
+.modal-switch-bar{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:10px 18px;border-bottom:1px solid var(--border);background:#f8fafd;
+}
+.modal-guide-pad{padding:16px 18px;background:var(--bg)}
+.modal-guide-frame{
+  max-width:1040px;margin:0 auto;border:1px solid var(--border);border-radius:12px;
+  overflow:hidden;background:#fff;box-shadow:0 6px 22px rgba(15,23,42,.06);
+}
+.modal-guide-frame video,
+.modal-guide-frame img{
+  width:100%;max-height:66vh;object-fit:contain;display:block;background:#f6f8fc;
+}
+
 /* Modal */
 .modal{
   position:fixed;inset:0;background:rgba(15,23,42,.68);z-index:90;
@@ -926,7 +964,7 @@ footer{
       </div>
       <div class="hero-actions">
         <button class="btn pri" onclick="switchTab('contribute')" data-i18n="cta_contribute"><svg class="sico" aria-hidden="true"><use href="#s-rocket"></use></svg> 贡献轨迹</button>
-        <button class="btn" onclick="openSampleReview()" data-i18n="cta_sample"><svg class="sico" aria-hidden="true"><use href="#s-search"></use></svg> 预览交互样例</button>
+        <button class="btn" onclick="openSampleReview()" data-i18n="cta_sample"><svg class="sico" aria-hidden="true"><use href="#s-search"></use></svg> 预览样例与导览</button>
       </div>
     </div>
   </div>
@@ -1198,6 +1236,20 @@ hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; workspace/&lt;slug&gt;/hf_dat
       </details>
     </div>
 
+    <div class="panel" id="boundaryGuidePanel">
+      <div class="panel-head">
+        <div>
+          <h3 data-i18n="guide_sec_title">📐 数据格式与 VLM 输入输出边界</h3>
+          <p data-i18n="guide_sec_sub">统一超集 Chat-JSON（v2）原生兼容直出动作、工具调用/MCP、Code-as-Policies、CLI Agent 与分层 Harness；转换数据时强推荐提供 EEF 可辨识状态。</p>
+        </div>
+        <div class="chip-row">
+          <button type="button" class="btn sm" onclick="openSampleReview('sample')" data-i18n="guide_open_sample">🔍 打开交互轨迹样例</button>
+          <a class="btn sm" href="https://github.com/rua-index/ShareRUA/blob/main/datakit/docs/data-format.md" target="_blank" rel="noopener" data-i18n="guide_doc_link">📖 格式规范 →</a>
+        </div>
+      </div>
+      <div id="boundaryGuideBox"></div>
+    </div>
+
     <div class="panel">
       <div class="panel-head">
         <div>
@@ -1207,7 +1259,7 @@ hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; workspace/&lt;slug&gt;/hf_dat
       <label class="dropzone" id="dropzone">
         <input type="file" id="jsonlFileInput" accept=".jsonl,.json" style="display:none" onchange="inspectLocalJsonl(this.files[0])">
         <div style="font-weight:700;color:var(--blue-dark)" data-i18n="drop_prompt">点击选择或拖拽本地 rollouts.jsonl 到这里</div>
-        <div class="sub-muted" style="margin-top:3px">Checks uid uniqueness, system/user/assistant roles, user-only images, and &lt;think&gt; leakage</div>
+        <div class="sub-muted" style="margin-top:3px">Checks uid uniqueness, system/user/assistant/tool roles, tool_call_id pairing, user/tool images, and &lt;think&gt; leakage</div>
       </label>
       <div id="localCheckResult" style="margin-top:12px"></div>
     </div>
@@ -1254,6 +1306,10 @@ let dashScope = ((CATALOG.dashboard && CATALOG.dashboard.community && CATALOG.da
 let contribScope = ((CATALOG.contributors || []).length > 0) ? 'real' : 'preview';
 let contribView = 'individuals';
 let contribSort = 'overall';
+let guideSlide = 'overview';
+let sampleModalMode = 'diagrams';
+let sampleModalDiagram = 'overview';
+let isSampleModalOpen = false;
 const flippedWishCards = new Set();
 const CARD_PAGE_SIZE = 12;
 const cardPager = {
@@ -1743,7 +1799,7 @@ const I18N = {
     hero_title: 'ShareRUA · 机器人交互轨迹共享社区',
     hero_lead: '我们相信丰富多样的 RUA 交互轨迹是训练通用具身智能的重要数据，而大家在研究 RoboHarness、RoboRSI 与 RUA 过程中产出的大量评测、RL rollout 和交互轨迹，往往在实验结束后散落在各个实验室的硬盘里，难以跨平台复用。<strong>ShareRUA</strong> 希望把分散在仿真与真机上的多轮轨迹汇成开放共享的数据池，与社区一起通过统一规范、可视化检视与实测反馈，沉淀真正好用的机器人交互数据。',
     cta_contribute: `${sico('s-rocket')} 贡献轨迹`,
-    cta_sample: `${sico('s-search')} 预览交互样例`,
+    cta_sample: `${sico('s-search')} 预览样例与导览`,
     inc_1: `${sico('s-trophy','sm')} 公开贡献者榜单 <span class="qdot">ⓘ</span>`,
     inc_2: '🤗 Hugging Face 归属保留 <span class="qdot">ⓘ</span>',
     inc_3: '📝 技术报告共同署名 <span class="qdot">ⓘ</span>',
@@ -1820,6 +1876,10 @@ python3 datakit/scripts/pack_submission.py workspace/&lt;slug&gt;
 
 # 上传全量 Parquet 数据到你自己的 Hugging Face 组织/账号（不含零散 frames/）
 hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; workspace/&lt;slug&gt;/hf_dataset --repo-type dataset`,
+    guide_sec_title: '📐 数据格式与 VLM 输入输出边界',
+    guide_sec_sub: '统一超集 Chat-JSON（v2）原生兼容直出动作、工具调用/MCP、Code-as-Policies、CLI Agent 与分层 Harness；转换数据时强推荐提供 EEF 可辨识状态。',
+    guide_open_sample: '🔍 打开交互轨迹样例',
+    guide_doc_link: '📖 格式规范 →',
     checker_title: `${sico('s-flask')} 本地轨迹快速自检`,
     drop_prompt: '点击选择或拖拽本地 rollouts.jsonl 到这里',
     modal_close: '✕ 关闭'
@@ -1833,7 +1893,7 @@ hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; workspace/&lt;slug&gt;/hf_dat
     hero_title: 'ShareRUA · Open Robot-Use Data Hub',
     hero_lead: 'We believe rich and diverse RUA interaction trajectories are vital data for training general embodied intelligence, yet vast numbers of evaluation, RL rollout, and interaction trajectories produced while researching RoboHarness, RoboRSI, and RUA sit unused on lab hard drives after experiments end, rarely reused across platforms. <strong>ShareRUA</strong> pools multi-turn simulation and real-robot trajectories into an open shared commons, working with the community through unified specs, visual inspection, and real-world training feedback to curate genuinely usable robot data.',
     cta_contribute: `${sico('s-rocket')} Contribute Trajectories`,
-    cta_sample: `${sico('s-search')} Preview Sample Viewer`,
+    cta_sample: `${sico('s-search')} Preview &amp; Guide`,
     inc_1: `${sico('s-trophy','sm')} Contributors Wall <span class="qdot">ⓘ</span>`,
     inc_2: '🤗 Keep Hugging Face Credit <span class="qdot">ⓘ</span>',
     inc_3: '📝 Report Co-Authorship <span class="qdot">ⓘ</span>',
@@ -1910,6 +1970,10 @@ python3 datakit/scripts/pack_submission.py workspace/&lt;slug&gt;
 
 # Upload the pure Parquet dataset folder to your own Hugging Face user or org (no loose frames/)
 hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; workspace/&lt;slug&gt;/hf_dataset --repo-type dataset`,
+    guide_sec_title: '📐 Data Format &amp; VLM I/O Boundaries',
+    guide_sec_sub: 'One backward-compatible Chat-JSON (v2) envelope covering Direct Actions, Tool-Calling/MCP, Code-as-Policies, CLI Agents, and Layered Harnesses; EEF-interpretable state strongly recommended for converted data.',
+    guide_open_sample: '🔍 Open Interactive Sample',
+    guide_doc_link: '📖 Format Spec →',
     checker_title: `${sico('s-flask')} Local Trajectory Quick Checker`,
     drop_prompt: 'Click or drag &amp; drop a local rollouts.jsonl file here',
     modal_close: '✕ Close'
@@ -1941,6 +2005,8 @@ function toggleLang(){
   renderDashboard();
   renderDatasets();
   renderBounties();
+  renderBoundaryGuide();
+  if(isSampleModalOpen) renderSampleReviewModal();
 }
 
 function switchTab(name, opts){
@@ -1975,6 +2041,8 @@ function setDashScope(scope){
   renderDashboard();
   renderDatasets();
   renderBounties();
+  renderBoundaryGuide();
+  if(isSampleModalOpen) renderSampleReviewModal();
 }
 
 function buildPreviewDashboard(){
@@ -3146,6 +3214,8 @@ function setContribScope(scope){
   renderDashboard();
   renderDatasets();
   renderBounties();
+  renderBoundaryGuide();
+  if(isSampleModalOpen) renderSampleReviewModal();
 }
 
 function renderContributors(){
@@ -4310,7 +4380,95 @@ function openWishDetailModal(benchId){
   document.getElementById('modal').classList.add('open');
 }
 
+const GUIDE_ITEMS = {
+  overview: {
+    zh: {
+      tab: '📐 VLM 输入输出总览',
+      caption: '左：system + tools[] + user（多视角图 & EEF 可辨识状态）+ tool 回执与裁剪图；右：推理层 + 4 类动作载荷 + supervise 精准控 Loss。',
+      src: 'assets/guide/vlm-io-overview-zh.svg'
+    },
+    en: {
+      tab: '📐 VLM I/O Overview',
+      caption: 'Left: system + tools[] + user (multi-view RGB & EEF-interpretable state) + tool receipts & crops; Right: reasoning + 4 action payloads + supervise loss masking.',
+      src: 'assets/guide/vlm-io-overview-en.svg'
+    }
+  },
+  video: {
+    zh: {
+      tab: '▶ 43s 边界导览视频',
+      caption: '43 秒动效导览：一次看清 VLM 输入什么、输出什么、主动视觉与 Guard 拦截自纠错，以及 4 条防脏红线。',
+      src: 'assets/guide/vlm-io-walkthrough-zh.mp4',
+      poster: 'assets/guide/vlm-io-overview-zh.svg'
+    },
+    en: {
+      tab: '▶ 43s Boundary Video',
+      caption: '43-second animated walkthrough covering what enters the VLM, what comes out, active-vision & guard recovery, and four data-hygiene boundaries.',
+      src: 'assets/guide/vlm-io-walkthrough-en.mp4',
+      poster: 'assets/guide/vlm-io-overview-en.svg'
+    }
+  }
+};
+
+function setGuideSlide(key){
+  guideSlide = key;
+  renderBoundaryGuide();
+}
+
+function renderBoundaryGuide(){
+  const host = document.getElementById('boundaryGuideBox');
+  if(!host) return;
+  const lang = LANG === 'en' ? 'en' : 'zh';
+  const demo = (CATALOG.datasets || []).find(d => d.review_url);
+  if(guideSlide === 'sample' && !demo) guideSlide = 'overview';
+  if(!['overview', 'sample', 'video'].includes(guideSlide)) guideSlide = 'overview';
+  const keys = demo
+    ? ['overview', 'sample', 'video']
+    : ['overview', 'video'];
+  const tabsHtml = keys.map(k => {
+    const lbl = k === 'sample'
+      ? (lang==='zh' ? '🔍 交互轨迹样例' : '🔍 Interactive Sample')
+      : GUIDE_ITEMS[k][lang].tab;
+    return `<button type="button" class="chip ${guideSlide===k?'on':''}" onclick="setGuideSlide('${k}')">${esc(lbl)}</button>`;
+  }).join('');
+
+  let mediaHtml = '';
+  let captionTxt = '';
+  let actionBtn = '';
+  if(guideSlide === 'sample' && demo){
+    const iframeSrc = `${demo.review_url}${demo.review_url.includes('?') ? '&' : '?'}embed=1`;
+    mediaHtml = `<iframe src="${esc(iframeSrc)}" style="width:100%;height:100%;border:0;display:block;background:#f6f8fc"></iframe>`;
+    captionTxt = lang==='zh'
+      ? '内置最小可运行交互样例：逐帧核验多视角相机图、EEF 状态、推理与动作输出。'
+      : 'Built-in interactive reference trajectory: inspect synced camera frames, EEF state, reasoning, and actions turn by turn.';
+    actionBtn = `<button type="button" class="btn sm" onclick="openSampleReview('sample')">⤢ ${lang==='zh'?'弹窗大图查看':'Expand Viewer'}</button>`;
+  } else if(guideSlide === 'video'){
+    const cur = GUIDE_ITEMS.video[lang];
+    mediaHtml = `<video controls playsinline preload="metadata" poster="${esc(cur.poster)}" src="${esc(cur.src)}"></video>`;
+    captionTxt = cur.caption;
+    actionBtn = `<button type="button" class="btn sm" onclick="openSampleReview('video')">⤢ ${lang==='zh'?'弹窗大图播放':'Expand Player'}</button>`;
+  } else {
+    const cur = GUIDE_ITEMS.overview[lang];
+    mediaHtml = `<img src="${esc(cur.src)}" alt="${esc(cur.tab)}" onclick="openSampleReview('diagrams')" title="${lang==='zh'?'点击放大查看':'Click to expand'}">`;
+    captionTxt = cur.caption;
+    actionBtn = `<a class="btn sm" href="${esc(cur.src)}" target="_blank" rel="noopener">↗ ${lang==='zh'?'新窗口看矢量图 (SVG)':'Open Vector SVG'}</a>`;
+  }
+
+  host.innerHTML = `
+    <div class="guide-bar">
+      <div class="guide-tabs">${tabsHtml}</div>
+      <div class="guide-tabs">${actionBtn}</div>
+    </div>
+    <div class="guide-stage">
+      <div class="guide-media-wrap">${mediaHtml}</div>
+      <div class="guide-caption">
+        <span>${esc(captionTxt)}</span>
+        <a href="https://github.com/rua-index/ShareRUA/blob/main/datakit/docs/physical-contract.md" target="_blank" rel="noopener" style="font-weight:600;white-space:nowrap">${lang==='zh'?'物理契约 &amp; EEF State 规范 →':'Physical Contract &amp; EEF State →'}</a>
+      </div>
+    </div>`;
+}
+
 function openReviewModal(url, title){
+  isSampleModalOpen = false;
   document.getElementById('modalCard').classList.remove('narrow');
   document.getElementById('modalTitle').innerHTML = `${sico('s-search')} ${esc(title)}`;
   const nt = document.getElementById('modalNewTab');
@@ -4325,13 +4483,96 @@ function openReviewModal(url, title){
   document.getElementById('modal').classList.add('open');
 }
 
-function openSampleReview(){
+function setSampleModalMode(mode, diagramKey){
+  sampleModalMode = mode;
+  if(diagramKey) sampleModalDiagram = diagramKey;
+  renderSampleReviewModal();
+}
+
+function renderSampleReviewModal(){
+  const lang = LANG === 'en' ? 'en' : 'zh';
   const demo = (CATALOG.datasets || []).find(d => d.review_url);
-  if(demo) openReviewModal(demo.review_url, demo.title);
-  else switchTab('explore');
+  const modes = [
+    ['diagrams', lang==='zh' ? '📐 VLM 输入输出总览' : '📐 VLM I/O Overview'],
+    ['sample', lang==='zh' ? '🔍 真实轨迹交互样例' : '🔍 Interactive Trajectory Sample'],
+    ['video', lang==='zh' ? '▶ 43s 格式与边界视频' : '▶ 43s Boundary Video']
+  ];
+  if(!demo && sampleModalMode === 'sample') sampleModalMode = 'diagrams';
+
+  document.getElementById('modalCard').classList.remove('narrow');
+  document.getElementById('modalTitle').innerHTML = `${sico('s-search')} ${esc(lang==='zh'
+    ? 'ShareRUA 样例预览 & 数据边界导览'
+    : 'ShareRUA Sample Preview & Data Boundary Guide')}`;
+
+  const nt = document.getElementById('modalNewTab');
+  const body = document.getElementById('modalBody');
+  body.style.padding = '0';
+
+  const switchBar = `
+    <div class="modal-switch-bar">
+      <div class="guide-tabs">
+        ${modes.map(([k, lbl]) => {
+          if(k === 'sample' && !demo) return '';
+          return `<button type="button" class="chip ${sampleModalMode===k?'on':''}" onclick="setSampleModalMode('${k}')">${esc(lbl)}</button>`;
+        }).join('')}
+      </div>
+      <span class="sub-muted" style="font-size:12px">${lang==='zh'?'顶部可随时切换中/英双语导览':'Switch ZH / EN anytime from the header'}</span>
+    </div>`;
+
+  if(sampleModalMode === 'sample' && demo){
+    const bust = Date.now();
+    const url = demo.review_url;
+    const newTabHref = /^https?:\/\//i.test(url) ? url : `${url}${url.includes('?') ? '&' : '?'}v=${bust}`;
+    nt.href = newTabHref;
+    nt.textContent = lang==='zh' ? '↗ 新窗口打开样例' : '↗ Open Sample in New Tab';
+    nt.style.display = 'inline-flex';
+    const iframeSrc = /^https?:\/\//i.test(url) ? url : `${url}${url.includes('?') ? '&' : '?'}embed=1&v=${bust}`;
+    body.innerHTML = `${switchBar}<iframe class="modal-iframe" style="height:72vh" src="${esc(iframeSrc)}"></iframe>`;
+  } else if(sampleModalMode === 'diagrams'){
+    const cur = GUIDE_ITEMS.overview[lang];
+    nt.href = cur.src;
+    nt.textContent = lang==='zh' ? '↗ 新窗口看矢量图 (SVG)' : '↗ Open Vector SVG';
+    nt.style.display = 'inline-flex';
+    body.innerHTML = `
+      ${switchBar}
+      <div class="modal-guide-pad">
+        <div class="modal-guide-frame">
+          <img src="${esc(cur.src)}" alt="${esc(cur.tab)}">
+          <div class="guide-caption">
+            <span>${esc(cur.caption)}</span>
+            <a href="https://github.com/rua-index/ShareRUA/blob/main/datakit/docs/data-format.md" target="_blank" rel="noopener" style="font-weight:600;white-space:nowrap">${lang==='zh'?'完整格式文档 →':'Full Format Spec →'}</a>
+          </div>
+        </div>
+      </div>`;
+  } else {
+    const cur = GUIDE_ITEMS.video[lang];
+    nt.href = cur.src;
+    nt.textContent = lang==='zh' ? '↗ 新窗口播放视频' : '↗ Open Video in New Tab';
+    nt.style.display = 'inline-flex';
+    body.innerHTML = `
+      ${switchBar}
+      <div class="modal-guide-pad">
+        <div class="modal-guide-frame">
+          <video controls playsinline preload="metadata" poster="${esc(cur.poster)}" src="${esc(cur.src)}"></video>
+          <div class="guide-caption">
+            <span>${esc(cur.caption)}</span>
+            ${demo ? `<button type="button" class="btn sm pri" onclick="setSampleModalMode('sample')">🔍 ${lang==='zh'?'继续体验真实轨迹样例 →':'Try Live Trajectory Sample →'}</button>` : ''}
+          </div>
+        </div>
+      </div>`;
+  }
+}
+
+function openSampleReview(mode, diagramKey){
+  isSampleModalOpen = true;
+  sampleModalMode = mode || 'diagrams';
+  if(diagramKey) sampleModalDiagram = diagramKey;
+  renderSampleReviewModal();
+  document.getElementById('modal').classList.add('open');
 }
 
 function closeModal(){
+  isSampleModalOpen = false;
   document.getElementById('modal').classList.remove('open');
   document.getElementById('modalCard').classList.remove('narrow');
   document.getElementById('modalBody').innerHTML = '';
@@ -4353,7 +4594,7 @@ async function inspectLocalJsonl(file){
   if(!file) return;
   const lines = (await file.text()).split(/\r?\n/).filter(l => l.trim());
   const errors = [], uids = new Set();
-  let totalTurns = 0, totalImgs = 0;
+  let totalTurns = 0, totalImgs = 0, totalToolCalls = 0;
   lines.forEach((line, idx) => {
     const ln = idx + 1;
     let row;
@@ -4364,25 +4605,40 @@ async function inspectLocalJsonl(file){
     const msgs = row.messages;
     if(!Array.isArray(msgs) || !msgs.length){ errors.push(`Line ${ln}: Empty 'messages'`); return; }
     const assts = [];
+    const seenCallIds = new Set();
     msgs.forEach((m, mi) => {
-      if(!['system','user','assistant'].includes(m.role)) errors.push(`Line ${ln} msg ${mi}: Invalid role '${m.role}'`);
+      if(!['system','user','assistant','tool'].includes(m.role)) errors.push(`Line ${ln} msg ${mi}: Invalid role '${m.role}'`);
       if(m.role === 'assistant'){
         assts.push(mi);
-        if(typeof m.content !== 'string' || !m.content.trim()) errors.push(`Line ${ln} msg ${mi}: Empty assistant content`);
+        const hasText = typeof m.content === 'string' && m.content.trim().length > 0;
+        const hasBlocks = Array.isArray(m.content) && m.content.some(b => b && b.type === 'text' && String(b.text || '').trim());
+        const hasCalls = Array.isArray(m.tool_calls) && m.tool_calls.length > 0;
+        if(!hasText && !hasBlocks && !hasCalls) errors.push(`Line ${ln} msg ${mi}: Assistant must provide non-empty content or tool_calls`);
+        if(hasCalls){
+          m.tool_calls.forEach((tc, tci) => {
+            if(!tc || typeof tc.id !== 'string' || !tc.id.trim()) errors.push(`Line ${ln} msg ${mi} tool_calls[${tci}]: Missing string 'id'`);
+            else seenCallIds.add(tc.id);
+            totalToolCalls++;
+          });
+        }
+      }
+      if(m.role === 'tool'){
+        if(!m.tool_call_id || typeof m.tool_call_id !== 'string') errors.push(`Line ${ln} msg ${mi}: Tool message missing 'tool_call_id'`);
+        else if(!seenCallIds.has(m.tool_call_id)) errors.push(`Line ${ln} msg ${mi}: Unknown or future tool_call_id '${m.tool_call_id}'`);
       }
       if(Array.isArray(m.content)){
         m.content.forEach(b => {
           if(b.type === 'image'){
-            if(m.role !== 'user') errors.push(`Line ${ln} msg ${mi}: Image block only allowed in 'user' role`);
+            if(!['user','tool'].includes(m.role)) errors.push(`Line ${ln} msg ${mi}: Image block only allowed in 'user' or 'tool' role`);
             if(typeof b.image === 'string' && (b.image.startsWith('/') || b.image.includes('..')))
               errors.push(`Line ${ln} msg ${mi}: Image path '${b.image}' must be clean & relative`);
             totalImgs++;
           }
-          if(m.role === 'user' && b.type === 'text' && /<think>/i.test(b.text || ''))
-            errors.push(`Line ${ln} msg ${mi}: <think> leakage inside user message`);
+          if(['user','tool'].includes(m.role) && b.type === 'text' && /<think>/i.test(b.text || ''))
+            errors.push(`Line ${ln} msg ${mi}: <think> leakage inside ${m.role} message`);
         });
-      } else if(m.role === 'user' && typeof m.content === 'string' && /<think>/i.test(m.content)){
-        errors.push(`Line ${ln} msg ${mi}: <think> leakage inside user message`);
+      } else if(['user','tool'].includes(m.role) && typeof m.content === 'string' && /<think>/i.test(m.content)){
+        errors.push(`Line ${ln} msg ${mi}: <think> leakage inside ${m.role} message`);
       }
     });
     const sup = row.supervise ?? assts;
@@ -4396,7 +4652,7 @@ async function inspectLocalJsonl(file){
         ${ok ? (LANG==='zh' ? '✓ 格式检查通过（完整图像校验可运行 datakit/scripts/validate.py）' : '✓ Structure check passed (run datakit/scripts/validate.py for full image verification)') : `✕ Found ${errors.length} issue(s)`}
       </div>
       <div style="font-size:12.8px;margin-top:3px;color:var(--ink2)">
-        <code>${esc(file.name)}</code> · Episodes: <strong>${lines.length}</strong> · Dialogue Turns: <strong>${totalTurns}</strong> · Images: <strong>${totalImgs}</strong>
+        <code>${esc(file.name)}</code> · Episodes: <strong>${lines.length}</strong> · Supervised Turns: <strong>${totalTurns}</strong>${totalToolCalls ? ` · Tool Calls: <strong>${totalToolCalls}</strong>` : ''} · Images: <strong>${totalImgs}</strong>
       </div>
       ${errors.length ? `<pre class="codeblock" style="margin-top:8px;max-height:170px">${esc(errors.slice(0,25).join('\n'))}</pre>` : ''}
     </div>`;
@@ -4405,6 +4661,7 @@ async function inspectLocalJsonl(file){
 renderDashboard();
 renderDatasets();
 renderBounties();
+renderBoundaryGuide();
 function syncTabFromHash(){
   const h = (window.location.hash || '').replace('#', '');
   if(['explore','wishlist','contributors','contribute'].includes(h)) switchTab(h);

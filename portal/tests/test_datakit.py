@@ -1441,6 +1441,454 @@ class ShareRUATestSuite(unittest.TestCase):
             self.assertIsNone(ds["example_demo"]["pr_number"])
             self.assertIsNone(ds["example_demo"]["pr_url"])
 
+    def _build_tool_calling_dataset(self, root: Path, *, duplicate_window_sup: bool = False) -> Path:
+        dst = root / "tool_demo"
+        shutil.copytree(EXAMPLE_DIR, dst)
+        con = json.loads((dst / "contract.json").read_text(encoding="utf-8"))
+        con["execution_paradigm"] = "code_as_policy"
+        con["runtime_spec"] = {
+            "sandbox_type": "python_repl_stateful",
+            "helper_symbols": ["move_ee", "gripper", "capture"],
+            "harness_guards": ["workspace_bounds"],
+            "action_granularity": "program_block",
+            "active_vision_tools": True,
+        }
+        (dst / "contract.json").write_text(json.dumps(con, indent=2) + "\n", encoding="utf-8")
+
+        sub = json.loads((dst / "submission.json").read_text(encoding="utf-8"))
+        sub.update(
+            {
+                "slug": "tool_demo_cap",
+                "title": "Tool-Calling & Code Sandbox Demo",
+                "is_example": False,
+                "source_track": "native_agentic",
+                "cot_source": "native",
+                "hf_dataset_id": "demo-org/tool-demo-cap",
+                "contributors": [{"name": "Alice Test", "github": "alicetest", "affiliation": "Test Lab"}],
+            }
+        )
+        sub["dataset_meta"].update(
+            {
+                "data_origin": "evaluation_rollout",
+                "rollout_method": "starroboharness_code_mode",
+                "cot_pattern": "tool_use_trace",
+                "execution_paradigm": "code_as_policy",
+                "trace_fidelity": "sanitized_native",
+                "policy_or_agent": "TestCodeAgent",
+                "environment": "libero",
+                "task_families": ["cup_place"],
+            }
+        )
+        (dst / "submission.json").write_text(json.dumps(sub, indent=2) + "\n", encoding="utf-8")
+
+        tools = [
+            {
+                "type": "function",
+                "function": {
+                    "name": "image_zoom_in",
+                    "description": "Crop and zoom into a camera view.",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {"camera_id": {"type": "string"}, "box_2d": {"type": "array"}},
+                        "required": ["camera_id", "box_2d"],
+                    },
+                },
+            },
+            {
+                "type": "function",
+                "function": {
+                    "name": "python",
+                    "description": "Execute stateful Python code in robot sandbox.",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {"input": {"type": "string"}},
+                        "required": ["input"],
+                    },
+                },
+            },
+        ]
+
+        ep_w0 = {
+            "uid": "cap_ep0001_w0",
+            "tools": tools,
+            "messages": [
+                {"role": "system", "content": "Control the Franka arm via `image_zoom_in` and stateful `python`."},
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "image", "image": "frames/ep0001/t00_agentview.png"},
+                        {"type": "image", "image": "frames/ep0001/t00_wrist.png"},
+                        {"type": "text", "text": "Task: pick up the cup and place it on the coaster."},
+                    ],
+                },
+                {
+                    "role": "assistant",
+                    "reasoning_content": "Zoom into the cup rim first using the wrist camera.",
+                    "content": "",
+                    "tool_calls": [
+                        {
+                            "id": "call_zoom_01",
+                            "type": "function",
+                            "function": {
+                                "name": "image_zoom_in",
+                                "arguments": json.dumps({"camera_id": "wrist", "box_2d": [100, 120, 320, 340]}),
+                            },
+                        }
+                    ],
+                },
+                {
+                    "role": "tool",
+                    "tool_call_id": "call_zoom_01",
+                    "name": "image_zoom_in",
+                    "content": [
+                        # Single cropped image inside role='tool' must NOT trigger declared_cameras mismatch warning
+                        {"type": "image", "image": "frames/ep0001/t01_wrist.png"},
+                        {"type": "text", "text": json.dumps({"status": "ok", "camera_id": "wrist"})},
+                    ],
+                },
+                {
+                    "role": "assistant",
+                    "reasoning_content": "Descend straight to z=-0.05 m.",
+                    "content": "",
+                    "tool_calls": [
+                        {
+                            "id": "call_py_bad",
+                            "type": "function",
+                            "function": {
+                                "name": "python",
+                                "arguments": json.dumps({"input": "move_ee(pos=[0.3, 0.1, -0.05])"}),
+                            },
+                        }
+                    ],
+                },
+                {
+                    "role": "tool",
+                    "tool_call_id": "call_py_bad",
+                    "name": "python",
+                    "content": "ValueError: z=-0.05 violates table safety floor (min z=0.02).",
+                },
+                {
+                    "role": "assistant",
+                    "reasoning_content": "Safety guard rejected z=-0.05; move to safe height z=0.08 instead.",
+                    "content": "",
+                    "tool_calls": [
+                        {
+                            "id": "call_py_fix",
+                            "type": "function",
+                            "function": {
+                                "name": "python",
+                                "arguments": json.dumps({"input": "move_ee(pos=[0.3, 0.1, 0.08])\ncapture()"}),
+                            },
+                        }
+                    ],
+                },
+                {
+                    "role": "tool",
+                    "tool_call_id": "call_py_fix",
+                    "name": "python",
+                    "content": [
+                        {"type": "image", "image": "frames/ep0001/t02_agentview.png"},
+                        {"type": "image", "image": "frames/ep0001/t02_wrist.png"},
+                        {"type": "text", "text": json.dumps({"status": "ok", "eef_pos_m": [0.3, 0.1, 0.08]})},
+                    ],
+                },
+            ],
+            # Mask out guard-rejected turn msg[4], supervise active perception msg[2] and recovery msg[6]
+            "supervise": [2, 6],
+            "meta": {
+                "episode_id": "cap_ep0001",
+                "window_index": 0,
+                "benchmark": "libero",
+                "suite_or_task": "cup_place/task_1",
+                "layout_id": "layout_01",
+                "split": "train",
+                "success": True,
+                "turn_annotations": [
+                    {"msg_idx": 2, "kind": "active_perception"},
+                    {"msg_idx": 4, "kind": "guard_rejected_retry"},
+                    {"msg_idx": 6, "kind": "error_recovery"},
+                ],
+            },
+        }
+
+        # Second compacted window of the SAME physical episode (cap_ep0001)
+        ep_w1 = {
+            "uid": "cap_ep0001_w1",
+            "tools": tools,
+            "messages": [
+                {"role": "system", "content": "Control the Franka arm via `image_zoom_in` and stateful `python`."},
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "image", "image": "frames/ep0001/t02_agentview.png"},
+                        {"type": "image", "image": "frames/ep0001/t02_wrist.png"},
+                        {"type": "text", "text": "Compacted context summary: cup is grasped above coaster."},
+                    ],
+                },
+                {
+                    "role": "assistant",
+                    "reasoning_content": "Repeated prior call from window 0 carried only as history.",
+                    "content": "",
+                    "tool_calls": [
+                        {
+                            "id": "call_py_fix",
+                            "type": "function",
+                            "function": {
+                                "name": "python",
+                                "arguments": json.dumps({"input": "move_ee(pos=[0.3, 0.1, 0.08])\ncapture()"}),
+                            },
+                        }
+                    ],
+                },
+                {
+                    "role": "tool",
+                    "tool_call_id": "call_py_fix",
+                    "name": "python",
+                    "content": json.dumps({"status": "ok", "eef_pos_m": [0.3, 0.1, 0.08]}),
+                },
+                {
+                    "role": "assistant",
+                    "reasoning_content": "Open gripper to release cup on coaster.",
+                    "content": "",
+                    "tool_calls": [
+                        {
+                            "id": "call_py_release",
+                            "type": "function",
+                            "function": {
+                                "name": "python",
+                                "arguments": json.dumps({"input": "gripper('open')"}),
+                            },
+                        }
+                    ],
+                },
+                {
+                    "role": "tool",
+                    "tool_call_id": "call_py_release",
+                    "name": "python",
+                    "content": json.dumps({"status": "ok", "gripper": "open"}),
+                },
+            ],
+            "supervise": [2, 4] if duplicate_window_sup else [4],
+            "meta": {
+                "episode_id": "cap_ep0001",
+                "window_index": 1,
+                "compacted_from_uid": "cap_ep0001_w0",
+                "benchmark": "libero",
+                "suite_or_task": "cup_place/task_1",
+                "layout_id": "layout_01",
+                "split": "train",
+                "success": True,
+            },
+        }
+
+        _write_jsonl([ep_w0, ep_w1], dst / "rollouts.jsonl")
+        return dst
+
+    def test_superset_tool_calling_and_code_sandbox_validation(self) -> None:
+        from datakit.scripts.build_review import build_review_html
+        from portal.scripts.audit_pr import inspect_review_html
+
+        with tempfile.TemporaryDirectory(prefix="sharerua_test_superset_") as td:
+            root = Path(td)
+            ds = self._build_tool_calling_dataset(root, duplicate_window_sup=False)
+            rep = validate_dataset(ds, write_report=True)
+            self.assertEqual(rep["status"], "PASS", rep["errors"])
+            self.assertTrue(rep["checks"]["chat_roles_and_boundaries"])
+            self.assertTrue(rep["checks"]["tool_call_pairing_ok"])
+            self.assertTrue(rep["checks"]["all_referenced_images_decoded"])
+            self.assertTrue(rep["checks"]["causal_user_anti_leakage"])
+            # 2 compacted window rows share 1 physical episode_id -> deduplicated for layout cap
+            self.assertEqual(rep["stats"]["episodes"], 2)
+            self.assertEqual(rep["stats"]["unique_physical_episodes"], 1)
+            self.assertEqual(rep["stats"]["max_episodes_per_layout"], 1)
+            self.assertEqual(rep["stats"]["episodes_with_tools"], 2)
+            self.assertEqual(rep["stats"]["tool_call_turns"], 5)
+            self.assertEqual(rep["stats"]["total_tool_calls"], 5)
+            self.assertEqual(rep["stats"]["tool_response_messages"], 5)
+            self.assertEqual(rep["stats"]["tool_returned_images"], 3)
+            self.assertEqual(rep["stats"]["supervised_turns"], 3)
+            self.assertEqual(rep["stats"]["masked_assistant_turns"], 2)
+            # Single cropped image inside role='tool' must NOT produce a camera-count warning
+            self.assertFalse(any("while contract.json declares" in w for w in rep["warnings"]))
+
+            # Build interactive HTML review and verify audit_pr parser accepts it cleanly
+            html_path = build_review_html(ds, max_episodes=2)
+            html_text = html_path.read_text(encoding="utf-8")
+            errs: list[str] = []
+            warns: list[str] = []
+            summary = inspect_review_html(html_text, ["agentview", "wrist"], errs, warns)
+            self.assertEqual(errs, [])
+            self.assertEqual(summary["embedded_episodes"], 2)
+            self.assertIn("image_zoom_in", html_text)
+            self.assertIn("guard_rejected_retry", html_text)
+            self.assertIn("sanitized_native", html_text)
+
+            # Negative 1: duplicate supervision of same tool_call_id across windows of same episode_id -> FAIL
+            ds_dup = self._build_tool_calling_dataset(root / "dup", duplicate_window_sup=True)
+            rep_dup = validate_dataset(ds_dup, write_report=False)
+            self.assertEqual(rep_dup["status"], "FAIL")
+            self.assertTrue(any("duplicate supervision" in e for e in rep_dup["errors"]))
+
+            # Negative 2: unmatched tool_call_id -> FAIL
+            rows = [json.loads(ln) for ln in (ds / "rollouts.jsonl").read_text(encoding="utf-8").splitlines() if ln.strip()]
+            bad_ep = json.loads(json.dumps(rows[0]))
+            bad_ep["messages"][3]["tool_call_id"] = "nonexistent_call_999"
+            bad_dir = root / "bad_call_id"
+            shutil.copytree(ds, bad_dir)
+            _write_jsonl([bad_ep], bad_dir / "rollouts.jsonl")
+            rep_bad = validate_dataset(bad_dir, write_report=False)
+            self.assertEqual(rep_bad["status"], "FAIL")
+            self.assertFalse(rep_bad["checks"]["tool_call_pairing_ok"])
+
+            # Negative 3: image block inside assistant -> FAIL
+            bad_img_ep = json.loads(json.dumps(rows[0]))
+            bad_img_ep["messages"][2]["content"] = [{"type": "image", "image": "frames/ep0001/t00_wrist.png"}]
+            bad_img_dir = root / "bad_asst_img"
+            shutil.copytree(ds, bad_img_dir)
+            _write_jsonl([bad_img_ep], bad_img_dir / "rollouts.jsonl")
+            rep_bad_img = validate_dataset(bad_img_dir, write_report=False)
+            self.assertEqual(rep_bad_img["status"], "FAIL")
+            self.assertTrue(any("only permitted in 'user' or 'tool'" in e for e in rep_bad_img["errors"]))
+
+    def test_superset_parquet_v2_roundtrip_and_hf_datasets(self) -> None:
+        from datakit.scripts.parquet_io import pyarrow_available, unpack_parquet_to_staging
+
+        if not pyarrow_available():
+            self.skipTest("pyarrow not installed")
+
+        with tempfile.TemporaryDirectory(prefix="sharerua_test_pq_v2_") as td:
+            root = Path(td)
+            fake_repo = root / "repo"
+            (fake_repo / "contributions").mkdir(parents=True)
+            shutil.copytree(REPO_ROOT / "portal" / "registry", fake_repo / "portal" / "registry")
+
+            ws = root / "ws_tool"
+            staging = ws / "staging"
+            built = self._build_tool_calling_dataset(root / "src")
+            shutil.copytree(built, staging)
+
+            contrib_dir = pack_submission(
+                ws,
+                fake_repo,
+                rebuild_site=False,
+                output_format="parquet",
+            )
+            self.assertTrue((contrib_dir / "validation_report.json").exists())
+            hf_dir = ws / "hf_dataset"
+            rep_pq = validate_dataset(hf_dir, write_report=False)
+            self.assertEqual(rep_pq["status"], "PASS", rep_pq["errors"])
+            self.assertEqual(rep_pq["storage_format"], "parquet")
+            self.assertEqual(rep_pq["stats"]["episodes_with_tools"], 2)
+            self.assertEqual(rep_pq["stats"]["tool_call_turns"], 5)
+            self.assertEqual(rep_pq["stats"]["tool_response_messages"], 5)
+            self.assertEqual(rep_pq["stats"]["tool_returned_images"], 3)
+            self.assertEqual(rep_pq["stats"]["masked_assistant_turns"], 2)
+
+            # Lossless round-trip via unpack_parquet_to_staging
+            unpacked = root / "unpacked"
+            unpack_stats = unpack_parquet_to_staging(hf_dir, unpacked)
+            self.assertEqual(unpack_stats["episodes"], 2)
+            rep_unpacked = validate_dataset(unpacked, write_report=False)
+            self.assertEqual(rep_unpacked["status"], "PASS", rep_unpacked["errors"])
+
+            unpacked_rows = [
+                json.loads(ln)
+                for ln in (unpacked / "rollouts.jsonl").read_text(encoding="utf-8").splitlines()
+                if ln.strip()
+            ]
+            ep0 = unpacked_rows[0]
+            self.assertEqual(len(ep0["tools"]), 2)
+            self.assertEqual(ep0["messages"][2]["reasoning_content"], "Zoom into the cup rim first using the wrist camera.")
+            self.assertEqual(ep0["messages"][2]["tool_calls"][0]["id"], "call_zoom_01")
+            self.assertEqual(ep0["messages"][3]["role"], "tool")
+            self.assertEqual(ep0["messages"][3]["tool_call_id"], "call_zoom_01")
+            self.assertEqual(ep0["messages"][3]["name"], "image_zoom_in")
+            self.assertEqual(ep0["messages"][3]["content"][0]["type"], "image")
+            self.assertEqual(ep0["supervise"], [2, 6])
+
+            # Verify Hugging Face datasets.load_dataset reads v2 Parquet natively if installed
+            try:
+                from datasets import load_dataset
+
+                ds_hf = load_dataset("parquet", data_files=str(hf_dir / "data" / "train-*.parquet"), split="train")
+                self.assertEqual(len(ds_hf), 2)
+                row0 = ds_hf[0]
+                self.assertIsNotNone(row0["tools_json"])
+                self.assertEqual(len(json.loads(row0["tools_json"])), 2)
+                self.assertEqual(row0["messages"][2]["reasoning_content"], "Zoom into the cup rim first using the wrist camera.")
+                self.assertEqual(row0["messages"][3]["role"], "tool")
+                self.assertEqual(row0["messages"][3]["tool_call_id"], "call_zoom_01")
+                self.assertGreater(len(row0["images"]), 0)
+                self.assertTrue(hasattr(row0["preview_image"], "size"))
+            except ImportError:
+                pass
+
+    def test_converted_data_eef_observation_state_guidance(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="sharerua_test_eef_state_") as td:
+            root = Path(td)
+            # 1. Converted demo WITH EEF state -> PASS, contract_has_eef_state=True, zero state warnings
+            ds_ok = self._clone_example(
+                root,
+                "eef_ok",
+                {
+                    "is_example": False,
+                    "source_track": "offline_demo_converted",
+                    "hf_dataset_id": "demo-org/eef-ok",
+                    "contributors": [{"name": "Alice Test"}],
+                },
+            )
+            rep_ok = validate_dataset(ds_ok, write_report=False)
+            self.assertEqual(rep_ok["status"], "PASS", rep_ok["errors"])
+            self.assertTrue(rep_ok["stats"]["contract_has_eef_state"])
+            self.assertGreater(rep_ok["stats"]["observation_turns_with_state"], 0)
+            self.assertFalse(any("EEF" in w or "serialized state" in w for w in rep_ok["warnings"]))
+
+            # 2. Converted demo with joint-only state_spec -> PASS with soft EEF preference warning
+            ds_joint = self._clone_example(
+                root,
+                "joint_only",
+                {
+                    "is_example": False,
+                    "source_track": "offline_demo_converted",
+                    "hf_dataset_id": "demo-org/joint-only",
+                    "contributors": [{"name": "Alice Test"}],
+                },
+            )
+            con = json.loads((ds_joint / "contract.json").read_text(encoding="utf-8"))
+            con["state_spec"]["fields"] = [
+                {"name": "joint_q_rad", "shape": [7], "unit": "rad", "description": "Arm joint angles"}
+            ]
+            (ds_joint / "contract.json").write_text(json.dumps(con, indent=2), encoding="utf-8")
+            rep_joint = validate_dataset(ds_joint, write_report=False)
+            self.assertEqual(rep_joint["status"], "PASS", rep_joint["errors"])
+            self.assertFalse(rep_joint["stats"]["contract_has_eef_state"])
+            self.assertTrue(any("non-EEF fields only" in w for w in rep_joint["warnings"]))
+
+            # 3. Converted demo missing state JSON in user turns -> PASS with soft missing-state warning
+            def _strip_state(_i: int, row: dict) -> dict:
+                for msg in row["messages"]:
+                    if msg.get("role") == "user" and isinstance(msg.get("content"), list):
+                        for blk in msg["content"]:
+                            if blk.get("type") == "text":
+                                blk["text"] = "Step observation (images only)"
+                return row
+
+            ds_nostate = self._clone_example(
+                root,
+                "no_state",
+                {
+                    "is_example": False,
+                    "source_track": "offline_demo_converted",
+                    "hf_dataset_id": "demo-org/no-state",
+                    "contributors": [{"name": "Alice Test"}],
+                },
+                row_fn=_strip_state,
+            )
+            rep_nostate = validate_dataset(ds_nostate, write_report=False)
+            self.assertEqual(rep_nostate["status"], "PASS", rep_nostate["errors"])
+            self.assertEqual(rep_nostate["stats"]["observation_turns_with_state"], 0)
+            self.assertTrue(any("0 observation turns with serialized state" in w for w in rep_nostate["warnings"]))
+
 
 if __name__ == "__main__":
     unittest.main()

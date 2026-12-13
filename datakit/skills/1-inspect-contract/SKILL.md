@@ -23,6 +23,6 @@ Rules: [physical-contract.md](../../docs/physical-contract.md), [collection-poli
 
 ## 3. Draft and Confirm
 
-- Draft `contract.json` from evidence, verifying frame, units, quaternion order, control mode, and gripper sign as described in [physical-contract.md](../../docs/physical-contract.md#1-never-guess-physical-semantics).
-- Draft `submission.json` per [submission.md](../../docs/submission.md#1-submissionjson). Ask the user for contributors and the target HF repo; leave uncertain optional fields empty.
+- Draft `contract.json` from evidence, verifying frame, units, quaternion order, control mode, and gripper sign as described in [physical-contract.md](../../docs/physical-contract.md#1-never-guess-physical-semantics). When inspecting demonstrations or projected trajectories for conversion, actively look for **physically interpretable EEF observation state** (end-effector position, orientation, and gripper state in a named frame, or verified FK from raw joints when available) rather than stopping at opaque joint-only vectors. For tool-calling, code-as-policies, CLI coding agent, or harness-mediated sources, also populate `execution_paradigm` and optional `runtime_spec` (sandbox/helper API/guards) so the interface contract is self-contained.
+- Draft `submission.json` per [submission.md](../../docs/submission.md#1-submissionjson), including `dataset_meta.execution_paradigm` and `dataset_meta.trace_fidelity` (`wire_exact`, `sanitized_native`, `projected_execution`, or `offline_converted`). Ask the user for contributors and the target Hugging Face repo; leave uncertain optional fields empty.
 - Show the confirmation card (see [`share-concierge` Step 2](../share-concierge/SKILL.md#step-2-confirmation-card)) and wait for approval before converting.

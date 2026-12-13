@@ -300,6 +300,50 @@ def _sample_turn_indices(total_turns: int, max_turns: int) -> list[int]:
     return indices
 
 
+def _format_tool_calls_for_review(raw_tool_calls: Any) -> list[dict[str, Any]]:
+    """Normalize assistant tool_calls into clean display structs for the HTML reviewer."""
+    if not isinstance(raw_tool_calls, list):
+        return []
+    out: list[dict[str, Any]] = []
+    for tc in raw_tool_calls:
+        if not isinstance(tc, dict):
+            continue
+        fn = tc.get("function") if isinstance(tc.get("function"), dict) else {}
+        fn_name = str(fn.get("name") or tc.get("name") or "tool")
+        tc_id = str(tc.get("id") or "")
+        raw_args = fn.get("arguments")
+        parsed_args: Any = None
+        if isinstance(raw_args, dict):
+            parsed_args = raw_args
+            args_pretty = json.dumps(raw_args, indent=2, ensure_ascii=False)
+        elif isinstance(raw_args, str):
+            try:
+                parsed_args = json.loads(raw_args)
+                args_pretty = json.dumps(parsed_args, indent=2, ensure_ascii=False)
+            except json.JSONDecodeError:
+                args_pretty = raw_args
+        else:
+            args_pretty = ""
+        code_body = ""
+        code_key = ""
+        if isinstance(parsed_args, dict):
+            for k in ("input", "code", "command"):
+                if isinstance(parsed_args.get(k), str) and parsed_args[k].strip():
+                    code_key = k
+                    code_body = parsed_args[k]
+                    break
+        out.append(
+            {
+                "id": tc_id,
+                "name": fn_name,
+                "arguments": args_pretty,
+                "code_key": code_key,
+                "code_body": code_body,
+            }
+        )
+    return out
+
+
 def extract_episode_payload(
     row: dict[str, Any],
     dataset_dir: Path,
@@ -310,6 +354,13 @@ def extract_episode_payload(
     messages = row.get("messages", [])
     assistant_indices = [i for i, m in enumerate(messages) if m.get("role") == "assistant"]
     supervised_set = set(row.get("supervise", assistant_indices))
+    ep_tools = row.get("tools") if isinstance(row.get("tools"), list) else []
+    meta = row.get("meta") if isinstance(row.get("meta"), dict) else {}
+    turn_ann_map: dict[int, dict[str, Any]] = {}
+    if isinstance(meta.get("turn_annotations"), list):
+        for ann in meta["turn_annotations"]:
+            if isinstance(ann, dict) and isinstance(ann.get("msg_idx"), int):
+                turn_ann_map[ann["msg_idx"]] = ann
 
     system_prompts = [
         m.get("content", "")
@@ -320,6 +371,8 @@ def extract_episode_payload(
 
     turns: list[dict[str, Any]] = []
     pending_user_texts: list[str] = []
+    pending_user_only_texts: list[str] = []
+    pending_tool_responses: list[dict[str, Any]] = []
     pending_images: list[dict[str, str]] = []
     pending_user_raw: list[dict[str, Any]] = []
 
@@ -331,11 +384,13 @@ def extract_episode_payload(
             if isinstance(content, str):
                 if content.strip():
                     pending_user_texts.append(content.strip())
+                    pending_user_only_texts.append(content.strip())
             elif isinstance(content, list):
                 cam_cursor = 0
                 for block in content:
                     if block.get("type") == "text" and block.get("text", "").strip():
                         pending_user_texts.append(block["text"].strip())
+                        pending_user_only_texts.append(block["text"].strip())
                     elif block.get("type") == "image":
                         rel = block["image"]
                         cam_label = (
@@ -344,33 +399,107 @@ def extract_episode_payload(
                             else Path(rel).stem
                         )
                         cam_cursor += 1
-                        pending_images.append({"camera": cam_label, "path": rel})
+                        pending_images.append({"camera": cam_label, "path": rel, "source": "user"})
+        elif role == "tool":
+            pending_user_raw.append(msg)
+            t_name = str(msg.get("name") or "")
+            t_call_id = str(msg.get("tool_call_id") or "")
+            t_texts: list[str] = []
+            t_imgs: list[dict[str, str]] = []
+            if isinstance(content, str):
+                if content.strip():
+                    t_texts.append(content.strip())
+            elif isinstance(content, list):
+                cam_cursor = 0
+                for block in content:
+                    if block.get("type") == "text" and block.get("text", "").strip():
+                        t_texts.append(block["text"].strip())
+                    elif block.get("type") == "image":
+                        rel = block["image"]
+                        cam_label = (
+                            camera_names[cam_cursor]
+                            if cam_cursor < len(camera_names)
+                            else Path(rel).stem
+                        )
+                        if t_name:
+                            cam_label = f"{t_name} · {cam_label}"
+                        cam_cursor += 1
+                        img_item = {"camera": cam_label, "path": rel, "source": "tool"}
+                        t_imgs.append(img_item)
+                        pending_images.append(img_item)
+            joined_tool_txt = "\n".join(t_texts)
+            pending_tool_responses.append(
+                {
+                    "tool_call_id": t_call_id,
+                    "name": t_name,
+                    "text": joined_tool_txt,
+                    "image_count": len(t_imgs),
+                }
+            )
+            if joined_tool_txt:
+                hdr = f"[tool:{t_name or 'result'}" + (f" ({t_call_id})" if t_call_id else "") + "]"
+                pending_user_texts.append(f"{hdr}\n{joined_tool_txt}")
         elif role == "assistant":
-            raw_reply = content if isinstance(content, str) else json.dumps(content, ensure_ascii=False)
-            rationale, action_str = split_assistant_content(raw_reply)
+            if isinstance(content, str):
+                raw_reply = content
+            elif isinstance(content, list):
+                raw_reply = "\n".join(
+                    str(b.get("text", "")) for b in content if isinstance(b, dict) and b.get("type") == "text"
+                )
+            else:
+                raw_reply = ""
+            inline_rationale, action_str = split_assistant_content(raw_reply)
+            struct_reasoning = (
+                msg["reasoning_content"].strip()
+                if isinstance(msg.get("reasoning_content"), str) and msg["reasoning_content"].strip()
+                else None
+            )
+            rationale = struct_reasoning or inline_rationale
+            reasoning_source = "reasoning_content" if struct_reasoning else ("think" if inline_rationale else None)
+            tool_calls_fmt = _format_tool_calls_for_review(msg.get("tool_calls"))
             parsed_action = parse_action_json(action_str)
             pretty_action = (
                 json.dumps(parsed_action, indent=2, ensure_ascii=False)
                 if parsed_action is not None
                 else action_str
             )
+            if not pretty_action and tool_calls_fmt:
+                pretty_action = "\n".join(
+                    f"{tc['name']}({tc['arguments']})" for tc in tool_calls_fmt
+                )
 
             turns.append(
                 {
                     "turn_number": len(turns) + 1,
                     "assistant_msg_index": msg_idx,
                     "supervised": msg_idx in supervised_set,
-                    "user_text": "\n\n".join(pending_user_texts) if pending_user_texts else "(No text in user turn)",
+                    "user_text": "\n\n".join(pending_user_texts) if pending_user_texts else "(No text in observation turn)",
+                    "user_only_text": "\n\n".join(pending_user_only_texts),
+                    "tool_responses": pending_tool_responses,
                     "images": pending_images,
                     "rationale": rationale,
+                    "reasoning_source": reasoning_source,
                     "rationale_words": len(rationale.split()) if rationale else 0,
                     "action": pretty_action,
+                    "has_text_action": bool(action_str.strip()),
+                    "tool_calls": tool_calls_fmt,
+                    "turn_annotation": turn_ann_map.get(msg_idx),
+                    "post_tool_responses": [],
+                    "post_images": [],
                     "raw_messages": pending_user_raw + [msg],
                 }
             )
             pending_user_texts = []
+            pending_user_only_texts = []
+            pending_tool_responses = []
             pending_images = []
             pending_user_raw = []
+
+    # Attach trailing tool outputs (e.g., final execution result after the last assistant tool_call)
+    if turns and (pending_tool_responses or pending_images):
+        turns[-1]["post_tool_responses"] = pending_tool_responses
+        turns[-1]["post_images"] = pending_images
+        turns[-1]["raw_messages"] = turns[-1]["raw_messages"] + pending_user_raw
 
     total_turns = len(turns)
     total_supervised_turns = sum(1 for t in turns if t["supervised"])
@@ -378,7 +507,9 @@ def extract_episode_payload(
     sampled_turns = [turns[i] for i in sampled_indices]
 
     # Encode only the images in sampled turns (in parallel) to keep build speed fast and review.html compact
-    unique_rels = list({im["path"] for t in sampled_turns for im in t["images"]})
+    unique_rels = list(
+        {im["path"] for t in sampled_turns for im in (t["images"] + t.get("post_images", []))}
+    )
     encoded_cache: dict[str, str] = {}
     if unique_rels:
         def _encode_rel(rel: str) -> tuple[str, str]:
@@ -399,8 +530,9 @@ def extract_episode_payload(
         for t in sampled_turns:
             for im in t["images"]:
                 im["data"] = encoded_cache[im["path"]]
+            for im in t.get("post_images", []):
+                im["data"] = encoded_cache[im["path"]]
 
-    meta = row.get("meta") if isinstance(row.get("meta"), dict) else {}
     task_hint = meta.get("suite_or_task") or meta.get("task") or ""
     if not task_hint and system_text:
         first_line = system_text.splitlines()[0]
@@ -410,6 +542,7 @@ def extract_episode_payload(
         "uid": row["uid"],
         "task": task_hint or row["uid"],
         "system": system_text,
+        "tools": ep_tools,
         "meta": meta,
         "num_turns": total_turns,
         "total_turns": total_turns,
@@ -514,6 +647,14 @@ pre.box{margin:0;white-space:pre-wrap;word-break:break-word;font:12px/1.6 var(--
 pre.box.sys{background:#fafafa;color:var(--ink2);max-height:130px;overflow-y:auto}
 pre.box.think{background:var(--blue-wash);color:#1e3a8a;border-color:#bfd4fe;font-family:system-ui,-apple-system,sans-serif;font-size:13.2px;line-height:1.68}
 pre.box.act{background:var(--green-wash);color:#065f46;border-color:#a7f3d0}
+pre.box.tool-out{background:#fffbeb;color:#78350f;border-color:#fde68a}
+.tc-card{border:1px solid #a7f3d0;background:#f0fdf7;border-radius:9px;padding:9px 11px;margin-bottom:8px}
+.tc-card:last-child{margin-bottom:0}
+.tc-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;font:700 12px var(--mono);color:#065f46}
+.tc-id{font-weight:600;font-size:11px;color:var(--muted);background:#fff;border:1px solid var(--ring);padding:1px 7px;border-radius:99px}
+.tr-card{border:1px solid #fde68a;background:#fffdf4;border-radius:9px;padding:9px 11px;margin-bottom:8px}
+.tr-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;font:700 12px var(--mono);color:#92400e}
+.strip button.masked{border-style:dashed;opacity:.72}
 details.drawer{margin-top:12px;border:1px solid var(--ring);border-radius:10px;background:#fbfcfe;padding:10px 14px}
 details.drawer summary{
   cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;
@@ -554,19 +695,23 @@ details.drawer pre{margin-top:10px;max-height:300px;overflow:auto}
       <div class="io-grid">
         <div class="panel">
           <div class="panel-head">
-            <span class="role-pill">USER · 模型输入 (Observation &amp; Context)</span>
+            <span class="role-pill" id="leftRolePill">USER · 模型输入 (Observation &amp; Context)</span>
             <span class="badge" id="camCountBadge"></span>
           </div>
           <div class="panel-body" id="userPanel"></div>
         </div>
         <div class="panel">
           <div class="panel-head asst">
-            <span class="role-pill">ASSISTANT · 监督输出 (Reasoning &amp; Action)</span>
+            <span class="role-pill" id="rightRolePill">ASSISTANT · 监督输出 (Reasoning &amp; Action)</span>
             <span class="badge" id="supBadge"></span>
           </div>
           <div class="panel-body" id="asstPanel"></div>
         </div>
       </div>
+      <details class="drawer" id="toolsDrawer" style="display:none">
+        <summary><span>声明工具定义（tools schema）</span><span class="drawer-hint">展开 / 收起 ▾</span></summary>
+        <pre class="box" id="toolsBox"></pre>
+      </details>
       <details class="drawer">
         <summary><span>物理观测与动作契约（contract.json）</span><span class="drawer-hint">展开 / 收起 ▾</span></summary>
         <pre class="box" id="contractBox"></pre>
@@ -648,6 +793,8 @@ function initHeader(){
     `<span class="badge ${valCls}">Validation: ${esc(m.validation_status)}</span>`,
     `<span class="badge ${splitCls}">Split: ${esc(m.dataset_split || (m.training_eligible ? 'train' : 'eval'))}</span>`,
     tierBadge,
+    m.execution_paradigm ? `<span class="badge blue">Paradigm: ${esc(m.execution_paradigm)}</span>` : '',
+    m.trace_fidelity ? `<span class="badge">Fidelity: ${esc(m.trace_fidelity)}</span>` : '',
     m.rollout_method ? `<span class="badge">Method: ${esc(m.rollout_method)}</span>` : '',
     m.cot_pattern ? `<span class="badge">CoT: ${esc(m.cot_pattern)}</span>` : `<span class="badge">CoT: ${esc(m.cot_source)}</span>`,
     m.hf_dataset_id ? `<a class="badge" style="text-decoration:none" href="https://huggingface.co/datasets/${esc(m.hf_dataset_id)}" target="_blank" rel="noopener">🤗 ${esc(m.hf_dataset_id)}</a>` : ''
@@ -708,8 +855,13 @@ function selectEp(i){
   turnIdx = 0;
   renderEpList();
   const ep = PAYLOAD.episodes[epIdx];
+  const hasTools = Array.isArray(ep.tools) && ep.tools.length > 0;
+  $('toolsDrawer').style.display = hasTools ? 'block' : 'none';
+  if(hasTools){
+    $('toolsBox').textContent = JSON.stringify(ep.tools, null, 2);
+  }
   $('stripBox').innerHTML = ep.turns.map((t, j) =>
-    `<button class="${t.supervised?'sup':''}" onclick="stopPlay();selectTurn(${j})" title="Turn #${t.turn_number} (${t.supervised?'Supervised':'Context only'})">${t.turn_number}</button>`
+    `<button class="${t.supervised?'sup':'masked'}" onclick="stopPlay();selectTurn(${j})" title="Turn #${t.turn_number} (${t.supervised?'Supervised':'Context only'})">${t.turn_number}</button>`
   ).join('');
   selectTurn(0);
 }
@@ -724,9 +876,11 @@ function selectTurn(k){
 
   const em = ep.meta || {};
   const layoutTag = em.layout_id || em.initial_state_id || em.scene_id || em.seed || '';
+  const ann = t.turn_annotation;
   $('epBadges').innerHTML = [
     `<span class="badge blue uid-chip" title="${esc(ep.uid)}">${esc(ep.uid)}</span>`,
     `<span class="badge">轮次 #${t.turn_number} / ${totalT}${sampledNote} (msg #${t.assistant_msg_index})</span>`,
+    ann && ann.kind ? `<span class="badge warn">tag: ${esc(ann.kind)}</span>` : '',
     layoutTag ? `<span class="badge">layout: ${esc(layoutTag)}</span>` : '',
     em.split ? `<span class="badge ${em.split === 'eval' ? 'warn' : 'ok'}">split: ${esc(em.split)}</span>` : '',
     em.outcome_tier ? `<span class="badge ${em.outcome_tier === 'success_complete' ? 'ok' : 'warn'}">${esc(em.outcome_tier)}</span>` : '',
@@ -737,29 +891,90 @@ function selectTurn(k){
   $('nextBtn').disabled = turnIdx === ep.turns.length - 1;
   [...$('stripBox').children].forEach((b, j) => b.classList.toggle('on', j === turnIdx));
 
+  const hasToolResps = Array.isArray(t.tool_responses) && t.tool_responses.length > 0;
+  const hasToolCalls = Array.isArray(t.tool_calls) && t.tool_calls.length > 0;
+  $('leftRolePill').textContent = hasToolResps
+    ? 'USER / TOOL · 模型输入与工具回执'
+    : 'USER · 模型输入 (Observation & Context)';
+  $('rightRolePill').textContent = hasToolCalls
+    ? 'ASSISTANT · 监督输出 (Reasoning & Tool Calls)'
+    : 'ASSISTANT · 监督输出 (Reasoning & Action)';
+
   const nCams = t.images.length;
   $('camCountBadge').textContent = `${nCams} 张同步观测图`;
   const camGridCls = nCams <= 1 ? 'cams single' : (nCams % 2 === 1 ? 'cams odd' : 'cams');
   const camsHtml = nCams
-    ? `<div class="lbl">同步相机观测（点击图片放大）</div><div class="${camGridCls}">${t.images.map(im =>
+    ? `<div class="lbl">${hasToolResps ? '观测与工具返回图像（点击图片放大）' : '同步相机观测（点击图片放大）'}</div><div class="${camGridCls}">${t.images.map(im =>
         `<figure><img src="${im.data}" alt="${esc(im.camera)}" onclick="zoomImg(this.src)"><figcaption title="${esc(im.path)}">${esc(im.camera)}</figcaption></figure>`
       ).join('')}</div>`
-    : `<div class="lbl">同步相机观测</div><pre class="box">(本轮无新增图片)</pre>`;
+    : `<div class="lbl">观测图像</div><pre class="box">(本轮无新增图片)</pre>`;
 
   const sysHtml = ep.system
-    ? `<div class="lbl">System Prompt / 任务与动作协议</div><pre class="box sys">${esc(ep.system)}</pre>`
+    ? `<div class="lbl">System Prompt / 任务与接口协议</div><pre class="box sys">${esc(ep.system)}</pre>`
     : '';
 
-  $('userPanel').innerHTML = `${sysHtml}${camsHtml}<div class="lbl">User 状态与环境反馈文本</div><pre class="box">${esc(t.user_text)}</pre>`;
+  const toolRespHtml = hasToolResps
+    ? `<div class="lbl">工具返回结果 (role: tool)</div>` + t.tool_responses.map(tr => `
+      <div class="tr-card">
+        <div class="tr-head">
+          <span>🔧 ${esc(tr.name || 'tool_result')}</span>
+          ${tr.tool_call_id ? `<span class="tc-id">call_id: ${esc(tr.tool_call_id)}</span>` : ''}
+        </div>
+        <pre class="box tool-out">${esc(tr.text || (tr.image_count ? `(Returned ${tr.image_count} image(s))` : '(empty)'))}</pre>
+      </div>`).join('')
+    : '';
+
+  const userTextHtml = (!hasToolResps)
+    ? `<div class="lbl">User 状态与环境反馈文本</div><pre class="box">${esc(t.user_text)}</pre>`
+    : (t.user_only_text
+      ? `<div class="lbl">User 补充状态 / 指令文本</div><pre class="box">${esc(t.user_only_text)}</pre>`
+      : '');
+
+  $('userPanel').innerHTML = `${sysHtml}${camsHtml}${toolRespHtml}${userTextHtml}`;
 
   $('supBadge').className = 'badge ' + (t.supervised ? 'ok' : 'warn');
   $('supBadge').textContent = t.supervised ? 'SUPERVISED (loss_mask = 1)' : 'CONTEXT ONLY (loss_mask = 0)';
 
+  const cotLbl = t.reasoning_source === 'reasoning_content' ? 'reasoning_content 推理依据' : '&lt;think&gt; 动作依据';
   const cotHtml = t.rationale !== null
-    ? `<div class="lbl">&lt;think&gt; 动作依据 (${t.rationale_words} words)</div><pre class="box think">${esc(t.rationale)}</pre>`
-    : `<div class="lbl">&lt;think&gt; 动作依据</div><pre class="box" style="color:var(--muted)">(无 &lt;think&gt; 文本)</pre>`;
+    ? `<div class="lbl">${cotLbl} (${t.rationale_words} words)</div><pre class="box think">${esc(t.rationale)}</pre>`
+    : `<div class="lbl">${cotLbl}</div><pre class="box" style="color:var(--muted)">(无显式推理文本)</pre>`;
 
-  $('asstPanel').innerHTML = `${cotHtml}<div class="lbl">输出动作 (Action)</div><pre class="box act">${esc(t.action)}</pre>`;
+  const tcHtml = hasToolCalls
+    ? `<div class="lbl">工具 / 代码调用 (tool_calls · ${t.tool_calls.length})</div>` + t.tool_calls.map(tc => `
+      <div class="tc-card">
+        <div class="tc-head">
+          <span>⚡ ${esc(tc.name)}</span>
+          ${tc.id ? `<span class="tc-id">id: ${esc(tc.id)}</span>` : ''}
+        </div>
+        ${tc.code_body
+          ? `<pre class="box act">${esc(tc.code_body)}</pre>`
+          : `<pre class="box act">${esc(tc.arguments || '{}')}</pre>`}
+      </div>`).join('')
+    : '';
+
+  const textActHtml = (!hasToolCalls || t.has_text_action)
+    ? `<div class="lbl">${hasToolCalls ? 'Assistant 文本输出' : '输出动作 (Action)'}</div><pre class="box act">${esc(t.action)}</pre>`
+    : '';
+
+  const postTools = Array.isArray(t.post_tool_responses) ? t.post_tool_responses : [];
+  const postImgs = Array.isArray(t.post_images) ? t.post_images : [];
+  const postHtml = (postTools.length || postImgs.length)
+    ? `<div class="lbl">执行后终局工具回执 (post-action tool result)</div>`
+      + postTools.map(tr => `
+        <div class="tr-card">
+          <div class="tr-head">
+            <span>🔧 ${esc(tr.name || 'tool_result')}</span>
+            ${tr.tool_call_id ? `<span class="tc-id">call_id: ${esc(tr.tool_call_id)}</span>` : ''}
+          </div>
+          <pre class="box tool-out">${esc(tr.text || (tr.image_count ? `(Returned ${tr.image_count} image(s))` : '(empty)'))}</pre>
+        </div>`).join('')
+      + (postImgs.length ? `<div class="${postImgs.length<=1?'cams single':'cams'}" style="margin-top:8px">${postImgs.map(im =>
+          `<figure><img src="${im.data}" alt="${esc(im.camera)}" onclick="zoomImg(this.src)"><figcaption title="${esc(im.path)}">${esc(im.camera)}</figcaption></figure>`
+        ).join('')}</div>` : '')
+    : '';
+
+  $('asstPanel').innerHTML = `${cotHtml}${tcHtml}${textActHtml}${postHtml}`;
   $('rawMsgBox').textContent = JSON.stringify(t.raw_messages, null, 2);
 }
 
@@ -841,6 +1056,8 @@ def build_review_html(
             "training_eligible": training_eligible,
             "rollout_method": str(dmeta.get("rollout_method") or ""),
             "cot_pattern": str(dmeta.get("cot_pattern") or ""),
+            "execution_paradigm": str(dmeta.get("execution_paradigm") or contract.get("execution_paradigm") or ""),
+            "trace_fidelity": str(dmeta.get("trace_fidelity") or ""),
             "outcome_tier": str(dmeta.get("outcome_tier") or ""),
             "hf_dataset_id": submission.get("hf_dataset_id", ""),
             "embodiment": contract.get("embodiment", "unknown"),

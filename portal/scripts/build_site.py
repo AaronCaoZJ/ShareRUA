@@ -410,6 +410,8 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                 "data_origin": str(dmeta.get("data_origin") or "other"),
                 "rollout_method": str(dmeta.get("rollout_method") or dmeta.get("policy_or_agent") or ""),
                 "cot_pattern": str(dmeta.get("cot_pattern") or ""),
+                "execution_paradigm": str(dmeta.get("execution_paradigm") or contract.get("execution_paradigm") or ""),
+                "trace_fidelity": str(dmeta.get("trace_fidelity") or ""),
                 "outcome_tier": str(dmeta.get("outcome_tier") or ""),
                 "dataset_split": str(
                     submission.get("dataset_split")

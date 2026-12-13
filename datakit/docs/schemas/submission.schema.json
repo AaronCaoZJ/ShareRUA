@@ -161,6 +161,7 @@
             "keyframe_rationale",
             "error_recovery_branch",
             "code_execution_trace",
+            "tool_use_trace",
             "subtask_plan_cot",
             "other"
           ],
@@ -169,6 +170,32 @@
         "cot_pattern_note": {
           "type": "string",
           "description": "Optional short description when cot_pattern is 'other' or has custom reasoning formatting."
+        },
+        "execution_paradigm": {
+          "type": "string",
+          "enum": [
+            "direct_action",
+            "tool_calling",
+            "code_as_policy",
+            "cli_coding_agent",
+            "hierarchical_harness",
+            "hybrid"
+          ],
+          "description": "Optional RUA interaction paradigm (matches contract.json -> execution_paradigm when declared)."
+        },
+        "trace_fidelity": {
+          "type": "string",
+          "enum": [
+            "wire_exact",
+            "sanitized_native",
+            "projected_execution",
+            "offline_converted"
+          ],
+          "description": "Provenance fidelity level: wire_exact (unmodified online model-visible trace), sanitized_native (path/noise-cleaned native agent trace), projected_execution (low-level physical actions projected from a higher-level code/planner rollout), or offline_converted (converted from teleop/scripted demos)."
+        },
+        "derived_from": {
+          "type": "string",
+          "description": "Optional upstream slug or HF dataset ID when this submission is a dual-view projection derived from another dataset (e.g. EEF projection of a Code Mode dataset)."
         },
         "environment": {
           "type": "string",

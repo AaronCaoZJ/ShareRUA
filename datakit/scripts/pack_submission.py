@@ -173,6 +173,11 @@ def render_hf_dataset_card(
         ("Reasoning", cot_str),
         ("Format", format_str),
     ]
+    exec_paradigm = str(dmeta.get("execution_paradigm") or contract.get("execution_paradigm") or "").strip()
+    trace_fidelity = str(dmeta.get("trace_fidelity") or "").strip()
+    if exec_paradigm or trace_fidelity:
+        p_bits = [f"`{x}`" for x in (exec_paradigm, trace_fidelity) if x]
+        status_rows.insert(3, ("Interface", " · ".join(p_bits)))
     if dmeta.get("outcome_tier"):
         status_rows.append(("Outcome Tier", f"`{dmeta['outcome_tier']}`"))
     status_rows.append(("License", f"`{license_raw}`"))
@@ -223,6 +228,8 @@ def render_hf_dataset_card(
         source_lines.append(f"- **Paper**: {submission['paper_url']}")
     if submission.get("code_url"):
         source_lines.append(f"- **Code**: {submission['code_url']}")
+    if dmeta.get("derived_from"):
+        source_lines.append(f"- **Derived From**: `{dmeta['derived_from']}`")
     if dmeta.get("collection_period"):
         source_lines.append(f"- **Collection Period**: `{dmeta['collection_period']}`")
     source_section = ("\n## Data Source\n\n" + "\n".join(source_lines) + "\n") if source_lines else ""
