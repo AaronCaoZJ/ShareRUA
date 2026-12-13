@@ -2,7 +2,7 @@
   "schema_version": "sharerua.submission.v1",
   "slug": "rua-astra-direct",
   "title": "RoboDojo Astra Direct",
-  "summary": "Successful direct policy rollouts with retrospective GPT-6.1 Terra labels. Original evaluation cases remain evaluation only.",
+  "summary": "Successful GPT-6 Astra Direct evaluation rollouts in RoboDojo, with three camera views, absolute link6 targets and retrospective GPT-6.1 Terra explanations.",
   "benchmark_id": "robodojo",
   "source_track": "offline_demo_converted",
   "cot_source": "retrospective_synthetic",
@@ -34,6 +34,6 @@
     ],
     "environment": "robodojo",
     "language": "en",
-    "notes": "Selected 13 successful episodes from 50 GPT-6 Astra Direct runs. Paired the original absolute link6 targets with GPT-6.1 Terra explanations written after collection. [Previous layout and original files](https://huggingface.co/datasets/shareRUA/robodojo-gpt6astra-directrollout-cotfilling/tree/149a5ae2d348e01116b04eecbdf959fbe790e1f4)."
+    "notes": "Selected 13 successful episodes from 50 GPT-6 Astra Direct runs. Paired the original absolute link6 targets with GPT-6.1 Terra explanations written after collection. [Previous layout and original files](https://huggingface.co/datasets/shareRUA/robodojo-gpt6astra-directrollout-cotfilling/tree/149a5ae2d348e01116b04eecbdf959fbe790e1f4). [Original JSONL and camera frames](https://huggingface.co/datasets/shareRUA/robodojo-gpt6astra-directrollout-cotfilling/tree/6ecb99e54980763711868ffb16f2dddcbfb26503)."
   }
 }
