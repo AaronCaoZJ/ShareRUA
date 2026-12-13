@@ -18,7 +18,8 @@ Rules referenced below live in [`docs/`](../../docs/README.md). Read the relevan
 3. **Pause for confirmation** before writing conversion code and before bulk conversion.
 4. **Stay inside the boundary**: write only to `workspace/<slug>/` and the staged `contributions/<slug>/`. Never edit `portal/`, `datakit/`, `.github/`, or another contributor's folder.
 5. **Never upload, push, or open a PR on the user's behalf** without explicit permission.
-6. When the user worries about conflicts, eval data, ownership, or credit, answer from [collection-policy.md](../../docs/collection-policy.md), [submission.md](../../docs/submission.md), and the incentives section of the root `README.md`.
+6. **Write natural, non-defensive dataset descriptions**: when drafting `submission.json -> summary` or customizing the Hugging Face `README.md`, open plainly with **data source** (robot/environment, task, collection method) and **data status** (scale, split, CoT status, storage format, quickstart). Do not lead with defensive disclaimers, cap justifications, legal hedges, or internal ShareRUA audit fields; place processing caveats, filtering details, and long specs in lower sections (no rigid README format is forced; `--keep-readme` preserves a custom `README.md`).
+7. When the user worries about conflicts, eval data, ownership, or credit, answer from [collection-policy.md](../../docs/collection-policy.md), [submission.md](../../docs/submission.md), and the incentives section of the root `README.md`.
 
 ---
 

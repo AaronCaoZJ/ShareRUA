@@ -47,6 +47,12 @@ No placeholders: `datakit/scripts/validate.py` rejects `TODO`, `<your-hf-org>`, 
 
 Leave uncertain optional fields empty rather than guessing.
 
+### Hugging Face Dataset Card (`README.md`)
+
+ShareRUA does not force a rigid `README.md` template. `pack_submission.py` generates a clean default Dataset Card (use `--keep-readme` if you already have a custom `README.md`). When writing `summary` or editing `README.md`:
+- Lead with clear, plain-language **data source** (environment/robot, tasks, how trajectories were collected) and **data status** (scale, split, reasoning/CoT, storage format, and quickstart snippet).
+- Keep the opening concise and objective; avoid leading with defensive compliance disclaimers, cap justifications, or internal audit jargon. Place filtering/capping details, caveats, and long schema tables in lower or collapsible sections.
+
 ---
 
 ## 2. Format Tiers & What Goes Where

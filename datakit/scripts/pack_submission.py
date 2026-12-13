@@ -39,6 +39,36 @@ def _format_action_space_detail(contract: dict[str, Any]) -> str:
     return f"frame `{action_frame}`"
 
 
+def _format_size_bytes(total_bytes: int) -> str:
+    mib = total_bytes / (1024 * 1024)
+    if mib >= 1024:
+        return f"{mib / 1024:.2f} GiB"
+    return f"{mib:.1f} MiB"
+
+
+def _format_contributors_md(contributors: list[dict[str, Any]]) -> str:
+    parts: list[str] = []
+    for c in contributors:
+        if not isinstance(c, dict):
+            continue
+        name = str(c.get("name") or "").strip()
+        if not name:
+            continue
+        gh = str(c.get("github") or "").strip().lstrip("@")
+        hf = str(c.get("hf") or "").strip().lstrip("@")
+        aff = str(c.get("affiliation") or "").strip()
+        if gh:
+            label = f"[{name}](https://github.com/{gh})"
+        elif hf:
+            label = f"[{name}](https://huggingface.co/{hf})"
+        else:
+            label = name
+        if aff:
+            label = f"{label} ({aff})"
+        parts.append(label)
+    return ", ".join(parts)
+
+
 def render_hf_dataset_card(
     submission: dict[str, Any],
     contract: dict[str, Any],
@@ -48,9 +78,10 @@ def render_hf_dataset_card(
 ) -> str:
     stats = report.get("stats", {})
     cameras = contract.get("cameras", [])
-    state_fields = contract.get("state_spec", {}).get("fields", [])
-    action_fields = contract.get("action_spec", {}).get("fields", [])
-    action_dim = compute_action_dim(contract)
+    state_spec = contract.get("state_spec") if isinstance(contract.get("state_spec"), dict) else {}
+    action_spec = contract.get("action_spec") if isinstance(contract.get("action_spec"), dict) else {}
+    state_fields = state_spec.get("fields", []) if isinstance(state_spec.get("fields"), list) else []
+    action_fields = action_spec.get("fields", []) if isinstance(action_spec.get("fields"), list) else []
     dmeta = submission.get("dataset_meta") if isinstance(submission.get("dataset_meta"), dict) else {}
     training_eligible = bool(submission.get("training_eligible", True))
     dataset_split = str(
@@ -58,9 +89,11 @@ def render_hf_dataset_card(
         or ("example" if submission.get("is_example") else ("train" if training_eligible else "eval"))
     )
     preview_name = hf_preview_filename(submission["hf_dataset_id"])
-    license_raw = str(submission.get("license", "mit"))
+    license_raw = str(submission.get("license", "MIT"))
     license_id = license_raw.lower()
-    contributors = ", ".join(c.get("name", "") for c in submission.get("contributors", []) if c.get("name"))
+    contributors_md = _format_contributors_md(submission.get("contributors", []))
+    benchmark_id = str(submission.get("benchmark_id") or "")
+    embodiment = str(contract.get("embodiment") or "unknown")
 
     cam_rows = "\n".join(
         f"| `{c.get('id')}` | {c.get('role', '-')} | {c.get('resolution', '-')} |" for c in cameras
@@ -74,111 +107,204 @@ def render_hf_dataset_card(
         for f in action_fields
     ) or "| - | - | - | - |"
 
-    extra_lines: list[str] = []
-    if dmeta.get("data_origin"):
-        extra_lines.append(f"- **Data Origin**: `{dmeta['data_origin']}`")
-    if dmeta.get("rollout_method"):
-        extra_lines.append(f"- **Rollout / Collection Method**: `{dmeta['rollout_method']}`")
-    if dmeta.get("cot_pattern"):
-        extra_lines.append(f"- **CoT Pattern**: `{dmeta['cot_pattern']}` (`cot_source: {submission.get('cot_source')}`)")
-    if dmeta.get("outcome_tier"):
-        extra_lines.append(f"- **Outcome Tier**: `{dmeta['outcome_tier']}`")
-    extra_block = "\n".join(extra_lines)
-    if extra_block:
-        extra_block += "\n"
+    # Human-readable dataset status table (front-and-center, zero internal audit clutter)
+    split_desc = {
+        "train": "`train`",
+        "eval": "`eval` (evaluation)",
+        "split_by_episode_meta": "`train` + `eval`",
+        "example": "`example`",
+    }.get(dataset_split, f"`{dataset_split}`")
 
-    provenance_lines: list[str] = []
-    src_url = submission.get("source_dataset_url") or dmeta.get("source_dataset_url")
-    src_name = dmeta.get("source_dataset_name") or dmeta.get("harness")
-    if src_name:
-        provenance_lines.append(f"- **Upstream Source / Project**: {src_name}")
-    if src_url:
-        provenance_lines.append(f"- **Original Dataset URL**: {src_url}")
-    if submission.get("paper_url"):
-        provenance_lines.append(f"- **Paper**: {submission['paper_url']}")
-    if submission.get("code_url"):
-        provenance_lines.append(f"- **Code / Harness Repo**: {submission['code_url']}")
-    if dmeta.get("data_origin"):
-        provenance_lines.append(
-            f"- **Data Origin Type**: `{dmeta['data_origin']}` (`contribution_type: {submission.get('contribution_type', 'new_dataset')}`)"
-        )
-    if dmeta.get("environment"):
-        provenance_lines.append(f"- **Environment / Simulator**: {dmeta['environment']}")
-    if dmeta.get("policy_or_agent"):
-        provenance_lines.append(f"- **Policy / Data Collection Agent**: {dmeta['policy_or_agent']}")
-    if dmeta.get("success_filter"):
-        provenance_lines.append(f"- **Selection & Filtering**: `success_filter={dmeta['success_filter']}`")
-    if dmeta.get("task_families"):
-        fams = ", ".join(f"`{x}`" for x in dmeta["task_families"])
-        provenance_lines.append(f"- **Task Families / Suites**: {fams}")
-    if dmeta.get("collection_period"):
-        provenance_lines.append(f"- **Collection Period**: `{dmeta['collection_period']}`")
-    provenance_lines.append(f"- **License**: `{license_raw}` (original upstream license and attribution preserved)")
-    if dmeta.get("source_attribution"):
-        provenance_lines.append(f"- **Attribution**: {dmeta['source_attribution']}")
-    if dmeta.get("notes"):
-        provenance_lines.append(f"- **Conversion & Provenance Notes**: {dmeta['notes']}")
-    provenance_block = "\n".join(provenance_lines)
+    eps = int(stats.get("episodes", 0) or 0)
+    turns = int(stats.get("supervised_turns", 0) or 0)
+    imgs = int(stats.get("image_references", 0) or 0)
+    layouts = int(stats.get("unique_layouts", 0) or 0)
+    scale_bits = [f"**{eps:,}** episodes", f"**{turns:,}** turns"]
+    if imgs:
+        scale_bits.append(f"**{imgs:,}** frames")
+    scale_str = " · ".join(scale_bits)
+    if layouts:
+        scale_str += f" ({layouts:,} layouts)"
+    if report.get("validation_scope") == "sample_verified":
+        declared_eps = dmeta.get("declared_total_episodes")
+        scale_str = f"Sample verified: {scale_str}"
+        if declared_eps:
+            scale_str += f" (upstream total: ~{int(declared_eps):,} episodes)"
 
     action_detail = _format_action_space_detail(contract)
-    action_summary = f"`{contract.get('action_spec', {}).get('control_mode', 'custom')}` ({action_detail})"
+    action_summary = f"`{action_spec.get('control_mode', 'custom')}` ({action_detail})"
+    cam_names = ", ".join(f"`{c.get('id')}`" for c in cameras if isinstance(c, dict) and c.get("id")) or "-"
+    cam_inline = ", ".join(
+        f"`{c.get('id')}` ({c.get('role')})" if c.get("role") else f"`{c.get('id')}`"
+        for c in cameras
+        if isinstance(c, dict) and c.get("id")
+    ) or "-"
 
-    preview_section = ""
-    if include_preview_section and preview_name:
-        preview_section = (
-            "\n## Visual Trajectory Inspection\n\n"
-            f"Download **`{preview_name}`** and open it in a browser to inspect synchronized multi-camera "
-            "observations, physical states, `<think>` rationales, and supervised actions turn-by-turn.\n"
-        )
+    cot_pattern = str(dmeta.get("cot_pattern") or "").strip()
+    cot_source = str(submission.get("cot_source") or "").strip()
+    avg_cot_words = float(stats.get("avg_rationale_words") or 0.0)
+    cot_origin_hint = {
+        "native": "native",
+        "retrospective_synthetic": "retrospective",
+        "none": "",
+    }.get(cot_source, cot_source)
+    if cot_pattern == "none_direct_action" or (not cot_pattern and cot_source == "none"):
+        cot_str = "Direct actions (no `<think>`)"
+    else:
+        cot_bits = [x for x in (cot_origin_hint, f"avg {avg_cot_words:.1f} words/turn" if avg_cot_words > 0 else "") if x]
+        cot_head = f"`{cot_pattern}`" if cot_pattern else (f"`{cot_source}`" if cot_source else "Included")
+        cot_str = f"{cot_head} ({', '.join(cot_bits)})" if cot_bits else cot_head
 
     storage_format = str(report.get("storage_format") or "jsonl_frames")
     parquet_shards = report.get("parquet_shards") if isinstance(report.get("parquet_shards"), list) else []
     if storage_format == "parquet" and parquet_shards:
-        total_mb = sum(int(s.get("size_bytes", 0)) for s in parquet_shards) / (1024 * 1024)
+        total_bytes = sum(int(s.get("size_bytes", 0)) for s in parquet_shards)
+        format_str = f"Parquet ({len(parquet_shards)} shard{'s' if len(parquet_shards) != 1 else ''}, {_format_size_bytes(total_bytes)})"
+    elif storage_format == "custom_adapter":
+        format_str = "Custom Hugging Face layout + ShareRUA `converter.py`"
+    else:
+        format_str = "`rollouts.jsonl` + `frames/`"
+
+    status_rows = [
+        ("Scene & Split", f"`{benchmark_id}` · {split_desc}" if benchmark_id else split_desc),
+        ("Scale", scale_str),
+        ("Robot & Action", f"`{embodiment}` · {action_summary}"),
+        ("Cameras", cam_names),
+        ("Reasoning", cot_str),
+        ("Format", format_str),
+    ]
+    if dmeta.get("outcome_tier"):
+        status_rows.append(("Outcome Tier", f"`{dmeta['outcome_tier']}`"))
+    status_rows.append(("License", f"`{license_raw}`"))
+    status_table = "\n".join(f"| **{k}** | {v} |" for k, v in status_rows)
+
+    # Clean, deduplicated Data Source section (plain facts, no repetitive boilerplate)
+    origin_human = {
+        "evaluation_rollout": "evaluation rollouts",
+        "rl_rollout": "RL rollouts",
+        "teleop_demo": "teleoperation demonstrations",
+        "scripted_demo": "scripted demonstrations",
+        "public_dataset_conversion": "public dataset conversion",
+    }.get(str(dmeta.get("data_origin") or ""), "")
+    policy = str(dmeta.get("policy_or_agent") or "").strip()
+    method = str(dmeta.get("rollout_method") or "").strip()
+    env_name = str(dmeta.get("environment") or "").strip()
+
+    source_lines: list[str] = []
+    col_bits: list[str] = []
+    if policy:
+        col_bits.append(policy)
+    if method and method.lower() not in policy.lower():
+        col_bits.append(f"`{method}`")
+    if origin_human:
+        col_bits.append(origin_human)
+    if env_name and env_name.lower() != benchmark_id.lower():
+        col_bits.append(f"in `{env_name}`")
+    if col_bits:
+        source_lines.append(f"- **Collection**: {' · '.join(col_bits)}")
+    if dmeta.get("task_families"):
+        fams = ", ".join(str(x) for x in dmeta["task_families"] if str(x).strip())
+        if fams:
+            source_lines.append(f"- **Task Families**: {fams}")
+    if contributors_md:
+        source_lines.append(f"- **Contributors**: {contributors_md}")
+    if dmeta.get("source_attribution"):
+        source_lines.append(f"- **Attribution**: {dmeta['source_attribution']}")
+
+    src_url = str(submission.get("source_dataset_url") or dmeta.get("source_dataset_url") or "").strip()
+    src_name = str(dmeta.get("source_dataset_name") or dmeta.get("harness") or "").strip()
+    hf_id_self = str(submission.get("hf_dataset_id") or "").strip()
+    notes_text = str(dmeta.get("notes") or "").strip()
+    if src_name and src_name != hf_id_self and src_name.lower() not in (policy.lower() + " " + method.lower()):
+        source_lines.append(f"- **Upstream Project**: {src_name}")
+    if src_url and src_url not in notes_text:
+        source_lines.append(f"- **Source / Previous Snapshot**: {src_url}")
+    if submission.get("paper_url"):
+        source_lines.append(f"- **Paper**: {submission['paper_url']}")
+    if submission.get("code_url"):
+        source_lines.append(f"- **Code**: {submission['code_url']}")
+    if dmeta.get("collection_period"):
+        source_lines.append(f"- **Collection Period**: `{dmeta['collection_period']}`")
+    source_section = ("\n## Data Source\n\n" + "\n".join(source_lines) + "\n") if source_lines else ""
+
+    # Quickstart section (near the top so visitors can try the dataset immediately)
+    preview_bullet = ""
+    if include_preview_section and preview_name:
+        preview_bullet = (
+            f"\n- **Interactive viewer**: download [`{preview_name}`]({preview_name}) and open it in a browser "
+            "to inspect synchronized camera frames, states, `<think>` rationales, and actions turn by turn."
+        )
+
+    if storage_format == "parquet" and parquet_shards:
         splits_present = sorted({str(s.get("split", "train")) for s in parquet_shards})
         default_split = "train" if "train" in splits_present else splits_present[0]
-        hf_id_card = submission.get("hf_dataset_id", "<your-hf-org>/<dataset-name>")
-        loading_section = f"""## Loading Parquet Shards (`data/*.parquet`)
-
-This dataset is packaged as Hugging Face native Parquet shards (`{len(parquet_shards)}` shard(s), `{total_mb:.2f} MiB`, splits: `{", ".join(splits_present)}`) with embedded `Sequence(Image)` bytes and typed multi-turn `messages` (`uid`, `messages`, `images`, `supervise`, `split`, `benchmark`, `suite_or_task`, `layout_id`, `success`, `outcome_tier`, `meta_json`).
+        hf_id_card = hf_id_self or "<your-hf-org>/<dataset-name>"
+        quickstart_section = f"""## Quickstart
 
 ```python
 from datasets import load_dataset
 
 ds = load_dataset("{hf_id_card}", split="{default_split}", streaming=True)
 ep = next(iter(ds))
-print(ep["uid"], len(ep["messages"]), len(ep["images"]))
 
-# Resolve image blocks inside each turn directly to PIL Images:
+# Resolve each turn's image blocks directly to PIL Images
 for msg in ep["messages"]:
     for blk in msg["content"]:
         if blk["type"] == "image":
             pil_img = ep["images"][blk["image_index"]]
 ```
-
-Need local `rollouts.jsonl` + `frames/` for an existing JSONL loader (such as [StarRUA](https://github.com/starVLA/starVLA/tree/main/starRUA))? Unpack losslessly in one command:
-
-```bash
-python3 datakit/scripts/unpack_parquet.py /path/to/downloaded_repo --out /path/to/unpacked
-```"""
+{preview_bullet}
+- **Unpack to `rollouts.jsonl` + `frames/`** (for path-based loaders such as [StarRUA](https://github.com/starVLA/starVLA/tree/main/starRUA)):
+  ```bash
+  python3 datakit/scripts/unpack_parquet.py /path/to/downloaded_repo --out /path/to/unpacked
+  ```"""
     elif storage_format == "custom_adapter":
-        loading_section = f"""## Loading via ShareRUA Adapter (`converter.py`)
+        quickstart_section = f"""## Quickstart
 
-This dataset keeps its original custom layout on Hugging Face (zero re-upload) and is indexed in ShareRUA with a verified physical contract (`contract.json`), sample visual preview (`{preview_name}`), and a reproducible converter/adapter script (`contributions/{submission.get('slug', 'dataset')}/converter.py` in `rua-index/ShareRUA`)."""
+This repository preserves its original custom layout on Hugging Face and is indexed on [ShareRUA](https://github.com/rua-index/ShareRUA) with `contract.json` and a reproducible adapter script (`contributions/{submission.get('slug', 'dataset')}/converter.py`).{preview_bullet}"""
     else:
-        loading_section = """## Loading `rollouts.jsonl`
-
-`rollouts.jsonl` uses a standard multi-turn multimodal chat JSONL format (`uid`, `messages` with `system`/`user`/`assistant`, optional zero-based `supervise`, and `meta`) compatible with standard VLM SFT / RL frameworks (for example, [StarRUA](https://github.com/starVLA/starVLA/tree/main/starRUA)):
+        quickstart_section = f"""## Quickstart
 
 ```python
 import json
 from pathlib import Path
 
 with Path("rollouts.jsonl").open("r", encoding="utf-8") as f:
-    first_episode = json.loads(f.readline())
-print(first_episode["uid"], len(first_episode["messages"]), first_episode.get("meta"))
-```"""
+    ep = json.loads(f.readline())
+print(ep["uid"], len(ep["messages"]), ep.get("meta"))
+```
+{preview_bullet}"""
 
+    # Lower Notes & Details section (caveats, processing notes, filtering details moved out of the opening)
+    detail_lines: list[str] = []
+    summary_text = str(
+        submission.get("summary") or "Multi-turn Robot-Use Agent (RUA) trajectory dataset."
+    ).strip()
+    if notes_text:
+        detail_lines.append(notes_text)
+    holdout_stmt = str(submission.get("holdout_statement") or "").strip()
+    if holdout_stmt and holdout_stmt != summary_text and holdout_stmt not in notes_text:
+        detail_lines.append(f"- **Split note**: {holdout_stmt}")
+    if dmeta.get("success_filter"):
+        detail_lines.append(f"- **Filtering**: `{dmeta['success_filter']}`")
+    details_section = (
+        "\n## Notes & Processing Details\n\n" + "\n\n".join(detail_lines) + "\n"
+        if detail_lines
+        else ""
+    )
+
+    # Collapsible ShareRUA index & audit metadata at the very bottom
+    meta_rows = [
+        ("Hub", "[ShareRUA Open Robot-Use Data Hub](https://github.com/rua-index/ShareRUA) · [Hugging Face `shareRUA`](https://huggingface.co/shareRUA)"),
+        ("Validation", f"`{report.get('status', 'UNVALIDATED')}` (`max_per_layout={stats.get('max_episodes_per_layout', 0)}`)"),
+        ("Source Track", f"`{submission.get('source_track', '-')}`"),
+        ("Data Origin", f"`{dmeta.get('data_origin', '-')}`"),
+        ("Contribution Type", f"`{submission.get('contribution_type', 'new_dataset')}`"),
+        ("Training Eligible", f"`{training_eligible}` (`holdout_verified={submission.get('holdout_verified')}`)"),
+    ]
+    meta_table = "\n".join(f"| **{k}** | {v} |" for k, v in meta_rows)
+
+    state_frame = state_spec.get("coordinate_frame", "base")
     return f"""---
 license: {license_id}
 task_categories:
@@ -193,44 +319,52 @@ tags:
 
 # {submission.get("title", submission.get("slug", "ShareRUA Dataset"))}
 
-{submission.get("summary", "Multi-turn Robot-Use Agent (RUA) trajectory dataset standardized with ShareRUA.")}
+{summary_text}
 
-Part of the **[ShareRUA Open Robot-Use Data Hub](https://github.com/rua-index/ShareRUA)** (collected under **[Hugging Face `shareRUA`](https://huggingface.co/shareRUA)**).
+## Dataset Snapshot
 
-- **Benchmark / Scene**: `{submission.get("benchmark_id")}`
-- **Dataset Split**: `{dataset_split}` (`training_eligible: {training_eligible}`)
-- **Contribution Type**: `{submission.get("contribution_type", "new_dataset")}`
-- **Source Track**: `{submission.get("source_track")}`
-{extra_block}- **Embodiment & Action Space**: `{contract.get("embodiment")}` / {action_summary}
-- **Contributors**: {contributors}
-- **ShareRUA Validation**: `{report.get("status")}` (`episodes={stats.get("episodes", 0)}`, `supervised_turns={stats.get("supervised_turns", 0)}`, `unique_layouts={stats.get("unique_layouts", 0)}`, `max_per_layout={stats.get("max_episodes_per_layout", 0)}`)
-- **Train / Eval Split Hygiene**: `holdout_verified={submission.get("holdout_verified")}` ({submission.get("holdout_statement", "Verified clean train/eval split separation.")})
+| Field | Value |
+| --- | --- |
+{status_table}
+{source_section}
+{quickstart_section}
 
-## Data Source & Provenance
+## Physical Contract (`contract.json`)
 
-{provenance_block}
-{preview_section}
-## Physical Observation & Action Contract (`contract.json`)
+- **Cameras (`user` turn order)**: {cam_inline}
+- **State**: `{state_frame}` frame ({len(state_fields)} fields) · **Action**: {action_summary}
 
-### Cameras (Order in `user` Turns)
+<details>
+<summary>Full Camera, State &amp; Action Specification</summary>
+
+### Cameras
 
 | Camera ID | Role | Resolution |
 | --- | --- | --- |
 {cam_rows}
 
-### State Specification (`{contract.get("state_spec", {}).get("coordinate_frame", "base")}`)
+### State Specification (`{state_frame}`)
 
 | Field | Shape | Unit | Description |
 | --- | --- | --- | --- |
 {state_rows}
 
-### Action Specification (`{contract.get("action_spec", {}).get("control_mode", "action")}`, {action_detail})
+### Action Specification (`{action_spec.get("control_mode", "action")}`, {action_detail})
 
 | Field | Shape | Unit | Description |
 | --- | --- | --- | --- |
 {action_rows}
 
-{loading_section}
+</details>
+{details_section}
+<details>
+<summary>ShareRUA Index Metadata</summary>
+
+| Field | Value |
+| --- | --- |
+{meta_table}
+
+</details>
 """
 
 
@@ -353,6 +487,7 @@ def pack_submission(
     output_format: str = "auto",
     shard_mb: int = DEFAULT_SHARD_MB,
     hf_out_dir: Path | None = None,
+    keep_readme: bool = False,
 ) -> Path:
     source_dir = resolve_dataset_dir(dataset_dir)
     repo_root = repo_root.resolve()
@@ -468,8 +603,16 @@ def pack_submission(
         if old_path.exists() and not old_path.samefile(review_path):
             old_path.unlink()
 
-    hf_card = render_hf_dataset_card(submission, contract, report)
-    (hf_dir / "README.md").write_text(hf_card, encoding="utf-8")
+    custom_readme_src = next(
+        (p for p in (hf_dir / "README.md", source_dir / "README.md") if p.exists()),
+        None,
+    )
+    if keep_readme and custom_readme_src is not None:
+        if custom_readme_src.resolve() != (hf_dir / "README.md").resolve():
+            shutil.copy2(custom_readme_src, hf_dir / "README.md")
+    else:
+        hf_card = render_hf_dataset_card(submission, contract, report)
+        (hf_dir / "README.md").write_text(hf_card, encoding="utf-8")
 
     contrib_dir = repo_root / "contributions" / slug
     contrib_dir.mkdir(parents=True, exist_ok=True)
@@ -537,6 +680,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--seed", type=int, default=None, help="Optional random seed for preview episode sampling (default: random)")
     parser.add_argument(
+        "--keep-readme",
+        action="store_true",
+        help="Preserve an existing custom README.md instead of overwriting it with the default generated Dataset Card",
+    )
+    parser.add_argument(
         "--preview-site",
         action="store_true",
         help="(Default enabled) Rebuild git-ignored portal/site/ preview files so you can preview your card locally",
@@ -573,6 +721,7 @@ def main(argv: list[str] | None = None) -> int:
             output_format=args.format,
             shard_mb=args.shard_mb,
             hf_out_dir=args.out_dir,
+            keep_readme=args.keep_readme,
         )
     except Exception as exc:
         print(f"ERROR: {exc}", file=sys.stderr)

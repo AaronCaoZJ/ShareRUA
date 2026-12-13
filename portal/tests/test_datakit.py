@@ -929,6 +929,55 @@ class ShareRUATestSuite(unittest.TestCase):
                     self.assertEqual(entry["review_url"], "reviews/priv_lab_demo.html")
                     self.assertEqual(site_auth, ["Bearer hf_test_secret_123"])
 
+    def test_hf_dataset_card_clean_opening_and_keep_readme(self) -> None:
+        from datakit.scripts.pack_submission import render_hf_dataset_card
+
+        with tempfile.TemporaryDirectory(prefix="sharerua_test_card_") as td:
+            td_p = Path(td)
+            fake_repo = td_p / "repo"
+            (fake_repo / "contributions").mkdir(parents=True)
+            shutil.copytree(REPO_ROOT / "portal" / "registry", fake_repo / "portal" / "registry")
+
+            slug_root = td_p / "card_demo"
+            staging = self._clone_example(
+                slug_root,
+                "staging",
+                {
+                    "slug": "card_demo",
+                    "is_example": False,
+                    "review_html_path": None,
+                    "summary": "Clean RoboDojo dual-arm trajectories for evaluation.",
+                    "holdout_statement": "Clean RoboDojo dual-arm trajectories for evaluation.",
+                    "hf_dataset_id": "demo-org/clean-card-v1",
+                },
+            )
+            sub = json.loads((staging / "submission.json").read_text(encoding="utf-8"))
+            con = json.loads((staging / "contract.json").read_text(encoding="utf-8"))
+            rep = validate_dataset(staging, write_report=False)
+            card = render_hf_dataset_card(sub, con, rep)
+
+            # Summary is not duplicated by an identical holdout_statement
+            self.assertEqual(card.count("Clean RoboDojo dual-arm trajectories for evaluation."), 1)
+            # Quickstart appears before collapsible ShareRUA Index Metadata
+            self.assertLess(card.index("## Quickstart"), card.index("ShareRUA Index Metadata"))
+            self.assertIn("<details>", card)
+            # No defensive boilerplate in the opening
+            opening = card[: card.index("## Quickstart")]
+            self.assertNotIn("holdout_verified", opening)
+            self.assertNotIn("ShareRUA Validation", opening)
+
+            # --keep-readme preserves an author-written README.md
+            custom_md = "# My Custom Handcrafted README\n\nEverything I want to say.\n"
+            (staging / "README.md").write_text(custom_md, encoding="utf-8")
+            pack_submission(
+                slug_root,
+                repo_root=fake_repo,
+                output_format="legacy_jsonl",
+                max_review_episodes=2,
+                keep_readme=True,
+            )
+            self.assertEqual((staging / "README.md").read_text(encoding="utf-8"), custom_md)
+
 
 if __name__ == "__main__":
     unittest.main()
