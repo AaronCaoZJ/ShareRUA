@@ -1,0 +1,154 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "dual_arm_arx_x5",
+  "cameras": [
+    {
+      "id": "head",
+      "role": "external_third_person",
+      "resolution": [
+        480,
+        360
+      ]
+    },
+    {
+      "id": "left_wrist",
+      "role": "eye_in_hand",
+      "resolution": [
+        480,
+        360
+      ]
+    },
+    {
+      "id": "right_wrist",
+      "role": "eye_in_hand",
+      "resolution": [
+        480,
+        360
+      ]
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "environment_origin",
+    "fields": [
+      {
+        "name": "current_eef.left.position",
+        "shape": [
+          3
+        ],
+        "unit": "m",
+        "description": "Measured link6"
+      },
+      {
+        "name": "current_eef.left.quaternion_wxyz",
+        "shape": [
+          4
+        ],
+        "unit": "quaternion_wxyz",
+        "description": "Measured link6"
+      },
+      {
+        "name": "current_eef.left.gripper_opening_command",
+        "shape": [
+          1
+        ],
+        "unit": "normalized_0_to_1",
+        "description": "1 open, 0 closed; command only"
+      },
+      {
+        "name": "current_eef.right.position",
+        "shape": [
+          3
+        ],
+        "unit": "m",
+        "description": "Measured link6"
+      },
+      {
+        "name": "current_eef.right.quaternion_wxyz",
+        "shape": [
+          4
+        ],
+        "unit": "quaternion_wxyz",
+        "description": "Measured link6"
+      },
+      {
+        "name": "current_eef.right.gripper_opening_command",
+        "shape": [
+          1
+        ],
+        "unit": "normalized_0_to_1",
+        "description": "1 open, 0 closed; command only"
+      },
+      {
+        "name": "remaining_steps",
+        "shape": [
+          1
+        ],
+        "unit": "steps",
+        "description": "Remaining controller budget"
+      }
+    ]
+  },
+  "action_spec": {
+    "coordinate_frame": "environment_origin",
+    "control_mode": "absolute_eef_pose",
+    "horizon_steps_per_turn": 1,
+    "fields": [
+      {
+        "name": "target.left.position",
+        "shape": [
+          3
+        ],
+        "unit": "m",
+        "description": "Absolute link6"
+      },
+      {
+        "name": "target.left.quaternion_wxyz",
+        "shape": [
+          4
+        ],
+        "unit": "quaternion_wxyz",
+        "description": "Absolute link6"
+      },
+      {
+        "name": "target.left.gripper_closed",
+        "shape": [
+          1
+        ],
+        "unit": "boolean",
+        "description": "true closes"
+      },
+      {
+        "name": "target.right.position",
+        "shape": [
+          3
+        ],
+        "unit": "m",
+        "description": "Absolute link6"
+      },
+      {
+        "name": "target.right.quaternion_wxyz",
+        "shape": [
+          4
+        ],
+        "unit": "quaternion_wxyz",
+        "description": "Absolute link6"
+      },
+      {
+        "name": "target.right.gripper_closed",
+        "shape": [
+          1
+        ],
+        "unit": "boolean",
+        "description": "true closes"
+      },
+      {
+        "name": "steps",
+        "shape": [
+          1
+        ],
+        "unit": "steps",
+        "description": "1 to 5 native controls at 25 Hz"
+      }
+    ]
+  }
+}
