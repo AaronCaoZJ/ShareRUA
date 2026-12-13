@@ -17,7 +17,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from portal.scripts.registry import load_registry, load_verified_registry, registry_exists
-from datakit.scripts.validate import LEAKAGE_PATTERNS, hf_preview_filename, validate_contract, validate_submission
+from datakit.scripts.validate import LEAKAGE_PATTERNS, hf_preview_download_url, hf_preview_filename, validate_contract, validate_submission
 
 PAYLOAD_RE = re.compile(r"const\s+PAYLOAD\s*=\s*(\{.*?\});\s*\n\s*const\s+\$", re.DOTALL)
 MAX_CONTRIB_DIR_BYTES = 1 * 1024 * 1024  # 1 MiB guardrail for Git repo health
@@ -288,8 +288,7 @@ def audit_contribution(
     if html_files:
         names = ", ".join(str(f.relative_to(contrib_dir)) for f in html_files)
         errors.append(
-            f"Found committed HTML file(s) ({names}): attach the preview ZIP to the PR conversation "
-            "and upload the preview HTML to your HF repo"
+            f"Move the preview HTML ({names}) out of the contribution directory and link the hosted preview in the PR."
         )
 
     forbidden_exts = {".mp4", ".tar", ".gz", ".zip", ".parquet", ".hdf5", ".h5", ".pt", ".safetensors", ".html"}
@@ -510,7 +509,6 @@ def audit_contribution(
     hf_check: dict[str, Any] = {"checked": False}
     hf_id = str(submission.get("hf_dataset_id", ""))
     preview_name = hf_preview_filename(hf_id)
-    attachment_name = Path(preview_name).with_suffix(".zip").name if preview_name else None
     if verify_hf and preview_name and not is_example:
         expected_sha = (report.get("hashes") or {}).get("rollouts_jsonl_sha256")
         expected_shards = report.get("parquet_shards") if storage_format == "parquet" else None
@@ -558,17 +556,13 @@ def audit_contribution(
                 errors.append(f"HF repo '{hf_id}' is missing or cannot serve root '{preview_name}' ({exc})")
         elif storage_format == "custom_adapter":
             warnings.append(
-                f"Custom + Adapter preview HTML not hosted on HF; inspect {attachment_name or 'the preview ZIP'} "
-                "attached in the PR conversation (rerun with --review-html after unzipping)."
+                "Use the contributed converter to reproduce the sample HTML, then audit it with --review-html."
             )
     else:
-        warnings.append(
-            f"Preview HTML not audited: download {attachment_name or 'the preview ZIP'} "
-            "from the PR conversation, unzip it, and rerun with --review-html"
-        )
+        warnings.append("To inspect the preview, rerun with --verify-hf or pass a local HTML file with --review-html.")
 
     hf_review_url = (
-        f"https://huggingface.co/datasets/{hf_id}/blob/main/{preview_name}"
+        hf_preview_download_url(hf_id)
         if preview_name and not is_example and (storage_format != "custom_adapter" or hf_check.get("review_html_found") is True)
         else None
     )
@@ -605,7 +599,6 @@ def format_audit_markdown(audit: dict[str, Any]) -> str:
     hf_id = audit.get("hf_dataset_id") or "-"
     hf_review_url = audit.get("hf_review_url")
     preview_name = audit.get("preview_filename") or hf_preview_filename(hf_id)
-    attachment_name = Path(preview_name).with_suffix(".zip").name if preview_name else "preview ZIP"
     fmt = audit.get("storage_format") or "jsonl_frames"
     fmt_label = (
         "Parquet Standard"
@@ -688,7 +681,7 @@ def format_audit_markdown(audit: dict[str, Any]) -> str:
     if audit["status"] == "PASS":
         lines.append(
             "\n#### Maintainer Post-Merge Action\n"
-            f"- [ ] Spot-check the `{attachment_name}` attached in the PR conversation\n"
+            "- [ ] Spot-check the sampled trajectories in the interactive HTML preview\n"
             f"- [ ] Add `https://huggingface.co/datasets/{hf_id}` to the official **[Hugging Face `shareRUA` Collection](https://huggingface.co/shareRUA)**"
         )
     return "\n".join(lines) + "\n"
@@ -716,7 +709,7 @@ def main(argv: list[str] | None = None) -> int:
         "--review-html",
         type=Path,
         default=None,
-        help="Optional local path to an unzipped preview HTML downloaded from the PR conversation",
+        help="Optional local path to a downloaded or locally generated HTML preview",
     )
     parser.add_argument("--markdown", action="store_true", help="Output GitHub PR review summary in Markdown")
     args = parser.parse_args(argv)

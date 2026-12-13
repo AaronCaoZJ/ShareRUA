@@ -55,7 +55,7 @@ The agent automatically enters **ShareRUA Guided Share Concierge** mode ([`datak
 2. **Human-Readable Confirmation Card**: Summarizes cameras, physical action space/units/gripper sign, `train`/`eval` split, and author attribution for a quick yes/edit check before writing conversion code.
 3. **2-3 Episode Visual Check First**: Converts a 2-3 episode sample, passes `datakit/scripts/validate.py`, builds `<dataset-name>.html`, and walks you through a 30-second visual sanity check before bulk conversion.
 4. **Full Conversion & `validate PASS`**: Converts the full dataset respecting per-layout diversity caps and verifies zero leakage.
-5. **Upload to Your HF & Lightweight PR**: Runs `datakit/scripts/pack_submission.py`, checks remote HF SHA256 after you upload, and prepares `contributions/<slug>/` + `PR_DESCRIPTION.md` + `<dataset-name>.zip`.
+5. **Upload to Your HF & Lightweight PR**: Runs `datakit/scripts/pack_submission.py`, checks remote HF SHA256 after you upload, and prepares `contributions/<slug>/` + a PR description with the preview link.
 
 *(If you stop halfway and reopen the session later, the concierge detects existing progress under `workspace/<slug>/` and resumes cleanly.)*
 
@@ -78,7 +78,7 @@ If you prefer writing your own converter directly:
 4. **Pack into Hugging Face Parquet shards, upload to your own Hugging Face, and open a lightweight PR**:
    ```bash
    # Pack staging/ into workspace/<slug>/hf_dataset/data/*.parquet (~256 MiB/shard, zero loose frames/),
-   # build HF README.md, <dataset-name>.zip, PR_DESCRIPTION.md & stage JSON receipts in contributions/<slug>/
+   # build HF README.md, <dataset-name>.html, PR_DESCRIPTION.md & stage JSON receipts in contributions/<slug>/
    python3 datakit/scripts/pack_submission.py workspace/<slug>
 
    # Upload the pure Parquet dataset folder (data/*.parquet, <dataset-name>.html, README.md, JSON metadata) to YOUR HF namespace
@@ -88,7 +88,7 @@ If you prefer writing your own converter directly:
    ```
    *(On older `huggingface_hub` versions, replace `hf` with `huggingface-cli`.)*
 
-   Commit **only `contributions/<slug>/`**, paste `workspace/<slug>/pr_attachments/PR_DESCRIPTION.md` into your PR, and drag & drop `workspace/<slug>/pr_attachments/<dataset-name>.zip` into the PR description or comment. ShareRUA recommends **Parquet Standard** (`data/*.parquet`), also accepts **JSONL Compatible** (`--format legacy_jsonl`), and supports zero-reupload **Custom + Adapter** indexing (`--format custom_adapter` with `contract.json`, `converter.py`, and a 3-5 episode verified sample preview) for contributors who already host a custom Hugging Face repo. See [`datakit/docs/submission.md`](datakit/docs/submission.md#2-format-tiers--what-goes-where).
+   Commit **only `contributions/<slug>/`**, paste `workspace/<slug>/pr_attachments/PR_DESCRIPTION.md` into your PR with the HTML preview link. ShareRUA recommends **Parquet Standard** (`data/*.parquet`), also accepts **JSONL Compatible** (`--format legacy_jsonl`), and supports zero-reupload **Custom + Adapter** indexing (`--format custom_adapter` with `contract.json`, `converter.py`, and a 3-5 episode verified sample preview) for contributors who already host a custom Hugging Face repo. See [`datakit/docs/submission.md`](datakit/docs/submission.md#2-format-tiers--what-goes-where).
 
 ---
 
@@ -191,7 +191,7 @@ ShareRUA/
 │   ├── scripts/                          #   Python 3.9+ stdlib + optional Pillow/pyarrow scripts
 │   │   ├── validate.py                   #     Format, anti-leakage, split, tier & placeholder validator (JSONL & Parquet)
 │   │   ├── build_review.py               #     Standalone offline <dataset-name>.html generator
-│   │   ├── pack_submission.py            #     Parquet sharding (data/*.parquet), HF README, preview ZIP & PR staging
+│   │   ├── pack_submission.py            #     Parquet sharding (data/*.parquet), HF README, HTML preview & PR staging
 │   │   ├── parquet_io.py                 #     HF-native Parquet shard encoder/decoder (Sequence(Image))
 │   │   └── unpack_parquet.py             #     Lossless unpacker from data/*.parquet back to rollouts.jsonl + frames/
 │   ├── docs/                             #   Rules, each written once (+ JSON Schemas)

@@ -8,7 +8,6 @@ from pathlib import Path
 import shutil
 import sys
 from typing import Any
-import zipfile
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
@@ -19,7 +18,7 @@ from portal.scripts.build_site import build_site_catalog
 from portal.scripts.registry import registry_exists
 from datakit.scripts.build_review import DEFAULT_MAX_REVIEW_TURNS, build_review_html
 from datakit.scripts.parquet_io import DEFAULT_SHARD_MB, pack_dataset_to_parquet, pyarrow_available
-from datakit.scripts.validate import compute_action_dim, hf_preview_filename, resolve_dataset_dir, validate_dataset
+from datakit.scripts.validate import compute_action_dim, hf_preview_download_url, hf_preview_filename, resolve_dataset_dir, validate_dataset
 
 
 def _format_action_space_detail(contract: dict[str, Any]) -> str:
@@ -244,7 +243,6 @@ def render_pr_description(
     slug = submission.get("slug", "dataset")
     hf_id = submission["hf_dataset_id"]
     preview_name = hf_preview_filename(hf_id)
-    attachment_name = Path(preview_name).with_suffix(".zip").name
     stats = report.get("stats", {})
     hashes = report.get("hashes", {})
     dmeta = submission.get("dataset_meta") if isinstance(submission.get("dataset_meta"), dict) else {}
@@ -283,6 +281,16 @@ def render_pr_description(
         hash_line = f"- **HF Format Tier**: `JSONL Compatible` (`rollouts.jsonl` SHA256: `{hashes.get('rollouts_jsonl_sha256')}`)"
         upload_item = f"- [ ] Uploaded full dataset (`rollouts.jsonl`, `frames/`, `{preview_name}`, `README.md`, `contract.json`, `submission.json`) to my public Hugging Face repository above."
 
+    if storage_format == "custom_adapter":
+        preview_instructions = (
+            f"If the dataset hosts `{preview_name}`, link it here. Otherwise, use "
+            f"`contributions/{slug}/converter.py` to reproduce the sample and generate its HTML with "
+            "`datakit/scripts/build_review.py`."
+        )
+    else:
+        preview_url = hf_preview_download_url(hf_id)
+        preview_instructions = f"[Download the interactive HTML preview]({preview_url}) and open it in a browser."
+
     lines.extend(
         [
             f"- **Declared Action Space**: `{action_mode}` ({action_detail})",
@@ -291,13 +299,13 @@ def render_pr_description(
             "",
             "### Contributor Checklist",
             upload_item,
-            f"- [ ] Dragged & dropped `{attachment_name}` into this PR description or comment (NOT committed to Git).",
             f"- [ ] Committed ONLY lightweight files under `contributions/{slug}/` (<= 1 MiB, zero `.html` / `.zip`, no edits to `portal/site/data/`).",
             "- [ ] Confirmed `train` vs `eval` split isolation and (for real robots) strict `success_complete` vs `goal_directed_partial` separation.",
             "- [ ] Verified contributor names and affiliations in `submission.json` for the Contributors Wall and ShareRUA Technical Report.",
             "",
-            "### Interactive Review Attachment",
-            f"<!-- Drag and drop workspace/{slug}/pr_attachments/{attachment_name} right below this line -->",
+            "### Interactive preview",
+            "",
+            preview_instructions,
             "",
         ]
     )
@@ -450,15 +458,12 @@ def pack_submission(
 
     pr_dir = pr_attachments_dir(source_dir, slug)
     pr_dir.mkdir(parents=True, exist_ok=True)
-    review_zip_path = pr_dir / review_path.with_suffix(".zip").name
-    with zipfile.ZipFile(review_zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        zf.write(review_path, arcname=review_path.name)
-
     for old_path in (
         hf_dir / "review.html",
         hf_dir / "review.html.zip",
         hf_dir / "PR_DESCRIPTION.md",
         pr_dir / "review.html.zip",
+        pr_dir / review_path.with_suffix(".zip").name,
     ):
         if old_path.exists() and not old_path.samefile(review_path):
             old_path.unlink()
@@ -496,7 +501,7 @@ def pack_submission(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="pack_submission.py",
-        description="Validate, pack Hugging Face native Parquet shards (data/*.parquet), generate the HF README and dataset-named preview/ZIP, and stage conflict-free JSON PR artifacts in contributions/<slug>/.",
+        description="Validate, pack Hugging Face native Parquet shards (data/*.parquet), generate the HF README and dataset-named preview, and stage conflict-free JSON PR artifacts in contributions/<slug>/.",
     )
     parser.add_argument("dataset_dir", type=Path, help="Workspace or staging directory containing rollouts.jsonl, frames/, contract.json, and submission.json")
     parser.add_argument(
@@ -592,21 +597,11 @@ def main(argv: list[str] | None = None) -> int:
     if val_rep.get("parquet_shards"):
         total_mib = sum(int(s.get("size_bytes", 0)) for s in val_rep["parquet_shards"]) / (1024 * 1024)
         print(f"Parquet shards written:                    {len(val_rep['parquet_shards'])} shard(s), {total_mib:.2f} MiB total")
-    print(f"PR attachments folder (description + zip): {pr_dir}")
+    print(f"PR description: {pr_dir / 'PR_DESCRIPTION.md'}")
     print(f"Local preflight audit: {preflight['status']} (errors={len(preflight['errors'])}, warnings={len(preflight['warnings'])})")
     w1 = preflight.get("coexistence_and_quota") or {}
     if w1.get("status"):
         print(f"Wave-1 coexistence status: {w1['status']}")
-    review_zip_file = pr_dir / review_html_file.with_suffix(".zip").name
-    if review_html_file.exists() and review_zip_file.exists():
-        html_mib = review_html_file.stat().st_size / (1024 * 1024)
-        zip_mib = review_zip_file.stat().st_size / (1024 * 1024)
-        print(f"Review viewer size: {review_html_file.name}={html_mib:.2f} MiB, {review_zip_file.name}={zip_mib:.2f} MiB")
-        if zip_mib > 10.0:
-            print(
-                f"WARNING: {review_zip_file.name} is {zip_mib:.2f} MiB (> 10 MiB GitHub PR attachment comfort limit). "
-                "Install Pillow or re-run with --max-episodes 3 so PR drag-and-drop succeeds."
-            )
     print("\nNext steps:")
     print(f"  1. Visually inspect trajectory viewer: {review_html_file}")
     if not args.no_preview_site:
@@ -629,8 +624,7 @@ def main(argv: list[str] | None = None) -> int:
         )
     print(
         f"  3. Open a PR committing ONLY contributions/{contrib_dir.name}/ (NO .html / .zip / portal/site/data/),\n"
-        f"     paste {pr_dir / 'PR_DESCRIPTION.md'}, and drag & drop\n"
-        f"     {review_zip_file} into the PR description or comment."
+        f"     and use {pr_dir / 'PR_DESCRIPTION.md'} as the PR body."
     )
     return 0
 

@@ -24,7 +24,7 @@ staging/
 *.h5
 *.parquet
 
-# Keep review.html out of git (attached as review.html.zip in PR conversation & hosted on HF)
+# Generated HTML previews are hosted on Hugging Face
 portal/site/reviews/
 portal/site/data/
 portal/site/contracts/

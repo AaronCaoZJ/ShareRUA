@@ -363,6 +363,13 @@ def hf_preview_filename(hf_dataset_id: str) -> str | None:
     return f"{match[1]}.html" if match else None
 
 
+def hf_preview_download_url(hf_dataset_id: str) -> str | None:
+    filename = hf_preview_filename(hf_dataset_id)
+    if filename:
+        return f"https://huggingface.co/datasets/{hf_dataset_id}/resolve/main/{filename}?download=true"
+    return None
+
+
 def resolve_dataset_dir(dataset_dir: Path) -> Path:
     """Resolve workspace/<slug> to staging/ or hf_dataset/ when the split workspace layout is used."""
     resolved = dataset_dir.resolve()

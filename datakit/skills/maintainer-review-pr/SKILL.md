@@ -18,7 +18,7 @@ Run `git diff --name-status origin/main...HEAD` (or read the PR file list).
 
 ```bash
 python3 portal/scripts/audit_pr.py contributions/<slug> --verify-hf --markdown
-# also audit the <dataset-name>.html attached to the PR (unzipped):
+# To audit a locally downloaded or reproduced HTML preview:
 python3 portal/scripts/audit_pr.py contributions/<slug> --verify-hf --review-html "/tmp/<dataset-name>.html" --markdown
 ```
 

@@ -59,14 +59,14 @@ ShareRUA recommends a unified **Parquet Standard** format on Hugging Face, while
 | **2. JSONL Compatible (`--format legacy_jsonl`)** | `JSONL Compatible` | `rollouts.jsonl`, `frames/`, `contract.json`, `submission.json`, `validation_report.json`, `<dataset-name>.html`, `README.md` | `submission.json`, `contract.json`, `validation_report.json` (`rollouts.jsonl` SHA256), optional `converter.py` |
 | **3. Custom + Adapter (`--format custom_adapter`)** | `Custom + Adapter` | **Existing public custom HF repo untouched (zero re-upload)**; optionally add `contract.json` + `<dataset-name>.html` | `submission.json`, `contract.json`, sample-verified `validation_report.json` (3-5 converted sample episodes), and **required** reproducible `converter.py` |
 
-Use the repository name from `hf_dataset_id` as the preview file stem, preserving its case. For `my-org/my-dataset`, upload `my-dataset.html` at the root of the Hugging Face dataset repository (for Tier 1 & 2) and attach `my-dataset.zip` (containing `my-dataset.html`) to the PR conversation for all tiers.
+Use the repository name from `hf_dataset_id` as the preview file stem, preserving its case. For `my-org/my-dataset`, upload `my-dataset.html` at the root of the Hugging Face dataset repository (for Tier 1 & 2) and link it in the PR description. For Custom + Adapter, link the hosted HTML if available or describe how to reproduce the sample locally with the contributed converter.
 
 | Location | Contents |
 | --- | --- |
 | **Local authoring** (`workspace/<slug>/staging/`) | Converter output: `rollouts.jsonl`, `frames/`, `contract.json`, `submission.json`, `converter.py` (never uploaded directly; safe to delete after HF upload) |
 | **Pure HF upload folder** (`workspace/<slug>/hf_dataset/`) | Built by `pack_submission.py` for Tier 1 (`data/*.parquet`, zero loose `frames/`) or Tier 2 (`rollouts.jsonl` + `frames/`) |
 | **Git PR: `contributions/<slug>/`** | Only `submission.json`, `contract.json`, `validation_report.json`, and optional/required `converter.py`. Total `<= 1 MiB`, no `.html`, no `.zip`, no media |
-| **PR conversation** (`workspace/<slug>/pr_attachments/`) | Paste `PR_DESCRIPTION.md` and drag & drop `<dataset-name>.zip` so reviewers can open the viewer without downloading the dataset |
+| **PR conversation** (`workspace/<slug>/pr_attachments/`) | Paste `PR_DESCRIPTION.md` with the HTML preview link or custom adapter reproduction instructions |
 
 A data PR touches exactly one `contributions/<slug>/` folder and nothing else (not `portal/`, `datakit/`, `.github/`, or another contributor's folder). CI enforces this. Proposing a new benchmark is a separate PR type, see [`portal/registry/README.md`](../../portal/registry/README.md).
 
@@ -76,7 +76,7 @@ A data PR touches exactly one `contributions/<slug>/` folder and nothing else (n
 
 ```bash
 # Tier 1 (Recommended): packs staging/ into workspace/<slug>/hf_dataset/data/*.parquet,
-# builds the dataset-named HTML preview and ZIP, HF README.md and PR_DESCRIPTION.md,
+# builds the dataset-named HTML preview, HF README.md and PR_DESCRIPTION.md,
 # stages contributions/<slug>/, refreshes the local git-ignored portal/site/ preview,
 # and runs a local audit-pr preflight
 python3 datakit/scripts/pack_submission.py workspace/<slug>
@@ -101,7 +101,7 @@ hf upload <your-org>/<dataset-name> workspace/<slug>/hf_dataset --repo-type data
 python3 portal/scripts/audit_pr.py contributions/<slug> --verify-hf --markdown
 ```
 
-Then commit only `contributions/<slug>/`, open a PR with the contents of `workspace/<slug>/pr_attachments/PR_DESCRIPTION.md`, and attach `workspace/<slug>/pr_attachments/<dataset-name>.zip`.
+Then commit only `contributions/<slug>/` and open a PR with the contents of `workspace/<slug>/pr_attachments/PR_DESCRIPTION.md`.
 
 ---
 
@@ -117,7 +117,7 @@ On every PR, CI runs `portal/scripts/audit_pr.py --verify-hf`, which checks:
    - `Parquet Standard`: declared `data/*.parquet` shards and `<dataset-name>.html` exist and every shard's LFS SHA256 matches `validation_report.json`.
    - `JSONL Compatible`: root `rollouts.jsonl` and `<dataset-name>.html` exist and LFS SHA256 matches `validation_report.json`.
    - `Custom + Adapter`: the existing HF repo is public and non-empty, and `contributions/<slug>/converter.py` is committed in the PR (zero re-upload required).
-5. `<dataset-name>.html` (from HF for Tier 1/2, or from the PR ZIP attachment for Tier 3) embeds real images, matches the declared cameras, and has no leakage in user text.
+5. `<dataset-name>.html` (hosted on HF or reproduced locally for Tier 3) embeds real images, matches the declared cameras, and has no leakage in user text.
 
 Maintainers then spot-check physical plausibility and visual grounding in `<dataset-name>.html` and give one of three verdicts:
 
