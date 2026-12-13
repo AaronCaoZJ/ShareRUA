@@ -6,6 +6,7 @@ import argparse
 from collections import defaultdict
 from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
 import shutil
 import sys
@@ -18,6 +19,14 @@ if str(REPO_ROOT) not in sys.path:
 
 from portal.scripts.registry import load_registry, load_verified_registry
 from datakit.scripts.validate import TURN_HIST_BUCKETS, compute_action_dim, hf_preview_filename
+
+
+def _hf_fetch_headers() -> dict[str, str]:
+    headers = {"User-Agent": "sharerua-site-builder/0.1"}
+    token = (os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN") or "").strip()
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    return headers
 
 
 def _aggregate_dashboard(items: list[dict[str, Any]]) -> dict[str, Any]:
@@ -132,6 +141,19 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
             dmeta = submission.get("dataset_meta") if isinstance(submission.get("dataset_meta"), dict) else {}
             source_suite = benchmarks_by_id[bid]["source_suite"] if bid in benchmarks_by_id else "Custom"
 
+            storage_format = str(
+                report.get("storage_format") or ("parquet" if report.get("parquet_shards") else "jsonl_frames")
+            )
+            validation_scope = str(
+                report.get("validation_scope") or ("sample_verified" if storage_format == "custom_adapter" else "full")
+            )
+            has_converter = (sub_dir / "converter.py").exists()
+            converter_url = (
+                f"https://github.com/rua-index/ShareRUA/blob/main/contributions/{slug}/converter.py"
+                if has_converter
+                else None
+            )
+
             dest_rev = reviews_dir / f"{slug}.html"
             review_rel: str | None = None
             if is_example and submission.get("review_html_path"):
@@ -141,12 +163,24 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                     review_rel = f"reviews/{slug}.html"
             elif fetch_reviews and preview_name and not is_example:
                 resolve_url = f"https://huggingface.co/datasets/{hf_id}/resolve/main/{preview_name}"
-                try:
-                    req = urllib.request.Request(resolve_url, headers={"User-Agent": "sharerua-site-builder/0.1"})
-                    with urllib.request.urlopen(req, timeout=20) as resp:
-                        dest_rev.write_bytes(resp.read())
-                    review_rel = f"reviews/{slug}.html"
-                except Exception:
+                fetch_headers = _hf_fetch_headers()
+                last_exc: Exception | None = None
+                for _attempt in range(2):
+                    try:
+                        req = urllib.request.Request(resolve_url, headers=fetch_headers)
+                        with urllib.request.urlopen(req, timeout=30) as resp:
+                            dest_rev.write_bytes(resp.read())
+                        review_rel = f"reviews/{slug}.html"
+                        last_exc = None
+                        break
+                    except Exception as exc:
+                        last_exc = exc
+                if last_exc is not None:
+                    if storage_format != "custom_adapter":
+                        print(
+                            f"WARNING: failed to fetch preview HTML for {slug} from {resolve_url}: {last_exc}",
+                            file=sys.stderr,
+                        )
                     review_rel = None
             elif not fetch_reviews and preview_name and not is_example:
                 ws_rev = next(
@@ -154,6 +188,8 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                         p
                         for p in (
                             repo_root / "workspace" / slug / "hf_dataset" / preview_name,
+                            repo_root / "workspace" / slug / "hf_parquet" / preview_name,
+                            repo_root / "workspace" / slug / "staging" / preview_name,
                             repo_root / "workspace" / slug / preview_name,
                         )
                         if p.exists()
@@ -166,7 +202,7 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
 
             hf_review_url = (
                 f"https://huggingface.co/datasets/{hf_id}/blob/main/{preview_name}"
-                if preview_name and not is_example
+                if preview_name and not is_example and (storage_format != "custom_adapter" or review_rel is not None)
                 else None
             )
 
@@ -225,6 +261,10 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                 "action_dim": compute_action_dim(contract),
                 "action_frame": contract.get("action_spec", {}).get("coordinate_frame", ""),
                 "validation_status": report.get("status", "UNVALIDATED"),
+                "storage_format": storage_format,
+                "validation_scope": validation_scope,
+                "has_converter": has_converter,
+                "converter_url": converter_url,
                 "episodes": int(stats.get("episodes", 0)),
                 "supervised_turns": int(stats.get("supervised_turns", 0)),
                 "images": int(stats.get("image_references", 0)),

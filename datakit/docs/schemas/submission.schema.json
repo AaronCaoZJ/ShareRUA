@@ -205,6 +205,11 @@
           "type": "string",
           "default": "en"
         },
+        "declared_total_episodes": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Optional full episode count in the upstream custom Hugging Face repository when submitting under the Custom + Adapter tier (sample_verified)."
+        },
         "notes": {"type": "string"}
       }
     }

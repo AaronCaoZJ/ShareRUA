@@ -236,7 +236,9 @@ class ShareRUATestSuite(unittest.TestCase):
             (pr_dir / "review.html.zip").write_bytes(b"old attachment")
 
             # Passing either workspace/<slug> or workspace/<slug>/hf_dataset auto-resolves hf_dataset/
-            contrib_dir = pack_submission(slug_root, repo_root=fake_repo, max_review_episodes=2)
+            contrib_dir = pack_submission(
+                slug_root, repo_root=fake_repo, max_review_episodes=2, output_format="legacy_jsonl"
+            )
             preview_path = hf_dir / "libero-sft-v1.html"
             attachment_path = pr_dir / "libero-sft-v1.zip"
             self.assertTrue((contrib_dir / "submission.json").exists())
@@ -418,7 +420,9 @@ class ShareRUATestSuite(unittest.TestCase):
                     "in_sharerua_collection": True,
                 },
             )
-            contrib_bad = pack_submission(ds_bad, repo_root=fake_repo, max_review_episodes=2)
+            contrib_bad = pack_submission(
+                ds_bad, repo_root=fake_repo, max_review_episodes=2, output_format="legacy_jsonl"
+            )
             audit_bad = audit_contribution(
                 contrib_bad, repo_root=fake_repo, verify_hf=False, review_html_path=ds_bad / "self-cert.html"
             )
@@ -436,7 +440,9 @@ class ShareRUATestSuite(unittest.TestCase):
                     "hf_dataset_id": "community/clean-contrib",
                 },
             )
-            contrib_clean = pack_submission(ds_clean, repo_root=fake_repo, max_review_episodes=2)
+            contrib_clean = pack_submission(
+                ds_clean, repo_root=fake_repo, max_review_episodes=2, output_format="legacy_jsonl"
+            )
             audit_clean = audit_contribution(
                 contrib_clean, repo_root=fake_repo, verify_hf=False, review_html_path=ds_clean / "clean-contrib.html"
             )
@@ -547,6 +553,371 @@ class ShareRUATestSuite(unittest.TestCase):
             rep = validate_dataset(d, write_report=False)
             self.assertEqual(rep["status"], "FAIL")
             self.assertTrue(any("'meta' must be a JSON object" in e for e in rep["errors"]), rep["errors"])
+
+    def test_parquet_pack_validate_review_unpack_and_audit(self) -> None:
+        from datakit.scripts.parquet_io import pyarrow_available, unpack_parquet_to_staging
+
+        if not pyarrow_available():
+            self.skipTest("pyarrow not installed")
+
+        import pyarrow.parquet as pq
+        from datakit.scripts.build_review import build_review_html
+
+        with tempfile.TemporaryDirectory(prefix="sharerua_test_pq_") as td:
+            td_p = Path(td)
+            fake_repo = td_p / "repo"
+            (fake_repo / "contributions").mkdir(parents=True)
+            shutil.copytree(REPO_ROOT / "portal" / "registry", fake_repo / "portal" / "registry")
+
+            def set_mixed_split(i, row):
+                row.setdefault("meta", {})
+                if i == 0:
+                    row["meta"]["split"] = "train"
+                    row["meta"]["suite_or_task"] = "libero_90/cup_to_plate"
+                else:
+                    row["meta"]["split"] = "eval"
+                    row["meta"]["suite_or_task"] = "libero_10/cup_to_plate_holdout"
+                return row
+
+            raw_ds = self._clone_example(
+                td_p,
+                "raw_pq",
+                {
+                    "slug": "pq_lab_libero_mixed",
+                    "is_example": False,
+                    "review_html_path": None,
+                    "dataset_split": "split_by_episode_meta",
+                    "training_eligible": True,
+                    "hf_dataset_id": "pq-lab/libero-mixed-v1",
+                },
+                set_mixed_split,
+            )
+            slug_root = td_p / "pq_lab_libero_mixed"
+            staging_dir = slug_root / "staging"
+            shutil.move(str(raw_ds), str(staging_dir))
+
+            contrib_dir = pack_submission(
+                slug_root,
+                repo_root=fake_repo,
+                max_review_episodes=2,
+                output_format="parquet",
+                shard_mb=256,
+            )
+            hf_dir = slug_root / "hf_dataset"
+            pr_dir = slug_root / "pr_attachments"
+            preview_path = hf_dir / "libero-mixed-v1.html"
+
+            # Pure Parquet upload folder: split shards present, zero loose frames/ or rollouts.jsonl
+            train_shard = hf_dir / "data" / "train-00000-of-00001.parquet"
+            eval_shard = hf_dir / "data" / "eval-00000-of-00001.parquet"
+            self.assertTrue(train_shard.exists())
+            self.assertTrue(eval_shard.exists())
+            self.assertFalse((hf_dir / "rollouts.jsonl").exists())
+            self.assertFalse((hf_dir / "frames").exists())
+            self.assertTrue(preview_path.exists())
+            self.assertTrue((pr_dir / "libero-mixed-v1.zip").exists())
+
+            # Hugging Face Dataset Viewer Sequence(Image) metadata present in Parquet schema
+            schema_meta = pq.read_schema(train_shard).metadata or {}
+            self.assertIn(b"huggingface", schema_meta)
+            hf_info = json.loads(schema_meta[b"huggingface"].decode("utf-8"))
+            self.assertEqual(hf_info["info"]["features"]["images"]["_type"], "Sequence")
+            self.assertEqual(hf_info["info"]["features"]["images"]["feature"]["_type"], "Image")
+
+            # README documents streaming load_dataset + unpack_parquet.py
+            hf_card = (hf_dir / "README.md").read_text(encoding="utf-8")
+            self.assertIn('load_dataset("pq-lab/libero-mixed-v1"', hf_card)
+            self.assertIn("unpack_parquet.py", hf_card)
+
+            # Direct validation on Parquet-only hf_dataset/ passes
+            pq_rep = validate_dataset(hf_dir, write_report=False)
+            self.assertEqual(pq_rep["status"], "PASS", pq_rep)
+            self.assertEqual(pq_rep["storage_format"], "parquet")
+            self.assertEqual(pq_rep["stats"]["episodes"], 2)
+            self.assertEqual(len(pq_rep["parquet_shards"]), 2)
+
+            # Direct review HTML build from Parquet-only hf_dataset/ works
+            pq_html = build_review_html(hf_dir, output_path=td_p / "from_parquet.html", max_episodes=2)
+            self.assertIn("data:image/", pq_html.read_text(encoding="utf-8"))
+
+            # Lossless round-trip unpack back to rollouts.jsonl + frames/
+            unpacked_dir = td_p / "unpacked"
+            stats = unpack_parquet_to_staging(hf_dir, unpacked_dir)
+            self.assertEqual(stats["shards"], 2)
+            self.assertEqual(stats["episodes"], 2)
+            self.assertGreater(stats["images"], 0)
+            unpacked_rep = validate_dataset(unpacked_dir, write_report=False)
+            self.assertEqual(unpacked_rep["status"], "PASS", unpacked_rep)
+            orig_rows = [json.loads(l) for l in (staging_dir / "rollouts.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+            unp_rows = [json.loads(l) for l in (unpacked_dir / "rollouts.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+            self.assertEqual([r["uid"] for r in unp_rows], [r["uid"] for r in orig_rows])
+            self.assertEqual({r["uid"]: r for r in orig_rows}, {r["uid"]: r for r in unp_rows})
+            for orig_img in (staging_dir / "frames").rglob("*"):
+                if orig_img.is_file():
+                    rel = orig_img.relative_to(staging_dir)
+                    self.assertEqual(orig_img.read_bytes(), (unpacked_dir / rel).read_bytes())
+
+            # Remote HF audit verifies Parquet shards + LFS SHA256s
+            staged_report = json.loads((contrib_dir / "validation_report.json").read_text(encoding="utf-8"))
+            self.assertEqual(staged_report["storage_format"], "parquet")
+            shards_meta = staged_report["parquet_shards"]
+            self.assertEqual(sum(int(s["episodes"]) for s in shards_meta), 2)
+            self.assertTrue(all(int(s["episodes"]) > 0 and int(s["images"]) > 0 for s in shards_meta))
+            root_tree = json.dumps([
+                {"path": "data", "type": "directory"},
+                {"path": "contract.json", "type": "file"},
+                {"path": preview_path.name, "type": "file"},
+            ])
+            good_data_tree = json.dumps([
+                {"path": s["path"], "type": "file", "lfs": {"oid": s["sha256"]}}
+                for s in shards_meta
+            ])
+            with patch("portal.scripts.audit_pr.urllib.request.urlopen") as fetch:
+                fetch.side_effect = [
+                    io.BytesIO(b'{"private": false}'),
+                    io.BytesIO(root_tree.encode()),
+                    io.BytesIO(good_data_tree.encode()),
+                    io.BytesIO(preview_path.read_bytes()),
+                ]
+                remote_ok = audit_contribution(contrib_dir, repo_root=fake_repo, verify_hf=True)
+                self.assertEqual(remote_ok["status"], "PASS", remote_ok)
+                self.assertTrue(remote_ok["hf_remote_verification"]["parquet_sha256_match"])
+                self.assertEqual(remote_ok["hf_remote_verification"]["parquet_shards_found"], 2)
+
+            bad_sha_tree = json.dumps([
+                {"path": s["path"], "type": "file", "lfs": {"oid": "0" * 64}}
+                for s in shards_meta
+            ])
+            with patch("portal.scripts.audit_pr.urllib.request.urlopen") as fetch:
+                fetch.side_effect = [
+                    io.BytesIO(b'{"private": false}'),
+                    io.BytesIO(root_tree.encode()),
+                    io.BytesIO(bad_sha_tree.encode()),
+                    io.BytesIO(preview_path.read_bytes()),
+                ]
+                remote_bad = audit_contribution(contrib_dir, repo_root=fake_repo, verify_hf=True)
+                self.assertEqual(remote_bad["status"], "FAIL")
+                self.assertFalse(remote_bad["hf_remote_verification"]["parquet_sha256_match"])
+
+            mixed_root_tree = json.dumps([
+                {"path": "data", "type": "directory"},
+                {"path": "rollouts.jsonl", "type": "file"},
+                {"path": "contract.json", "type": "file"},
+                {"path": preview_path.name, "type": "file"},
+            ])
+            with patch("portal.scripts.audit_pr.urllib.request.urlopen") as fetch:
+                fetch.side_effect = [
+                    io.BytesIO(b'{"private": false}'),
+                    io.BytesIO(mixed_root_tree.encode()),
+                    io.BytesIO(good_data_tree.encode()),
+                    io.BytesIO(preview_path.read_bytes()),
+                ]
+                remote_mixed = audit_contribution(contrib_dir, repo_root=fake_repo, verify_hf=True)
+                self.assertEqual(remote_mixed["status"], "PASS", remote_mixed)
+                self.assertTrue(any("mixes loose rollouts.jsonl/frames" in w for w in remote_mixed["warnings"]))
+
+    def test_parquet_corrupt_embedded_image_fails_validation(self) -> None:
+        from datakit.scripts.parquet_io import build_arrow_schema, pack_dataset_to_parquet, pyarrow_available
+
+        if not pyarrow_available():
+            self.skipTest("pyarrow not installed")
+
+        import pyarrow as pa
+        import pyarrow.parquet as pq
+
+        with tempfile.TemporaryDirectory(prefix="sharerua_test_pq_badimg_") as td:
+            td_p = Path(td)
+            staging = self._clone_example(td_p, "staging", {"is_example": False, "training_eligible": True})
+            hf_dir = td_p / "hf_dataset"
+            pack_dataset_to_parquet(staging, hf_dir)
+            for fname in ("contract.json", "submission.json"):
+                shutil.copy2(staging / fname, hf_dir / fname)
+
+            shard = next((hf_dir / "data").glob("*.parquet"))
+            rows = pq.read_table(shard).to_pylist()
+            rows[0]["images"][0]["bytes"] = b"not-a-valid-image"
+            pq.write_table(pa.Table.from_pylist(rows, schema=build_arrow_schema()), shard, compression="zstd")
+
+            rep = validate_dataset(hf_dir, write_report=False)
+            self.assertEqual(rep["status"], "FAIL")
+            self.assertTrue(any("corrupt embedded image" in e for e in rep["errors"]), rep["errors"])
+
+    def test_custom_adapter_tier_pack_audit_and_catalog(self) -> None:
+        from portal.scripts.build_site import build_site_catalog
+
+        with tempfile.TemporaryDirectory(prefix="sharerua_test_custom_tier_") as td:
+            td_p = Path(td)
+            fake_repo = td_p / "repo"
+            (fake_repo / "contributions").mkdir(parents=True)
+            (fake_repo / "portal" / "site").mkdir(parents=True)
+            shutil.copytree(REPO_ROOT / "portal" / "registry", fake_repo / "portal" / "registry")
+
+            slug_root = td_p / "custom_lab_lerobot"
+            staging = self._clone_example(
+                slug_root,
+                "staging",
+                {
+                    "slug": "custom_lab_lerobot",
+                    "is_example": False,
+                    "review_html_path": None,
+                    "dataset_split": "train",
+                    "training_eligible": True,
+                    "hf_dataset_id": "custom-lab/existing-lerobot-v1",
+                },
+            )
+
+            # 1. Missing converter.py must be rejected by pack_submission --format custom_adapter
+            with self.assertRaises(FileNotFoundError):
+                pack_submission(
+                    slug_root,
+                    repo_root=fake_repo,
+                    output_format="custom_adapter",
+                    max_review_episodes=2,
+                )
+
+            # 2. Adding converter.py succeeds with sample_verified scope & zero HF re-upload requirement
+            (staging / "converter.py").write_text("# reproducible adapter\nprint('ok')\n", encoding="utf-8")
+            contrib_dir = pack_submission(
+                slug_root,
+                repo_root=fake_repo,
+                output_format="custom_adapter",
+                max_review_episodes=2,
+            )
+            self.assertTrue((contrib_dir / "converter.py").exists())
+            rep = json.loads((contrib_dir / "validation_report.json").read_text(encoding="utf-8"))
+            self.assertEqual(rep["storage_format"], "custom_adapter")
+            self.assertEqual(rep["validation_scope"], "sample_verified")
+            preview_path = staging / "existing-lerobot-v1.html"
+            self.assertTrue(preview_path.exists())
+            self.assertTrue((slug_root / "pr_attachments" / "existing-lerobot-v1.zip").exists())
+
+            # 3. Remote HF audit PASSES on a public custom HF repo without rollouts.jsonl / data/*.parquet / root HTML
+            custom_tree = json.dumps([
+                {"path": "README.md", "type": "file"},
+                {"path": "meta", "type": "directory"},
+                {"path": "videos", "type": "directory"},
+            ])
+            with patch("portal.scripts.audit_pr.urllib.request.urlopen") as fetch:
+                fetch.side_effect = [io.BytesIO(b'{"private": false}'), io.BytesIO(custom_tree.encode())]
+                remote_ok = audit_contribution(
+                    contrib_dir, repo_root=fake_repo, verify_hf=True, review_html_path=preview_path
+                )
+                self.assertEqual(remote_ok["status"], "PASS", remote_ok)
+                self.assertEqual(remote_ok["storage_format"], "custom_adapter")
+                self.assertEqual(remote_ok["validation_scope"], "sample_verified")
+
+            # 4. Private HF repo still FAILS
+            with patch("portal.scripts.audit_pr.urllib.request.urlopen") as fetch:
+                fetch.side_effect = [io.BytesIO(b'{"private": true}'), io.BytesIO(custom_tree.encode())]
+                remote_priv = audit_contribution(
+                    contrib_dir, repo_root=fake_repo, verify_hf=True, review_html_path=preview_path
+                )
+                self.assertEqual(remote_priv["status"], "FAIL")
+
+            # 5. Catalog exposes storage_format, validation_scope, and converter_url
+            cat = build_site_catalog(fake_repo, fetch_reviews=False)
+            entry = next(d for d in cat["datasets"] if d["slug"] == "custom_lab_lerobot")
+            self.assertEqual(entry["storage_format"], "custom_adapter")
+            self.assertEqual(entry["validation_scope"], "sample_verified")
+            self.assertTrue(entry["has_converter"])
+            self.assertTrue(entry["converter_url"].endswith("/contributions/custom_lab_lerobot/converter.py"))
+
+            # 6. Deleting converter.py from PR dir causes audit_contribution to FAIL
+            (contrib_dir / "converter.py").unlink()
+            bad_audit = audit_contribution(contrib_dir, repo_root=fake_repo, verify_hf=False, review_html_path=preview_path)
+            self.assertEqual(bad_audit["status"], "FAIL")
+            self.assertTrue(any("converter.py" in e for e in bad_audit["errors"]), bad_audit["errors"])
+
+    def test_private_hf_staging_token_and_toggle(self) -> None:
+        import os
+        from portal.scripts.audit_pr import format_audit_markdown
+        from portal.scripts.build_site import build_site_catalog
+
+        with tempfile.TemporaryDirectory(prefix="sharerua_test_priv_hf_") as td:
+            td_p = Path(td)
+            fake_repo = td_p / "repo"
+            (fake_repo / "contributions").mkdir(parents=True)
+            (fake_repo / "portal" / "site").mkdir(parents=True)
+            shutil.copytree(REPO_ROOT / "portal" / "registry", fake_repo / "portal" / "registry")
+
+            slug_root = td_p / "priv_lab_demo"
+            staging = self._clone_example(
+                slug_root,
+                "staging",
+                {
+                    "slug": "priv_lab_demo",
+                    "is_example": False,
+                    "review_html_path": None,
+                    "dataset_split": "eval",
+                    "training_eligible": False,
+                    "hf_dataset_id": "shareRUA/private-internal-demo",
+                },
+            )
+            contrib_dir = pack_submission(
+                slug_root,
+                repo_root=fake_repo,
+                output_format="legacy_jsonl",
+                max_review_episodes=2,
+            )
+            preview_path = staging / "private-internal-demo.html"
+            preview_bytes = preview_path.read_bytes()
+            sha = json.loads((contrib_dir / "validation_report.json").read_text(encoding="utf-8"))["hashes"]["rollouts_jsonl_sha256"]
+            tree = json.dumps([
+                {"path": "rollouts.jsonl", "type": "file", "lfs": {"oid": sha}},
+                {"path": "contract.json", "type": "file"},
+                {"path": preview_path.name, "type": "file"},
+            ])
+
+            # 1. Default strict mode MUST FAIL on private HF repo even with HF_TOKEN
+            with patch.dict(os.environ, {"HF_TOKEN": "hf_test_secret_123", "SHARERUA_ALLOW_PRIVATE_HF": ""}, clear=False):
+                with patch("portal.scripts.audit_pr.urllib.request.urlopen") as fetch:
+                    fetch.side_effect = [
+                        io.BytesIO(b'{"private": true}'),
+                        io.BytesIO(tree.encode()),
+                        io.BytesIO(preview_bytes),
+                    ]
+                    strict_res = audit_contribution(contrib_dir, repo_root=fake_repo, verify_hf=True)
+                    self.assertEqual(strict_res["status"], "FAIL")
+                    self.assertTrue(any("marked private" in e for e in strict_res["errors"]), strict_res["errors"])
+
+            # 2. Pre-launch internal staging mode sends Bearer token on all 3 requests, PASSES with warning, and never leaks token
+            with patch.dict(
+                os.environ,
+                {"HF_TOKEN": "hf_test_secret_123", "SHARERUA_ALLOW_PRIVATE_HF": "true"},
+                clear=False,
+            ):
+                seen_auth: list[str | None] = []
+
+                def _fake_open(req, timeout=15):
+                    seen_auth.append(req.get_header("Authorization"))
+                    url = req.full_url
+                    if url.endswith("/api/datasets/shareRUA/private-internal-demo"):
+                        return io.BytesIO(b'{"private": true}')
+                    if "/tree/main" in url:
+                        return io.BytesIO(tree.encode())
+                    return io.BytesIO(preview_bytes)
+
+                with patch("portal.scripts.audit_pr.urllib.request.urlopen", side_effect=_fake_open):
+                    staged_res = audit_contribution(contrib_dir, repo_root=fake_repo, verify_hf=True)
+                    self.assertEqual(staged_res["status"], "PASS", staged_res)
+                    self.assertTrue(staged_res["hf_remote_verification"]["private_allowed_by_staging"])
+                    self.assertEqual(seen_auth, ["Bearer hf_test_secret_123"] * 3)
+                    self.assertTrue(any("currently private" in w for w in staged_res["warnings"]), staged_res["warnings"])
+                    self.assertNotIn("hf_test_secret_123", json.dumps(staged_res))
+                    self.assertNotIn("hf_test_secret_123", format_audit_markdown(staged_res))
+
+                # 3. build_site.py --fetch-reviews also attaches Bearer token for private preview HTML
+                site_auth: list[str | None] = []
+
+                def _fake_site_open(req, timeout=30):
+                    site_auth.append(req.get_header("Authorization"))
+                    return io.BytesIO(preview_bytes)
+
+                with patch("portal.scripts.build_site.urllib.request.urlopen", side_effect=_fake_site_open):
+                    cat = build_site_catalog(fake_repo, fetch_reviews=True)
+                    entry = next(d for d in cat["datasets"] if d["slug"] == "priv_lab_demo")
+                    self.assertEqual(entry["review_url"], "reviews/priv_lab_demo.html")
+                    self.assertEqual(site_auth, ["Bearer hf_test_secret_123"])
 
 
 if __name__ == "__main__":

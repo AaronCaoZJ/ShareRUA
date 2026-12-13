@@ -27,6 +27,35 @@ _SIPS_BIN = shutil.which("sips")
 DEFAULT_MAX_REVIEW_TURNS = 20
 
 
+def encode_preview_image_bytes(
+    raw_bytes: bytes,
+    rel_hint: str = "frame.jpg",
+    max_side: int = 448,
+    quality: int = 76,
+) -> str:
+    """Encode raw image bytes as a compact JPEG data URI for offline HTML review."""
+    try:
+        from PIL import Image
+
+        with Image.open(io.BytesIO(raw_bytes)) as img:
+            rgb = img.convert("RGB")
+            w, h = rgb.size
+            if max(w, h) > max_side:
+                scale = max_side / float(max(w, h))
+                rgb = rgb.resize((max(1, int(w * scale)), max(1, int(h * scale))), Image.Resampling.LANCZOS)
+            buf = io.BytesIO()
+            rgb.save(buf, format="JPEG", quality=quality, optimize=True)
+            b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+            return f"data:image/jpeg;base64,{b64}"
+    except ImportError:
+        pass
+
+    mime, _ = mimetypes.guess_type(rel_hint)
+    mime = mime or "image/jpeg"
+    b64 = base64.b64encode(raw_bytes).decode("ascii")
+    return f"data:{mime};base64,{b64}"
+
+
 def encode_preview_image(image_path: Path, max_side: int = 448, quality: int = 76) -> str:
     """Encode an image as a compact JPEG data URI for offline HTML review."""
     try:
@@ -76,10 +105,7 @@ def encode_preview_image(image_path: Path, max_side: int = 448, quality: int = 7
         except Exception:
             pass
 
-    mime, _ = mimetypes.guess_type(str(image_path))
-    mime = mime or "image/jpeg"
-    b64 = base64.b64encode(image_path.read_bytes()).decode("ascii")
-    return f"data:{mime};base64,{b64}"
+    return encode_preview_image_bytes(image_path.read_bytes(), str(image_path), max_side=max_side, quality=quality)
 
 
 def _select_review_indices(
@@ -198,6 +224,67 @@ def _stream_select_review_episodes(
     return selected, total_episodes
 
 
+def _stream_select_parquet_review_episodes(
+    dataset_dir: Path,
+    max_episodes: int,
+    seed: int | None = None,
+) -> tuple[list[tuple[dict[str, Any], dict[str, bytes]]], int]:
+    """Two-pass streaming stratified sampler over data/*.parquet (reads only scalar cols in pass 1)."""
+    from datakit.scripts.parquet_io import _require_pyarrow, decode_parquet_row, find_parquet_shards
+
+    _, pq = _require_pyarrow()
+    shards = find_parquet_shards(dataset_dir)
+    if not shards:
+        return [], 0
+
+    strata_keys: list[tuple[str, str, str]] = []
+    shard_counts: list[tuple[Path, int]] = []
+    for shard in shards:
+        pf = pq.ParquetFile(shard)
+        cols = [c for c in ("split", "outcome_tier", "suite_or_task", "meta_json") if c in pf.schema.names]
+        count = 0
+        for batch in pf.iter_batches(batch_size=256, columns=cols or None):
+            for rec in batch.to_pylist():
+                meta = {}
+                if isinstance(rec.get("meta_json"), str) and rec["meta_json"].strip():
+                    try:
+                        meta = json.loads(rec["meta_json"])
+                    except Exception:
+                        meta = {}
+                strata_keys.append(
+                    (
+                        str(rec.get("split") or meta.get("split") or ""),
+                        str(rec.get("outcome_tier") or meta.get("outcome_tier") or ""),
+                        str(rec.get("suite_or_task") or meta.get("suite_or_task") or meta.get("task") or ""),
+                    )
+                )
+                count += 1
+        shard_counts.append((shard, count))
+
+    total_episodes = len(strata_keys)
+    if total_episodes == 0:
+        return [], 0
+
+    picked_set = set(_select_review_indices(strata_keys, max_episodes, seed=seed))
+    selected: list[tuple[dict[str, Any], dict[str, bytes]]] = []
+    global_idx = 0
+    for shard, count in shard_counts:
+        shard_range = range(global_idx, global_idx + count)
+        if not any(i in picked_set for i in shard_range):
+            global_idx += count
+            continue
+        pf = pq.ParquetFile(shard)
+        for batch in pf.iter_batches(batch_size=32):
+            for rec in batch.to_pylist():
+                if global_idx in picked_set:
+                    ep_row, img_pairs = decode_parquet_row(rec, write_images_root=None)
+                    selected.append((ep_row, dict(img_pairs)))
+                    if len(selected) == len(picked_set):
+                        return selected, total_episodes
+                global_idx += 1
+    return selected, total_episodes
+
+
 def _sample_turn_indices(total_turns: int, max_turns: int) -> list[int]:
     """Evenly sample up to max_turns indices while always preserving Turn 1 and the Final Turn."""
     if max_turns <= 0 or total_turns <= max_turns:
@@ -218,6 +305,7 @@ def extract_episode_payload(
     dataset_dir: Path,
     camera_names: list[str],
     max_turns: int = DEFAULT_MAX_REVIEW_TURNS,
+    embedded_images: dict[str, bytes] | None = None,
 ) -> dict[str, Any]:
     messages = row.get("messages", [])
     assistant_indices = [i for i, m in enumerate(messages) if m.get("role") == "assistant"]
@@ -293,15 +381,21 @@ def extract_episode_payload(
     unique_rels = list({im["path"] for t in sampled_turns for im in t["images"]})
     encoded_cache: dict[str, str] = {}
     if unique_rels:
+        def _encode_rel(rel: str) -> tuple[str, str]:
+            if embedded_images is not None and rel in embedded_images:
+                return rel, encode_preview_image_bytes(embedded_images[rel], rel)
+            return rel, encode_preview_image(dataset_dir / rel)
+
         workers = min(8, max(1, os.cpu_count() or 4), len(unique_rels))
         if workers > 1:
             with ThreadPoolExecutor(max_workers=workers) as pool:
-                results = pool.map(lambda rel: (rel, encode_preview_image(dataset_dir / rel)), unique_rels)
+                results = pool.map(_encode_rel, unique_rels)
                 for rel, data_uri in results:
                     encoded_cache[rel] = data_uri
         else:
             for rel in unique_rels:
-                encoded_cache[rel] = encode_preview_image(dataset_dir / rel)
+                _, data_uri = _encode_rel(rel)
+                encoded_cache[rel] = data_uri
         for t in sampled_turns:
             for im in t["images"]:
                 im["data"] = encoded_cache[im["path"]]
@@ -710,14 +804,22 @@ def build_review_html(
 
     camera_names = [str(c.get("id", f"cam_{i}")) for i, c in enumerate(contract.get("cameras", []))]
 
-    selected_rows, total_episode_count = _stream_select_review_episodes(rollouts_path, max_episodes, seed=seed)
-    if not selected_rows:
-        raise ValueError(f"No episodes found in {rollouts_path}")
-
-    episodes = [
-        extract_episode_payload(r, dataset_dir, camera_names, max_turns=max_turns)
-        for r in selected_rows
-    ]
+    if rollouts_path.exists():
+        selected_rows, total_episode_count = _stream_select_review_episodes(rollouts_path, max_episodes, seed=seed)
+        if not selected_rows:
+            raise ValueError(f"No episodes found in {rollouts_path}")
+        episodes = [
+            extract_episode_payload(r, dataset_dir, camera_names, max_turns=max_turns)
+            for r in selected_rows
+        ]
+    else:
+        selected_pq, total_episode_count = _stream_select_parquet_review_episodes(dataset_dir, max_episodes, seed=seed)
+        if not selected_pq:
+            raise ValueError(f"No episodes found in {rollouts_path} or {dataset_dir / 'data'}")
+        episodes = [
+            extract_episode_payload(r, dataset_dir, camera_names, max_turns=max_turns, embedded_images=imgs)
+            for r, imgs in selected_pq
+        ]
     rep_stats = report.get("stats", {})
 
     title = submission.get("title") or dataset_dir.name

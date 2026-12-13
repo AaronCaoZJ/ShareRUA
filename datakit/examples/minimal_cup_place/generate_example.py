@@ -140,7 +140,7 @@ def build_example(out_dir: Path) -> None:
         "is_example": True,
         "review_html_path": "examples/minimal_cup_place/example-minimal-cup-place.html",
         "contributors": [
-            {"name": "ShareRUA Maintainers", "github": "shareRUA", "affiliation": "StarVLA Community"}
+            {"name": "ShareRUA Maintainers", "github": "rua-index", "affiliation": "StarVLA Community"}
         ],
         "hf_dataset_id": "shareRUA/example-minimal-cup-place",
         "license": "MIT",

@@ -6,6 +6,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import hashlib
+import io
 import json
 from pathlib import Path
 import re
@@ -121,18 +122,17 @@ def file_sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def inspect_image(path: Path) -> tuple[int, int, str]:
-    """Decode and verify an image, returning (width, height, format)."""
+def inspect_image_bytes(data: bytes, label: str = "<bytes>") -> tuple[int, int, str]:
+    """Decode and verify raw image bytes, returning (width, height, format)."""
     try:
         from PIL import Image
 
-        with Image.open(path) as img:
-            fmt = (img.format or path.suffix.lstrip(".")).upper()
+        with Image.open(io.BytesIO(data)) as img:
+            fmt = (img.format or Path(label).suffix.lstrip(".")).upper()
             width, height = img.size
             img.load()
             return width, height, fmt
     except ImportError:
-        data = path.read_bytes()
         if data.startswith(b"\x89PNG\r\n\x1a\n") and len(data) >= 24:
             width, height = struct.unpack(">II", data[16:24])
             return int(width), int(height), "PNG"
@@ -151,7 +151,12 @@ def inspect_image(path: Path) -> tuple[int, int, str]:
                 else:
                     seg_len = struct.unpack(">H", data[i + 2 : i + 4])[0]
                     i += 2 + seg_len
-        raise ValueError(f"Cannot decode image header without Pillow: {path}")
+        raise ValueError(f"Cannot decode image header without Pillow: {label}")
+
+
+def inspect_image(path: Path) -> tuple[int, int, str]:
+    """Decode and verify an image file, returning (width, height, format)."""
+    return inspect_image_bytes(path.read_bytes(), str(path))
 
 
 def split_assistant_content(content: str) -> tuple[str | None, str]:
@@ -359,10 +364,19 @@ def hf_preview_filename(hf_dataset_id: str) -> str | None:
 
 
 def resolve_dataset_dir(dataset_dir: Path) -> Path:
-    """Resolve workspace/<slug> to workspace/<slug>/hf_dataset when the split layout is used."""
+    """Resolve workspace/<slug> to staging/ or hf_dataset/ when the split workspace layout is used."""
     resolved = dataset_dir.resolve()
+    data_dir = resolved / "data"
+    has_direct_parquet = data_dir.is_dir() and any(
+        p.is_file() and not p.name.startswith(".") for p in data_dir.glob("*.parquet")
+    )
+    if (resolved / "rollouts.jsonl").exists() or has_direct_parquet:
+        return resolved
+    staging_sub = resolved / "staging"
+    if staging_sub.is_dir() and (staging_sub / "rollouts.jsonl").exists():
+        return staging_sub
     hf_sub = resolved / "hf_dataset"
-    if hf_sub.is_dir() and not (resolved / "rollouts.jsonl").exists():
+    if hf_sub.is_dir():
         return hf_sub
     return resolved
 
@@ -404,8 +418,19 @@ def validate_dataset(
         except json.JSONDecodeError as exc:
             errors.append(f"submission.json: invalid JSON ({exc})")
 
-    if not rollouts_path.exists():
-        errors.append("Missing required file: rollouts.jsonl")
+    parquet_files: list[Path] = []
+    data_sub = dataset_dir / "data"
+    if data_sub.is_dir():
+        parquet_files = sorted(
+            p for p in data_sub.glob("*.parquet") if p.is_file() and not p.name.startswith(".")
+        )
+    use_parquet = (not rollouts_path.exists()) and bool(parquet_files)
+    storage_format = "parquet" if use_parquet else "jsonl_frames"
+    parquet_shards_meta: list[dict[str, Any]] = []
+    source_label = "data/*.parquet" if use_parquet else "rollouts.jsonl"
+
+    if not rollouts_path.exists() and not parquet_files:
+        errors.append("Missing required dataset files: rollouts.jsonl or data/*.parquet")
 
     seen_uids: set[str] = set()
     verified_images: set[str] = set()
@@ -441,17 +466,30 @@ def validate_dataset(
     declared_dataset_split = str(submission.get("dataset_split") or ("train" if training_eligible else "eval")).strip()
     split_counts: dict[str, int] = {"train": 0, "eval": 0, "unlabeled": 0}
 
-    if rollouts_path.exists():
-        with rollouts_path.open("r", encoding="utf-8") as stream:
-            for line_no, raw_line in enumerate(stream, 1):
-                stripped = raw_line.strip()
-                if not stripped:
-                    continue
+    def _iter_episodes():
+        if rollouts_path.exists():
+            with rollouts_path.open("r", encoding="utf-8") as stream:
+                for line_no, raw_line in enumerate(stream, 1):
+                    stripped = raw_line.strip()
+                    if not stripped:
+                        continue
+                    try:
+                        yield line_no, json.loads(stripped), None
+                    except json.JSONDecodeError as exc:
+                        errors.append(f"rollouts.jsonl:{line_no}: invalid JSON ({exc})")
+                        yield line_no, None, None
+        elif use_parquet:
+            from datakit.scripts.parquet_io import iter_parquet_episodes
+
+            for ep_no, row_obj, img_pairs in iter_parquet_episodes(dataset_dir):
+                yield ep_no, row_obj, dict(img_pairs)
+
+    if rollouts_path.exists() or use_parquet:
+        try:
+            ep_stream = _iter_episodes()
+            for line_no, row, embedded_imgs in ep_stream:
                 total_episodes += 1
-                try:
-                    row = json.loads(stripped)
-                except json.JSONDecodeError as exc:
-                    errors.append(f"rollouts.jsonl:{line_no}: invalid JSON ({exc})")
+                if row is None:
                     continue
 
                 uid = row.get("uid")
@@ -664,7 +702,21 @@ def validate_dataset(
                                         f"rollouts.jsonl:{line_no} ({uid}): image path {img_rel!r} must be clean and relative to dataset dir"
                                     )
                                     continue
-                                if img_rel not in pending_images:
+                                if embedded_imgs is not None:
+                                    img_bytes = embedded_imgs.get(img_rel)
+                                    if img_bytes is None:
+                                        errors.append(
+                                            f"{source_label}:{line_no} ({uid}): missing embedded image bytes for {img_rel!r}"
+                                        )
+                                    else:
+                                        try:
+                                            inspect_image_bytes(img_bytes, img_rel)
+                                            verified_images.add(f"{uid}::{img_rel}")
+                                        except Exception as exc:
+                                            errors.append(
+                                                f"{source_label}:{line_no} ({uid}): corrupt embedded image {img_rel!r} ({exc})"
+                                            )
+                                elif img_rel not in pending_images:
                                     pending_images[img_rel] = (line_no, uid)
                                 turn_images += 1
                                 episode_images += 1
@@ -685,6 +737,21 @@ def validate_dataset(
                 episode_image_counts.append(episode_images)
                 if episode_images == 0:
                     errors.append(f"rollouts.jsonl:{line_no} ({uid}): rollout contains zero visible user images")
+
+        except Exception as exc:
+            errors.append(f"{source_label}: failed reading dataset ({exc})")
+
+        if use_parquet:
+            for pf in parquet_files:
+                split_guess = pf.stem.split("-")[0] if "-" in pf.stem else "train"
+                parquet_shards_meta.append(
+                    {
+                        "path": f"data/{pf.name}",
+                        "split": split_guess,
+                        "size_bytes": pf.stat().st_size,
+                        "sha256": file_sha256(pf),
+                    }
+                )
 
         if pending_images:
             def _verify_one_image(item: tuple[str, tuple[int, str]]) -> tuple[str, str | None]:
@@ -790,6 +857,7 @@ def validate_dataset(
     report: dict[str, Any] = {
         "schema_version": "sharerua.validation.v1",
         "status": status,
+        "storage_format": storage_format,
         "validated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "stats": {
             "episodes": total_episodes,
@@ -835,6 +903,8 @@ def validate_dataset(
         "warnings": warnings[:50],
         "warning_count": len(warnings),
     }
+    if parquet_shards_meta:
+        report["parquet_shards"] = parquet_shards_meta
 
     if write_report:
         out_path = dataset_dir / "validation_report.json"

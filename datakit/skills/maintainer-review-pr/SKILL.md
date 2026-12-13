@@ -22,7 +22,7 @@ python3 portal/scripts/audit_pr.py contributions/<slug> --verify-hf --markdown
 python3 portal/scripts/audit_pr.py contributions/<slug> --verify-hf --review-html "/tmp/<dataset-name>.html" --markdown
 ```
 
-Read the lane status (`PARALLEL_NON_CONFLICTING` or `POTENTIAL_OVERLAP`), Wave-1 cap projections, HF visibility and SHA256 match, and any errors or warnings.
+Read the format tier (`Parquet Standard`, `JSONL Compatible`, or `Custom + Adapter` with required `converter.py`), lane status (`PARALLEL_NON_CONFLICTING` or `POTENTIAL_OVERLAP`), Wave-1 cap projections, HF visibility and SHA256 match (or public repo check for `Custom + Adapter`), and any errors or warnings.
 
 ## 3. Spot-Check by Eye
 

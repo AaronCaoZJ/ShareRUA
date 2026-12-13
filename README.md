@@ -37,7 +37,7 @@ Every valid, merged trajectory contribution (new rollouts/demos, public dataset 
 
 ## Contribute Trajectories (Two Ways)
 
-First, clone the repo (all scripts in `datakit/scripts/` run directly on Python 3.9+ stdlib with zero mandatory dependencies; optional `pip install Pillow huggingface_hub` adds JPEG downscaling for `<dataset-name>.html` and the `hf` upload CLI):
+First, clone the repo (core validation & review scripts run on Python 3.9+ stdlib; install `pip install Pillow pyarrow huggingface_hub` to pack Hugging Face native Parquet shards with zero loose image files, downscale preview frames, and use the `hf` upload CLI):
 
 ```bash
 git clone https://github.com/rua-index/ShareRUA.git
@@ -68,26 +68,27 @@ If you prefer writing your own converter directly:
    python3 datakit/scripts/validate.py datakit/examples/minimal_cup_place --no-write
    python3 datakit/scripts/build_review.py datakit/examples/minimal_cup_place
    ```
-2. **Read [`datakit/docs/data-format.md`](datakit/docs/data-format.md) and [`datakit/docs/physical-contract.md`](datakit/docs/physical-contract.md)** and export your dataset into an untracked folder `workspace/<slug>/` (`rollouts.jsonl`, `frames/`, `contract.json`, `submission.json`).
+2. **Read [`datakit/docs/data-format.md`](datakit/docs/data-format.md) and [`datakit/docs/physical-contract.md`](datakit/docs/physical-contract.md)** and export your local staging dataset into `workspace/<slug>/staging/` (`rollouts.jsonl`, `frames/`, `contract.json`, `submission.json`).
 3. **Validate & visually audit `<dataset-name>.html`**:
    ```bash
    python3 datakit/scripts/validate.py workspace/<slug>
    python3 datakit/scripts/build_review.py workspace/<slug> --max-episodes 5
    ```
-   Open `workspace/<slug>/hf_dataset/<dataset-name>.html` in your browser (use the repository name from `hf_dataset_id`, without the owner) to verify synchronized camera order, zero leakage in the `USER` panel, and accurate actions in the `ASSISTANT` panel.
-4. **Package, upload to your own Hugging Face, and open a lightweight PR**:
+   Open `workspace/<slug>/staging/<dataset-name>.html` in your browser to verify synchronized camera order, zero leakage in the `USER` panel, and accurate actions in the `ASSISTANT` panel.
+4. **Pack into Hugging Face Parquet shards, upload to your own Hugging Face, and open a lightweight PR**:
    ```bash
-   # Build HF README.md, <dataset-name>.zip, PR_DESCRIPTION.md & stage JSON receipts in contributions/<slug>/
+   # Pack staging/ into workspace/<slug>/hf_dataset/data/*.parquet (~256 MiB/shard, zero loose frames/),
+   # build HF README.md, <dataset-name>.zip, PR_DESCRIPTION.md & stage JSON receipts in contributions/<slug>/
    python3 datakit/scripts/pack_submission.py workspace/<slug>
 
-   # Upload full dataset (including rollouts.jsonl, frames/, <dataset-name>.html) to YOUR HF namespace
+   # Upload the pure Parquet dataset folder (data/*.parquet, <dataset-name>.html, README.md, JSON metadata) to YOUR HF namespace
    hf auth login
    hf repo create <your-hf-org>/<dataset-name> --repo-type dataset --exist-ok
    hf upload <your-hf-org>/<dataset-name> workspace/<slug>/hf_dataset --repo-type dataset
    ```
    *(On older `huggingface_hub` versions, replace `hf` with `huggingface-cli`.)*
 
-   Commit **only `contributions/<slug>/`**, paste `workspace/<slug>/pr_attachments/PR_DESCRIPTION.md` into your PR, and drag & drop `workspace/<slug>/pr_attachments/<dataset-name>.zip` into the PR description or comment. What belongs on Hugging Face versus in the PR is defined in [`datakit/docs/submission.md`](datakit/docs/submission.md#2-what-goes-where).
+   Commit **only `contributions/<slug>/`**, paste `workspace/<slug>/pr_attachments/PR_DESCRIPTION.md` into your PR, and drag & drop `workspace/<slug>/pr_attachments/<dataset-name>.zip` into the PR description or comment. ShareRUA recommends **Parquet Standard** (`data/*.parquet`), also accepts **JSONL Compatible** (`--format legacy_jsonl`), and supports zero-reupload **Custom + Adapter** indexing (`--format custom_adapter` with `contract.json`, `converter.py`, and a 3-5 episode verified sample preview) for contributors who already host a custom Hugging Face repo. See [`datakit/docs/submission.md`](datakit/docs/submission.md#2-format-tiers--what-goes-where).
 
 ---
 
@@ -187,10 +188,12 @@ ShareRUA/
 ├── workspace/                            # Local conversion workspace (.gitignore ignored)
 │
 ├── datakit/                               # Part 1: Data-Sharing Kit (Contributors & Code Agents)
-│   ├── scripts/                          #   Zero-install Python 3.9+ stdlib scripts
-│   │   ├── validate.py                   #     Format, anti-leakage, split, tier & placeholder validator
+│   ├── scripts/                          #   Python 3.9+ stdlib + optional Pillow/pyarrow scripts
+│   │   ├── validate.py                   #     Format, anti-leakage, split, tier & placeholder validator (JSONL & Parquet)
 │   │   ├── build_review.py               #     Standalone offline <dataset-name>.html generator
-│   │   └── pack_submission.py            #     HF Dataset Card, <dataset-name>.zip, PR_DESCRIPTION.md & staging
+│   │   ├── pack_submission.py            #     Parquet sharding (data/*.parquet), HF README, preview ZIP & PR staging
+│   │   ├── parquet_io.py                 #     HF-native Parquet shard encoder/decoder (Sequence(Image))
+│   │   └── unpack_parquet.py             #     Lossless unpacker from data/*.parquet back to rollouts.jsonl + frames/
 │   ├── docs/                             #   Rules, each written once (+ JSON Schemas)
 │   │   ├── data-format.md                #     rollouts.jsonl, anti-leakage, precision, granularity
 │   │   ├── physical-contract.md          #     contract.json & action space recommendation

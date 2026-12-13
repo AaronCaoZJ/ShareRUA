@@ -24,8 +24,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install optional preview dependency
-        run: pip install Pillow
+      - name: Install optional preview & Parquet dependencies
+        run: pip install Pillow pyarrow
       - name: Check the ShareRUA regression suite
         run: |
           extra_files=$(git ls-files -- portal/tests/ ':(exclude)portal/tests/test_datakit.py')
@@ -64,6 +64,8 @@ jobs:
             fi
           fi
       - name: Build the portal from the checked-out merge result
+        env:
+          HF_TOKEN: ${{ secrets.HF_READ_TOKEN }}
         run: python3 portal/scripts/build_site.py --fetch-reviews
       - name: Save the portal for local preview
         uses: actions/upload-artifact@v4
@@ -75,6 +77,9 @@ jobs:
           retention-days: 7
       - name: Audit all contribution PR directories & remote HF repos
         shell: bash
+        env:
+          HF_TOKEN: ${{ secrets.HF_READ_TOKEN }}
+          SHARERUA_ALLOW_PRIVATE_HF: ${{ vars.ALLOW_PRIVATE_HF_REPOS }}
         run: |
           for dir in contributions/*; do
             base="$(basename "$dir")"

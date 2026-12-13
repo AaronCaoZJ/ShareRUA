@@ -1171,11 +1171,11 @@ cd ShareRUA
 python3 datakit/scripts/validate.py datakit/examples/minimal_cup_place
 python3 datakit/scripts/build_review.py datakit/examples/minimal_cup_place
 
-# 转换完成后，打包轻量 PR 回执与预览压缩包
-python3 datakit/scripts/pack_submission.py /path/to/my_converted_rua_data
+# 转换完成后，自动打包为 Hugging Face Parquet 分片、预览 ZIP 与轻量 PR 回执
+python3 datakit/scripts/pack_submission.py workspace/&lt;slug&gt;
 
-# 上传全量数据到你自己的 Hugging Face 组织/账号
-hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; /path/to/my_converted_rua_data --repo-type dataset</pre>
+# 上传全量 Parquet 数据到你自己的 Hugging Face 组织/账号（不含零散 frames/）
+hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; workspace/&lt;slug&gt;/hf_dataset --repo-type dataset</pre>
       </details>
     </div>
 
@@ -1221,9 +1221,9 @@ const CATALOG = window.SHARERUA_CATALOG || {summary:{}, dashboard:{}, benchmarks
 // Configure GitHub Discussions (giscus) here once enabled on your repo (get IDs at https://giscus.app/)
 const GISCUS_CONFIG = {
   repo: 'rua-index/ShareRUA',
-  repoId: '',
+  repoId: 'R_kgDOWQ1kZw',
   category: 'Dataset Verification',
-  categoryId: '',
+  categoryId: 'DIC_kwDOWQ1kZ84DNWB0',
   theme: 'light'
 };
 let LANG = 'zh';
@@ -1403,7 +1403,7 @@ const SAMPLE_CONTRIBUTORS = [
     name: 'ShareRUA Maintainers',
     initials: 'SR',
     affiliation: 'StarVLA Community',
-    github: 'shareRUA',
+    github: 'rua-index',
     hf: 'shareRUA',
     role_zh: '核心维护',
     role_en: 'Core Maintainers',
@@ -1418,7 +1418,7 @@ const SAMPLE_CONTRIBUTORS = [
     name: 'OpenEmbodied Lab',
     initials: 'OE',
     affiliation: 'Example University Robotics Lab',
-    github: 'shareRUA',
+    github: 'rua-index',
     hf: 'shareRUA',
     role_zh: '真机示例',
     role_en: 'Real-Robot Sample',
@@ -1433,7 +1433,7 @@ const SAMPLE_CONTRIBUTORS = [
     name: 'RoboHarness Contributors',
     initials: 'RH',
     affiliation: 'Independent Researchers',
-    github: 'shareRUA',
+    github: 'rua-index',
     hf: 'shareRUA',
     role_zh: '社区示例',
     role_en: 'Community Sample',
@@ -1545,7 +1545,7 @@ const PREVIEW_DATASETS = [
     sharerua_collection_url: 'https://huggingface.co/shareRUA',
     license: 'Apache-2.0',
     submitted_at: '2026-12-04',
-    contributors: [{ name: 'ShareRUA Maintainers', github: 'shareRUA', hf: 'shareRUA', affiliation: 'StarVLA Community' }],
+    contributors: [{ name: 'ShareRUA Maintainers', github: 'rua-index', hf: 'shareRUA', affiliation: 'StarVLA Community' }],
     embodiment: 'aloha_bimanual',
     control_mode: 'absolute_joint_targets',
     action_dim: 14,
@@ -1582,7 +1582,7 @@ const PREVIEW_DATASETS = [
     sharerua_collection_url: 'https://huggingface.co/shareRUA',
     license: 'MIT',
     submitted_at: '2026-12-05',
-    contributors: [{ name: 'ShareRUA Maintainers', github: 'shareRUA', hf: 'shareRUA', affiliation: 'StarVLA Community' }],
+    contributors: [{ name: 'ShareRUA Maintainers', github: 'rua-index', hf: 'shareRUA', affiliation: 'StarVLA Community' }],
     embodiment: 'dual_x5_bimanual',
     control_mode: 'world_eef_target',
     action_dim: 16,
@@ -1620,7 +1620,7 @@ const PREVIEW_DATASETS = [
     sharerua_collection_url: 'https://huggingface.co/shareRUA',
     license: 'CC-BY-4.0',
     submitted_at: '2026-12-06',
-    contributors: [{ name: 'OpenEmbodied Lab', github: 'shareRUA', hf: 'shareRUA', affiliation: 'Example University Robotics Lab' }],
+    contributors: [{ name: 'OpenEmbodied Lab', github: 'rua-index', hf: 'shareRUA', affiliation: 'Example University Robotics Lab' }],
     embodiment: 'franka_fr3_real',
     control_mode: 'base_delta_eef',
     action_dim: 7,
@@ -1657,7 +1657,7 @@ const PREVIEW_DATASETS = [
     sharerua_collection_url: 'https://huggingface.co/shareRUA',
     license: 'MIT',
     submitted_at: '2026-12-08',
-    contributors: [{ name: 'RoboHarness Contributors', github: 'shareRUA', hf: 'shareRUA', affiliation: 'Independent Researchers' }],
+    contributors: [{ name: 'RoboHarness Contributors', github: 'rua-index', hf: 'shareRUA', affiliation: 'Independent Researchers' }],
     embodiment: 'franka_panda_single_arm',
     control_mode: 'relative_euler_eef',
     action_dim: 7,
@@ -1755,11 +1755,11 @@ cd ShareRUA
 python3 datakit/scripts/validate.py datakit/examples/minimal_cup_place
 python3 datakit/scripts/build_review.py datakit/examples/minimal_cup_place
 
-# 转换完成后，打包轻量 PR 回执与预览压缩包
-python3 datakit/scripts/pack_submission.py /path/to/my_converted_rua_data
+# 转换完成后，自动打包为 Hugging Face Parquet 分片、预览 ZIP 与轻量 PR 回执
+python3 datakit/scripts/pack_submission.py workspace/&lt;slug&gt;
 
-# 上传全量数据到你自己的 Hugging Face 组织/账号
-hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; /path/to/my_converted_rua_data --repo-type dataset`,
+# 上传全量 Parquet 数据到你自己的 Hugging Face 组织/账号（不含零散 frames/）
+hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; workspace/&lt;slug&gt;/hf_dataset --repo-type dataset`,
     checker_title: `${sico('s-flask')} 本地轨迹快速自检`,
     drop_prompt: '点击选择或拖拽本地 rollouts.jsonl 到这里',
     modal_close: '✕ 关闭'
@@ -1844,11 +1844,11 @@ cd ShareRUA
 python3 datakit/scripts/validate.py datakit/examples/minimal_cup_place
 python3 datakit/scripts/build_review.py datakit/examples/minimal_cup_place
 
-# Pack lightweight PR receipt and the dataset-named preview ZIP after conversion
-python3 datakit/scripts/pack_submission.py /path/to/my_converted_rua_data
+# Pack into Hugging Face Parquet shards, preview ZIP, and lightweight PR receipts
+python3 datakit/scripts/pack_submission.py workspace/&lt;slug&gt;
 
-# Upload the full dataset to your own Hugging Face user or org
-hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; /path/to/my_converted_rua_data --repo-type dataset`,
+# Upload the pure Parquet dataset folder to your own Hugging Face user or org (no loose frames/)
+hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; workspace/&lt;slug&gt;/hf_dataset --repo-type dataset`,
     checker_title: `${sico('s-flask')} Local Trajectory Quick Checker`,
     drop_prompt: 'Click or drag &amp; drop a local rollouts.jsonl file here',
     modal_close: '✕ Close'
@@ -2439,6 +2439,21 @@ function outcomeTierPill(d){
   return '';
 }
 
+function storageFormatPill(d){
+  if(d.is_example || d.is_preview) return '';
+  const fmt = d.storage_format || '';
+  if(fmt === 'parquet'){
+    return `<span class="pill green" title="${LANG==='zh'?'Hugging Face 原生 Parquet 分片（支持 load_dataset 流式读取与网页看图）':'Hugging Face native Parquet shards (load_dataset streaming & Dataset Viewer ready)'}">${LANG==='zh'?'Parquet 标准':'Parquet Standard'}</span>`;
+  }
+  if(fmt === 'custom_adapter'){
+    return `<span class="pill amber" title="${LANG==='zh'?'保留原 HF 自定义格式，附带 contract.json、抽样预览与可复现 converter.py':'Original custom Hugging Face layout indexed with contract.json, sample preview, and converter.py'}">Custom + Adapter</span>`;
+  }
+  if(fmt === 'jsonl_frames'){
+    return `<span class="pill blue" title="${LANG==='zh'?'标准 rollouts.jsonl + frames/ 兼容格式':'Compatible rollouts.jsonl + frames/ layout'}">${LANG==='zh'?'JSONL 兼容':'JSONL Compatible'}</span>`;
+  }
+  return '';
+}
+
 function renderDatasets(){
   const wantExample = selectedDatasetTags.has('template-example');
   const baseDatasets = isPreviewActive()
@@ -2631,7 +2646,8 @@ function renderDatasets(){
           </div>
           <p class="desc">${esc(d.summary)}</p>
           <div class="meta-list">
-            <span class="pill">${d.episodes.toLocaleString()} eps · ${d.supervised_turns.toLocaleString()} turns</span>
+            <span class="pill">${d.validation_scope === 'sample_verified' ? (LANG==='zh' ? `抽样 ${d.episodes.toLocaleString()} eps` : `${d.episodes.toLocaleString()} sample eps`) : `${d.episodes.toLocaleString()} eps`} · ${d.supervised_turns.toLocaleString()} turns</span>
+            ${storageFormatPill(d)}
             ${splitPill}
             ${actionSpacePill(d)}
             ${cotSignalPill(d)}
@@ -2644,6 +2660,7 @@ function renderDatasets(){
           <div class="ds-actions">
             ${reviewBtn}
             ${d.hf_dataset_id && !d.is_example ? `<a class="btn sm" href="${esc(hfHref)}" target="_blank" rel="noopener">🤗 ${LANG==='zh'?'数据集':'Dataset'}</a>` : ''}
+            ${d.storage_format === 'custom_adapter' && d.converter_url ? `<a class="btn sm" href="${esc(d.converter_url)}" target="_blank" rel="noopener">⚙ converter.py</a>` : ''}
             <button type="button" class="btn sm" onclick="openDatasetFeedbackModal('${esc(d.slug)}')" title="${LANG==='zh'?'实测可用背书与原作者答疑':'Verified in Training & Author Q&A'}">${sico('s-flask','sm')} ${LANG==='zh'?'实测与答疑':'Verify & Q&A'}</button>
           </div>
         </article>`;
@@ -2921,38 +2938,38 @@ function buildAgentPrompt(b){
     const quotaEn = isReal
       ? '- Real-robot tracks have higher demand and relaxed per-setup caps (<= 20 eps/setup). Confirm with me first whether this batch is "goal complete" (outcome_tier: "success_complete", meta.success=true) or "goal-directed partial" (outcome_tier: "goal_directed_partial", meta.success=false); keep the two tiers strictly separated (or set outcome_tier="split_by_episode_meta" with per-episode meta.outcome_tier).'
       : '- Record layout_id (e.g., initial_state_id / layout_id / seed) in episode meta whenever available, keeping <= 10 episodes per layout per (rollout_method x cot_pattern) lane (distinct methods or CoT patterns do not conflict).';
-    return `Please read AGENTS.md, docs/data-format.md, and docs/collection-policy.md in this repo first.
+    return `Please read AGENTS.md, datakit/docs/data-format.md, and datakit/docs/collection-policy.md in this repo first.
 I want to convert my local robot trajectories at <REPLACE_WITH_YOUR_RAW_DATA_PATH> into the standard ShareRUA multi-turn format for "${b.name}" (benchmark_id: "${b.id}").
 
 Please proceed step by step:
-1. Inspect source metadata and 1 sample episode to verify camera views (reference: ${(b.cameras_expected||[]).join(', ')}), coordinate frame, units, quaternion order, action space / control mode, and gripper polarity. Draft contract.json following docs/physical-contract.md and pause for my confirmation (action spaces shown on the hub are examples only; declare your source data's actual action space).
+1. Inspect source metadata and 1 sample episode to verify camera views (reference: ${(b.cameras_expected||[]).join(', ')}), coordinate frame, units, quaternion order, action space / control mode, and gripper polarity. Draft contract.json following datakit/docs/physical-contract.md and pause for my confirmation (action spaces shown on the hub are examples only; declare your source data's actual action space).
 2. Apply the train / eval split rule for this scene: ${b.holdout_rule} (eval trajectories are also welcome: tag them with dataset_split="eval" and training_eligible=false so they stay separate from train).
-3. Write a conversion script outputting rollouts.jsonl + frames/ + contract.json + submission.json:
+3. Write a conversion script outputting rollouts.jsonl + frames/ + contract.json + submission.json into workspace/<slug>/staging/:
    - Set hf_dataset_id to my own Hugging Face repo <my-hf-org>/<dataset-name>
    - Fill contributors accurately with my name, GitHub / Hugging Face handles, and affiliation (for the Contributors Wall and ShareRUA Technical Report co-authorship)
    ${quotaEn}
    - Fill dataset_meta (data_origin, rollout_method, cot_pattern${isReal ? ', outcome_tier' : ''}, harness, policy_or_agent, environment, task_families, success_filter)
    - Ensure user messages never contain ground-truth actions or future outcome labels
-4. Run python3 datakit/scripts/validate.py <output_dir> until status is PASS.
-5. Run python3 datakit/scripts/pack_submission.py <output_dir> to produce the dataset-named preview ZIP and the lightweight JSON receipt under contributions/<slug>/ (never commit .html files into Git). Then guide me to upload the full dataset (including the dataset-named HTML preview) to my Hugging Face repo, attach the dataset-named preview ZIP to the PR discussion, and open a PR with contributions/<slug>/ only.`;
+4. Run python3 datakit/scripts/validate.py workspace/<slug> until status is PASS.
+5. Run python3 datakit/scripts/pack_submission.py workspace/<slug> to pack Hugging Face native Parquet shards (workspace/<slug>/hf_dataset/data/*.parquet, no loose frames/), generate the dataset-named preview ZIP, and stage lightweight JSON receipts under contributions/<slug>/ (never commit .html files into Git). Then guide me to upload workspace/<slug>/hf_dataset to my Hugging Face repo, attach the preview ZIP to the PR discussion, and open a PR with contributions/<slug>/ only.`;
   }
   const quotaLine = isReal
     ? '- 真机数据需求更大、单物理场景 setup 更宽松（每 setup 建议 ≤ 20 条）；请先与我确认本批轨迹属于「成功完成目标 (outcome_tier: "success_complete", meta.success=true)」还是「正确接近目标 (outcome_tier: "goal_directed_partial", meta.success=false)」，两类必须严格分开提交或设 outcome_tier="split_by_episode_meta" 并逐条写 meta.outcome_tier，严禁混标'
     : '- 每条 episode 的 meta 尽量记录 layout_id（如 initial_state_id / layout_id / seed），单方法 × 单 CoT 模式每 layout 最多保留 10 条轨迹（不同方法或不同 CoT 模式独立计额、与已有贡献不冲突）';
-  return `请先完整阅读仓库根目录的 AGENTS.md、docs/data-format.md 和 docs/collection-policy.md。
+  return `请先完整阅读仓库根目录的 AGENTS.md、datakit/docs/data-format.md 和 datakit/docs/collection-policy.md。
 我想把本地路径 <替换为你的原始数据路径> 的机器人轨迹数据转换为 ShareRUA 标准 RUA 轨迹格式，用于贡献 "${b.name}" 场景的数据 (benchmark_id: "${b.id}")。
 
 请严格按以下规范分步执行：
-1. 先探查原始数据的元数据与 1 条样本，核实相机视角（期望参考: ${(b.cameras_expected||[]).join(', ')}）、坐标系、单位、四元数顺序、动作空间与控制模式、夹爪开合方向，按 docs/physical-contract.md 规范起草 contract.json 并停下来让我确认（征集页里的动作空间仅为示例参考，可按源数据如实声明自己的动作空间）。
+1. 先探查原始数据的元数据与 1 条样本，核实相机视角（期望参考: ${(b.cameras_expected||[]).join(', ')}）、坐标系、单位、四元数顺序、动作空间与控制模式、夹爪开合方向，按 datakit/docs/physical-contract.md 规范起草 contract.json 并停下来让我确认（征集页里的动作空间仅为示例参考，可按源数据如实声明自己的动作空间）。
 2. 按该场景的 train / eval 分组规则处理划分：${b.holdout_rule}（评测集轨迹同样欢迎，请显式标注 dataset_split="eval" 且 training_eligible=false，不要混入 train 分组）。
-3. 编写转换脚本生成 rollouts.jsonl + frames/ + contract.json + submission.json：
+3. 编写转换脚本在 workspace/<slug>/staging/ 下生成 rollouts.jsonl + frames/ + contract.json + submission.json：
    - hf_dataset_id 填我自己/团队的 Hugging Face 仓库 <my-hf-org>/<dataset-name>
    - contributors 准确填写我的姓名、GitHub / Hugging Face 主页与所属单位（用于公开贡献者榜与最终 ShareRUA 技术报告共同署名）
    ${quotaLine}
    - 填写 dataset_meta（data_origin、rollout_method、cot_pattern${isReal ? '、outcome_tier' : ''}、harness、policy_or_agent、environment、task_families、success_filter）
    - 确保 user 消息中绝不泄露 GT action 或未来成功标签
-4. 运行 python3 datakit/scripts/validate.py <输出目录> 直到 status 为 PASS。
-5. 运行 python3 datakit/scripts/pack_submission.py <输出目录> 生成与 HF 数据集同名的预览 ZIP 与轻量 JSON 回执 contributions/<slug>/（严禁提交 .html 进仓库），告诉我如何将全量数据（含与数据集同名的 HTML 预览）上传到我自己的 Hugging Face 仓库、把预览 ZIP 拖进 PR 对话，并只提交 contributions/<slug>/ 发起 PR。`;
+4. 运行 python3 datakit/scripts/validate.py workspace/<slug> 直到 status 为 PASS。
+5. 运行 python3 datakit/scripts/pack_submission.py workspace/<slug> 自动打包为 Hugging Face Parquet 分片（workspace/<slug>/hf_dataset/data/*.parquet，不含散帧）、预览 ZIP 与轻量 JSON 回执 contributions/<slug>/（严禁提交 .html 进仓库），指导我将 workspace/<slug>/hf_dataset 上传到我自己的 Hugging Face 仓库、把预览 ZIP 拖进 PR 对话，并只提交 contributions/<slug>/ 发起 PR。`;
 }
 
 let allScenesCache = [];
@@ -2965,7 +2982,7 @@ function showPublicSourcePrompt(idx){
   if(!p) return;
   const benches = (p.benchmarks || []).join(', ') || 'custom';
   const prompt = LANG === 'en'
-    ? `Please read AGENTS.md, docs/data-format.md, docs/physical-contract.md, and docs/collection-policy.md first.
+    ? `Please read AGENTS.md, datakit/docs/data-format.md, datakit/docs/physical-contract.md, and datakit/docs/collection-policy.md first.
 I want to claim and normalize the public trajectory source "${p.name}" from Hugging Face (https://huggingface.co/datasets/${p.hf_repo}) into ShareRUA standard RUA format for target scene(s): ${benches}.
 
 Source note: ${p.note || 'Normalize into ShareRUA format with verified physical contract and split separation.'}
@@ -2973,14 +2990,14 @@ Source note: ${p.note || 'Normalize into ShareRUA format with verified physical 
 Please proceed step by step:
 1. Inspect the source Hugging Face dataset schema and 1-2 sample trajectories; confirm camera views, coordinate frame, units, action space, and gripper polarity, then draft contract.json for my confirmation.
 2. Follow the train / eval split separation rules for ${benches} (separate official eval tasks/seeds into dataset_split="eval", training_eligible=false).
-3. Write the converter outputting rollouts.jsonl + frames/ + contract.json + submission.json:
+3. Write the converter outputting rollouts.jsonl + frames/ + contract.json + submission.json into workspace/<slug>/staging/:
    - Set contribution_type="public_dataset_conversion", data_origin="public_dataset_conversion", and source_dataset_url="https://huggingface.co/datasets/${p.hf_repo}"
    - Set hf_dataset_id to my own Hugging Face repo <my-hf-org>/<dataset-name>
    - Fill contributors accurately with my name, GitHub / Hugging Face handles, and affiliation
    - Ensure user messages never contain ground-truth actions or future outcome labels
-4. Run python3 datakit/scripts/validate.py <output_dir> until PASS, and build a 2-3 episode HTML preview for me to inspect before bulk conversion.
-5. Run python3 datakit/scripts/pack_submission.py <output_dir>, then guide me to upload the full converted dataset to Hugging Face, attach the dataset-named preview ZIP to the PR, and submit contributions/<slug>/ only.`
-    : `请先完整阅读仓库根目录的 AGENTS.md、docs/data-format.md、docs/physical-contract.md 和 docs/collection-policy.md。
+4. Run python3 datakit/scripts/validate.py workspace/<slug> until PASS, and build a 2-3 episode HTML preview for me to inspect before bulk conversion.
+5. Run python3 datakit/scripts/pack_submission.py workspace/<slug> to pack Hugging Face Parquet shards (workspace/<slug>/hf_dataset/data/*.parquet), then guide me to upload workspace/<slug>/hf_dataset to Hugging Face, attach the dataset-named preview ZIP to the PR, and submit contributions/<slug>/ only.`
+    : `请先完整阅读仓库根目录的 AGENTS.md、datakit/docs/data-format.md、datakit/docs/physical-contract.md 和 datakit/docs/collection-policy.md。
 我想认领并整理公开轨迹源 "${p.name}"（Hugging Face：https://huggingface.co/datasets/${p.hf_repo}），将其转换为 ShareRUA 标准多轮 RUA 格式，对应目标场景：${benches}。
 
 公开源说明：${p.note || '完成格式对齐、物理契约核验与 train / eval 分组分离。'}
@@ -2988,13 +3005,13 @@ Please proceed step by step:
 请严格按以下规范分步执行：
 1. 先探查该公开数据集结构与 1-2 条样本，核实相机视角、坐标系、单位、动作空间与夹爪开合方向，起草 contract.json 并停下来让我确认。
 2. 按 ${benches} 的 train / eval 分组规则做好划分（官方评测任务/种子分离标注为 dataset_split="eval"、training_eligible=false，不要混入 train）。
-3. 编写转换脚本生成 rollouts.jsonl + frames/ + contract.json + submission.json：
+3. 编写转换脚本在 workspace/<slug>/staging/ 下生成 rollouts.jsonl + frames/ + contract.json + submission.json：
    - 设 contribution_type="public_dataset_conversion"、data_origin="public_dataset_conversion"、source_dataset_url="https://huggingface.co/datasets/${p.hf_repo}"
    - hf_dataset_id 填我自己/团队的 Hugging Face 仓库 <my-hf-org>/<dataset-name>
    - contributors 准确填写我的姓名、GitHub / Hugging Face 主页与所属单位
    - 确保 user 消息中绝不泄露 GT action 或未来成功标签
-4. 先试转 2-3 条样本跑 python3 datakit/scripts/validate.py 与 build_review.py 让我确认，再批量转换并确保全量 validate 为 PASS。
-5. 运行 python3 datakit/scripts/pack_submission.py <输出目录>，指导我将全量数据上传到 Hugging Face、把预览 ZIP 拖进 PR 对话，并只提交 contributions/<slug>/ 发起 PR。`;
+4. 先试转 2-3 条样本跑 python3 datakit/scripts/validate.py workspace/<slug> 与 build_review.py 让我确认，再批量转换并确保全量 validate 为 PASS。
+5. 运行 python3 datakit/scripts/pack_submission.py workspace/<slug> 自动打包为 Hugging Face Parquet 分片（workspace/<slug>/hf_dataset/data/*.parquet），指导我将 workspace/<slug>/hf_dataset 上传到 Hugging Face、把预览 ZIP 拖进 PR 对话，并只提交 contributions/<slug>/ 发起 PR。`;
   openPromptDialog(`${sico('s-data')} ${esc(LANG==='zh' ? `认领公开源转换指令 · ${p.name}` : `Claim Public Source Prompt · ${p.name}`)}`, prompt);
 }
 

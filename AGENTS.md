@@ -25,8 +25,9 @@ All data rules live in [`datakit/docs/`](datakit/docs/README.md). Read the relev
 ## Agent Behavior Rules
 
 - In contributor work, write only to `workspace/<slug>/` (untracked) and the staged `contributions/<slug>/`. Never edit `portal/`, `datakit/`, `.github/`, or another contributor's folder.
-- Confirm the physical contract and attribution with the user before writing conversion code, and confirm a 2-3 episode HTML preview before bulk conversion.
-- Never upload to Hugging Face, push, or open a PR without the user's explicit permission.
+- **Format tiers (recommended, not forced)**: ShareRUA recommends unified Hugging Face native Parquet shards (`data/*.parquet`, `Parquet Standard`), accepts `rollouts.jsonl + frames/` (`JSONL Compatible`, `--format legacy_jsonl`), and supports zero-reupload indexing for existing custom Hugging Face repos (`Custom + Adapter`, `--format custom_adapter` with `contract.json` + sample preview + reproducible `converter.py`). Always inspect first, explain why unified Parquet is recommended, and let the contributor choose rather than forcing a re-upload.
+- Confirm the physical contract, format tier, and attribution with the user before writing conversion code, and confirm a 2-3 episode HTML preview before bulk conversion.
+- When upgrading an existing Hugging Face dataset, confirm the publish target after local validation and visual preview (overwrite existing `main`, push to a separate branch, or publish to a new repo). Never upload to Hugging Face, overwrite a remote repo, push, or open a PR without the user's explicit permission.
 - Never leave placeholders (`TODO`, `<your-hf-org>`) in `submission.json`.
 
 ## Required Reading Before Converting
@@ -47,12 +48,13 @@ All data rules live in [`datakit/docs/`](datakit/docs/README.md). Read the relev
 - [`datakit/skills/3-keyframe-rationale`](datakit/skills/3-keyframe-rationale/SKILL.md): optional grounded `<think>`
 - [`datakit/skills/maintainer-review-pr`](datakit/skills/maintainer-review-pr/SKILL.md): maintainer PR audit
 
-## Scripts (Python 3.9+ stdlib, run directly from repo root — no install required)
+## Scripts (Python 3.9+ stdlib; optional `pip install Pillow pyarrow` for image downscaling & HF Parquet sharding)
 
 ```bash
 python3 datakit/scripts/validate.py workspace/<slug>
 python3 datakit/scripts/build_review.py workspace/<slug> --max-episodes 5
 python3 datakit/scripts/pack_submission.py workspace/<slug>
+python3 datakit/scripts/unpack_parquet.py /path/to/hf_repo --out /path/to/unpacked
 python3 portal/scripts/audit_pr.py contributions/<slug> --verify-hf --markdown
 python3 portal/scripts/build_site.py
 ```

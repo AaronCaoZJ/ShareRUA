@@ -9,9 +9,9 @@ Rules: [data-format.md](../../docs/data-format.md) (format, anti-leakage, precis
 
 ## 1. Converter Setup
 
-- Write `workspace/<slug>/hf_dataset/converter.py`, self-contained and reproducible.
-- Support `--limit N` so the first run converts only 2-3 episodes for the visual check.
-- Write frames under `workspace/<slug>/hf_dataset/frames/` and reference them with relative paths (`frames/...`).
+- Write `workspace/<slug>/staging/converter.py`, self-contained and reproducible.
+- Support `--limit N` so the first run converts only 2-3 episodes for the visual check (and for `Custom + Adapter` zero-reupload submissions, the converter itself is staged into `contributions/<slug>/converter.py` alongside a 3-5 episode verified sample).
+- Write frames under `workspace/<slug>/staging/frames/` and reference them with relative paths (`frames/...`). (`pack_submission.py` will later embed them into Parquet shards under `workspace/<slug>/hf_dataset/data/*.parquet` with zero loose frames uploaded, unless the user explicitly chooses `--format legacy_jsonl` or `--format custom_adapter`.)
 
 ## 2. Per-Episode Checklist
 
