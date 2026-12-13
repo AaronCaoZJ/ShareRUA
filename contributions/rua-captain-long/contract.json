@@ -1,0 +1,43 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "Franka Panda in LIBERO",
+  "cameras": [
+    {
+      "id": "head",
+      "role": "agentview",
+      "resolution": [
+        512,
+        512
+      ]
+    },
+    {
+      "id": "wrist",
+      "role": "eye_in_hand",
+      "resolution": [
+        512,
+        512
+      ]
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "source LIBERO robot API",
+    "fields": [
+      {
+        "name": "observation",
+        "unit": "source",
+        "description": "Head and wrist images in original tool order; some turns have only text or additional crops."
+      }
+    ]
+  },
+  "action_spec": {
+    "control_mode": "python_tool_calls",
+    "coordinate_frame": "source LIBERO robot API",
+    "fields": [
+      {
+        "name": "tool_calls",
+        "unit": "source",
+        "description": "Original Python tool arguments; no remapping into a low-level control vector. Final summaries are text."
+      }
+    ]
+  }
+}

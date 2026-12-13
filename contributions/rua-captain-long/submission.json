@@ -1,0 +1,40 @@
+{
+  "schema_version": "sharerua.submission.v1",
+  "slug": "rua-captain-long",
+  "title": "CaPtain LIBERO-10 holdout",
+  "summary": "CaPtain agents solve long-horizon manipulation tasks in LIBERO-10. These evaluation episodes preserve head and wrist images, Python tool calls and the observations returned by the simulator.",
+  "benchmark_id": "libero",
+  "source_track": "native_agentic",
+  "cot_source": "native",
+  "contribution_type": "public_dataset_conversion",
+  "contributors": [
+    {
+      "name": "ShareRUA Maintainers",
+      "github": "rua-index",
+      "affiliation": "StarVLA Community"
+    }
+  ],
+  "hf_dataset_id": "shareRUA/libero-long-captain-eval",
+  "license": "MIT",
+  "source_dataset_url": "https://huggingface.co/datasets/YijiaFan/CaPtain-SFT-Data",
+  "dataset_split": "eval",
+  "training_eligible": false,
+  "holdout_verified": true,
+  "holdout_statement": "LIBERO-10 is reserved for evaluation and has no shared episode IDs with the training package.",
+  "dataset_meta": {
+    "data_origin": "public_dataset_conversion",
+    "rollout_method": "captain-sft",
+    "cot_pattern": "code_execution_trace",
+    "environment": "libero",
+    "language": "en",
+    "success_filter": "success_only",
+    "source_dataset_name": "YijiaFan/CaPtain-SFT-Data",
+    "source_revision": "7cd5e783b9d53e2f5083b3557be852c11882c1dd",
+    "source_attribution": "YijiaFan",
+    "notes": "We excluded visual QA and selected the last request context for each of 588 successful LIBERO-10 episodes in `data/sft.jsonl`. We kept the source image order, mapped tool results to user messages, and preserved packed supervision masks. Unpacked requests supervise only the last assistant turn. These episodes are for evaluation only and do not overlap the CaPtain training split.",
+    "task_families": [
+      "libero_10"
+    ],
+    "policy_or_agent": "CaPtain source agents"
+  }
+}
