@@ -91,9 +91,9 @@ Wait for the green light.
 ## Step 5: Package, Preview, Upload, PR
 
 1. Run `pack_submission.py` for the user's chosen tier:
-   - Tier 1 (`Parquet Standard`, default): `python3 datakit/scripts/pack_submission.py workspace/<slug>` (packs `staging/` into `workspace/<slug>/hf_dataset/data/*.parquet` with zero loose `frames/`, builds `<dataset-name>.html` & ZIP, stages `contributions/<slug>/`, and refreshes local git-ignored `portal/site/`).
+   - Tier 1 (`Parquet Standard`, default): `python3 datakit/scripts/pack_submission.py workspace/<slug>` (packs `staging/` into `workspace/<slug>/hf_dataset/data/*.parquet` with zero loose `frames/`, builds `<dataset-name>.html`, stages `contributions/<slug>/`, and refreshes local git-ignored `portal/site/`).
    - Tier 2 (`JSONL Compatible`): `python3 datakit/scripts/pack_submission.py workspace/<slug> --format legacy_jsonl`.
-   - Tier 3 (`Custom + Adapter`, zero re-upload): `python3 datakit/scripts/pack_submission.py workspace/<slug> --format custom_adapter` (stages `submission.json`, `contract.json`, sample-verified `validation_report.json`, and `converter.py` into `contributions/<slug>/`, plus builds `<dataset-name>.zip` for PR inspection).
+   - Tier 3 (`Custom + Adapter`, zero re-upload): `python3 datakit/scripts/pack_submission.py workspace/<slug> --format custom_adapter` (stages `submission.json`, `contract.json`, sample-verified `validation_report.json`, and `converter.py` into `contributions/<slug>/`, and builds the sample HTML for local inspection).
 2. Offer the user an optional local portal preview (`python3 -m http.server 8766 -d portal/site`) so they can see how their card, format tier badge, stats, and `<dataset-name>.html` will appear on the homepage; remind them that `portal/site/data/`, `portal/site/reviews/`, and `portal/site/contracts/` are git-ignored and will not enter the PR (official `⭐ HF shareRUA` certification is added by maintainers in `portal/registry/verified.json` upon merge).
 3. **If the data came from an existing Hugging Face repo and was converted/repacked (Tier 1 / Tier 2)**, show the before/after summary (file count, shard count, total size) and explicitly ask where the user wants to publish before giving upload commands:
    - **Option A (Overwrite existing release on `main`)**: replace old loose files with clean `data/*.parquet` + metadata (keeping the previous commit link in `source_dataset_url` / `README.md` so nothing in history is lost);
@@ -102,5 +102,5 @@ Wait for the green light.
    *(For Tier 3 `Custom + Adapter`, no HF re-upload is needed; just confirm the existing HF repo is public.)*
 4. Check whether `hf` (or `huggingface-cli`) is installed and logged in, then give the upload commands from [submission.md](../../docs/submission.md#3-packaging-upload-and-pr).
 5. After the user uploads (or confirms their public HF repo for `Custom + Adapter`), offer to run `python3 portal/scripts/audit_pr.py contributions/<slug> --verify-hf --markdown`.
-6. Give the final steps: `git status` shows only `contributions/<slug>/`; commit it; open the PR with `workspace/<slug>/pr_attachments/PR_DESCRIPTION.md`; drag `workspace/<slug>/pr_attachments/<dataset-name>.zip` into the PR.
+6. Give the final steps: `git status` shows only `contributions/<slug>/`; commit it; open the PR with `workspace/<slug>/pr_attachments/PR_DESCRIPTION.md`. Include the hosted HTML preview link, or describe how to reproduce a custom adapter sample locally.
 7. Congratulate them and mention what happens after merge (Maintainer adds to HF Collection + `portal/registry/verified.json`, CI rebuilds the live portal, Contributors Wall, Technical Report).

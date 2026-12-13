@@ -10,7 +10,6 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
-from zipfile import ZipFile
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
@@ -234,6 +233,7 @@ class ShareRUATestSuite(unittest.TestCase):
             pr_dir = slug_root / "pr_attachments"
             pr_dir.mkdir()
             (pr_dir / "review.html.zip").write_bytes(b"old attachment")
+            (pr_dir / "libero-sft-v1.zip").write_bytes(b"previously generated preview")
 
             # Passing either workspace/<slug> or workspace/<slug>/hf_dataset auto-resolves hf_dataset/
             contrib_dir = pack_submission(
@@ -251,12 +251,10 @@ class ShareRUATestSuite(unittest.TestCase):
             self.assertFalse((hf_dir / "review.html.zip").exists())
             self.assertFalse((hf_dir / "PR_DESCRIPTION.md").exists())
             self.assertFalse((pr_dir / "review.html.zip").exists())
-            self.assertTrue(attachment_path.exists())
-            self.assertTrue((pr_dir / "PR_DESCRIPTION.md").exists())
-            self.assertIn(attachment_path.name, (pr_dir / "PR_DESCRIPTION.md").read_text(encoding="utf-8"))
-            with ZipFile(attachment_path) as archive:
-                self.assertEqual(archive.namelist(), [preview_path.name])
-                self.assertEqual(archive.read(preview_path.name), preview_path.read_bytes())
+            self.assertFalse(attachment_path.exists())
+            body = (pr_dir / "PR_DESCRIPTION.md").read_text(encoding="utf-8")
+            self.assertIn("https://huggingface.co/datasets/test-lab/libero-sft-v1/resolve/main/libero-sft-v1.html?download=true", body)
+            self.assertNotIn(attachment_path.name, body)
 
             hf_card = (hf_dir / "README.md").read_text(encoding="utf-8")
             self.assertIn("7 DoF", hf_card)
@@ -615,7 +613,8 @@ class ShareRUATestSuite(unittest.TestCase):
             self.assertFalse((hf_dir / "rollouts.jsonl").exists())
             self.assertFalse((hf_dir / "frames").exists())
             self.assertTrue(preview_path.exists())
-            self.assertTrue((pr_dir / "libero-mixed-v1.zip").exists())
+            self.assertFalse((pr_dir / "libero-mixed-v1.zip").exists())
+            self.assertIn("libero-mixed-v1.html?download=true", (pr_dir / "PR_DESCRIPTION.md").read_text())
 
             # Hugging Face Dataset Viewer Sequence(Image) metadata present in Parquet schema
             schema_meta = pq.read_schema(train_shard).metadata or {}
@@ -789,7 +788,11 @@ class ShareRUATestSuite(unittest.TestCase):
             self.assertEqual(rep["validation_scope"], "sample_verified")
             preview_path = staging / "existing-lerobot-v1.html"
             self.assertTrue(preview_path.exists())
-            self.assertTrue((slug_root / "pr_attachments" / "existing-lerobot-v1.zip").exists())
+            self.assertFalse((slug_root / "pr_attachments" / "existing-lerobot-v1.zip").exists())
+            body = (slug_root / "pr_attachments" / "PR_DESCRIPTION.md").read_text()
+            self.assertIn("converter.py", body)
+            self.assertIn("build_review.py", body)
+            self.assertNotIn("existing-lerobot-v1.zip", body)
 
             # 3. Remote HF audit PASSES on a public custom HF repo without rollouts.jsonl / data/*.parquet / root HTML
             custom_tree = json.dumps([
@@ -805,6 +808,13 @@ class ShareRUATestSuite(unittest.TestCase):
                 self.assertEqual(remote_ok["status"], "PASS", remote_ok)
                 self.assertEqual(remote_ok["storage_format"], "custom_adapter")
                 self.assertEqual(remote_ok["validation_scope"], "sample_verified")
+
+            with patch("portal.scripts.audit_pr.urllib.request.urlopen") as fetch:
+                fetch.side_effect = [io.BytesIO(b'{"private": false}'), io.BytesIO(custom_tree.encode())]
+                unhosted = audit_contribution(contrib_dir, repo_root=fake_repo, verify_hf=True)
+                self.assertEqual(unhosted["status"], "PASS", unhosted)
+                self.assertIsNone(unhosted["hf_review_url"])
+                self.assertTrue(any("--review-html" in warning for warning in unhosted["warnings"]))
 
             # 4. Private HF repo still FAILS
             with patch("portal.scripts.audit_pr.urllib.request.urlopen") as fetch:

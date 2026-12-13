@@ -7,10 +7,10 @@ Instead:
 2. Run `python3 datakit/scripts/pack_submission.py workspace/<slug>`.
    This automatically creates:
    - `workspace/<slug>/hf_dataset/` (pure HF upload directory including `README.md` and `<dataset-name>.html`)
-   - `workspace/<slug>/pr_attachments/` (`PR_DESCRIPTION.md` & `<dataset-name>.zip` for attaching to the PR conversation)
+   - `workspace/<slug>/pr_attachments/` (`PR_DESCRIPTION.md` with the link to the interactive HTML)
    - `contributions/<slug>/` with ONLY lightweight files:
      - `submission.json` (metadata, contributor attribution, your Hugging Face dataset repo ID, holdout statement)
      - `contract.json` (physical camera, state, and action semantics)
      - `validation_report.json` (`status: "PASS"` cryptographic receipt)
      - `converter.py` (optional reproducible conversion script)
-3. Upload the full dataset folder (including `<dataset-name>.html`) to your Hugging Face user/organization, open a Pull Request committing **only `contributions/<slug>/`**, and **drag & drop `<dataset-name>.zip` into the PR description/comment**.
+3. Upload the full dataset folder (including `<dataset-name>.html`) to your Hugging Face user/organization, open a Pull Request committing **only `contributions/<slug>/`**, and include the HTML preview link in the PR description.

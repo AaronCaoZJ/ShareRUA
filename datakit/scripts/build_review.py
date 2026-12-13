@@ -74,7 +74,7 @@ def encode_preview_image(image_path: Path, max_side: int = 448, quality: int = 7
     except ImportError:
         pass
 
-    # Zero-dependency macOS fallback using built-in `sips` so HD PNGs do not bloat the ZIP attachment
+    # Zero-dependency macOS fallback using built-in `sips` to resize HD PNGs for the standalone preview
     if _SIPS_BIN and image_path.stat().st_size > 40_000:
         try:
             with tempfile.TemporaryDirectory() as tmpdir:

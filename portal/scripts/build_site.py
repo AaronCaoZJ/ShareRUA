@@ -18,7 +18,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from portal.scripts.registry import load_registry, load_verified_registry
-from datakit.scripts.validate import TURN_HIST_BUCKETS, compute_action_dim, hf_preview_filename
+from datakit.scripts.validate import TURN_HIST_BUCKETS, compute_action_dim, hf_preview_download_url, hf_preview_filename
 
 
 def _hf_fetch_headers() -> dict[str, str]:
@@ -201,7 +201,7 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                     review_rel = f"reviews/{slug}.html"
 
             hf_review_url = (
-                f"https://huggingface.co/datasets/{hf_id}/blob/main/{preview_name}"
+                hf_preview_download_url(hf_id)
                 if preview_name and not is_example and (storage_format != "custom_adapter" or review_rel is not None)
                 else None
             )

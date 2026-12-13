@@ -12,11 +12,11 @@
 - **Contributors (Public Wall & ShareRUA Technical Report Co-Authorship)**: Name (Affiliation, @github)
 
 ### Checklist
-- [ ] Full dataset (`rollouts.jsonl`, `frames/`, `<dataset-name>.html`, `README.md`, `contract.json`, `submission.json`) is public on **my own Hugging Face repository**.
+- [ ] Confirmed the Hugging Face dataset matches the submitted format tier and the access policy for this review.
 - [ ] `python3 datakit/scripts/validate.py workspace/<slug>` returned `status: "PASS"`.
 - [ ] Visually inspected `<dataset-name>.html` (synchronized cameras, zero GT/future leakage in `user` messages, accurate physical units/gripper sign).
-- [ ] **Dragged & dropped `<dataset-name>.zip` below** (not committed into Git).
 - [ ] Committed **ONLY** `contributions/<slug>/` (`<= 1 MiB`, zero `.html` / `.zip`, zero edits to `portal/*`, `datakit/*`, or other contributors' folders).
 
-### Interactive `<dataset-name>.zip` Attachment
-<!-- Drag and drop workspace/<slug>/pr_attachments/<dataset-name>.zip here -->
+### Interactive preview
+
+<!-- Paste the Hugging Face download link to <dataset-name>.html. For a custom adapter without a hosted preview, describe how to reproduce the sample locally. -->
