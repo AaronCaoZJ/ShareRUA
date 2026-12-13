@@ -1,0 +1,99 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "franka_panda_robotiq",
+  "cameras": [
+    {
+      "id": "exterior_1_left",
+      "role": "external_third_person",
+      "resolution": [
+        320,
+        180
+      ]
+    },
+    {
+      "id": "exterior_2_left",
+      "role": "external_third_person",
+      "resolution": [
+        320,
+        180
+      ]
+    },
+    {
+      "id": "wrist",
+      "role": "eye_in_hand",
+      "resolution": [
+        320,
+        180
+      ]
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "robot_base",
+    "fields": [
+      {
+        "name": "eef_pose.position_m",
+        "shape": [
+          3
+        ],
+        "unit": "m",
+        "description": "Measured XYZ"
+      },
+      {
+        "name": "eef_pose.quaternion_xyzw",
+        "shape": [
+          4
+        ],
+        "unit": "quaternion_xyzw",
+        "description": "Measured orientation"
+      },
+      {
+        "name": "gripper_closure",
+        "shape": [
+          1
+        ],
+        "unit": "normalized_0_to_1",
+        "description": "0 open, 1 closed"
+      }
+    ]
+  },
+  "action_spec": {
+    "coordinate_frame": "robot_base",
+    "control_mode": "absolute_eef_pose",
+    "horizon_steps_per_turn": 1,
+    "fields": [
+      {
+        "name": "target_pose.position_m",
+        "shape": [
+          3
+        ],
+        "unit": "m",
+        "description": "Absolute XYZ"
+      },
+      {
+        "name": "target_pose.quaternion_xyzw",
+        "shape": [
+          4
+        ],
+        "unit": "quaternion_xyzw",
+        "description": "Absolute orientation"
+      },
+      {
+        "name": "gripper_closure",
+        "shape": [
+          1
+        ],
+        "unit": "normalized_0_to_1",
+        "description": "0 open, 1 closed"
+      },
+      {
+        "name": "max_steps",
+        "shape": [
+          1
+        ],
+        "unit": "steps",
+        "description": "1 to 15 control steps"
+      }
+    ],
+    "description": "Each target includes the constant frame label robot_base; max_steps is a budget, not elapsed time."
+  }
+}

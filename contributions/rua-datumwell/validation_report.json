@@ -1,0 +1,91 @@
+{
+  "schema_version": "sharerua.validation.v1",
+  "status": "PASS",
+  "storage_format": "parquet",
+  "validated_at": "2026-12-13T15:22:58Z",
+  "stats": {
+    "episodes": 77,
+    "messages": 6279,
+    "assistant_turns": 3101,
+    "supervised_turns": 3101,
+    "image_references": 9303,
+    "unique_images_decoded": 9303,
+    "cameras_declared": 3,
+    "turns_with_think_rationale": 3101,
+    "avg_rationale_words": 36.5,
+    "json_structured_action_turns": 3101,
+    "unique_tasks": 77,
+    "unique_layouts": 77,
+    "episodes_with_layout_id": 0,
+    "episodes_missing_layout_id": 77,
+    "max_episodes_per_layout": 0,
+    "layout_cap_limit": 10,
+    "layouts_over_cap": 0,
+    "top_over_cap_layouts": [],
+    "success_episodes": 77,
+    "outcome_tier_counts": {
+      "success_complete": 77,
+      "goal_directed_partial": 0,
+      "unlabeled": 0
+    },
+    "split_counts": {
+      "train": 59,
+      "eval": 18,
+      "unlabeled": 0
+    },
+    "turns_per_episode": {
+      "min": 13,
+      "median": 29,
+      "mean": 40.3,
+      "max": 180
+    },
+    "turn_histogram": {
+      "1": 0,
+      "2-5": 0,
+      "6-10": 0,
+      "11-20": 12,
+      "21-50": 53,
+      "51+": 12
+    },
+    "avg_images_per_episode": 120.8
+  },
+  "hashes": {
+    "rollouts_jsonl_sha256": "b8262e5955501967811db1f67d8e88da2376a3370c1d3f854743fc69c2519ca7",
+    "contract_json_sha256": "605fdd2f18dab92da83555ad8da39646df1d78f55557258352dc089fe39e7f27",
+    "submission_json_sha256": "52e80f57a284d6536976fe52f3d7f3c45b96652b26682c8031776913e165a420"
+  },
+  "checks": {
+    "chat_roles_and_boundaries": true,
+    "all_referenced_images_decoded": true,
+    "causal_user_anti_leakage": true,
+    "holdout_split_check": true,
+    "layout_diversity_cap_ok": true,
+    "outcome_tier_separation_ok": true
+  },
+  "errors": [],
+  "error_count": 0,
+  "warnings": [
+    "rollouts.jsonl: 12 episode(s) exceed 50 turns and 12 episode(s) exceed 150 images; if converting high-frequency teleop (20-50Hz), consider sparse manipulation keyframes or action-chunked turns (horizon_steps_per_turn)",
+    "rollouts.jsonl: 77/77 episode(s) lack meta.layout_id (or initial_state_id/scene_id/instance_id/seed); record layout_id so per-layout diversity (<= 10/layout) can be verified"
+  ],
+  "warning_count": 2,
+  "parquet_shards": [
+    {
+      "path": "data/train-00000-of-00001.parquet",
+      "split": "train",
+      "episodes": 59,
+      "images": 7065,
+      "size_bytes": 159372298,
+      "sha256": "a09646c7854277c2f993f8fb5dad9e0db2fdb2e6750fb950e6b00e8c52fa2d24"
+    },
+    {
+      "path": "data/eval-00000-of-00001.parquet",
+      "split": "eval",
+      "episodes": 18,
+      "images": 2238,
+      "size_bytes": 46973444,
+      "sha256": "06dc59a28d67b4cd682824f3e63fd911fd242ec9ed1c9a0ce6628b31567af667"
+    }
+  ],
+  "validation_scope": "full"
+}
