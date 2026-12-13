@@ -1,0 +1,39 @@
+{
+  "schema_version": "sharerua.submission.v1",
+  "slug": "rua-starroboharness",
+  "title": "StarRoboHarness RoboDojo Code Mode",
+  "summary": "Team Code Mode trajectories converted to EEF commands with retrospective Sol/Terra annotations. All evaluation cases are eval; capped at ten per task and source layout.",
+  "benchmark_id": "robodojo",
+  "source_track": "offline_demo_converted",
+  "cot_source": "retrospective_synthetic",
+  "contribution_type": "new_dataset",
+  "contributors": [
+    {
+      "name": "ShareRUA Maintainers",
+      "github": "rua-index",
+      "affiliation": "StarVLA Community"
+    }
+  ],
+  "hf_dataset_id": "shareRUA/robodojo-starroboharness-codemoderollout-cotfilling",
+  "license": "MIT",
+  "source_dataset_url": "https://huggingface.co/datasets/shareRUA/robodojo-starroboharness-codemoderollout-cotfilling/tree/a6045d17a1ea6f49f4b6c5fcd3713f33f0258384",
+  "dataset_split": "eval",
+  "training_eligible": false,
+  "holdout_verified": true,
+  "holdout_statement": "Team Code Mode trajectories converted to EEF commands with retrospective Sol/Terra annotations. All evaluation cases are eval; capped at ten per task and source layout.",
+  "dataset_meta": {
+    "data_origin": "evaluation_rollout",
+    "rollout_method": "starroboharness",
+    "cot_pattern": "stepwise_visual_cot",
+    "success_filter": "success_only",
+    "source_dataset_name": "shareRUA/robodojo-starroboharness-codemoderollout-cotfilling",
+    "source_attribution": "SMARK, StarRoboHarness; underlying assets remain with their owners.",
+    "policy_or_agent": "StarRoboHarness Code Mode",
+    "task_families": [
+      "RoboDojo dual-arm manipulation"
+    ],
+    "environment": "robodojo",
+    "language": "en",
+    "notes": "Converted team Code Mode runs to shared-base EEF increments with absolute gripper openings. GPT-6.1 Sol and Terra supplied retrospective explanations. The per-layout cap retained 128 of 237 successful episodes. [Previous layout and original files](https://huggingface.co/datasets/shareRUA/robodojo-starroboharness-codemoderollout-cotfilling/tree/a6045d17a1ea6f49f4b6c5fcd3713f33f0258384). Parquet source snapshot: https://huggingface.co/datasets/shareRUA/robodojo-starroboharness-codemoderollout-cotfilling/tree/ac6af49176db1198a8d783f2b9627055c4b096da."
+  }
+}
