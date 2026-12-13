@@ -31,7 +31,7 @@ This repo serves two distinct roles so contributors never have to wade through w
 Every valid, merged trajectory contribution (new rollouts/demos, public dataset normalization, grounded keyframe CoT augmentation, or accepted quality replacement) receives full community recognition:
 - **Public Contributors Wall**: Featured on the ShareRUA homepage with your name, affiliation, GitHub/HF links, contribution types, and verified trajectory volume.
 - **Full HF Ownership + Official Collection**: Publish under **your own Hugging Face user or organization** (keeping all downloads and citations); verified datasets are collected into official **[Hugging Face `shareRUA`](https://huggingface.co/shareRUA)** Collections.
-- **Technical Report Co-Authorship**: When the community publishes the **ShareRUA Technical Report**, **all valid contributors are invited as co-authors** (tracked via `submission.json -> contributors`).
+- **Technical Report Co-Authorship**: Contributors of merged reusable trajectory datasets co-author the **ShareRUA Technical Report** (tracked via `submission.json -> contributors`). Listings and ordering reflect originality, real-robot and scene diversity, reasoning depth, and ready-to-use packaging; see [`datakit/docs/credit-and-ranking.md`](datakit/docs/credit-and-ranking.md).
 
 ---
 

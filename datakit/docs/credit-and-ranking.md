@@ -78,13 +78,11 @@ If a submission crosses the 1,000-episode boundary on a scene, the episodes insi
 
 ## 3. ShareRUA Technical Report Co-Authorship
 
-All community contributors are tracked automatically via `contributions/<slug>/submission.json -> contributors`:
+Contributors of merged reusable trajectory datasets co-author the **ShareRUA Technical Report**. Contributor listings and report ordering reflect real data value (originality and real-robot effort, scene and layout diversity, multi-turn reasoning depth, and ready-to-use packaging such as `Parquet Standard` or `JSONL Compatible`).
 
-| Contribution Tier | Technical Report Credit |
-| --- | --- |
-| **Standardized & Verified (`Parquet Standard` or `JSONL Compatible`)** merged and added to `portal/registry/verified.json` | Invited as **Co-Author** on the ShareRUA Technical Report. Core Contributor recognition considers overall contribution score, original real-robot/closed-loop effort, and scene pioneering. |
-| **Lightweight Index (`Custom + Adapter`)** merged with `contract.json`, sample preview, and `converter.py` | Credited in **Community Index & Acknowledgments** (automatically upgrades to Co-Author if later published in full `Parquet Standard` or `JSONL Compatible` format). |
-| **Superseded Earlier Version** | Original authors permanently retain their Co-Author invitation and Contributors Wall record. |
+- Contributors are tracked transparently via `contributions/<slug>/submission.json -> contributors`.
+- Fully standardized datasets (`Parquet Standard` or `JSONL Compatible`) naturally carry stronger ready-to-use weight than sample-indexed `Custom + Adapter` listings, and upgrading a `Custom + Adapter` repo to full Parquet/JSONL updates its credit automatically. Exact authorship conventions across formats and ordering are kept transparent and refined together with the community rather than locked into rigid gatekeeping rules.
+- Even when a later quality upgrade supersedes an earlier version, the original contributors permanently keep their Hugging Face repository, historical record on the Contributors Wall, and Technical Report co-authorship.
 
 ---
 

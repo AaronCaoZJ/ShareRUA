@@ -1307,6 +1307,140 @@ class ShareRUATestSuite(unittest.TestCase):
             )
             self.assertIn("Independent Contributors", org_by_name)
 
+    def test_pr_auto_detection_and_override(self) -> None:
+        import subprocess
+        from portal.scripts.build_site import build_site_catalog
+
+        with tempfile.TemporaryDirectory(prefix="sharerua_test_pr_") as td:
+            fake_repo = Path(td) / "repo"
+            (fake_repo / "contributions").mkdir(parents=True)
+            (fake_repo / "portal" / "site").mkdir(parents=True)
+            shutil.copytree(REPO_ROOT / "portal" / "registry", fake_repo / "portal" / "registry")
+
+            def _git(*args: str) -> None:
+                subprocess.run(
+                    ["git", "-C", str(fake_repo), *args],
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                )
+
+            _git("init", "-b", "main")
+            _git("config", "user.name", "Test Bot")
+            _git("config", "user.email", "test@example.com")
+            (fake_repo / "README.md").write_text("# Test Repo\n", encoding="utf-8")
+            _git("add", "README.md")
+            _git("commit", "-m", "chore: init")
+
+            base_contract = json.loads((EXAMPLE_DIR / "contract.json").read_text(encoding="utf-8"))
+
+            def _write_contrib(slug: str, *, is_example: bool = False) -> Path:
+                cdir = fake_repo / "contributions" / slug
+                cdir.mkdir(parents=True, exist_ok=True)
+                sub = {
+                    "schema_version": "sharerua.submission.v1",
+                    "slug": slug,
+                    "title": f"Dataset {slug}",
+                    "summary": f"Summary {slug}",
+                    "benchmark_id": "robodojo",
+                    "contribution_type": "new_dataset",
+                    "source_track": "native_agentic",
+                    "cot_source": "native",
+                    "dataset_split": "example" if is_example else "train",
+                    "training_eligible": not is_example,
+                    "is_example": is_example,
+                    "hf_dataset_id": f"demo/{slug}",
+                    "license": "MIT",
+                    "submitted_at": "2026-12-10",
+                    "contributors": [{"name": "Alice", "github": "alice", "affiliation": "Lab"}],
+                    "dataset_meta": {
+                        "data_origin": "evaluation_rollout",
+                        "rollout_method": "test_method",
+                        "cot_pattern": "stepwise_visual_cot",
+                    },
+                }
+                rep = {
+                    "status": "PASS",
+                    "storage_format": "parquet",
+                    "validation_scope": "full",
+                    "stats": {
+                        "episodes": 10,
+                        "supervised_turns": 80,
+                        "image_references": 160,
+                        "unique_tasks": 2,
+                        "unique_layouts": 5,
+                    },
+                }
+                (cdir / "submission.json").write_text(json.dumps(sub, indent=2), encoding="utf-8")
+                (cdir / "validation_report.json").write_text(json.dumps(rep, indent=2), encoding="utf-8")
+                (cdir / "contract.json").write_text(json.dumps(base_contract, indent=2), encoding="utf-8")
+                return cdir
+
+            # 1. Merge-commit PR #42 (with noisy branch commit + later follow-up squash PR #88)
+            _git("checkout", "-b", "feat/merge-demo")
+            c1 = _write_contrib("merge_demo")
+            _git("add", str(c1))
+            _git("commit", "-m", "add merge_demo (refs #7)")
+            _git("checkout", "main")
+            _git("merge", "--no-ff", "feat/merge-demo", "-m", "Merge pull request #42 from alice/feat-merge")
+            sub1 = json.loads((c1 / "submission.json").read_text(encoding="utf-8"))
+            sub1["summary"] = "Tweaked summary"
+            (c1 / "submission.json").write_text(json.dumps(sub1, indent=2), encoding="utf-8")
+            _git("add", str(c1 / "submission.json"))
+            _git("commit", "-m", "fix(data): tweak summary (#88)")
+
+            # 2. Squash-merge PR #43 (with later merge-commit PR #91 touching it)
+            c2 = _write_contrib("squash_demo")
+            _git("add", str(c2))
+            _git("commit", "-m", "feat(data): add squash demo (#43)")
+            _git("checkout", "-b", "fix/squash-demo")
+            sub2 = json.loads((c2 / "submission.json").read_text(encoding="utf-8"))
+            sub2["summary"] = "Updated squash summary"
+            (c2 / "submission.json").write_text(json.dumps(sub2, indent=2), encoding="utf-8")
+            _git("add", str(c2 / "submission.json"))
+            _git("commit", "-m", "fix summary")
+            _git("checkout", "main")
+            _git("merge", "--no-ff", "fix/squash-demo", "-m", "Merge pull request #91 from bob/fix-squash")
+
+            # 3. Explicit verified.json override beats git history
+            c3 = _write_contrib("override_demo")
+            _git("add", str(c3))
+            _git("commit", "-m", "feat(data): add override demo (#12)")
+
+            # 4. Example dataset must keep pr_number/pr_url as None even if merged via PR
+            c4 = _write_contrib("example_demo", is_example=True)
+            _git("add", str(c4))
+            _git("commit", "-m", "feat(data): add example demo (#55)")
+
+            (fake_repo / "portal" / "registry" / "verified.json").write_text(
+                json.dumps(
+                    {
+                        "schema_version": "sharerua.verified.v1",
+                        "collection_url": "https://huggingface.co/shareRUA",
+                        "entries": {
+                            "override_demo": {
+                                "in_sharerua_collection": True,
+                                "pr_number": 99,
+                            }
+                        },
+                    },
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
+
+            cat = build_site_catalog(fake_repo, fetch_reviews=False)
+            ds = {d["slug"]: d for d in cat["datasets"]}
+
+            self.assertEqual(ds["merge_demo"]["pr_number"], 42)
+            self.assertEqual(ds["merge_demo"]["pr_url"], "https://github.com/rua-index/ShareRUA/pull/42")
+            self.assertEqual(ds["squash_demo"]["pr_number"], 43)
+            self.assertEqual(ds["squash_demo"]["pr_url"], "https://github.com/rua-index/ShareRUA/pull/43")
+            self.assertEqual(ds["override_demo"]["pr_number"], 99)
+            self.assertEqual(ds["override_demo"]["pr_url"], "https://github.com/rua-index/ShareRUA/pull/99")
+            self.assertIsNone(ds["example_demo"]["pr_number"])
+            self.assertIsNone(ds["example_demo"]["pr_url"])
+
 
 if __name__ == "__main__":
     unittest.main()

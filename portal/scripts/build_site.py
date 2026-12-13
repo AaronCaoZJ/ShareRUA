@@ -9,7 +9,9 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import shutil
+import subprocess
 import sys
 from typing import Any
 import urllib.request
@@ -35,6 +37,75 @@ SCENE_PIONEER_EPISODE_LIMIT = 1000
 SCENE_PIONEER_BONUS = 0.5
 MAX_EFFECTIVE_TURNS_PER_EPISODE = 50.0
 DEFAULT_ORG_LABEL = "Independent Contributors"
+GITHUB_REPO_SLUG = "rua-index/ShareRUA"
+_PR_MERGE_RE = re.compile(r"Merge pull request #(\d+)\b")
+_PR_SQUASH_RE = re.compile(r"\(#(\d+)\)\s*$")
+_PR_URL_NUM_RE = re.compile(r"/pull/(\d+)(?:/|$)")
+
+
+def _detect_pr_info(repo_root: Path, slug: str, cert: dict[str, Any]) -> tuple[int | None, str | None]:
+    """Detect the GitHub PR number & URL for a merged contribution (verified.json override or git log)."""
+    explicit_url = str(cert.get("pr_url") or "").strip()
+    raw_num = cert.get("pr_number")
+    pr_num: int | None = None
+    if isinstance(raw_num, int) and raw_num > 0:
+        pr_num = raw_num
+    elif isinstance(raw_num, str) and raw_num.strip().isdigit():
+        pr_num = int(raw_num.strip())
+    if pr_num is None and explicit_url:
+        m = _PR_URL_NUM_RE.search(explicit_url)
+        if m:
+            pr_num = int(m.group(1))
+    if pr_num is not None or explicit_url:
+        url = explicit_url or f"https://github.com/{GITHUB_REPO_SLUG}/pull/{pr_num}"
+        return pr_num, url
+
+    if not (repo_root / ".git").exists():
+        return None, None
+
+    rel_target = f"contributions/{slug}/submission.json"
+    # Prefer --first-parent --reverse (oldest PR on main first) so follow-up edit PRs or
+    # side-branch commits mentioning "(#N)" do not shadow the original submission PR.
+    try:
+        res = subprocess.run(
+            ["git", "-C", str(repo_root), "log", "--first-parent", "--reverse", "--format=%s", "--", rel_target],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        if res.returncode == 0 and res.stdout:
+            for raw_ln in res.stdout.splitlines():
+                subj = raw_ln.strip()
+                if not subj:
+                    continue
+                m = _PR_MERGE_RE.search(subj) or _PR_SQUASH_RE.search(subj)
+                if m:
+                    num = int(m.group(1))
+                    return num, f"https://github.com/{GITHUB_REPO_SLUG}/pull/{num}"
+        # Fallback for branches where main was merged into a feature branch.
+        res2 = subprocess.run(
+            ["git", "-C", str(repo_root), "log", "--full-history", "--reverse", "--format=%s", "--", rel_target],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        if res2.returncode == 0 and res2.stdout:
+            subjects = [ln.strip() for ln in res2.stdout.splitlines() if ln.strip()]
+            for subj in subjects:
+                m = _PR_MERGE_RE.search(subj)
+                if m:
+                    num = int(m.group(1))
+                    return num, f"https://github.com/{GITHUB_REPO_SLUG}/pull/{num}"
+            for subj in subjects:
+                m = _PR_SQUASH_RE.search(subj)
+                if m:
+                    num = int(m.group(1))
+                    return num, f"https://github.com/{GITHUB_REPO_SLUG}/pull/{num}"
+    except Exception:
+        pass
+    return None, None
 
 
 def _normalize_org_name(raw: Any) -> str:
@@ -315,6 +386,7 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
             in_collection = bool(cert.get("in_sharerua_collection", False)) and not is_example
             collection_url = str(cert.get("collection_url") or default_collection_url) if in_collection else ""
             superseded_by = str(cert.get("superseded_by") or "").strip() if not is_example else ""
+            pr_number, pr_url = (None, None) if is_example else _detect_pr_info(repo_root, slug, cert)
             raw_notice = cert.get("quality_notice") if (not is_example and isinstance(cert.get("quality_notice"), dict)) else None
             quality_notice = (
                 {
@@ -347,6 +419,8 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                 "is_example": is_example,
                 "hf_dataset_id": hf_id,
                 "hf_review_url": hf_review_url,
+                "pr_number": pr_number,
+                "pr_url": pr_url,
                 "maintainer_verified": bool(cert) and not is_example,
                 "verified_at": str(cert.get("verified_at") or ""),
                 "verified_by": str(cert.get("verified_by") or ""),

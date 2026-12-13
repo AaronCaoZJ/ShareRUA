@@ -630,10 +630,11 @@ tr:last-child td{border-bottom:0}
 }
 .contrib-toolbar-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .contrib-toolbar-lbl{font-size:11.6px;font-weight:700;color:var(--muted);margin-right:2px}
-.contrib-rule-note{
-  font-size:12.2px;color:var(--muted);line-height:1.5;margin:0 2px 10px;
+.contrib-rule-link{
+  font-size:12px;font-weight:600;color:var(--blue-dark);text-decoration:none;
+  margin-left:4px;white-space:nowrap;
 }
-.contrib-rule-note a{color:var(--blue-dark);font-weight:600}
+.contrib-rule-link:hover{text-decoration:underline}
 .contrib-table th.col-c,.contrib-table td.col-c{text-align:center;white-space:nowrap}
 .contrib-table th.sort-active{color:var(--blue-dark)}
 .contrib-table tbody tr{cursor:pointer;transition:background .14s ease}
@@ -1001,7 +1002,7 @@ footer{
       </div>
       <div id="datasetPager"></div>
       <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-        <span class="sub-muted" data-i18n="explore_contrib_hint"><svg class="sico sm" aria-hidden="true"><use href="#s-trophy"></use></svg> 每位社区贡献者都将展示在贡献者榜单，并受邀共同署名 ShareRUA 技术报告。</span>
+        <span class="sub-muted" data-i18n="explore_contrib_hint"><svg class="sico sm" aria-hidden="true"><use href="#s-trophy"></use></svg> 每位社区贡献者都会展示在贡献者榜单，并共同署名 ShareRUA 技术报告。</span>
         <button class="btn sm" onclick="switchTab('contributors')" data-i18n="btn_view_contributors">查看贡献者榜单 →</button>
       </div>
     </div>
@@ -1082,7 +1083,7 @@ footer{
       <div class="panel-head">
         <div>
           <h2 data-i18n="contrib_wall_title"><svg class="sico lg" aria-hidden="true"><use href="#s-trophy"></use></svg> 社区贡献者榜单 &amp; 报告署名名单</h2>
-          <p data-i18n="contrib_wall_sub">每位合并贡献的社区成员都会自动展示于此，并受邀共同署名 <strong>ShareRUA Technical Report</strong>。</p>
+          <p data-i18n="contrib_wall_sub">每位合并贡献的社区成员都会自动展示于此，并共同署名 <strong>ShareRUA Technical Report</strong>。</p>
         </div>
         <div class="chip-row">
           <span class="pill amber" id="contribPreviewBadge" style="display:none">Preview · 示例展示</span>
@@ -1109,7 +1110,7 @@ footer{
         </div>
         <div class="reward-card">
           <h4 data-i18n="pol_2_t">持续迭代、透明演进与署名永久保留</h4>
-          <p data-i18n="pol_2_d">榜单计算规则完全开源透明，并将随社区发展不断完善；即使后续有新版本替代旧数据，原作者的 Hugging Face 仓库归属、历史记录与技术报告署名也始终完整保留。</p>
+          <p data-i18n="pol_2_d">榜单排序与报告署名综合考量原创采集、真机与多场景覆盖、推理深度及即用标准度，规则公开并随社区持续更新；即使后续有新版本替代旧数据，原作者的仓库归属、历史记录与共同署名也始终完整保留。</p>
         </div>
       </div>
     </div>
@@ -1143,7 +1144,7 @@ footer{
             <div class="step-badge">3</div>
             <h4 data-i18n="rw_3_t">Technical Report 共同署名</h4>
           </div>
-          <p data-i18n="rw_3_d">阶段性发布 <strong>ShareRUA 技术报告</strong>时，所有社区贡献者均受邀作为共同作者署名。</p>
+          <p data-i18n="rw_3_d">阶段性发布 <strong>ShareRUA Technical Report</strong> 时，合并有效轨迹贡献的社区成员将作为共同作者署名。</p>
         </div>
       </div>
     </div>
@@ -1756,10 +1757,10 @@ const I18N = {
     cov_expand_hint: '点击展开 / 收起 ▾',
     datasets_title: '已收录轨迹数据集',
     datasets_sub: '支持在线交互检视多视角轨迹、直达 Hugging Face 下载，以及查看社区实测反馈。',
-    explore_contrib_hint: `${sico('s-trophy','sm')} 每位社区贡献者都将展示在贡献者榜单，并受邀共同署名 ShareRUA 技术报告。`,
+    explore_contrib_hint: `${sico('s-trophy','sm')} 每位社区贡献者都会展示在贡献者榜单，并共同署名 ShareRUA 技术报告。`,
     btn_view_contributors: '查看贡献者榜单 →',
     contrib_wall_title: `${sico('s-trophy','lg')} 社区贡献者榜单 & 报告署名名单`,
-    contrib_wall_sub: '每位合并贡献的社区成员都会自动展示于此，并受邀共同署名 <strong>ShareRUA Technical Report</strong>。',
+    contrib_wall_sub: '每位合并贡献的社区成员都会自动展示于此，并共同署名 <strong>ShareRUA Technical Report</strong>。',
     contrib_scope_real: '仅真实榜单',
     contrib_scope_preview: '含示例预览',
     btn_join_wall: '+ 如何加入榜单与署名',
@@ -1769,7 +1770,7 @@ const I18N = {
     pol_1_t: '支持哪些形式的贡献？',
     pol_1_d: '新增仿真或真机轨迹（评测、RL、遥操作/脚本示教）、整理公开轨迹源、补充高质量关键帧 CoT，以及数据集质量升级，合并后均自动计入榜单与报告署名；每个独立场景的前 1,000 条标准轨迹还会获得场景先驱加成。',
     pol_2_t: '持续迭代、透明演进与署名永久保留',
-    pol_2_d: '榜单计算规则完全开源透明，并将随社区发展不断完善；即使后续有新版本替代旧数据，原作者的 Hugging Face 仓库归属、历史记录与技术报告署名也始终完整保留。',
+    pol_2_d: '榜单排序与报告署名综合考量原创采集、真机与多场景覆盖、推理深度及即用标准度，规则公开并随社区持续更新；即使后续有新版本替代旧数据，原作者的仓库归属、历史记录与共同署名也始终完整保留。',
     wish_banner_t: `${sico('s-sparkles','lg')} 欢迎任意机器人交互轨迹，不限于下方参考列表`,
     wish_banner_d: '新仿真环境、自有真机平台与公开数据整理均可直接提交。',
     oc_sim_t: '任意仿真',
@@ -1798,7 +1799,7 @@ const I18N = {
     rw_2_t: '保留 Hugging Face 完整归属',
     rw_2_d: '全量数据托管在你自己的 Hugging Face 账号/组织下，下载量与引用归你所有，并同步收录进 shareRUA Collection。',
     rw_3_t: 'Technical Report 共同署名',
-    rw_3_d: '阶段性发布 <strong>ShareRUA 技术报告</strong>时，所有社区贡献者均受邀作为共同作者署名。',
+    rw_3_d: '阶段性发布 <strong>ShareRUA Technical Report</strong> 时，合并有效轨迹贡献的社区成员将作为共同作者署名。',
     wf_title: `${sico('s-bot','lg')} Code Agent 自动化贡献流程`,
     wf_1_t: '核对数据与物理信息',
     wf_1_d: '在仓库目录启动你的 Code Agent 并告知原数据路径，由它自动探查并与你确认相机视角、坐标系与动作定义。',
@@ -1846,10 +1847,10 @@ hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; workspace/&lt;slug&gt;/hf_dat
     cov_expand_hint: 'Toggle details ▾',
     datasets_title: 'Registered Trajectory Datasets',
     datasets_sub: 'Inspect multi-view trajectories online, download directly on Hugging Face, and view community field-test notes.',
-    explore_contrib_hint: `${sico('s-trophy','sm')} Every community contributor is featured on the Contributors Wall and invited to co-author the ShareRUA Technical Report.`,
+    explore_contrib_hint: `${sico('s-trophy','sm')} Every community contributor is featured on the Contributors Wall and co-authors the ShareRUA Technical Report.`,
     btn_view_contributors: 'View Contributors Wall →',
     contrib_wall_title: `${sico('s-trophy','lg')} Contributors Wall &amp; Report Co-Authors`,
-    contrib_wall_sub: 'Every contributor with a merged dataset is featured here and invited to co-author the <strong>ShareRUA Technical Report</strong>.',
+    contrib_wall_sub: 'Every contributor with a merged dataset is featured here and co-authors the <strong>ShareRUA Technical Report</strong>.',
     contrib_scope_real: 'Verified Only',
     contrib_scope_preview: 'With Preview Samples',
     btn_join_wall: '+ Join Wall &amp; Report',
@@ -1859,7 +1860,7 @@ hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; workspace/&lt;slug&gt;/hf_dat
     pol_1_t: 'What Ways Can You Contribute?',
     pol_1_d: 'New simulation or real-robot trajectories (eval, RL, teleop/scripted demos), normalized public sources, keyframe CoT augmentations, and quality upgrades all earn credit and co-authorship. The first 1,000 standardized episodes on each unique scene also receive a Scene Pioneer weight.',
     pol_2_t: 'Transparent Evolution &amp; Lasting Credit',
-    pol_2_d: 'The ranking methodology is open-source and refined transparently as ShareRUA grows. Even when a newer version supersedes an earlier dataset, original authors keep full Hugging Face ownership, historical wall credit, and Technical Report co-authorship.',
+    pol_2_d: 'Rankings and report ordering reflect originality, real-robot &amp; scene diversity, reasoning depth, and ready-to-use packaging, with open rules updated alongside the community. Even when a newer version supersedes an earlier dataset, original authors keep full Hugging Face ownership, historical wall credit, and Technical Report co-authorship.',
     wish_banner_t: `${sico('s-sparkles','lg')} All Robot Interaction Trajectories Welcome, Beyond This List`,
     wish_banner_d: 'New simulators, your own real-robot platforms, and normalized public datasets are all directly welcome.',
     oc_sim_t: 'Any Simulator',
@@ -1888,7 +1889,7 @@ hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; workspace/&lt;slug&gt;/hf_dat
     rw_2_t: 'Full Hugging Face Ownership',
     rw_2_d: 'Host full data under your own Hugging Face user or organization so downloads and citations stay yours, featured in the shareRUA Collection.',
     rw_3_t: 'Technical Report Co-Authorship',
-    rw_3_d: 'All community contributors are invited as co-authors on the periodic <strong>ShareRUA Technical Report</strong>.',
+    rw_3_d: 'Contributors with merged reusable trajectory datasets co-author the <strong>ShareRUA Technical Report</strong>.',
     wf_title: `${sico('s-bot','lg')} Automated Contribution via Code Agent`,
     wf_1_t: 'Align Data &amp; Physical Semantics',
     wf_1_d: 'Start your Code Agent in the repo and point it at your data; it inspects samples and confirms cameras, frames, and action space with you.',
@@ -3221,13 +3222,9 @@ function renderContributors(){
         ${sortOptions.map(([k, lbl]) =>
           `<button type="button" class="chip ${contribSort===k?'on':''}" onclick="setContribSort('${k}')">${esc(lbl)}</button>`
         ).join('')}
+        <a class="contrib-rule-link" href="${esc(ruleDocUrl)}" target="_blank" rel="noopener">${LANG==='zh'?'排序与署名规则 →':'Ranking &amp; Authorship Rules →'}</a>
       </div>
-    </div>
-    <p class="contrib-rule-note">
-      ${LANG==='zh'
-        ? `默认「综合推荐」结合真机稀缺度、闭环交互、多轮深度、布局多样性、标准度及<strong>每场景前 1,000 条冷启动先驱权重 (1.5x)</strong> 公开计算；规则开源透明并将持续完善 · <a href="${esc(ruleDocUrl)}" target="_blank" rel="noopener">查看完整计算与署名规则 →</a>`
-        : `Default <strong>Overall</strong> ordering combines real-robot &amp; closed-loop value, turn depth, layout diversity, standardization, and a <strong>1.5x pioneer weight for the first 1,000 episodes per scene</strong>; fully open-source and continuously refined · <a href="${esc(ruleDocUrl)}" target="_blank" rel="noopener">View scoring &amp; authorship rules →</a>`}
-    </p>`;
+    </div>`;
 
   const fmtLayouts = v => Number(v || 0) > 0 ? Number(v).toLocaleString() : '-';
 
@@ -3497,12 +3494,12 @@ function showIncentiveTip(ev, key){
   const tipsZh = {
     wall: ['🏆 公开贡献者榜单', '合并有效 PR 后，首页「贡献者榜单」会自动展示你的姓名、所属机构、GitHub/HF 主页、贡献类型与有效轨迹规模。'],
     hf: ['🤗 保留 Hugging Face 完整归属', '全量数据开源在你自己的 Hugging Face 账号/组织下，下载量与引用都归你所有；审核通过后会加入 shareRUA 的 Hugging Face Collection。'],
-    report: ['📝 技术报告共同署名', '项目最终发布 ShareRUA Technical Report 时，所有有效贡献者（新增轨迹、公开源整理、关键帧 CoT、替换改进等）均可作为共同作者署名。']
+    report: ['📝 技术报告共同署名', '阶段性发布 ShareRUA Technical Report 时，所有有效贡献者（新增轨迹、公开源整理、关键帧 CoT、替换改进等）都将作为共同作者署名。']
   };
   const tipsEn = {
     wall: ['🏆 Public Contributors Wall', 'Merged PRs automatically feature your name, affiliation, GitHub/HF links, contribution types, and verified trajectory volume on the homepage.'],
     hf: ['🤗 Keep Full Hugging Face Ownership', 'Host full datasets under your own Hugging Face account or organization so downloads and citations stay with you; approved datasets are added to the shareRUA Collection.'],
-    report: ['📝 ShareRUA Technical Report Co-Authorship', 'All valid contributors (new rollouts, public conversions, keyframe CoT, or accepted replacements) are invited as co-authors on the final ShareRUA Report.']
+    report: ['📝 ShareRUA Technical Report Co-Authorship', 'Contributors with merged valid datasets (new rollouts, public conversions, keyframe CoT, or accepted replacements) co-author the ShareRUA Technical Report.']
   };
   const [title, body] = (LANG === 'zh' ? tipsZh : tipsEn)[key] || ['', ''];
   pop.classList.add('tone-blue');
@@ -3572,16 +3569,18 @@ function handleDatasetCardClick(slug, ev){
 
 function buildVerifyTemplate(d){
   const authors = (d.contributors || []).map(c => c.github ? '@' + c.github : c.name).filter(Boolean).join(', ');
+  const prLineZh = d.pr_number ? `\n- **原提交 PR**: #${d.pr_number}` : (d.pr_url ? `\n- **原提交 PR**: ${d.pr_url}` : '');
+  const prLineEn = d.pr_number ? `\n- **Submission PR**: #${d.pr_number}` : (d.pr_url ? `\n- **Submission PR**: ${d.pr_url}` : '');
   if(LANG === 'zh'){
     return `### ✅ 实测可用背书 (Verified in Training)
-- **数据集**: \`${d.slug}\`${d.hf_dataset_id ? ` (\`${d.hf_dataset_id}\`)` : ''}
+- **数据集**: \`${d.slug}\`${d.hf_dataset_id ? ` (\`${d.hf_dataset_id}\`)` : ''}${prLineZh}
 - **使用框架 / 模型**: <例如 StarVLA / LeRobot / OpenVLA / 自研>
 - **物理契约核验**: [x] 相机视角、坐标系、单位与夹爪开合方向均与 \`contract.json\` 一致，未发现符号反转
 - **训练与效果反馈**: <例如：微调 loss 正常收敛，评测成功率提升 / 数据可直接合入训练集>
 - **备注 / 注意事项**: <无，或填写需注意的预处理细节>${authors ? `\n- **原作者**: ${authors}` : ''}`;
   }
   return `### ✅ Verified in Training
-- **Dataset**: \`${d.slug}\`${d.hf_dataset_id ? ` (\`${d.hf_dataset_id}\`)` : ''}
+- **Dataset**: \`${d.slug}\`${d.hf_dataset_id ? ` (\`${d.hf_dataset_id}\`)` : ''}${prLineEn}
 - **Framework / Policy**: <e.g., StarVLA / LeRobot / OpenVLA / Custom>
 - **Physical Contract Check**: [x] Camera views, coordinate frame, units, and gripper polarity match \`contract.json\` with no sign inversion
 - **Training & Eval Notes**: <e.g., Smooth loss convergence, downstream success gain, ready for training mix>
@@ -3590,16 +3589,18 @@ function buildVerifyTemplate(d){
 
 function buildDefectTemplate(d){
   const mentions = (d.contributors || []).map(c => c.github ? '@' + c.github : c.name).filter(Boolean).join(' ');
+  const prLineZh = d.pr_number ? `\n- **原提交 PR**: #${d.pr_number}` : (d.pr_url ? `\n- **原提交 PR**: ${d.pr_url}` : '');
+  const prLineEn = d.pr_number ? `\n- **Submission PR**: #${d.pr_number}` : (d.pr_url ? `\n- **Submission PR**: ${d.pr_url}` : '');
   if(LANG === 'zh'){
     return `### ⚠️ 数据质量问题反馈 (Data Quality Issue)
-- **数据集**: \`${d.slug}\`${d.hf_dataset_id ? ` (\`${d.hf_dataset_id}\`)` : ''}${mentions ? `\n- **通知原作者**: ${mentions}` : ''}
+- **数据集**: \`${d.slug}\`${d.hf_dataset_id ? ` (\`${d.hf_dataset_id}\`)` : ''}${prLineZh}${mentions ? `\n- **通知原作者**: ${mentions}` : ''}
 - **问题类型**（保留适用项）: \`physical_contract_errors\` / \`cot_leakage\` / \`holdout_contamination\` / \`wrong_action_units\` / \`fabricated_rationales\` / \`low_coverage\` / \`other\`
 - **受影响样本 (\`uid\`)**: <请填写具体 episode uid 或范围>
 - **复现现象与证据**: <请描述观察到的坐标/夹爪反转、泄露字段、单位误差或坏帧情况>
 - **建议处理**: <希望原作者澄清/修复，或作为后续 replacement_dataset PR 的 discussion_url 依据>`;
   }
   return `### ⚠️ Data Quality Issue Report
-- **Dataset**: \`${d.slug}\`${d.hf_dataset_id ? ` (\`${d.hf_dataset_id}\`)` : ''}${mentions ? `\n- **cc Authors**: ${mentions}` : ''}
+- **Dataset**: \`${d.slug}\`${d.hf_dataset_id ? ` (\`${d.hf_dataset_id}\`)` : ''}${prLineEn}${mentions ? `\n- **cc Authors**: ${mentions}` : ''}
 - **Issue Category** (keep applicable): \`physical_contract_errors\` / \`cot_leakage\` / \`holdout_contamination\` / \`wrong_action_units\` / \`fabricated_rationales\` / \`low_coverage\` / \`other\`
 - **Affected Episode(s) (\`uid\`)**: <list specific uid(s) or range>
 - **Observed Evidence**: <describe coordinate/gripper sign flip, leakage, unit mismatch, or corrupt frames>
@@ -3608,14 +3609,16 @@ function buildDefectTemplate(d){
 
 function buildQuestionTemplate(d){
   const mentions = (d.contributors || []).map(c => c.github ? '@' + c.github : c.name).filter(Boolean).join(' ');
+  const prLineZh = d.pr_number ? `\n- **原提交 PR**: #${d.pr_number}` : (d.pr_url ? `\n- **原提交 PR**: ${d.pr_url}` : '');
+  const prLineEn = d.pr_number ? `\n- **Submission PR**: #${d.pr_number}` : (d.pr_url ? `\n- **Submission PR**: ${d.pr_url}` : '');
   if(LANG === 'zh'){
     return `### ❓ 采集与复现细节提问
-- **数据集**: \`${d.slug}\`${d.hf_dataset_id ? ` (\`${d.hf_dataset_id}\`)` : ''}${mentions ? `\n- **提问对象**: ${mentions}` : ''}
+- **数据集**: \`${d.slug}\`${d.hf_dataset_id ? ` (\`${d.hf_dataset_id}\`)` : ''}${prLineZh}${mentions ? `\n- **提问对象**: ${mentions}` : ''}
 - **关注点**: <相机外参标定 / 控制频率 / 夹爪阈值 / 环境版本 / 具体 episode_id>
 - **问题描述**: <请描述你在下载训练或复现时遇到的具体细节问题>`;
   }
   return `### ❓ Collection & Reproduction Question
-- **Dataset**: \`${d.slug}\`${d.hf_dataset_id ? ` (\`${d.hf_dataset_id}\`)` : ''}${mentions ? `\n- **cc**: ${mentions}` : ''}
+- **Dataset**: \`${d.slug}\`${d.hf_dataset_id ? ` (\`${d.hf_dataset_id}\`)` : ''}${prLineEn}${mentions ? `\n- **cc**: ${mentions}` : ''}
 - **Topic**: <Camera calibration / control Hz / gripper threshold / env version / specific episode_id>
 - **Question**: <Describe the specific collection or reproduction detail you want to confirm>`;
 }
@@ -3651,8 +3654,27 @@ function openDatasetFeedbackModal(slug){
   const hfDiscUrl = (d.hf_dataset_id && !isDemo)
     ? `https://huggingface.co/datasets/${d.hf_dataset_id}/discussions`
     : 'https://huggingface.co/shareRUA';
+  const ghHandles = (d.contributors || []).map(c => c.github ? '@' + c.github.replace(/^@/, '') : '').filter(Boolean);
+  const prUrl = !isDemo
+    ? (d.pr_url || (d.pr_number ? `https://github.com/${GISCUS_CONFIG.repo}/pull/${d.pr_number}` : `https://github.com/${GISCUS_CONFIG.repo}/pulls?q=${encodeURIComponent(`is:pr ${d.slug}`)}`))
+    : null;
+  const prBtnLabel = d.pr_number
+    ? (LANG==='zh' ? `原提交 PR #${d.pr_number}` : `Submission PR #${d.pr_number}`)
+    : (LANG==='zh' ? '查找原提交 PR' : 'Find Submission PR');
   const ghDiscUrl = `https://github.com/${GISCUS_CONFIG.repo}/discussions?discussions_q=${encodeURIComponent(`"${term}" category:${catSlug}`)}`;
-  const newBody = `Dataset: **${d.title || d.slug}** (\`${d.slug}\`)${d.hf_dataset_id ? `\nHugging Face: https://huggingface.co/datasets/${d.hf_dataset_id}` : ''}\n\n`;
+  const bodyLines = [`Dataset: **${d.title || d.slug}** (\`${d.slug}\`)`];
+  if(d.pr_number){
+    bodyLines.push(`Submission PR: #${d.pr_number}${d.pr_url ? ` (${d.pr_url})` : ''}`);
+  } else if(d.pr_url){
+    bodyLines.push(`Submission PR: ${d.pr_url}`);
+  }
+  if(d.hf_dataset_id){
+    bodyLines.push(`Hugging Face: https://huggingface.co/datasets/${d.hf_dataset_id}`);
+  }
+  if(ghHandles.length){
+    bodyLines.push(`Contributors: ${ghHandles.join(' ')}`);
+  }
+  const newBody = bodyLines.join('\n') + '\n\n';
   const ghNewDiscUrl = `https://github.com/${GISCUS_CONFIG.repo}/discussions/new?category=${encodeURIComponent(catSlug)}&title=${encodeURIComponent(term)}&body=${encodeURIComponent(newBody)}`;
 
   document.getElementById('modalCard').classList.add('narrow');
@@ -3678,13 +3700,16 @@ function openDatasetFeedbackModal(slug){
   body.innerHTML = `
     <div class="fb-meta-strip">
       <span><strong>${esc(d.benchmark_id)}</strong> · ${esc(d.embodiment)} · ${sico('s-user','sm')} ${esc(who)}</span>
-      <a class="btn sm" href="${esc(hfDiscUrl)}" target="_blank" rel="noopener">🤗 ${LANG==='zh'?'Hugging Face 仓库讨论区（辅助）':'Hugging Face Repo Discussions'}</a>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${prUrl ? `<a class="btn sm" href="${esc(prUrl)}" target="_blank" rel="noopener">🔀 ${esc(prBtnLabel)}</a>` : ''}
+        <a class="btn sm" href="${esc(hfDiscUrl)}" target="_blank" rel="noopener">🤗 ${LANG==='zh'?'Hugging Face 仓库讨论区（辅助）':'Hugging Face Repo Discussions'}</a>
+      </div>
     </div>
     ${qNoticeHtml}
     <div class="sub-muted" style="margin:-6px 0 12px;font-size:12px">
       ${LANG==='zh'
-        ? 'ShareRUA 数据质量核验与问题反馈以 <strong>GitHub Discussions (Dataset Verification)</strong> 为主讨论区；右侧 Hugging Face 讨论区为原作者仓库侧辅助入口。'
-        : 'Quality verification and defect reports are tracked primarily in <strong>GitHub Discussions (Dataset Verification)</strong>; Hugging Face Discussions links to the author repository.'}
+        ? 'ShareRUA 数据质量核验与问题反馈以 <strong>GitHub Discussions (Dataset Verification)</strong> 为主讨论区；发起讨论或复制模板时会自动附带原提交 PR 编号与作者 @，在 GitHub 上双向关联评审记录。'
+        : 'Quality verification and defect reports are tracked primarily in <strong>GitHub Discussions (Dataset Verification)</strong>; new discussions and copied templates auto-reference the original submission PR and @authors for GitHub cross-linking.'}
     </div>
 
     <div class="fb-templates">
