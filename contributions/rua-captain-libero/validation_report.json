@@ -2,18 +2,27 @@
   "schema_version": "sharerua.validation.v1",
   "status": "PASS",
   "storage_format": "parquet",
-  "validated_at": "2026-12-13T13:22:14Z",
+  "validated_at": "2026-12-13T16:30:52Z",
   "stats": {
     "episodes": 1448,
+    "unique_physical_episodes": 1448,
     "messages": 35692,
     "assistant_turns": 17122,
     "supervised_turns": 7716,
+    "masked_assistant_turns": 9406,
     "image_references": 17511,
+    "tool_returned_images": 15323,
     "unique_images_decoded": 16524,
     "cameras_declared": 2,
+    "contract_has_eef_state": true,
+    "observation_turns_with_state": 5244,
+    "episodes_with_tools": 1448,
+    "tool_call_turns": 15928,
+    "total_tool_calls": 15928,
+    "tool_response_messages": 15674,
     "turns_with_think_rationale": 17022,
     "avg_rationale_words": 41.4,
-    "json_structured_action_turns": 15928,
+    "json_structured_action_turns": 0,
     "unique_tasks": 116,
     "unique_layouts": 1288,
     "episodes_with_layout_id": 1448,
@@ -50,12 +59,13 @@
     "avg_images_per_episode": 12.1
   },
   "hashes": {
-    "rollouts_jsonl_sha256": "46dab2035739c9759ac0b8a2fef7e295aeea029cb114e20c0f9f33f34367c353",
-    "contract_json_sha256": "83f56c805112a5b00cbf909bb86f99f19c97d5b0fced37ec7d9a5b9b365f87ec",
-    "submission_json_sha256": "3b0119ae550bbbe48995e4cd8452b2eabe64bce321bb922714e4989091836d28"
+    "rollouts_jsonl_sha256": null,
+    "contract_json_sha256": "7206a3e769be95c7a823756cfd54166b64a21d310e69a88e30a4dd4b81a0d9d8",
+    "submission_json_sha256": "b2e1a36b9579d7ff9bdf83598077e1b0f0ee7e114381a92fb707d4f24cd612e4"
   },
   "checks": {
     "chat_roles_and_boundaries": true,
+    "tool_call_pairing_ok": true,
     "all_referenced_images_decoded": true,
     "causal_user_anti_leakage": true,
     "holdout_split_check": true,
@@ -64,164 +74,113 @@
   },
   "errors": [],
   "error_count": 0,
-  "warnings": [
-    "rollouts.jsonl:8 (libero_90_85_seed-7-06ba8b): user message 15 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:15 (libero_goal_5_seed-1010-9c13dc): user message 3 has 1 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:15 (libero_goal_5_seed-1010-9c13dc): user message 11 has 1 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:15 (libero_goal_5_seed-1010-9c13dc): user message 15 has 1 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:15 (libero_goal_5_seed-1010-9c13dc): user message 19 has 1 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:15 (libero_goal_5_seed-1010-9c13dc): user message 25 has 1 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:15 (libero_goal_5_seed-1010-9c13dc): user message 29 has 1 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:15 (libero_goal_5_seed-1010-9c13dc): user message 35 has 1 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:17 (libero_90_85_seed-8-508e57): user message 3 has 1 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:17 (libero_90_85_seed-8-508e57): user message 7 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:17 (libero_90_85_seed-8-508e57): user message 9 has 1 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:17 (libero_90_85_seed-8-508e57): user message 17 has 1 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:17 (libero_90_85_seed-8-508e57): user message 19 has 1 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:17 (libero_90_85_seed-8-508e57): user message 23 has 1 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:17 (libero_90_85_seed-8-508e57): user message 25 has 3 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:18 (libero_90_52_seed-1004-9ca53a): user message 15 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:20 (libero_goal_5_seed-1002-b9636a): user message 21 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:20 (libero_goal_5_seed-1002-b9636a): user message 25 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:28 (libero_goal_7_seed-1037-17fa0c): user message 5 has 1 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:28 (libero_goal_7_seed-1037-17fa0c): user message 9 has 1 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:28 (libero_goal_7_seed-1037-17fa0c): user message 21 has 1 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:38 (libero_goal_3_seed-1003-fab8d1): user message 13 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:38 (libero_goal_3_seed-1003-fab8d1): user message 15 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:39 (libero_goal_7_seed-1002-2182e7): user message 23 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:40 (libero_90_53_seed-1000-f7884e): user message 3 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:42 (libero_90_76_seed-7-8b446a): user message 13 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:43 (libero_90_57_seed-7-40b917): user message 11 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:43 (libero_90_57_seed-7-40b917): user message 13 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:53 (libero_90_5_seed-1007-e2d423): user message 25 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:54 (libero_goal_3_seed-1000-a7c5c4): user message 9 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:57 (libero_object_0_seed-1001-22dd27): user message 3 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:58 (libero_object_2_seed-1000-d76d8d): user message 9 has 1 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:58 (libero_object_2_seed-1000-d76d8d): user message 21 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:58 (libero_object_2_seed-1000-d76d8d): user message 41 has 1 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:61 (libero_goal_5_seed-1096-cd0d16): user message 3 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:78 (libero_90_65_seed-1002-624e5e): user message 11 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:78 (libero_90_65_seed-1002-624e5e): user message 25 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:87 (libero_spatial_3_seed-22-fc5707): user message 15 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:89 (libero_90_88_seed-1001-f46940): user message 3 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:105 (libero_90_76_seed-1003-2b1155): user message 9 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:110 (libero_spatial_0_seed-1005-2c9bf7): user message 9 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:110 (libero_spatial_0_seed-1005-2c9bf7): user message 21 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:113 (libero_goal_6_seed-1003-897aec): user message 13 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:115 (libero_90_30_seed-8-c74072): user message 9 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:131 (libero_object_4_seed-1007-bcadd4): user message 5 has 1 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:131 (libero_object_4_seed-1007-bcadd4): user message 27 has 1 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:144 (libero_90_59_seed-7-14304a): user message 15 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:170 (libero_spatial_1_seed-1001-07e729): user message 15 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:184 (libero_90_46_seed-7-b9ff32): user message 7 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:185 (libero_90_36_seed-1005-59f1cb): user message 25 has 4 images, while contract.json declares 2 cameras"
-  ],
-  "warning_count": 289,
-  "validation_scope": "full",
+  "warnings": [],
+  "warning_count": 0,
   "parquet_shards": [
     {
       "path": "data/train-00000-of-00013.parquet",
       "split": "train",
       "episodes": 118,
       "images": 1448,
-      "size_bytes": 235630940,
-      "sha256": "4ccf7612f2ea5f6db24779dbc0cd997b64d7c8a748a14b18462a5335710af99f"
+      "size_bytes": 235252126,
+      "sha256": "b3b091b6027a1148f7571a908a0f4f5d4c0adbfde20097eed38aa09a9865c8a7"
     },
     {
       "path": "data/train-00001-of-00013.parquet",
       "split": "train",
       "episodes": 112,
       "images": 1424,
-      "size_bytes": 237242957,
-      "sha256": "5ddbf35c18b142b3d68d392d3fb60cbefd926630d251a1a8566ac37922d6a247"
+      "size_bytes": 237027064,
+      "sha256": "15a02572fb38037638ec430adaa353491a6b0e9f2c3d9c65bb644060ebd00360"
     },
     {
       "path": "data/train-00002-of-00013.parquet",
       "split": "train",
       "episodes": 117,
       "images": 1390,
-      "size_bytes": 239739870,
-      "sha256": "172296ca4d981fc7ce00646c77a576954be429bcbbe50608e00a737310753896"
+      "size_bytes": 241099740,
+      "sha256": "c6a71e794a8dbd3e7c1840d6270fd30c95884369ea0ce37e194a94a255adc0da"
     },
     {
       "path": "data/train-00003-of-00013.parquet",
       "split": "train",
       "episodes": 115,
       "images": 1373,
-      "size_bytes": 241009453,
-      "sha256": "890793d3426f71a515a5bbc6bc5a12f842496c7d53db0ce5d577b69ec98af361"
+      "size_bytes": 241774006,
+      "sha256": "50f2860d1bef6e5fc3918047c247166f34f1efcc3bb671eec5bb693beeb12c1e"
     },
     {
       "path": "data/train-00004-of-00013.parquet",
       "split": "train",
       "episodes": 121,
       "images": 1453,
-      "size_bytes": 239830889,
-      "sha256": "84a7b60929f4ce18699b7d9e0d498567e597fa679b451e6cbd4a740017ebb13c"
+      "size_bytes": 239051156,
+      "sha256": "ec4da22b701d49c9fc19486ec08e2a8c75e775938a87acd67baa2f9355618bde"
     },
     {
       "path": "data/train-00005-of-00013.parquet",
       "split": "train",
       "episodes": 114,
       "images": 1427,
-      "size_bytes": 243046536,
-      "sha256": "36bebb461306862687cb703125f7b13089be9205d57d7fe15f7d56e169837842"
+      "size_bytes": 242723911,
+      "sha256": "46197eb8adee60986660eccc285c6fe5a0de44dd16d435a270c4e6736c16ff4b"
     },
     {
       "path": "data/train-00006-of-00013.parquet",
       "split": "train",
       "episodes": 120,
       "images": 1459,
-      "size_bytes": 237348826,
-      "sha256": "08c627fc7aaa2c179c529da152cce14d1773d6bd592a374347f56a9728d6228e"
+      "size_bytes": 237108788,
+      "sha256": "ce1e5ea9f50d7a16ebc0f5898a16d9788d779419871cc60d36a7dfbdf20b151b"
     },
     {
       "path": "data/train-00007-of-00013.parquet",
       "split": "train",
       "episodes": 121,
       "images": 1427,
-      "size_bytes": 240901234,
-      "sha256": "9b05a15e0116f25ff2ce89b1fa058502a26680e736a518b6210c81a9781d3949"
+      "size_bytes": 240742997,
+      "sha256": "0b9aa295b5e2dee2cb82602487764e24bf1030cb86a3aa9b96f156dd173dbe7c"
     },
     {
       "path": "data/train-00008-of-00013.parquet",
       "split": "train",
       "episodes": 118,
       "images": 1372,
-      "size_bytes": 240681576,
-      "sha256": "4102486e03ba68de65e194353c260c0d8999b00db2252e4658f001eff9bbe5a7"
+      "size_bytes": 240500883,
+      "sha256": "d3930d9919c04a3db7c839728bf2543dc973ad57304544c1eeeffd5821ab9dc5"
     },
     {
       "path": "data/train-00009-of-00013.parquet",
       "split": "train",
       "episodes": 109,
       "images": 1349,
-      "size_bytes": 239640442,
-      "sha256": "99c403d25a6530984c03512fecb2113a5d1bb9b11f748be44d019769f9b13b13"
+      "size_bytes": 239274555,
+      "sha256": "ed978ead3000a7b5edde5d98c92bcd4a0e051616fad576cf0e8e49ff5a6afeea"
     },
     {
       "path": "data/train-00010-of-00013.parquet",
       "split": "train",
       "episodes": 120,
       "images": 1410,
-      "size_bytes": 239630197,
-      "sha256": "18cf3810c4b0ab4ea5e34cacf1c23dbe4f7f701b35117bfd9d6823a66912e967"
+      "size_bytes": 239490850,
+      "sha256": "a4bcf580357f542a57dbd128783ad42987b202720ec773acd162feace62e688f"
     },
     {
       "path": "data/train-00011-of-00013.parquet",
       "split": "train",
       "episodes": 115,
       "images": 1399,
-      "size_bytes": 239194065,
-      "sha256": "f167826b9ea3c8dcbbdf52d58482494d6110800211f0bec0a07732a2049048cc"
+      "size_bytes": 238957822,
+      "sha256": "d26175f2d8375a756a48481a2d932c7830652072147c6d4744353a54a32a9e07"
     },
     {
       "path": "data/train-00012-of-00013.parquet",
       "split": "train",
       "episodes": 48,
       "images": 580,
-      "size_bytes": 101548636,
-      "sha256": "8a485e6d2b5d9b457f564a2ac498fa03f3c0a5215d832be0f316d4e0ccc882e0"
+      "size_bytes": 101417714,
+      "sha256": "c25a439e2f8540eb683409f32bdcfdb8c968601c4f86b504050a06168f072874"
     }
-  ]
+  ],
+  "validation_scope": "full"
 }

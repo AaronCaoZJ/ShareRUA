@@ -31,13 +31,15 @@
     "source_dataset_name": "YijiaFan/CaPtain-SFT-Data",
     "source_revision": "7cd5e783b9d53e2f5083b3557be852c11882c1dd",
     "source_attribution": "YijiaFan",
-    "notes": "We removed 8,519 visual QA rows from `data/sft.jsonl` and selected the last request context per successful episode. The training split contains 380 Goal, 234 Spatial, 202 Object and 632 LIBERO-90 episodes. We mapped tool feedback to user messages and preserved the packed supervision mask. For unpacked requests only the final assistant turn is supervised. All LIBERO-10 episodes are held out.",
+    "notes": "We removed 8,519 visual QA rows from `data/sft.jsonl` and selected the last request context per successful episode. The training split contains 380 Goal, 234 Spatial, 202 Object and 632 LIBERO-90 episodes. We removed host context and general coding-agent instructions, retaining the robot task and API. Python calls and returned observations are paired by the recorded call ID. A last call without a recorded response remains the end of the trace. Original camera order, images, train/eval assignment and supervision indices are preserved.",
     "task_families": [
       "libero_90",
       "libero_goal",
       "libero_object",
       "libero_spatial"
     ],
-    "policy_or_agent": "CaPtain source agents"
+    "policy_or_agent": "CaPtain source agents",
+    "execution_paradigm": "code_as_policy",
+    "trace_fidelity": "sanitized_native"
   }
 }
