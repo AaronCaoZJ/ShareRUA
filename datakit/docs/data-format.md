@@ -40,11 +40,15 @@ Each row in `data/<split>-00000-of-000XX.parquet` represents one episode and emb
 | Column | Arrow Type | Description |
 | --- | --- | --- |
 | `uid` | `string` | Unique episode identifier |
+| `preview_image` *(optional, auto-generated)* | `Image` (`struct<bytes, path>`) | Compact first-frame JPEG thumbnail so Hugging Face Dataset Viewer renders per-episode thumbnails even when `images` has hundreds of frames |
+| `split`, `benchmark`, `suite_or_task`, `layout_id`, `success`, `outcome_tier` | scalar columns | Fast top-level filtering in HF Viewer / DuckDB / Polars |
+| `num_turns`, `num_images` *(optional, auto-generated)* | `int32` | Per-episode assistant turn and image counts for quick filtering & Viewer histograms |
 | `messages` | `list<struct<role, content: list<struct<type, text, image_index>>>>` | Typed multi-turn chat (`image_index` points into `images[i]`) |
 | `images` | `Sequence(Image)` (`list<struct<bytes, path>>`) | Embedded JPEG/PNG bytes + original relative `frames/...` path |
 | `supervise` | `list<int32>` | Zero-based indices of supervised `assistant` messages |
-| `split`, `benchmark`, `suite_or_task`, `layout_id`, `success`, `outcome_tier` | scalar columns | Fast top-level filtering in HF Viewer / DuckDB / Polars |
 | `meta_json` | `string` | Lossless JSON serialization of the full `meta` object |
+
+*(The `preview_image`, `num_turns`, and `num_images` columns are populated automatically by `pack_submission.py` with zero extra work from contributors, and remain optional so older or custom Parquet shards stay fully compatible.)*
 
 To unpack a downloaded Parquet repo back into local `rollouts.jsonl` + `frames/` for legacy loaders, run:
 

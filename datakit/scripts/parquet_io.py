@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 from pathlib import Path
 import shutil
@@ -46,6 +47,25 @@ def _sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def _make_preview_thumbnail(img_bytes: bytes, rel_path: str, max_side: int = 384, quality: int = 82) -> dict[str, Any]:
+    """Create a lightweight JPEG thumbnail for Hugging Face Dataset Viewer (falls back to raw bytes without Pillow)."""
+    try:
+        from PIL import Image
+
+        with Image.open(io.BytesIO(img_bytes)) as img:
+            rgb = img.convert("RGB")
+            w, h = rgb.size
+            if max(w, h) > max_side:
+                scale = max_side / float(max(w, h))
+                rgb = rgb.resize((max(1, int(w * scale)), max(1, int(h * scale))), Image.Resampling.LANCZOS)
+            buf = io.BytesIO()
+            rgb.save(buf, format="JPEG", quality=quality, optimize=True)
+            thumb_name = f"preview/{Path(rel_path).parent.name}_{Path(rel_path).stem}.jpg"
+            return {"bytes": buf.getvalue(), "path": thumb_name}
+    except Exception:
+        return {"bytes": img_bytes, "path": rel_path}
+
+
 def build_arrow_schema():
     """Return the canonical ShareRUA Arrow schema with Hugging Face Dataset Viewer Image metadata."""
     pa, _ = _require_pyarrow()
@@ -74,6 +94,15 @@ def build_arrow_schema():
         "info": {
             "features": {
                 "uid": {"dtype": "string", "_type": "Value"},
+                "preview_image": {"_type": "Image"},
+                "split": {"dtype": "string", "_type": "Value"},
+                "benchmark": {"dtype": "string", "_type": "Value"},
+                "suite_or_task": {"dtype": "string", "_type": "Value"},
+                "layout_id": {"dtype": "string", "_type": "Value"},
+                "num_turns": {"dtype": "int32", "_type": "Value"},
+                "num_images": {"dtype": "int32", "_type": "Value"},
+                "success": {"dtype": "bool", "_type": "Value"},
+                "outcome_tier": {"dtype": "string", "_type": "Value"},
                 "messages": [
                     {
                         "role": {"dtype": "string", "_type": "Value"},
@@ -88,12 +117,6 @@ def build_arrow_schema():
                 ],
                 "images": {"feature": {"_type": "Image"}, "_type": "Sequence"},
                 "supervise": {"feature": {"dtype": "int32", "_type": "Value"}, "_type": "Sequence"},
-                "split": {"dtype": "string", "_type": "Value"},
-                "benchmark": {"dtype": "string", "_type": "Value"},
-                "suite_or_task": {"dtype": "string", "_type": "Value"},
-                "layout_id": {"dtype": "string", "_type": "Value"},
-                "success": {"dtype": "bool", "_type": "Value"},
-                "outcome_tier": {"dtype": "string", "_type": "Value"},
                 "meta_json": {"dtype": "string", "_type": "Value"},
             }
         }
@@ -101,15 +124,18 @@ def build_arrow_schema():
 
     fields = [
         pa.field("uid", pa.string()),
-        pa.field("messages", pa.list_(message_type)),
-        pa.field("images", pa.list_(image_type)),
-        pa.field("supervise", pa.list_(pa.int32())),
+        pa.field("preview_image", image_type),
         pa.field("split", pa.string()),
         pa.field("benchmark", pa.string()),
         pa.field("suite_or_task", pa.string()),
         pa.field("layout_id", pa.string()),
+        pa.field("num_turns", pa.int32()),
+        pa.field("num_images", pa.int32()),
         pa.field("success", pa.bool_()),
         pa.field("outcome_tier", pa.string()),
+        pa.field("messages", pa.list_(message_type)),
+        pa.field("images", pa.list_(image_type)),
+        pa.field("supervise", pa.list_(pa.int32())),
         pa.field("meta_json", pa.string()),
     ]
     return pa.schema(
@@ -209,17 +235,28 @@ def encode_episode_row(
     meta_json = json.dumps(meta, ensure_ascii=False)
     raw_bytes_total += len(meta_json.encode("utf-8"))
 
+    preview_image = (
+        _make_preview_thumbnail(images[0]["bytes"], images[0]["path"])
+        if images
+        else None
+    )
+    if preview_image is not None:
+        raw_bytes_total += len(preview_image["bytes"])
+
     parquet_row = {
         "uid": uid,
-        "messages": typed_messages,
-        "images": images,
-        "supervise": supervise_list,
+        "preview_image": preview_image,
         "split": split,
         "benchmark": benchmark,
         "suite_or_task": suite_or_task,
         "layout_id": layout_id,
+        "num_turns": len(assistant_indices),
+        "num_images": len(images),
         "success": success_val,
         "outcome_tier": outcome_tier,
+        "messages": typed_messages,
+        "images": images,
+        "supervise": supervise_list,
         "meta_json": meta_json,
     }
     return parquet_row, split, raw_bytes_total, len(images)

@@ -18,7 +18,7 @@ Rules: [physical-contract.md](../../docs/physical-contract.md), [collection-poli
 ## 2. Match Registry and Existing Contributions
 
 - Find the benchmark in [`portal/registry/benchmarks/`](../../../portal/registry/benchmarks/) and read its `holdout_rule`, `cameras_expected`, and reference `contract_ref`. If absent, use `custom_<name>`.
-- Scan `contributions/*/submission.json` for the same `benchmark_id` and work out whether the new submission is a separate lane ([collection-policy.md](../../docs/collection-policy.md#2-lanes-and-parallel-coexistence)).
+- Scan `contributions/*/submission.json` (and open PRs if `gh` is available) for the same `benchmark_id` or `slug` so you can surface lane status and any existing PR upfront.
 - Decide `dataset_split` and, for real robots, `outcome_tier` with the user.
 
 ## 3. Draft and Confirm

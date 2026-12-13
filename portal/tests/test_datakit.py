@@ -616,12 +616,28 @@ class ShareRUATestSuite(unittest.TestCase):
             self.assertFalse((pr_dir / "libero-mixed-v1.zip").exists())
             self.assertIn("libero-mixed-v1.html?download=true", (pr_dir / "PR_DESCRIPTION.md").read_text())
 
-            # Hugging Face Dataset Viewer Sequence(Image) metadata present in Parquet schema
+            # Hugging Face Dataset Viewer Image & Sequence(Image) metadata present in Parquet schema
             schema_meta = pq.read_schema(train_shard).metadata or {}
             self.assertIn(b"huggingface", schema_meta)
             hf_info = json.loads(schema_meta[b"huggingface"].decode("utf-8"))
+            self.assertEqual(hf_info["info"]["features"]["preview_image"]["_type"], "Image")
             self.assertEqual(hf_info["info"]["features"]["images"]["_type"], "Sequence")
             self.assertEqual(hf_info["info"]["features"]["images"]["feature"]["_type"], "Image")
+            row0_pq = pq.read_table(train_shard).to_pylist()[0]
+            self.assertEqual(row0_pq["num_turns"], 3)
+            self.assertEqual(row0_pq["num_images"], 6)
+            self.assertTrue(row0_pq["preview_image"]["bytes"])
+
+            # Backward compatibility: Parquet shards without optional preview_image/num_turns/num_images still validate & unpack
+            legacy_pq_dir = td_p / "legacy_pq_no_preview"
+            (legacy_pq_dir / "data").mkdir(parents=True)
+            for fname in ("contract.json", "submission.json"):
+                shutil.copy2(hf_dir / fname, legacy_pq_dir / fname)
+            for sh in (train_shard, eval_shard):
+                tbl = pq.read_table(sh).drop_columns(["preview_image", "num_turns", "num_images"])
+                pq.write_table(tbl, legacy_pq_dir / "data" / sh.name, compression="zstd")
+            self.assertEqual(validate_dataset(legacy_pq_dir, write_report=False)["status"], "PASS")
+            self.assertEqual(unpack_parquet_to_staging(legacy_pq_dir, td_p / "legacy_unp")["episodes"], 2)
 
             # README documents streaming load_dataset + unpack_parquet.py
             hf_card = (hf_dir / "README.md").read_text(encoding="utf-8")
