@@ -1,0 +1,43 @@
+{
+  "schema_version": "sharerua.submission.v1",
+  "slug": "rua-captain-libero",
+  "title": "CaPtain LIBERO Goal, Spatial, Object and 90",
+  "summary": "CaPtain agents solve simulated manipulation tasks in LIBERO-Goal, Spatial, Object and 90. This training split pairs head and wrist images with Python tool calls and their execution feedback.",
+  "benchmark_id": "libero",
+  "source_track": "native_agentic",
+  "cot_source": "native",
+  "contribution_type": "public_dataset_conversion",
+  "contributors": [
+    {
+      "name": "ShareRUA Maintainers",
+      "github": "rua-index",
+      "affiliation": "StarVLA Community"
+    }
+  ],
+  "hf_dataset_id": "shareRUA/libero-captain-sft",
+  "license": "MIT",
+  "source_dataset_url": "https://huggingface.co/datasets/YijiaFan/CaPtain-SFT-Data",
+  "dataset_split": "train",
+  "training_eligible": true,
+  "holdout_verified": true,
+  "holdout_statement": "The training split excludes all LIBERO-10 episodes.",
+  "dataset_meta": {
+    "data_origin": "public_dataset_conversion",
+    "rollout_method": "captain-sft",
+    "cot_pattern": "code_execution_trace",
+    "environment": "libero",
+    "language": "en",
+    "success_filter": "success_only",
+    "source_dataset_name": "YijiaFan/CaPtain-SFT-Data",
+    "source_revision": "7cd5e783b9d53e2f5083b3557be852c11882c1dd",
+    "source_attribution": "YijiaFan",
+    "notes": "We removed 8,519 visual QA rows from `data/sft.jsonl` and selected the last request context per successful episode. The training split contains 380 Goal, 234 Spatial, 202 Object and 632 LIBERO-90 episodes. We mapped tool feedback to user messages and preserved the packed supervision mask. For unpacked requests only the final assistant turn is supervised. All LIBERO-10 episodes are held out.",
+    "task_families": [
+      "libero_90",
+      "libero_goal",
+      "libero_object",
+      "libero_spatial"
+    ],
+    "policy_or_agent": "CaPtain source agents"
+  }
+}
