@@ -1,0 +1,35 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "EmbodiedBench eb-nav",
+  "cameras": [
+    {
+      "id": "scene",
+      "role": "first_person",
+      "resolution": [
+        500,
+        500
+      ]
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "task action vocabulary",
+    "fields": [
+      {
+        "name": "observation",
+        "unit": "source",
+        "description": "Current input_image_path and completed previous plan feedback only."
+      }
+    ]
+  },
+  "action_spec": {
+    "control_mode": "discrete_action_plan",
+    "coordinate_frame": "task action vocabulary",
+    "fields": [
+      {
+        "name": "executable_plan",
+        "unit": "source",
+        "description": "Sequence of source action IDs using the vocabulary supplied in the task."
+      }
+    ]
+  }
+}

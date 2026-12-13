@@ -1,0 +1,44 @@
+{
+  "schema_version": "sharerua.submission.v1",
+  "slug": "rua-eb-nav",
+  "title": "EmbodiedBench NAV evaluation",
+  "summary": "EmbodiedBench agents navigate indoor scenes to reach named objects. These evaluation episodes pair first-person images with the recorded plans and discrete movement and camera actions.",
+  "benchmark_id": "custom_eb_nav",
+  "source_track": "native_agentic",
+  "cot_source": "native",
+  "contribution_type": "public_dataset_conversion",
+  "contributors": [
+    {
+      "name": "ShareRUA Maintainers",
+      "github": "rua-index",
+      "affiliation": "StarVLA Community"
+    }
+  ],
+  "hf_dataset_id": "shareRUA/embodiedbench-nav-rollout",
+  "license": "other",
+  "source_dataset_url": "https://huggingface.co/datasets/EmbodiedBench/EB-Nav_trajectory_dataset",
+  "dataset_split": "eval",
+  "training_eligible": false,
+  "holdout_verified": true,
+  "holdout_statement": "All episodes in this package are held out for evaluation.",
+  "dataset_meta": {
+    "data_origin": "public_dataset_conversion",
+    "rollout_method": "eb-nav",
+    "cot_pattern": "stepwise_visual_cot",
+    "environment": "custom_eb_nav",
+    "language": "en",
+    "success_filter": "success_only",
+    "source_dataset_name": "EmbodiedBench/EB-Nav_trajectory_dataset",
+    "source_revision": "c8e0ed66aa62432267ba19f59d87fe9724c18f45",
+    "source_attribution": "EmbodiedBench",
+    "notes": "We selected 1,214 successful Navigation evaluation episodes with nonempty plans from the multi-step release. Each turn uses the source image from before the action. Execution feedback from the previous plan goes in the next observation, never in the target. We retained the source descriptions, reflections and language plans. The exported actions are the original action IDs in execution order. The upstream dataset does not specify a redistribution license. Access is limited to the team.",
+    "task_families": [
+      "base",
+      "common_sense",
+      "complex_instruction",
+      "long_horizon",
+      "visual_appearance"
+    ],
+    "policy_or_agent": "EmbodiedBench source models; see meta.model"
+  }
+}
