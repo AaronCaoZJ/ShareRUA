@@ -1,0 +1,43 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "YAM 6-DoF arm(s)",
+  "cameras": [
+    {
+      "id": "top",
+      "role": "overhead when supplied",
+      "resolution": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "id": "wrist",
+      "role": "acting arm wrist",
+      "resolution": [
+        640,
+        360
+      ]
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "robot_base for single; left base world for dual",
+    "fields": [
+      {
+        "name": "observation",
+        "unit": "source",
+        "description": "Latest prior capture per acting arm. Repeated capture IDs mean no fresh frame. Pose in m, quaternion wxyz, joints rad, gripper_fraction 0 closed to 1 open. Separate task reference images come from goal files only."
+      }
+    ]
+  },
+  "action_spec": {
+    "control_mode": "robot_client",
+    "coordinate_frame": "robot_base for single; left base world for dual",
+    "fields": [
+      {
+        "name": "args",
+        "unit": "source",
+        "description": "move_ee absolute m and quaternion wxyz; move_delta dpos m, drot_deg base-axis degrees; gripper open/close or fraction; home. Keep arm and command name."
+      }
+    ]
+  }
+}

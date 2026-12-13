@@ -1,0 +1,49 @@
+{
+  "schema_version": "sharerua.submission.v1",
+  "slug": "rua-yam",
+  "title": "YAM real robot successful trials",
+  "summary": "Agent-as-Policy records real YAM robots manipulating objects on a table, including stacking blocks, assembling parts and folding towels. These successful trials pair camera observations and robot states with Cartesian, gripper and home commands.",
+  "benchmark_id": "real_bimanual",
+  "source_track": "native_agentic",
+  "cot_source": "none",
+  "contribution_type": "public_dataset_conversion",
+  "contributors": [
+    {
+      "name": "ShareRUA Maintainers",
+      "github": "rua-index",
+      "affiliation": "StarVLA Community"
+    }
+  ],
+  "hf_dataset_id": "shareRUA/yam-agentaspolicy-rollout",
+  "license": "CC-BY-4.0",
+  "source_dataset_url": "https://huggingface.co/datasets/Agent-as-Policy/agent-as-policy",
+  "dataset_split": "train",
+  "training_eligible": true,
+  "holdout_verified": true,
+  "holdout_statement": "Only successful trials are used for training. The 15 failed trials are excluded.",
+  "dataset_meta": {
+    "data_origin": "public_dataset_conversion",
+    "rollout_method": "yam-real",
+    "cot_pattern": "none_direct_action",
+    "environment": "real_bimanual",
+    "language": "en",
+    "success_filter": "success_only",
+    "source_dataset_name": "Agent-as-Policy/agent-as-policy",
+    "source_revision": "bc7cd0c957528eae309e724970c758906ba54d5e",
+    "source_attribution": "Agent-as-Policy",
+    "notes": "From 117 published real-robot trials we kept the 102 marked successful. The other 15 are excluded. We paired Cartesian, home and gripper commands with the latest earlier capture for the acting arm, retaining the measured pose and the available top and wrist views. Five frames from each supplied demonstration video provide task context. We excluded final outcome images and did not generate new reasoning.",
+    "outcome_tier": "success_complete",
+    "task_families": [
+      "assembly",
+      "dice",
+      "onebigpile",
+      "pyramid",
+      "throw",
+      "towel",
+      "towel2",
+      "twopairs",
+      "twopiles"
+    ],
+    "policy_or_agent": "Agent-as-Policy; see meta.model"
+  }
+}
