@@ -23,10 +23,20 @@
     {
       "id": "front_camera",
       "role": "external_third_person",
-      "resolution": [
-        640,
-        480
-      ]
+      "resolution_by_task": {
+        "stack_blocks": [
+          640,
+          480
+        ],
+        "pour_tea": [
+          1280,
+          720
+        ],
+        "thread_zip_tie": [
+          1280,
+          720
+        ]
+      }
     }
   ],
   "state_spec": {
