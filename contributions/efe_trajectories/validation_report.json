@@ -2,7 +2,7 @@
   "schema_version": "sharerua.validation.v1",
   "status": "PASS",
   "storage_format": "parquet",
-  "validated_at": "2026-12-14T02:43:57Z",
+  "validated_at": "2026-12-14T03:05:54Z",
   "checks": {
     "chat_roles_and_boundaries": true,
     "tool_call_pairing_ok": true,
@@ -15,100 +15,100 @@
   "errors": [],
   "error_count": 0,
   "stats": {
-    "episodes": 11752,
-    "messages": 2766370,
-    "assistant_turns": 1353559,
-    "supervised_turns": 1353559,
+    "episodes": 12111,
+    "messages": 2848768,
+    "assistant_turns": 1392842,
+    "supervised_turns": 1392842,
     "masked_assistant_turns": 0,
-    "image_references": 310170,
-    "tool_returned_images": 310170,
-    "unique_images_decoded": 310170,
-    "observation_turns_with_state": 679202,
-    "episodes_with_tools": 11752,
-    "tool_call_turns": 1345113,
-    "total_tool_calls": 1364321,
-    "tool_response_messages": 1364801,
-    "turns_with_think_rationale": 232836,
+    "image_references": 314825,
+    "tool_returned_images": 314825,
+    "unique_images_decoded": 314825,
+    "observation_turns_with_state": 682801,
+    "episodes_with_tools": 12111,
+    "tool_call_turns": 1381535,
+    "total_tool_calls": 1403326,
+    "tool_response_messages": 1403803,
+    "turns_with_think_rationale": 251217,
     "json_structured_action_turns": 0,
-    "episodes_with_layout_id": 11752,
+    "episodes_with_layout_id": 12111,
     "episodes_missing_layout_id": 0,
-    "success_episodes": 3482,
-    "unique_physical_episodes": 9664,
+    "success_episodes": 3609,
+    "unique_physical_episodes": 10023,
     "cameras_declared": 1,
     "contract_has_eef_state": false,
-    "avg_rationale_words": 561.4,
-    "unique_tasks": 1031,
-    "unique_layouts": 1031,
-    "max_episodes_per_layout": 28,
+    "avg_rationale_words": 530.1,
+    "unique_tasks": 1033,
+    "unique_layouts": 1033,
+    "max_episodes_per_layout": 30,
     "layout_cap_limit": 10,
-    "layouts_over_cap": 461,
+    "layouts_over_cap": 469,
     "top_over_cap_layouts": [
       {
         "layout": "robodojo/robodojo-align-blocks-i00-standard::layout=robodojo-align-blocks-i00",
-        "episodes": 28
-      },
-      {
-        "layout": "robodojo/robodojo-deposit-coin-i00-standard::layout=robodojo-deposit-coin-i00",
-        "episodes": 28
+        "episodes": 30
       },
       {
         "layout": "robodojo/robodojo-pack-objects-into-box-random-i00-standard::layout=robodojo-pack-objects-into-box-random-i00",
-        "episodes": 28
+        "episodes": 30
       },
       {
         "layout": "robodojo/robodojo-play-xylophone-i00-standard::layout=robodojo-play-xylophone-i00",
-        "episodes": 28
-      },
-      {
-        "layout": "robodojo/robodojo-make-toast-random-i00-standard::layout=robodojo-make-toast-random-i00",
-        "episodes": 28
-      },
-      {
-        "layout": "robodojo/robodojo-pick-from-conveyor-by-image-i00-standard::layout=robodojo-pick-from-conveyor-by-image-i00",
-        "episodes": 28
+        "episodes": 30
       },
       {
         "layout": "robodojo/robodojo-classify-objects-by-language-i00-standard::layout=robodojo-classify-objects-by-language-i00",
-        "episodes": 28
+        "episodes": 30
       },
       {
         "layout": "robodojo/robodojo-classify-objects-i00-standard::layout=robodojo-classify-objects-i00",
-        "episodes": 28
-      },
-      {
-        "layout": "robodojo/robodojo-play-stacking-toy-i00-standard::layout=robodojo-play-stacking-toy-i00",
-        "episodes": 28
+        "episodes": 30
       },
       {
         "layout": "robodojo/robodojo-fold-clothes-i00-standard::layout=robodojo-fold-clothes-i00",
-        "episodes": 28
+        "episodes": 30
+      },
+      {
+        "layout": "robodojo/robodojo-build-tower-i00-standard::layout=robodojo-build-tower-i00",
+        "episodes": 30
+      },
+      {
+        "layout": "robodojo/robodojo-deposit-coin-i00-standard::layout=robodojo-deposit-coin-i00",
+        "episodes": 29
+      },
+      {
+        "layout": "robodojo/robodojo-plug-in-charger-i00-standard::layout=robodojo-plug-in-charger-i00",
+        "episodes": 29
+      },
+      {
+        "layout": "robodojo/robodojo-make-toast-random-i00-standard::layout=robodojo-make-toast-random-i00",
+        "episodes": 29
       }
     ],
     "outcome_tier_counts": {
       "success_complete": 0,
       "goal_directed_partial": 0,
-      "unlabeled": 11752
+      "unlabeled": 12111
     },
     "split_counts": {
       "train": 0,
-      "eval": 11752,
+      "eval": 12111,
       "unlabeled": 0
     },
     "turns_per_episode": {
       "min": 2,
-      "median": 87.0,
-      "mean": 115.2,
-      "max": 688
+      "median": 87,
+      "mean": 115.0,
+      "max": 931
     },
     "turn_histogram": {
       "1": 0,
       "2-5": 20,
       "6-10": 40,
       "11-20": 196,
-      "21-50": 2223,
-      "51+": 9273
+      "21-50": 2277,
+      "51+": 9578
     },
-    "avg_images_per_episode": 26.4
+    "avg_images_per_episode": 26.0
   },
   "validation_scope": "full",
   "parquet_shards": [
@@ -3791,9 +3791,409 @@
       "images": 147,
       "sha256": "aeac3122633d59875550bc6b63855992dbb3a38079056d9325fbe1d4653c2950",
       "size_bytes": 10772956
+    },
+    {
+      "path": "data/public_set/behavior-1k/antigravity-gemini-3.8-flash-high-00000.parquet",
+      "split": "eval",
+      "episodes": 31,
+      "images": 944,
+      "sha256": "a37547677c48457e70f23b41f96ca776e4a3cc5aa7b6129bc7eab3a2a084c0a0",
+      "size_bytes": 18730894
+    },
+    {
+      "path": "data/public_set/behavior-1k/antigravity-gemini-4-argon-high-00000.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 3,
+      "sha256": "55e5f3b4b74afe7ea2433e77b8cbb9298293476a685601b284d68a243c3a4fd1",
+      "size_bytes": 589685
+    },
+    {
+      "path": "data/public_set/bigym2/antigravity-gemini-3.8-flash-high-00000.parquet",
+      "split": "eval",
+      "episodes": 14,
+      "images": 169,
+      "sha256": "a939e34c9a80621fe47b3ea539e387b5863a0323a3cd9da391c0e9798ceb6eaf",
+      "size_bytes": 1785147
+    },
+    {
+      "path": "data/public_set/bigym2/antigravity-gemini-4-argon-high-00000.parquet",
+      "split": "eval",
+      "episodes": 9,
+      "images": 143,
+      "sha256": "03e90f70a37fad09bf398381070c8a2771e5537119f91ac5db11aac982a81123",
+      "size_bytes": 8070188
+    },
+    {
+      "path": "data/public_set/dexhand/antigravity-gemini-3.8-flash-high-00000.parquet",
+      "split": "eval",
+      "episodes": 7,
+      "images": 88,
+      "sha256": "c219d54c1e48c036d35ff6869531d26158f629b190384c47594eca4511a00c4b",
+      "size_bytes": 5622528
+    },
+    {
+      "path": "data/public_set/dexhand/antigravity-gemini-4-argon-high-00000.parquet",
+      "split": "eval",
+      "episodes": 11,
+      "images": 92,
+      "sha256": "731786bca381b51f18889570a31bd4eccc8d8539940ecb6e03fd4e52ce86521e",
+      "size_bytes": 9730431
+    },
+    {
+      "path": "data/public_set/dexjoco/antigravity-gemini-3.8-flash-high-00000.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 3,
+      "sha256": "4cafe48cb7b691c7ecd05fe6025d97db7ecf03561b40e9c297d994a3bf634136",
+      "size_bytes": 904979
+    },
+    {
+      "path": "data/public_set/dexjoco/antigravity-gemini-4-argon-high-00000.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 49,
+      "sha256": "8854a216ff88c2cfd1d7633059675f8a277085ab171a5d80112ad88398c6f953",
+      "size_bytes": 6906126
+    },
+    {
+      "path": "data/public_set/dextoolbench/antigravity-gemini-3.8-flash-high-00000.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 5,
+      "sha256": "93ffe2fe396c23d4c502e043e6aba57e327b8aab428a57a1260e5b13ac72dafc",
+      "size_bytes": 1139621
+    },
+    {
+      "path": "data/public_set/dextoolbench/antigravity-gemini-4-argon-high-00000.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 5,
+      "sha256": "1126c9cb8488631aba2bd6eed09d38c0bb1cce9086d70fa4ed8a9a69c5c42147",
+      "size_bytes": 1233964
+    },
+    {
+      "path": "data/public_set/embodied-olympics-fun/antigravity-gemini-3.8-flash-high-00000.parquet",
+      "split": "eval",
+      "episodes": 22,
+      "images": 267,
+      "sha256": "c37bd50572ef134e1b29fa7064d557fb1c608740235ff6706cacfbb57bcc0b6d",
+      "size_bytes": 8755281
+    },
+    {
+      "path": "data/public_set/embodied-olympics-fun/antigravity-gemini-4-argon-high-00000.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 12,
+      "sha256": "72b7d8d91472ba324987913f74b3c6f7638ac5d34e6eac669879a5460bb0c626",
+      "size_bytes": 395951
+    },
+    {
+      "path": "data/public_set/embodied-olympics-match/antigravity-gemini-3.8-flash-high-00000.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 2,
+      "sha256": "0316074210189b479a6c881c75aa93ca2da55a1d497e9ee4040c58d281e68029",
+      "size_bytes": 315611
+    },
+    {
+      "path": "data/public_set/embodied-olympics-match/antigravity-gemini-4-argon-high-00000.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 3,
+      "sha256": "f9e22523a4079dace5fad15cd1d4af2826ed1ed53fc376bcc469d0ff1992dbeb",
+      "size_bytes": 589046
+    },
+    {
+      "path": "data/public_set/humanoidbench/antigravity-gemini-3.8-flash-high-00000.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 29,
+      "sha256": "92f343f9100ebc39085339f5e0d83313446317d72e3fb7bcf2648b52608b91a0",
+      "size_bytes": 446376
+    },
+    {
+      "path": "data/public_set/ispatialgym/antigravity-gemini-3.8-flash-high-00000.parquet",
+      "split": "eval",
+      "episodes": 6,
+      "images": 84,
+      "sha256": "289768301a63ded4e7d2bfd43cb9a6c73167d3b4b14dd0a3d2369876941c373c",
+      "size_bytes": 37628270
+    },
+    {
+      "path": "data/public_set/ispatialgym/antigravity-gemini-4-argon-high-00000.parquet",
+      "split": "eval",
+      "episodes": 5,
+      "images": 87,
+      "sha256": "34761adb6bd7c8e8cdb71b41c0b3a3cc605cefb675e2ea432d915b29b31026dc",
+      "size_bytes": 30009280
+    },
+    {
+      "path": "data/public_set/kinder/antigravity-gemini-3.8-flash-high-00000.parquet",
+      "split": "eval",
+      "episodes": 6,
+      "images": 114,
+      "sha256": "a84e86e383c6b932a101d2e7cebed8b9cfd7f96b2e9743e2f545fdf1e725caa4",
+      "size_bytes": 7728131
+    },
+    {
+      "path": "data/public_set/kinder/antigravity-gemini-4-argon-high-00000.parquet",
+      "split": "eval",
+      "episodes": 7,
+      "images": 51,
+      "sha256": "7b81e89175869b8b2b69cff51a6a311af9f5c7a960b1f3292404268fd87eec2c",
+      "size_bytes": 5372259
+    },
+    {
+      "path": "data/public_set/libero-max/antigravity-gemini-3.8-flash-high-00000.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 18,
+      "sha256": "e4cc91c9fa59463cf1c6f6fbc4599b1d88557a7902712eb81ff83340a5340ddb",
+      "size_bytes": 924801
+    },
+    {
+      "path": "data/public_set/libero-max/antigravity-gemini-4-argon-high-00000.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 37,
+      "sha256": "9da9b3912a9216a70b8ea91706218a8ca45e665d2fb84906e81d7913defb34b2",
+      "size_bytes": 1270334
+    },
+    {
+      "path": "data/public_set/maniguard/antigravity-gemini-3.8-flash-high-00000.parquet",
+      "split": "eval",
+      "episodes": 5,
+      "images": 96,
+      "sha256": "d154024f8d847667c48c373e7ea2a8cc9deb6d95d8d23f9b19e1b9c98234613b",
+      "size_bytes": 3063020
+    },
+    {
+      "path": "data/public_set/maniguard/antigravity-gemini-4-argon-high-00000.parquet",
+      "split": "eval",
+      "episodes": 7,
+      "images": 127,
+      "sha256": "66f9ae1d49a1e0737c79336bdd21ca34db686576dabfa6d05c8bea1fd264a21f",
+      "size_bytes": 4685638
+    },
+    {
+      "path": "data/public_set/metaworldplus/antigravity-gemini-3.8-flash-high-00000.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 53,
+      "sha256": "d946d5d9f1c160fa4edc358901bd799ab5ddf23c57112454b84246b5c9adf135",
+      "size_bytes": 1612842
+    },
+    {
+      "path": "data/public_set/molmospaces/antigravity-gemini-3.8-flash-high-00000.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 42,
+      "sha256": "f17cab1c9ce5c95bed618ca27f454fd9fd859438a5702f63968b5837691f1ff0",
+      "size_bytes": 2272780
+    },
+    {
+      "path": "data/public_set/molmospaces/antigravity-gemini-4-argon-high-00000.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 43,
+      "sha256": "7b0992725109af41f7abdd4955cdb461e6b06e185707863b583bd3fbc3cf4733",
+      "size_bytes": 1245568
+    },
+    {
+      "path": "data/public_set/mujoco-playground/antigravity-gemini-3.8-flash-high-00000.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 33,
+      "sha256": "c26b0458b620105d96b95abd486de0842b0a6ee7bde833d89d4a8103b0541022",
+      "size_bytes": 2227560
+    },
+    {
+      "path": "data/public_set/mujoco-playground/antigravity-gemini-4-argon-high-00000.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 21,
+      "sha256": "d2a18a72545a8f1b91c0f797551ef4ecc0e546d2c1229b5b73648a7ca0583be2",
+      "size_bytes": 2064941
+    },
+    {
+      "path": "data/public_set/myosuite/antigravity-gemini-3.8-flash-high-00000.parquet",
+      "split": "eval",
+      "episodes": 7,
+      "images": 132,
+      "sha256": "919ced80ee4a6c170990bc83d6042e78139777c0c657f5a6bbea3f5804d6c63d",
+      "size_bytes": 5917658
+    },
+    {
+      "path": "data/public_set/myosuite/antigravity-gemini-4-argon-high-00000.parquet",
+      "split": "eval",
+      "episodes": 11,
+      "images": 57,
+      "sha256": "65037d778c279521560621f63fcadfec0835d09499552e92d5ac67aeda182764",
+      "size_bytes": 16653257
+    },
+    {
+      "path": "data/public_set/pandadyn/antigravity-gemini-3.8-flash-high-00000.parquet",
+      "split": "eval",
+      "episodes": 14,
+      "images": 136,
+      "sha256": "2eaca453ef3795d357b5541376ba6cf98997eca536ae2935b7e632b72e0df366",
+      "size_bytes": 4965250
+    },
+    {
+      "path": "data/public_set/pandadyn/antigravity-gemini-4-argon-high-00000.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 21,
+      "sha256": "c42e5f8976ff8729aa2e906aa5eceb3c110a48a1ed51c016f6fd63fd8997e4d9",
+      "size_bytes": 1799970
+    },
+    {
+      "path": "data/public_set/roboarc/antigravity-gemini-3.8-flash-high-00000.parquet",
+      "split": "eval",
+      "episodes": 5,
+      "images": 72,
+      "sha256": "19d09c1ae1d6ac69dd5e741ab1116a1db5238f67fd7bb510dffbb9218a981ce8",
+      "size_bytes": 11370152
+    },
+    {
+      "path": "data/public_set/roboarc/antigravity-gemini-4-argon-high-00000.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 76,
+      "sha256": "2dd12ecf91c316f04bc11e2c32f4bad1d0f0b7616e79257d48c6ce7fd8481414",
+      "size_bytes": 9713869
+    },
+    {
+      "path": "data/public_set/robocasa-gr1/antigravity-gemini-3.8-flash-high-00000.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 34,
+      "sha256": "65faa5b7a869919e5aaea8b5f3978bad77f5512ca3ed931c33de600849f36247",
+      "size_bytes": 3102786
+    },
+    {
+      "path": "data/public_set/robocasa-gr1/antigravity-gemini-4-argon-high-00000.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 3,
+      "sha256": "db7557f4eb4ab8fbdfa1a8a901f082b9343c9d21a8bf6364591c3f73a9ddb6bc",
+      "size_bytes": 2994854
+    },
+    {
+      "path": "data/public_set/robocasa/antigravity-gemini-3.8-flash-high-00000.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 26,
+      "sha256": "9d4ac241619bdea408db96b05a43d36762644ef3982d6731a9bdcf3856f3b5a0",
+      "size_bytes": 1911176
+    },
+    {
+      "path": "data/public_set/robocasa/antigravity-gemini-4-argon-high-00000.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 2,
+      "sha256": "ec3fe32506670b23c2d2aa46d0297d9a482f275945d3a955a5c0287f36467d7a",
+      "size_bytes": 1377879
+    },
+    {
+      "path": "data/public_set/robocasa365/antigravity-gemini-4-argon-high-00000.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 30,
+      "sha256": "34e4b3c5ccf9a7e7914b38851905cd8f32e39b924bd23f75389713bb6df38222",
+      "size_bytes": 11009115
+    },
+    {
+      "path": "data/public_set/robodojo/antigravity-gemini-3.8-flash-high-00000.parquet",
+      "split": "eval",
+      "episodes": 36,
+      "images": 306,
+      "sha256": "cf0bc58afbdce77d81e95619d3ea3940ef70e6bcf80a320fc5d63595625910a8",
+      "size_bytes": 55870526
+    },
+    {
+      "path": "data/public_set/robodojo/antigravity-gemini-4-argon-high-00000.parquet",
+      "split": "eval",
+      "episodes": 56,
+      "images": 576,
+      "sha256": "48cc3b15cff8f9305dbeba89cb2b4485e0ab8540804cea306b4cebd12e192daa",
+      "size_bytes": 137217076
+    },
+    {
+      "path": "data/public_set/roboengineer/antigravity-gemini-3.8-flash-high-00000.parquet",
+      "split": "eval",
+      "episodes": 6,
+      "images": 51,
+      "sha256": "adda2ca1c50f65b73b8e9eea8bc060a5cfbbcf5453cc7734da9f0903a23dd53d",
+      "size_bytes": 1005340
+    },
+    {
+      "path": "data/public_set/robopaint/antigravity-gemini-3.8-flash-high-00000.parquet",
+      "split": "eval",
+      "episodes": 12,
+      "images": 181,
+      "sha256": "ef6bec58887776e5a322aed9a4b9ef7f7e5aae54e4307f282578909071fdd3bf",
+      "size_bytes": 9714534
+    },
+    {
+      "path": "data/public_set/robopaint/antigravity-gemini-4-argon-high-00000.parquet",
+      "split": "eval",
+      "episodes": 14,
+      "images": 155,
+      "sha256": "0413caed3471d9bc9f65a4da97bab0b12ca709377829136cabda5abeea253f17",
+      "size_bytes": 22770573
+    },
+    {
+      "path": "data/public_set/robotwin-2/antigravity-gemini-3.8-flash-high-00000.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 28,
+      "sha256": "17cba4c7bc8a6d081cbc1cc960525dc7997a69dcca3bcffc17c4f0e90dda3f3b",
+      "size_bytes": 1542228
+    },
+    {
+      "path": "data/public_set/robotwin-2/antigravity-gemini-4-argon-high-00000.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 48,
+      "sha256": "4005e2191d8c51c319cb506a016138c24cbea89cbab219343a41c44dcadd7f0f",
+      "size_bytes": 2831341
+    },
+    {
+      "path": "data/public_set/robowits/antigravity-gemini-3.8-flash-high-00000.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 44,
+      "sha256": "8f749c6d5ea783976bde1e8fbc70dda20cd2a28a1469117629eb996241a8494d",
+      "size_bytes": 3966276
+    },
+    {
+      "path": "data/public_set/robowits/antigravity-gemini-4-argon-high-00000.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 12,
+      "sha256": "112bfbefc1dc9a49f811dd68d2a1645129120ee2854580095c04bba8e7a5f554",
+      "size_bytes": 2198366
+    },
+    {
+      "path": "data/public_set/vlabench/antigravity-gemini-4-argon-high-00000.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 11,
+      "sha256": "3f243da302769db2a968cb21e40c242d715dab2f1bd7fcb059e918d824acafb0",
+      "size_bytes": 1409045
+    },
+    {
+      "path": "data/public_set/yamlab/antigravity-gemini-4-argon-high-00000.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 34,
+      "sha256": "85f94f92258b6eb4003f2a90eada6b5bfc9a436c85eb8bfd3839ebc558a163b5",
+      "size_bytes": 4019184
     }
   ],
   "warnings": [],
   "warning_count": 0,
-  "note": "Each of the 460 data shards was validated with datakit/scripts/validate.py (status PASS) before upload; stats are aggregated over all shards."
+  "note": "Each of the 510 data shards was validated with datakit/scripts/validate.py (status PASS) before upload; stats are aggregated over all shards."
 }
