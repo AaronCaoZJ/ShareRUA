@@ -1,0 +1,41 @@
+{
+  "schema_version": "sharerua.submission.v1",
+  "slug": "b3-stack-blocks",
+  "title": "SmartMore B3 Stack Blocks",
+  "summary": "A human operator teleoperated a SmartMore B3 dual-arm robot to stack red, green and blue blocks on a tabletop. This training set contains 103 demonstrations from MRUI with 2,264 annotated keyframes. Each keyframe pairs three camera views and measured arm states with recorded Cartesian targets and a synthetic English explanation.",
+  "benchmark_id": "real_bimanual",
+  "source_track": "offline_demo_converted",
+  "cot_source": "retrospective_synthetic",
+  "contribution_type": "new_dataset",
+  "contributors": [
+    {
+      "name": "Haowen Yan",
+      "affiliation": "starVLA",
+      "github": "whY-note"
+    }
+  ],
+  "hf_dataset_id": "shareRUA/b3_stack_blocks",
+  "license": "other",
+  "dataset_split": "train",
+  "training_eligible": true,
+  "holdout_verified": true,
+  "holdout_statement": "The MRUI stack_blocks LeRobot v3 metadata assigns episodes 0 through 102 to train. Only these lab demonstrations are included. No RoboChallenge online evaluation data was imported.",
+  "dataset_meta": {
+    "data_origin": "teleop_demo",
+    "rollout_method": "human_teleop",
+    "policy_or_agent": "Human operator",
+    "cot_pattern": "keyframe_rationale",
+    "execution_paradigm": "direct_action",
+    "trace_fidelity": "offline_converted",
+    "outcome_tier": "success_complete",
+    "environment": "real_bimanual",
+    "task_families": [
+      "stack_blocks"
+    ],
+    "language": "en",
+    "success_filter": "success_only",
+    "cot_pattern_note": "English explanations were generated retrospectively from the recorded observations, task and actions.",
+    "notes": "All 103 final front-camera frames show a released three-block stack. Layout IDs group initial block arrangements by color order along image x and y on one table. Each sparse turn uses one same-row action at 50 Hz. The export does not independently establish hardware acquisition latency. Previous HF revision before repacking: https://huggingface.co/datasets/shareRUA/b3_stack_blocks/commit/791d4e0aaf7d7ff3894063602884f70eb38db7eb"
+  },
+  "source_dataset_url": "https://huggingface.co/datasets/shareRUA/b3_stack_blocks/commit/791d4e0aaf7d7ff3894063602884f70eb38db7eb"
+}
