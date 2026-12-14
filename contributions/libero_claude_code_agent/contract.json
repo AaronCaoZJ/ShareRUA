@@ -1,0 +1,53 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "franka_panda_single_arm",
+  "execution_paradigm": "cli_coding_agent",
+  "control_frequency_hz": 20.0,
+  "cameras": [
+    {
+      "id": "agentview",
+      "role": "external_third_person",
+      "resolution": [
+        640,
+        640
+      ],
+      "notes": "Static third-person LIBERO workspace view, read on demand via Read tool in tool responses."
+    },
+    {
+      "id": "wrist",
+      "role": "eye_in_hand",
+      "resolution": [
+        640,
+        640
+      ],
+      "notes": "Eye-in-hand wrist camera view, read on demand via Read tool in tool responses."
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "world",
+    "fields": [
+      {
+        "name": "tool_observation",
+        "shape": [
+          1
+        ],
+        "unit": "text_and_rgb_receipt",
+        "description": "Native tool execution outputs (Bash/Read/Write/Edit) and on-demand 640x640 RGB frames. Underlying LIBERO Level-4 state provides MuJoCo world-frame robot0_eef_pos (m), robot0_eef_quat [qx,qy,qz,qw], robot0_gripper_qpos (m), robot0_joint_pos (rad), robot0_eef_force/torque, and calibrated depth."
+      }
+    ]
+  },
+  "action_spec": {
+    "control_mode": "agent_tool_calls",
+    "coordinate_frame": "world",
+    "fields": [
+      {
+        "name": "tool_calls",
+        "shape": [
+          1
+        ],
+        "unit": "tool_code_string",
+        "description": "Native OpenAI-compatible function tool_calls (Bash, Read, Write, Edit) that inspect observations, author Python geometry/control scripts, and command LiberoClient.step(action) with 7-DoF MuJoCo world-frame OSC delta commands ([-1,1] -> +-0.05 m / +-0.5 rad, gripper negative=open, positive=close)."
+      }
+    ]
+  }
+}
