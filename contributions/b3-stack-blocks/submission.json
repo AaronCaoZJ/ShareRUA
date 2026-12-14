@@ -9,9 +9,9 @@
   "contribution_type": "new_dataset",
   "contributors": [
     {
-      "name": "Haowen Yan",
-      "affiliation": "starVLA",
-      "github": "whY-note"
+      "name": "ShareRUA Maintainers",
+      "github": "rua-index",
+      "affiliation": "StarVLA Community"
     }
   ],
   "hf_dataset_id": "shareRUA/b3_stack_blocks",
