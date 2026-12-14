@@ -1,0 +1,49 @@
+{
+  "schema_version": "sharerua.submission.v1",
+  "slug": "real_piper_codex_agent_partial",
+  "title": "Real-Robot AgileX Piper Goal-Directed Partial Closed-Loop Trajectories (5 Stations, Tier-2)",
+  "summary": "510 real-robot goal-directed partial-progress trajectories (`outcome_tier='goal_directed_partial'`, strictly separated from `real_piper_codex_agent` `success_complete` runs) collected across 5 physical AgileX Piper tabletop stations (112 station x task setups; 468 train / 42 eval). Every episode is screened for genuine closed-loop visual observation (>=6 RGB/tactile frames), >=10 tool calls, and actual physical arm/gripper motion without safety-interlock faults, capturing alignment, grasp attempts, failure diagnosis, and replanning.",
+  "benchmark_id": "real_franka",
+  "contribution_type": "new_dataset",
+  "source_track": "native_agentic",
+  "cot_source": "native",
+  "dataset_split": "split_by_episode_meta",
+  "training_eligible": true,
+  "contributors": [
+    {
+      "name": "Sicheng Xie",
+      "github": "dannyXSC",
+      "hf": "dannyXSC",
+      "affiliation": "StarVLA / MSRA"
+    }
+  ],
+  "hf_dataset_id": "shareRUA/real-piper-codex-agent-partial",
+  "license": "MIT",
+  "holdout_verified": true,
+  "holdout_statement": "Strictly Tier-2 real-robot partial-progress track: every episode sets meta.success=false and meta.outcome_tier='goal_directed_partial' (zero success_complete runs mixed; hardware safety-interlock faults and zero-motion aborts excluded). Deterministic ~10% eval split (42 eval / 468 train) held out per physical station x task setup; capped at <= 20 episodes per physical setup.",
+  "submitted_at": "2026-12-14",
+  "dataset_meta": {
+    "data_origin": "evaluation_rollout",
+    "rollout_method": "codex_real_piper_closed_loop",
+    "cot_pattern": "error_recovery_branch",
+    "outcome_tier": "goal_directed_partial",
+    "execution_paradigm": "cli_coding_agent",
+    "trace_fidelity": "sanitized_native",
+    "harness": "RobotAgentConsole / NativeRobotV3",
+    "policy_or_agent": "Codex CLI (gpt-6-astra, gpt-5.6-sol) & Claude Code (claude-opus-5)",
+    "environment": "Real-World AgileX Piper Single-Arm Tabletop (5 physical stations, RGB-D + tactile)",
+    "task_families": [
+      "pick_and_place",
+      "cloth_folding",
+      "stacking",
+      "articulated_manipulation",
+      "precision_insertion",
+      "sorting",
+      "button_pressing"
+    ],
+    "success_filter": "goal_directed_partial",
+    "collection_period": "2026-09",
+    "language": "zh",
+    "notes": "Tier-2 companion to shareRUA/real-piper-codex-agent (success_complete). Filtered from 5-station archive (master1..master5, 2026-09-14..24) keeping non-success runs with >=10 tool calls, >=6 RGB/tactile frames, and actual arm/gripper motion commands, excluding safety-interlock faults. Encrypted reasoning blobs stripped; host paths, usernames, LAN IPs, and tokens sanitized."
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "agilex_piper_single_arm",
+  "execution_paradigm": "cli_coding_agent",
+  "control_frequency_hz": 10.0,
+  "cameras": [
+    {
+      "id": "agentview",
+      "role": "external_third_person",
+      "resolution": [
+        640,
+        480
+      ],
+      "notes": "External RGB-D tabletop view captured by RealSense / Orbbec camera on each Piper station."
+    },
+    {
+      "id": "right_wrist",
+      "role": "eye_in_hand",
+      "resolution": [
+        640,
+        480
+      ],
+      "notes": "Eye-in-hand wrist RGB-D view mounted on the right AgileX Piper arm."
+    },
+    {
+      "id": "tactile",
+      "role": "gripper_tactile_rgb",
+      "resolution": [
+        640,
+        360
+      ],
+      "notes": "Visuotactile finger sensor image(s) included at startup on newer sessions and on demand in tool responses."
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "robot_base",
+    "fields": [
+      {
+        "name": "eef_pose_and_gripper",
+        "shape": [
+          1
+        ],
+        "unit": "text_and_rgb_receipt",
+        "description": "Tool execution receipts and startup observation reporting AgileX Piper right-arm end-effector position_m [x,y,z] (m) and rpy_deg [roll,pitch,yaw] (deg) in robot_base frame, 6-DoF joint_positions_deg (deg), parallel gripper width_mm (mm) & torque_nm (N*m), plus RGB-D and tactile frames."
+      }
+    ]
+  },
+  "action_spec": {
+    "control_mode": "agent_tool_calls",
+    "coordinate_frame": "robot_base",
+    "fields": [
+      {
+        "name": "tool_calls",
+        "shape": [
+          1
+        ],
+        "unit": "tool_code_string",
+        "description": "Native OpenAI-compatible function tool_calls (exec / shell / view_image) authoring and running Python closed-loop control programs via real_robot_sdk (arm.move_eef_delta in metres/degrees in robot_base frame, arm.move_joints_delta in degrees, arm.set_gripper in mm, arm.close_until_resistance)."
+      }
+    ]
+  }
+}
