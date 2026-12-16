@@ -1,0 +1,31 @@
+{
+  "schema_version": "sharerua.submission.v1",
+  "slug": "openeta",
+  "title": "OpenETA Simulation Trajectories",
+  "summary": "OpenETA combines 11,034 successful simulation rollouts with 9,666 source episodes from ETA0 post-training data. The 22,342 multimodal windows cover seven benchmarks and include observations, actions, native reasoning where available and supervision masks. Select a benchmark and model on Hugging Face or reproduce four complete LIBERO-family episodes with the adapter.",
+  "benchmark_id": "custom_openeta",
+  "contribution_type": "new_dataset",
+  "source_track": "native_agentic",
+  "cot_source": "native",
+  "dataset_split": "eval",
+  "training_eligible": false,
+  "contributors": [{"name": "OpenETA 团队"}],
+  "hf_dataset_id": "SII-ZhangYiFei/OpenETA-ShareRUA",
+  "source_dataset_url": "https://huggingface.co/datasets/OpenMOSS-Team/ETA0-PostTraining-Data/tree/a785530317ffe23dceb8542e2a909241446f4ca2",
+  "license": "other",
+  "holdout_verified": true,
+  "holdout_statement": "All 27 configurations use eval for review, including LIBERO-10. ShareRUA receives zero train rows. The historical post-training subset includes former train and validation windows, and the rollout subset selects successes. This mixture cannot establish independent holdout performance or benchmark success rates.",
+  "dataset_meta": {
+    "data_origin": "other",
+    "rollout_method": "simulation_rollouts_and_post_training",
+    "cot_pattern": "other",
+    "cot_pattern_note": "Assistant reasoning_content and inline think tags are retained where present. Coverage and supervision vary by recipe.",
+    "execution_paradigm": "hybrid",
+    "trace_fidelity": "offline_converted",
+    "environment": "Simulation",
+    "task_families": ["LIBERO", "LIBERO-Long", "LIBERO-Pro", "RoboCasa", "RoboDojo", "RLBench", "RoboTwin"],
+    "policy_or_agent": "ETA0, PEAR, Qwen3.8-27B Base, Kimi-K3.1-Pro and multiple post-training sources",
+    "language": "en",
+    "notes": "Revision e6f273c2e8df8f96c77db8a6018a7ba8f3126d3d. The adapter checks the manifest and selected shard digests. The contract and validation report cover four review episodes. Across the full release, inspect each system prompt and source metadata for the controller, observation order and episode windows. The source_dataset_url applies to the post-training subset. Source-specific terms continue to apply."
+  }
+}
