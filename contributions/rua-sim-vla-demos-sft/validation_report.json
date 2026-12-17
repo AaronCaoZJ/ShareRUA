@@ -1,0 +1,249 @@
+{
+  "schema_version": "sharerua.validation.v1",
+  "status": "PASS",
+  "storage_format": "parquet",
+  "validation_scope": "per_source_full",
+  "scope": "Aggregate of full source-level validation results, not a combined submission audit. Shards matched to HF by SHA-256. unique_tasks counts normalized groups within sources. Camera order and action widths are source-specific.",
+  "validator_revision": "dc9d9b0ecfa6715f150a0455b119646e769bcfd5",
+  "hf_revision": "a0a1a504b7fb97580dd45f46069faaeda742006b",
+  "source_validation": {
+    "gr1": {
+      "status": "PASS",
+      "episodes": 2398,
+      "supervised_turns": 31045,
+      "turns_with_think_rationale": 31045,
+      "image_references": 31045,
+      "contract_json_sha256": "38e94bacc7ad0a1d6968b1699e2a0d0bbe09c7b469ea372e5e047620f7c79fcd",
+      "source_validation_time": "2026-12-17T11:15:46Z"
+    },
+    "arena": {
+      "status": "PASS",
+      "episodes": 300,
+      "supervised_turns": 3701,
+      "turns_with_think_rationale": 3701,
+      "image_references": 7402,
+      "contract_json_sha256": "ea49cb84665b1cbd85c91aa84fa930afeeef53ba55cf236d77204720b1e87831",
+      "source_validation_time": "2026-12-17T11:15:55Z"
+    },
+    "libero": {
+      "status": "PASS",
+      "episodes": 39,
+      "supervised_turns": 1147,
+      "turns_with_think_rationale": 1147,
+      "image_references": 2294,
+      "contract_json_sha256": "065c08bac96ddea0cf0b6c896a61e70190c1e61b4e0cd28317fd3b8a2044f997",
+      "source_validation_time": "2026-12-17T11:15:49Z"
+    },
+    "robotwin": {
+      "status": "PASS",
+      "episodes": 250,
+      "supervised_turns": 5004,
+      "turns_with_think_rationale": 5004,
+      "image_references": 15012,
+      "contract_json_sha256": "16af66bb133e17d795650e976f572f326fef72b4a1263ddbe0447550390928c9",
+      "source_validation_time": "2026-12-17T11:16:10Z"
+    }
+  },
+  "stats": {
+    "episodes": 2987,
+    "messages": 84781,
+    "assistant_turns": 40897,
+    "supervised_turns": 40897,
+    "image_references": 55753,
+    "unique_images_decoded": 55753,
+    "turns_with_think_rationale": 40897,
+    "json_structured_action_turns": 40897,
+    "episodes_with_layout_id": 0,
+    "episodes_missing_layout_id": 2987,
+    "success_episodes": 0,
+    "unique_tasks": 268,
+    "split_counts": {
+      "train": 2987,
+      "eval": 0,
+      "unlabeled": 0
+    },
+    "turn_histogram": {
+      "1": 0,
+      "2-5": 0,
+      "6-10": 930,
+      "11-20": 1702,
+      "21-50": 351,
+      "51+": 4
+    },
+    "outcome_tier_counts": {
+      "success_complete": 0,
+      "goal_directed_partial": 0,
+      "unlabeled": 2987
+    },
+    "avg_rationale_words": 299.6
+  },
+  "errors": [],
+  "error_count": 0,
+  "warnings": [
+    "Per-source validation predates the combined submission. Submission approval and holdout isolation are pending.",
+    "No stable layout IDs. Task group counts are not layout counts."
+  ],
+  "warning_count": 2,
+  "parquet_shards": [
+    {
+      "path": "data/train-00000-of-00020.parquet",
+      "split": "train",
+      "size_bytes": 34314288,
+      "sha256": "84de9e3ae5cd054c00150da04a92aee0a4674f8c5c4a2bc448974267b90ebc7d",
+      "benchmark": "gr1",
+      "config": "gr1"
+    },
+    {
+      "path": "data/train-00001-of-00020.parquet",
+      "split": "train",
+      "size_bytes": 40414266,
+      "sha256": "5c44d5d73ae7c9f2bacbecc903f87bd479da9e3cda94cc687ba2b7352ab2b597",
+      "benchmark": "gr1",
+      "config": "gr1"
+    },
+    {
+      "path": "data/train-00002-of-00020.parquet",
+      "split": "train",
+      "size_bytes": 33223243,
+      "sha256": "f425104886849c55fecf60006346a10a503684cffa3cb2de45e94237e2aadcfe",
+      "benchmark": "gr1",
+      "config": "gr1"
+    },
+    {
+      "path": "data/train-00003-of-00020.parquet",
+      "split": "train",
+      "size_bytes": 37745996,
+      "sha256": "a561e773c0c185915b05b756cf5c76f246356828f9e2ddeafdf5d041da2ef3df",
+      "benchmark": "gr1",
+      "config": "gr1"
+    },
+    {
+      "path": "data/train-00004-of-00020.parquet",
+      "split": "train",
+      "size_bytes": 38304634,
+      "sha256": "662c1835137889a88995a6d826d7d5be898e4728d2c49b95a34904033f4ac92f",
+      "benchmark": "gr1",
+      "config": "gr1"
+    },
+    {
+      "path": "data/train-00005-of-00020.parquet",
+      "split": "train",
+      "size_bytes": 32060172,
+      "sha256": "99d9449b97046cf8ece2a5d77c5b74585384e1e4dad59a0ca95c4e88f4869b3e",
+      "benchmark": "gr1",
+      "config": "gr1"
+    },
+    {
+      "path": "data/train-00006-of-00020.parquet",
+      "split": "train",
+      "size_bytes": 32784409,
+      "sha256": "789a80a82093a0adc16451f1ce30a4981a4b28f4f94f09de3ca422faa9476090",
+      "benchmark": "gr1",
+      "config": "gr1"
+    },
+    {
+      "path": "data/train-00007-of-00020.parquet",
+      "split": "train",
+      "size_bytes": 29131072,
+      "sha256": "9b2d5ee226effd1f014f7d42d38bc23550b573a38095a3639e3271ae1b2da836",
+      "benchmark": "gr1",
+      "config": "gr1"
+    },
+    {
+      "path": "data/train-00008-of-00020.parquet",
+      "split": "train",
+      "size_bytes": 33895732,
+      "sha256": "84343b5dd643a8ffcdd3550e671a92d6edc24b0b2af6d66013aed1e5477577f3",
+      "benchmark": "gr1",
+      "config": "gr1"
+    },
+    {
+      "path": "data/train-00009-of-00020.parquet",
+      "split": "train",
+      "size_bytes": 39790155,
+      "sha256": "d05ae49507aaefe8481a2eda494e09fb6cdd322f5b4129c3b49104b67e36a1e6",
+      "benchmark": "gr1",
+      "config": "gr1"
+    },
+    {
+      "path": "data/train-00010-of-00020.parquet",
+      "split": "train",
+      "size_bytes": 32612466,
+      "sha256": "93e4e5bff3fd97675c10618a696849706c43aea19926f94fa4121ce6c7bdcfc6",
+      "benchmark": "gr1",
+      "config": "gr1"
+    },
+    {
+      "path": "data/train-00011-of-00020.parquet",
+      "split": "train",
+      "size_bytes": 38487866,
+      "sha256": "d9a7cc42cdb11b5de4f22f3984f290bf4fdb964d4713e088cf5a079aa1d9f8fc",
+      "benchmark": "gr1",
+      "config": "gr1"
+    },
+    {
+      "path": "data/train-00012-of-00020.parquet",
+      "split": "train",
+      "size_bytes": 31657919,
+      "sha256": "0d7f09e07fb63d25971070f5ee86922eebac55c85895b5726deae56615ebd1a7",
+      "benchmark": "gr1",
+      "config": "gr1"
+    },
+    {
+      "path": "data/train-00013-of-00020.parquet",
+      "split": "train",
+      "size_bytes": 38991786,
+      "sha256": "8edbbae280462bf4b98dacc04738a510ab2e865e0f493e52c58c3c6a77174445",
+      "benchmark": "gr1",
+      "config": "gr1"
+    },
+    {
+      "path": "data/train-00014-of-00020.parquet",
+      "split": "train",
+      "size_bytes": 36301385,
+      "sha256": "b2a38fa54abfbdec710c41096446741d81c45ca667e7a942a79c48dc338d3db0",
+      "benchmark": "gr1",
+      "config": "gr1"
+    },
+    {
+      "path": "data/train-00015-of-00020.parquet",
+      "split": "train",
+      "size_bytes": 38558303,
+      "sha256": "7e60e7101dfefdf993c80d2e8d8d0075e4390cf62734ae6bbb4f63664ea8af32",
+      "benchmark": "arena",
+      "config": "franka"
+    },
+    {
+      "path": "data/train-00016-of-00020.parquet",
+      "split": "train",
+      "size_bytes": 34577098,
+      "sha256": "20b36d67f568f83bb01e83d82006291cd3016f3c6127d164e80ba6694b590da0",
+      "benchmark": "arena",
+      "config": "franka"
+    },
+    {
+      "path": "data/train-00017-of-00020.parquet",
+      "split": "train",
+      "size_bytes": 21379525,
+      "sha256": "03d4cc5802f75a767ea6df1f4d9a446367329dec63680669a496536238ce27ab",
+      "benchmark": "libero",
+      "config": "franka"
+    },
+    {
+      "path": "data/train-00018-of-00020.parquet",
+      "split": "train",
+      "size_bytes": 97243450,
+      "sha256": "8e36d200d4e4d1719eaa4d275f8148b2bba2b25ee2e26b301f744fa6fa887b7a",
+      "benchmark": "robotwin",
+      "config": "robotwin"
+    },
+    {
+      "path": "data/train-00019-of-00020.parquet",
+      "split": "train",
+      "size_bytes": 81524695,
+      "sha256": "8d11e40fcc93eb3861bbc28ff0e50f4bd6d76cdef37dc20e5f4e1ce805f8996c",
+      "benchmark": "robotwin",
+      "config": "robotwin"
+    }
+  ]
+}
