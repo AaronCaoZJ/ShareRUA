@@ -75,13 +75,25 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 7
-      - name: Audit all contribution PR directories & remote HF repos
+      - name: Audit changed contribution or run full remote audit
         shell: bash
         env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HF_TOKEN: ${{ secrets.HF_READ_TOKEN }}
           SHARERUA_ALLOW_PRIVATE_HF: ${{ vars.ALLOW_PRIVATE_HF_REPOS }}
         run: |
-          for dir in contributions/*; do
+          dirs=(contributions/*)
+          # Isolate data-only PRs from drift in unrelated remote datasets.
+          # Keep the full audit for mixed changes, deletions of whole datasets,
+          # non-PR events and any path outside a single contribution.
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            changed=$(git diff --name-only --no-renames "$BASE_SHA" HEAD)
+            candidate=$(cut -d/ -f1,2 <<< "$changed" | sort -u)
+            if [[ "$candidate" =~ ^contributions/[a-z0-9][a-z0-9_-]+$ && -d "$candidate" ]]; then
+              dirs=("$candidate")
+            fi
+          fi
+          for dir in "${dirs[@]}"; do
             base="$(basename "$dir")"
             if [ -d "$dir" ] && [ "${base#_}" = "$base" ]; then
               echo "Auditing $dir ..."
