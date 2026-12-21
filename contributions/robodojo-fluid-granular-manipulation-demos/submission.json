@@ -1,0 +1,52 @@
+{
+  "schema_version": "sharerua.submission.v1",
+  "slug": "robodojo-fluid-granular-manipulation-demos",
+  "title": "RoboDojo Fluid and Granular Manipulation Demonstrations: Pouring, Ladling, Sprinkling, Dispensing (ARX X5)",
+  "summary": "61 successful scripted-expert episodes on 12 fluid and granular-media tasks for the dual-arm ARX X5 in RoboDojo: pouring reagents, tea, cola and milk, watering a plant, ladling soup, sprinkling salt, pouring and dispensing popcorn. Liquids and grains are simulated with PBD particles. Three 640x480 cameras per turn, world-frame EEF state, and 32-step (1.28 s) absolute EEF action chunks at 25 Hz.",
+  "benchmark_id": "custom_robodojo_fluid_media",
+  "contribution_type": "new_dataset",
+  "source_track": "offline_demo_converted",
+  "cot_source": "none",
+  "dataset_split": "train",
+  "training_eligible": true,
+  "contributors": [
+    {
+      "name": "Yucheng Wang",
+      "github": "WANGAndyYucheng",
+      "hf": "WANGAndyYucheng",
+      "affiliation": "HKUST"
+    }
+  ],
+  "hf_dataset_id": "WANGAndyYucheng/robodojo-fluid-granular-manipulation-demos",
+  "license": "Apache-2.0",
+  "holdout_verified": true,
+  "holdout_statement": "These are new tasks outside the official RoboDojo 42-task benchmark (env arx_x5_fluid, seed 90); no official evaluation layouts are used.",
+  "dataset_meta": {
+    "data_origin": "scripted_demo",
+    "rollout_method": "planner_expert_demo",
+    "cot_pattern": "none_direct_action",
+    "harness": "RoboDojo scripted expert (planner)",
+    "policy_or_agent": "scripted planner expert",
+    "environment": "RoboDojo arx_x5_fluid (CPU physics, PBD particles), Isaac Sim 5.1",
+    "task_families": [
+      "f01_chem_transfer_red",
+      "f02_chem_pick_blue",
+      "f22_home_cereal_milk",
+      "f24_kit_sprinkle_salt",
+      "f25_kit_pour_popcorn",
+      "f31_kit_ladle_soup",
+      "f41_home_water_plant",
+      "f42_home_pour_tea",
+      "f51_collab_pour_cup",
+      "f60_shop_popcorn_dispense",
+      "f62_home_pour_cola",
+      "f63_home_tea_set"
+    ],
+    "success_filter": "success_only",
+    "collection_period": "2026-09/2026-10",
+    "notes": "Episodes were saved only when the task scorer gave full marks. 50 Hz recordings are taken every second step so all rows are 25 Hz (meta.source_frequency_hz keeps the original rate). Actions are forward kinematics (ARX X5 URDF, grasp point 0.145 m past link6) of the recorded joint commands; the recorded joint states are also given in the state.",
+    "execution_paradigm": "direct_action",
+    "trace_fidelity": "offline_converted",
+    "language": "en"
+  }
+}
