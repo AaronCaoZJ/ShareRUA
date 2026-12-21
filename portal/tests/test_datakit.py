@@ -1889,6 +1889,195 @@ class ShareRUATestSuite(unittest.TestCase):
             self.assertEqual(rep_nostate["stats"]["observation_turns_with_state"], 0)
             self.assertTrue(any("0 observation turns with serialized state" in w for w in rep_nostate["warnings"]))
 
+    def test_hf_revision_pinning_upstream_drift_and_patrol_classification(self) -> None:
+        from unittest.mock import patch
+        from datakit.scripts.validate import hf_preview_download_url, validate_submission
+        from portal.scripts.audit_pr import verify_hf_remote
+        from portal.scripts.hf_health_patrol import classify_patrol_entry
+
+        pinned_sha = "a" * 40
+        newer_sha = "b" * 40
+
+        # 1. Submission validation accepts optional 40-char hf_revision or 'main', rejects bad values
+        base_sub = {
+            "schema_version": "sharerua.submission.v1",
+            "slug": "rev_test_demo",
+            "title": "Revision Test Demo",
+            "benchmark_id": "libero",
+            "source_track": "native_agentic",
+            "cot_source": "native",
+            "contributors": [{"name": "Alice Test"}],
+            "hf_dataset_id": "demo-org/rev-test",
+            "hf_revision": pinned_sha,
+            "license": "Apache-2.0",
+            "holdout_verified": True,
+            "dataset_split": "train",
+            "dataset_meta": {"data_origin": "evaluation_rollout"},
+        }
+        errs, warns = [], []
+        validate_submission(base_sub, errs, warns)
+        self.assertEqual(errs, [])
+        self.assertEqual(
+            hf_preview_download_url("demo-org/rev-test", pinned_sha),
+            f"https://huggingface.co/datasets/demo-org/rev-test/resolve/{pinned_sha}/rev-test.html?download=true",
+        )
+        self.assertEqual(
+            hf_preview_download_url("demo-org/rev-test"),
+            "https://huggingface.co/datasets/demo-org/rev-test/resolve/main/rev-test.html?download=true",
+        )
+
+        bad_sub = dict(base_sub, hf_revision="not-a-sha")
+        bad_errs, bad_warns = [], []
+        validate_submission(bad_sub, bad_errs, bad_warns)
+        self.assertTrue(any("hf_revision" in e for e in bad_errs))
+
+        # 2. verify_hf_remote checks pinned tree/<sha> and flags newer main as non-blocking upstream_updated
+        seen_urls: list[str] = []
+
+        class _FakeResp:
+            def __init__(self, payload: object) -> None:
+                self._raw = json.dumps(payload).encode("utf-8")
+                self.headers = {}
+
+            def read(self) -> bytes:
+                return self._raw
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_a):
+                return False
+
+        def _fake_urlopen(req, timeout=15):
+            url = req.full_url if hasattr(req, "full_url") else str(req)
+            seen_urls.append(url)
+            if url.endswith("/api/datasets/demo-org/rev-test"):
+                return _FakeResp({"private": False, "sha": newer_sha})
+            if f"/tree/{pinned_sha}/data?recursive=true" in url:
+                return _FakeResp([{"path": "data/train-00000.parquet", "lfs": {"oid": "c" * 64, "size": 123}}])
+            if url.endswith(f"/tree/{pinned_sha}"):
+                return _FakeResp([{"path": "data"}, {"path": "rev-test.html"}, {"path": "contract.json"}])
+            raise AssertionError(f"Unexpected URL fetched: {url}")
+
+        v_errs, v_warns = [], []
+        with patch("urllib.request.urlopen", side_effect=_fake_urlopen):
+            hf_res = verify_hf_remote(
+                "demo-org/rev-test",
+                None,
+                v_errs,
+                v_warns,
+                expected_parquet_shards=[{"path": "data/train-00000.parquet", "sha256": "c" * 64}],
+                storage_format="parquet",
+                hf_revision=pinned_sha,
+            )
+        self.assertEqual(v_errs, [])
+        self.assertTrue(hf_res["pinned_revision"])
+        self.assertTrue(hf_res["upstream_updated"])
+        self.assertEqual(hf_res["remote_main_sha"], newer_sha)
+        self.assertTrue(hf_res["parquet_sha256_match"])
+        self.assertTrue(any(f"/tree/{pinned_sha}" in u for u in seen_urls))
+        self.assertTrue(any("newer commits than pinned hf_revision" in w for w in v_warns))
+
+        # 3. Patrol state classification covers all five health states
+        self.assertEqual(classify_patrol_entry({"errors": [], "hf_remote_verification": {"upstream_updated": False}}), "SYNCED")
+        self.assertEqual(classify_patrol_entry({"errors": [], "hf_remote_verification": {"upstream_updated": True}}), "UPSTREAM_UPDATED")
+        self.assertEqual(
+            classify_patrol_entry({
+                "errors": ["HF Parquet shard 'data/a.parquet' LFS SHA256 (111...) does not match validation_report.json (222...)"],
+                "hf_remote_verification": {"checked": True, "reachable": True},
+            }),
+            "DRIFTED",
+        )
+        self.assertEqual(
+            classify_patrol_entry({
+                "errors": ["HF dataset 'x/y' HTTP 404: ensure it is uploaded and public"],
+                "hf_remote_verification": {"checked": True, "reachable": False},
+            }),
+            "UNREACHABLE",
+        )
+        self.assertEqual(
+            classify_patrol_entry({
+                "errors": ["submission.json: 'holdout_verified' must be true"],
+                "hf_remote_verification": {"checked": True, "reachable": True},
+            }),
+            "LOCAL_ERROR",
+        )
+
+    def test_ranking_v2_anti_split_fairness_and_pioneer_cap_on_expansion(self) -> None:
+        from portal.scripts.build_site import build_site_catalog
+
+        with tempfile.TemporaryDirectory(prefix="sharerua_test_rank_v2_") as td:
+            fake_repo = Path(td) / "repo"
+            (fake_repo / "contributions").mkdir(parents=True)
+            (fake_repo / "portal" / "site").mkdir(parents=True)
+            shutil.copytree(REPO_ROOT / "portal" / "registry", fake_repo / "portal" / "registry")
+            base_contract = json.loads((EXAMPLE_DIR / "contract.json").read_text(encoding="utf-8"))
+
+            def _add(slug: str, *, bid: str, submitted_at: str, eps: int, gh: str, name: str, aff: str, init_eps: int | None = None) -> None:
+                cdir = fake_repo / "contributions" / slug
+                cdir.mkdir(parents=True)
+                sub = {
+                    "schema_version": "sharerua.submission.v1",
+                    "slug": slug,
+                    "title": slug,
+                    "benchmark_id": bid,
+                    "contribution_type": "new_dataset",
+                    "source_track": "native_agentic",
+                    "cot_source": "native",
+                    "dataset_split": "train",
+                    "training_eligible": True,
+                    "is_example": False,
+                    "hf_dataset_id": f"demo/{slug}",
+                    "license": "MIT",
+                    "holdout_verified": True,
+                    "submitted_at": submitted_at,
+                    "contributors": [{"name": name, "github": gh, "affiliation": aff}],
+                    "dataset_meta": {"data_origin": "evaluation_rollout", "rollout_method": "m1", "cot_pattern": "stepwise_visual_cot"},
+                }
+                if init_eps is not None:
+                    sub["initial_episodes"] = init_eps
+                    sub["updated_at"] = "2026-12-21"
+                rep = {
+                    "status": "PASS",
+                    "storage_format": "parquet",
+                    "validation_scope": "full",
+                    "stats": {
+                        "episodes": eps,
+                        "supervised_turns": eps * 10,
+                        "image_references": eps * 20,
+                        "unique_tasks": 10,
+                        "unique_layouts": eps // 2,
+                    },
+                }
+                (cdir / "submission.json").write_text(json.dumps(sub, indent=2), encoding="utf-8")
+                (cdir / "validation_report.json").write_text(json.dumps(rep, indent=2), encoding="utf-8")
+                (cdir / "contract.json").write_text(json.dumps(base_contract, indent=2), encoding="utf-8")
+
+            # 1. Anti-split fairness: one 1,000-ep slug on metaworld vs five 200-ep slugs on calvin
+            # Both get 1,000 pioneer eps and identical turns/layouts ratios -> exact same contribution_score!
+            _add("single_1000", bid="metaworld", submitted_at="2026-12-01", eps=1000, gh="single_u", name="Single", aff="Single Lab")
+            for i in range(5):
+                _add(f"split_{i}", bid="calvin", submitted_at=f"2026-12-0{i+1}", eps=200, gh="split_u", name="Splitter", aff="Split Lab")
+
+            # 2. Cross-benchmark diversity still scores strictly higher (500 on libero + 500 on simplerenv)
+            _add("multi_a", bid="libero", submitted_at="2026-12-01", eps=500, gh="multi_u", name="Multi", aff="Multi Lab")
+            _add("multi_b", bid="simplerenv", submitted_at="2026-12-01", eps=500, gh="multi_u", name="Multi", aff="Multi Lab")
+
+            # 3. In-place expansion with initial_episodes=200 must NOT steal later contributor's 800 pioneer eps
+            _add("exp_a", bid="robodojo", submitted_at="2026-12-01", eps=1200, gh="exp_a", name="Exp A", aff="Exp Lab A", init_eps=200)
+            _add("exp_b", bid="robodojo", submitted_at="2026-12-02", eps=800, gh="exp_b", name="Exp B", aff="Exp Lab B")
+
+            cat = build_site_catalog(fake_repo)
+            self.assertEqual(cat["ranking_policy"]["schema_version"], "sharerua.ranking.v2")
+            by_gh = {c["github"]: c for c in cat["contributors"]}
+            ds_by_slug = {d["slug"]: d for d in cat["datasets"]}
+
+            self.assertEqual(by_gh["single_u"]["contribution_score"], by_gh["split_u"]["contribution_score"])
+            self.assertGreater(by_gh["multi_u"]["contribution_score"], by_gh["single_u"]["contribution_score"])
+            self.assertEqual(ds_by_slug["exp_a"]["pioneer_episodes"], 200)
+            self.assertEqual(ds_by_slug["exp_b"]["pioneer_episodes"], 800)
+            self.assertEqual(ds_by_slug["exp_b"]["pioneer_multiplier"], 1.5)
+
 
 if __name__ == "__main__":
     unittest.main()

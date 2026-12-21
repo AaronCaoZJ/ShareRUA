@@ -126,17 +126,24 @@ def verify_hf_remote(
     storage_format: str | None = None,
     hf_token: str | None = None,
     allow_private_hf: bool = False,
+    hf_revision: str | None = None,
 ) -> dict[str, Any]:
     """Verify public accessibility and LFS SHA256 of Parquet shards (or legacy rollouts.jsonl / custom_adapter) on HF Hub."""
     preview_name = hf_preview_filename(hf_dataset_id)
     resolved_fmt = storage_format or ("parquet" if expected_parquet_shards else "jsonl_frames")
     expect_parquet = resolved_fmt == "parquet" and bool(expected_parquet_shards)
     is_custom_adapter = resolved_fmt == "custom_adapter"
+    resolved_rev = (hf_revision or "").strip() or "main"
+    is_pinned_sha = bool(re.fullmatch(r"[0-9a-f]{40}", resolved_rev))
     resolved_token = _resolve_hf_token(hf_token)
     headers = _hf_headers(resolved_token)
     result: dict[str, Any] = {
         "checked": True,
         "hf_dataset_id": hf_dataset_id,
+        "hf_revision": resolved_rev,
+        "pinned_revision": is_pinned_sha,
+        "remote_main_sha": None,
+        "upstream_updated": False,
         "storage_format": resolved_fmt,
         "reachable": False,
         "is_public": False,
@@ -149,8 +156,8 @@ def verify_hf_remote(
         "review_html_found": None,
     }
     meta_url = f"https://huggingface.co/api/datasets/{hf_dataset_id}"
-    tree_url = f"https://huggingface.co/api/datasets/{hf_dataset_id}/tree/main"
-    data_tree_url = f"https://huggingface.co/api/datasets/{hf_dataset_id}/tree/main/data?recursive=true"
+    tree_url = f"https://huggingface.co/api/datasets/{hf_dataset_id}/tree/{resolved_rev}"
+    data_tree_url = f"https://huggingface.co/api/datasets/{hf_dataset_id}/tree/{resolved_rev}/data?recursive=true"
 
     try:
         req = urllib.request.Request(meta_url, headers=headers)
@@ -158,6 +165,14 @@ def verify_hf_remote(
             meta = json.loads(resp.read().decode("utf-8"))
         result["reachable"] = True
         result["is_public"] = not bool(meta.get("private", False))
+        remote_main_sha = str(meta.get("sha") or "").strip() or None
+        result["remote_main_sha"] = remote_main_sha
+        if is_pinned_sha and remote_main_sha and remote_main_sha != resolved_rev:
+            result["upstream_updated"] = True
+            warnings.append(
+                f"HF repo '{hf_dataset_id}' main branch ({remote_main_sha[:12]}) has newer commits than pinned "
+                f"hf_revision ({resolved_rev[:12]}); audited snapshot remains verified."
+            )
         if not result["is_public"]:
             if allow_private_hf:
                 result["private_allowed_by_staging"] = True
@@ -508,6 +523,7 @@ def audit_contribution(
     resolved_allow_private = _allow_private_hf_env() if allow_private_hf is None else bool(allow_private_hf)
     hf_check: dict[str, Any] = {"checked": False}
     hf_id = str(submission.get("hf_dataset_id", ""))
+    hf_rev = str(submission.get("hf_revision") or "").strip() or "main"
     preview_name = hf_preview_filename(hf_id)
     if verify_hf and preview_name and not is_example:
         expected_sha = (report.get("hashes") or {}).get("rollouts_jsonl_sha256")
@@ -521,6 +537,7 @@ def audit_contribution(
             storage_format=storage_format,
             hf_token=resolved_token,
             allow_private_hf=resolved_allow_private,
+            hf_revision=hf_rev,
         )
 
     review_summary: dict[str, Any] = {}
@@ -546,7 +563,7 @@ def audit_contribution(
         if hf_check.get("review_html_found") is True or (
             storage_format != "custom_adapter" and hf_check.get("review_html_found") is not False
         ):
-            resolve_url = f"https://huggingface.co/datasets/{hf_id}/resolve/main/{preview_name}"
+            resolve_url = f"https://huggingface.co/datasets/{hf_id}/resolve/{hf_rev}/{preview_name}"
             try:
                 req = urllib.request.Request(resolve_url, headers=_hf_headers(resolved_token))
                 with urllib.request.urlopen(req, timeout=20) as resp:
@@ -562,7 +579,7 @@ def audit_contribution(
         warnings.append("To inspect the preview, rerun with --verify-hf or pass a local HTML file with --review-html.")
 
     hf_review_url = (
-        hf_preview_download_url(hf_id)
+        hf_preview_download_url(hf_id, hf_rev)
         if preview_name and not is_example and (storage_format != "custom_adapter" or hf_check.get("review_html_found") is True)
         else None
     )
@@ -581,6 +598,7 @@ def audit_contribution(
         "outcome_tier": str((submission.get("dataset_meta") or {}).get("outcome_tier") or ""),
         "outcome_tier_counts": (report.get("stats") or {}).get("outcome_tier_counts") or {},
         "hf_dataset_id": hf_id,
+        "hf_revision": hf_rev,
         "hf_review_url": hf_review_url,
         "preview_filename": preview_name,
         "size_mib": round(total_bytes / (1024 * 1024), 3),
@@ -646,9 +664,14 @@ def format_audit_markdown(audit: dict[str, Any]) -> str:
         )
     hf = audit.get("hf_remote_verification", {})
     if hf.get("checked"):
+        rev_label = hf.get("hf_revision") or "main"
+        rev_short = rev_label[:12] if len(rev_label) == 40 else rev_label
+        rev_suffix = f", rev=`{rev_short}`"
+        if hf.get("upstream_updated") and hf.get("remote_main_sha"):
+            rev_suffix += f" (upstream `main` @ `{str(hf['remote_main_sha'])[:12]}`)"
         if hf.get("storage_format") == "custom_adapter":
             lines.append(
-                f"- **HF Remote Check**: reachable=`{hf.get('reachable')}`, public=`{hf.get('is_public')}`, "
+                f"- **HF Remote Check**: reachable=`{hf.get('reachable')}`, public=`{hf.get('is_public')}`{rev_suffix}, "
                 f"mode=`Custom + Adapter` (zero re-upload), `{preview_name}`=`{hf.get('review_html_found')}`"
             )
         elif hf.get("storage_format") == "parquet":
@@ -658,7 +681,7 @@ def format_audit_markdown(audit: dict[str, Any]) -> str:
                 else ("LFS SHA256 MISMATCH ✕" if hf.get("parquet_sha256_match") is False else "blob checked")
             )
             lines.append(
-                f"- **HF Remote Check**: reachable=`{hf.get('reachable')}`, public=`{hf.get('is_public')}`, "
+                f"- **HF Remote Check**: reachable=`{hf.get('reachable')}`, public=`{hf.get('is_public')}`{rev_suffix}, "
                 f"parquet_shards=`{hf.get('parquet_shards_found')}/{hf.get('parquet_shards_expected')}` ({sha_note}), "
                 f"`{preview_name}`=`{hf.get('review_html_found')}`"
             )
@@ -669,7 +692,7 @@ def format_audit_markdown(audit: dict[str, Any]) -> str:
                 else ("LFS SHA256 MISMATCH ✕" if hf.get("rollouts_sha256_match") is False else "blob checked")
             )
             lines.append(
-                f"- **HF Remote Check**: reachable=`{hf.get('reachable')}`, public=`{hf.get('is_public')}`, "
+                f"- **HF Remote Check**: reachable=`{hf.get('reachable')}`, public=`{hf.get('is_public')}`{rev_suffix}, "
                 f"rollouts.jsonl=`{hf.get('rollouts_jsonl_found')}` ({sha_note}), `{preview_name}`=`{hf.get('review_html_found')}`"
             )
     if audit["errors"]:

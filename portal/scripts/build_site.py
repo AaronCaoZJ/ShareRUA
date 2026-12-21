@@ -32,7 +32,7 @@ def _hf_fetch_headers() -> dict[str, str]:
     return headers
 
 
-RANKING_SCHEMA_VERSION = "sharerua.ranking.v1"
+RANKING_SCHEMA_VERSION = "sharerua.ranking.v2"
 SCENE_PIONEER_EPISODE_LIMIT = 1000
 SCENE_PIONEER_BONUS = 0.5
 MAX_EFFECTIVE_TURNS_PER_EPISODE = 50.0
@@ -113,16 +113,62 @@ def _normalize_org_name(raw: Any) -> str:
     return cleaned or DEFAULT_ORG_LABEL
 
 
-def compute_dataset_score(entry: dict[str, Any], *, pioneer_eps: int = 0) -> dict[str, Any]:
-    """Compute transparent sharerua.ranking.v1 credit (see datakit/docs/credit-and-ranking.md)."""
-    episodes = max(0, int(entry.get("episodes", 0)))
-    turns = max(0, int(entry.get("supervised_turns", 0)))
-    layouts = max(0, int(entry.get("unique_layouts", 0)))
+def _classify_origin_bucket(entry: dict[str, Any]) -> tuple[str, float]:
+    """Return (origin_bucket, origin_multiplier) for transparent ranking & anti-split aggregation."""
+    source_suite = str(entry.get("source_suite") or "")
+    bid = str(entry.get("benchmark_id") or "")
+    ctype = str(entry.get("contribution_type") or "new_dataset")
+    data_origin = str(entry.get("data_origin") or "other")
+    source_track = str(entry.get("source_track") or "offline_demo_converted")
+    outcome_tier = str(entry.get("outcome_tier") or "")
+    is_real = source_suite == "RealWorld" or bid.startswith("real_")
+
+    if ctype == "keyframe_rationale_augmentation":
+        bucket, mult = "cot_augmentation", 0.6
+    elif ctype == "public_dataset_conversion" or data_origin == "public_dataset_conversion":
+        bucket, mult = "public_conversion", 0.7
+    elif is_real:
+        if outcome_tier == "goal_directed_partial":
+            bucket, mult = "real_partial", 1.5
+        else:
+            bucket, mult = "real_complete", 2.5
+    elif source_track == "native_agentic" or data_origin in {"evaluation_rollout", "rl_rollout"}:
+        bucket, mult = "sim_agentic", 1.5
+    else:
+        bucket, mult = "sim_demo", 1.0
+
+    if ctype == "replacement_dataset":
+        mult *= 1.15
+    return bucket, mult
+
+
+def _quality_multiplier(entry: dict[str, Any]) -> float:
+    cot_source = str(entry.get("cot_source") or "none")
+    if cot_source in {"native", "online_policy"}:
+        cot_factor = 1.2
+    elif cot_source == "retrospective_synthetic":
+        cot_factor = 1.1
+    else:
+        cot_factor = 1.0
+    storage_format = str(entry.get("storage_format") or "jsonl_frames")
+    format_factor = 0.95 if storage_format == "jsonl_frames" else 1.0
+    return cot_factor * format_factor
+
+
+def _is_lightweight_index(entry: dict[str, Any]) -> bool:
     storage_format = str(entry.get("storage_format") or "jsonl_frames")
     validation_scope = str(
         entry.get("validation_scope") or ("sample_verified" if storage_format == "custom_adapter" else "full")
     )
-    is_lightweight_index = storage_format == "custom_adapter" or validation_scope == "sample_verified"
+    return storage_format == "custom_adapter" or validation_scope == "sample_verified"
+
+
+def compute_dataset_score(entry: dict[str, Any], *, pioneer_eps: int = 0) -> dict[str, Any]:
+    """Compute transparent sharerua.ranking.v2 dataset credit (see datakit/docs/credit-and-ranking.md)."""
+    episodes = max(0, int(entry.get("episodes", 0)))
+    turns = max(0, int(entry.get("supervised_turns", 0)))
+    layouts = max(0, int(entry.get("unique_layouts", 0)))
+    is_lightweight_index = _is_lightweight_index(entry)
 
     if episodes <= 0:
         return {
@@ -145,38 +191,8 @@ def compute_dataset_score(entry: dict[str, Any], *, pioneer_eps: int = 0) -> dic
         diversity_factor = 1.0 + 0.25 * math.sqrt(min(layouts_eff, float(episodes)) / float(episodes))
         base_scale = 10.0 * math.sqrt(float(episodes)) * turn_depth_factor * diversity_factor
 
-    source_suite = str(entry.get("source_suite") or "")
-    bid = str(entry.get("benchmark_id") or "")
-    ctype = str(entry.get("contribution_type") or "new_dataset")
-    data_origin = str(entry.get("data_origin") or "other")
-    source_track = str(entry.get("source_track") or "offline_demo_converted")
-    outcome_tier = str(entry.get("outcome_tier") or "")
-    is_real = source_suite == "RealWorld" or bid.startswith("real_")
-
-    if ctype == "keyframe_rationale_augmentation":
-        origin_mult = 0.6
-    elif ctype == "public_dataset_conversion" or data_origin == "public_dataset_conversion":
-        origin_mult = 0.7
-    elif is_real:
-        origin_mult = 1.5 if outcome_tier == "goal_directed_partial" else 2.5
-    elif source_track == "native_agentic" or data_origin in {"evaluation_rollout", "rl_rollout"}:
-        origin_mult = 1.5
-    else:
-        origin_mult = 1.0
-
-    if ctype == "replacement_dataset":
-        origin_mult *= 1.15
-
-    cot_source = str(entry.get("cot_source") or "none")
-    if cot_source in {"native", "online_policy"}:
-        cot_factor = 1.2
-    elif cot_source == "retrospective_synthetic":
-        cot_factor = 1.1
-    else:
-        cot_factor = 1.0
-
-    format_factor = 0.95 if storage_format == "jsonl_frames" else 1.0
-    quality_mult = cot_factor * format_factor
+    _, origin_mult = _classify_origin_bucket(entry)
+    quality_mult = _quality_multiplier(entry)
 
     if is_lightweight_index:
         eff_pioneer_eps = 0
@@ -194,6 +210,78 @@ def compute_dataset_score(entry: dict[str, Any], *, pioneer_eps: int = 0) -> dic
         "pioneer_episodes": eff_pioneer_eps,
         "pioneer_multiplier": round(pioneer_mult, 4),
     }
+
+
+def compute_aggregated_member_score(entries_with_divisors: list[tuple[dict[str, Any], int]]) -> float:
+    """Aggregate active datasets for one contributor or org without penalizing in-place updates vs split PRs.
+
+    Full-standard datasets sharing the same (benchmark_id, origin_bucket) are aggregated BEFORE
+    applying sqrt(episodes), so updating one slug to 1,000 episodes yields the exact same score as
+    splitting into ten 100-episode PRs—while multi-benchmark contributions still add independently.
+    For a single dataset in a bucket, this reduces identically to dataset_score / sqrt(divisor).
+    """
+    full_buckets: dict[tuple[str, str], list[tuple[dict[str, Any], int]]] = defaultdict(list)
+    lightweight_by_repo: dict[str, float] = {}
+
+    for entry, divisor in entries_with_divisors:
+        div = max(1, int(divisor))
+        eps = max(0, int(entry.get("episodes", 0)))
+        if eps <= 0:
+            continue
+        if _is_lightweight_index(entry):
+            share = float(entry.get("ranking_score", 0.0)) / math.sqrt(float(div))
+            repo_key = str(entry.get("hf_dataset_id") or entry.get("slug") or "")
+            lightweight_by_repo[repo_key] = max(lightweight_by_repo.get(repo_key, 0.0), share)
+        else:
+            origin_bucket, _ = _classify_origin_bucket(entry)
+            key = (str(entry.get("benchmark_id") or "custom"), origin_bucket)
+            full_buckets[key].append((entry, div))
+
+    total = sum(lightweight_by_repo.values())
+    for items in full_buckets.values():
+        if len(items) == 1:
+            entry, div = items[0]
+            total += float(entry.get("ranking_score", 0.0)) / math.sqrt(float(div))
+            continue
+        total_eps = 0
+        total_eff_eps = 0.0
+        total_turns = 0
+        total_eff_layouts = 0.0
+        weighted_origin = 0.0
+        weighted_quality = 0.0
+        total_pioneer_eps = 0
+        for entry, div in items:
+            eps = max(0, int(entry.get("episodes", 0)))
+            turns = max(0, int(entry.get("supervised_turns", 0)))
+            layouts = max(0, int(entry.get("unique_layouts", 0)))
+            layouts_eff = min(float(eps), float(layouts) if layouts > 0 else max(1.0, eps * 0.25))
+            _, o_mult = _classify_origin_bucket(entry)
+            q_mult = _quality_multiplier(entry)
+            p_eps = max(0, min(int(entry.get("pioneer_episodes", 0)), eps))
+
+            total_eps += eps
+            total_eff_eps += float(eps) / float(div)
+            total_turns += turns
+            total_eff_layouts += layouts_eff
+            weighted_origin += o_mult * eps
+            weighted_quality += q_mult * eps
+            total_pioneer_eps += p_eps
+
+        if total_eps <= 0 or total_eff_eps <= 0.0:
+            continue
+        avg_turns_eff = min(MAX_EFFECTIVE_TURNS_PER_EPISODE, total_turns / float(total_eps))
+        turn_depth_factor = 1.0 + 0.25 * (
+            math.log1p(avg_turns_eff) / math.log1p(MAX_EFFECTIVE_TURNS_PER_EPISODE)
+        )
+        diversity_factor = 1.0 + 0.25 * math.sqrt(min(total_eff_layouts, float(total_eps)) / float(total_eps))
+        base_scale = 10.0 * math.sqrt(total_eff_eps) * turn_depth_factor * diversity_factor
+        origin_mult = weighted_origin / float(total_eps)
+        quality_mult = weighted_quality / float(total_eps)
+        pioneer_cap = min(total_pioneer_eps, total_eps)
+        pioneer_mult = 1.0 + SCENE_PIONEER_BONUS * (pioneer_cap / float(total_eps))
+        total += base_scale * origin_mult * quality_mult * pioneer_mult
+
+    return round(total, 2)
 
 
 def _aggregate_dashboard(items: list[dict[str, Any]]) -> dict[str, Any]:
@@ -321,6 +409,7 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                 else None
             )
 
+            hf_rev = str(submission.get("hf_revision") or "").strip() or "main"
             dest_rev = reviews_dir / f"{slug}.html"
             review_rel: str | None = None
             if is_example and submission.get("review_html_path"):
@@ -329,19 +418,24 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                     shutil.copy2(example_rev, dest_rev)
                     review_rel = f"reviews/{slug}.html"
             elif fetch_reviews and preview_name and not is_example:
-                resolve_url = f"https://huggingface.co/datasets/{hf_id}/resolve/main/{preview_name}"
+                candidate_revs = [hf_rev] if hf_rev == "main" else [hf_rev, "main"]
                 fetch_headers = _hf_fetch_headers()
                 last_exc: Exception | None = None
-                for _attempt in range(2):
-                    try:
-                        req = urllib.request.Request(resolve_url, headers=fetch_headers)
-                        with urllib.request.urlopen(req, timeout=30) as resp:
-                            dest_rev.write_bytes(resp.read())
-                        review_rel = f"reviews/{slug}.html"
-                        last_exc = None
+                resolve_url = f"https://huggingface.co/datasets/{hf_id}/resolve/{hf_rev}/{preview_name}"
+                for rev_try in candidate_revs:
+                    resolve_url = f"https://huggingface.co/datasets/{hf_id}/resolve/{rev_try}/{preview_name}"
+                    for _attempt in range(2):
+                        try:
+                            req = urllib.request.Request(resolve_url, headers=fetch_headers)
+                            with urllib.request.urlopen(req, timeout=30) as resp:
+                                dest_rev.write_bytes(resp.read())
+                            review_rel = f"reviews/{slug}.html"
+                            last_exc = None
+                            break
+                        except Exception as exc:
+                            last_exc = exc
+                    if review_rel is not None:
                         break
-                    except Exception as exc:
-                        last_exc = exc
                 if last_exc is not None:
                     if storage_format != "custom_adapter":
                         print(
@@ -368,7 +462,7 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                     review_rel = f"reviews/{slug}.html"
 
             hf_review_url = (
-                hf_preview_download_url(hf_id)
+                hf_preview_download_url(hf_id, hf_rev)
                 if preview_name and not is_example and (storage_format != "custom_adapter" or review_rel is not None)
                 else None
             )
@@ -420,6 +514,7 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                 "training_eligible": bool(submission.get("training_eligible", True)),
                 "is_example": is_example,
                 "hf_dataset_id": hf_id,
+                "hf_revision": str(submission.get("hf_revision") or "").strip(),
                 "hf_review_url": hf_review_url,
                 "pr_number": pr_number,
                 "pr_url": pr_url,
@@ -436,6 +531,16 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                 "holdout_verified": bool(submission.get("holdout_verified", False)),
                 "holdout_statement": submission.get("holdout_statement", ""),
                 "submitted_at": submission.get("submitted_at", ""),
+                "updated_at": str(submission.get("updated_at") or "").strip(),
+                "_pioneer_episode_cap": (
+                    int(cert["pioneer_episodes_cap"])
+                    if isinstance(cert.get("pioneer_episodes_cap"), int) and cert["pioneer_episodes_cap"] >= 0
+                    else (
+                        int(submission["initial_episodes"])
+                        if isinstance(submission.get("initial_episodes"), int) and submission["initial_episodes"] >= 0
+                        else None
+                    )
+                ),
                 "contributors": submission.get("contributors", []),
                 "embodiment": contract.get("embodiment", "unknown"),
                 "cameras": [c.get("id") for c in contract.get("cameras", []) if isinstance(c, dict)],
@@ -492,11 +597,14 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
         bid = str(d["benchmark_id"])
         prior = scene_seen_eps[bid]
         eps = max(0, int(d["episodes"]))
-        pioneer_eps = max(0, min(SCENE_PIONEER_EPISODE_LIMIT - prior, eps))
-        scene_seen_eps[bid] = prior + eps
+        cap_override = d.get("_pioneer_episode_cap")
+        eligible_eps = min(eps, cap_override) if isinstance(cap_override, int) else eps
+        pioneer_eps = max(0, min(SCENE_PIONEER_EPISODE_LIMIT - prior, eligible_eps))
+        scene_seen_eps[bid] = prior + pioneer_eps
         pioneer_eps_by_slug[d["slug"]] = pioneer_eps
 
     for d in datasets:
+        d.pop("_pioneer_episode_cap", None)
         if not d["is_example"] and d["validation_status"] == "PASS" and not d["is_superseded"]:
             score_info = compute_dataset_score(d, pioneer_eps=pioneer_eps_by_slug.get(d["slug"], 0))
             d["ranking_score"] = score_info["score"]
@@ -541,7 +649,6 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
             has_cot = str(entry.get("cot_source") or "none") != "none"
             is_parquet = entry.get("storage_format") == "parquet"
             n_authors = max(1, len(unique_people))
-            person_score_share = entry["ranking_score"] / math.sqrt(float(n_authors)) if is_active else 0.0
 
             org_members_on_entry: dict[str, tuple[str, list[tuple[str, str]]]] = {}
             for norm_key, person in unique_people:
@@ -564,7 +671,7 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                         "has_parquet": False,
                         "has_cot": False,
                         "historical_superseded_datasets": 0,
-                        "_raw_score": 0.0,
+                        "_active_entries": [],
                         "contribution_score": 0.0,
                         "contribution_types": [],
                     },
@@ -583,7 +690,7 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                     rec["episodes"] += entry["episodes"]
                     rec["supervised_turns"] += entry["supervised_turns"]
                     rec["unique_layouts"] += entry["unique_layouts"]
-                    rec["_raw_score"] += person_score_share
+                    rec["_active_entries"].append((entry, n_authors))
                     if is_real:
                         rec["real_robot_episodes"] += entry["episodes"]
                         rec["has_real_robot"] = True
@@ -605,7 +712,6 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                 org_members_on_entry[org_key][1].append((norm_key, display_name))
 
             k_orgs = max(1, len(org_members_on_entry))
-            org_score_share = entry["ranking_score"] / math.sqrt(float(k_orgs)) if is_active else 0.0
             for org_key, (org_display, member_pairs) in org_members_on_entry.items():
                 orec = org_board.setdefault(
                     org_key,
@@ -622,7 +728,7 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                         "has_parquet": False,
                         "has_cot": False,
                         "historical_superseded_datasets": 0,
-                        "_raw_score": 0.0,
+                        "_active_entries": [],
                         "contribution_score": 0.0,
                         "contribution_types": [],
                         "_member_keys": set(),
@@ -642,7 +748,7 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                     orec["episodes"] += entry["episodes"]
                     orec["supervised_turns"] += entry["supervised_turns"]
                     orec["unique_layouts"] += entry["unique_layouts"]
-                    orec["_raw_score"] += org_score_share
+                    orec["_active_entries"].append((entry, k_orgs))
                     if is_real:
                         orec["real_robot_episodes"] += entry["episodes"]
                         orec["has_real_robot"] = True
@@ -659,7 +765,7 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
 
     contributors_list: list[dict[str, Any]] = []
     for rec in contributor_board.values():
-        rec["contribution_score"] = round(rec.pop("_raw_score", 0.0), 2)
+        rec["contribution_score"] = compute_aggregated_member_score(rec.pop("_active_entries", []))
         contributors_list.append(rec)
     contributors_list.sort(
         key=lambda c: (-c["contribution_score"], -c["episodes"], -c["datasets"], c["name"].lower()),
@@ -667,7 +773,7 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
 
     organizations_list: list[dict[str, Any]] = []
     for orec in org_board.values():
-        orec["contribution_score"] = round(orec.pop("_raw_score", 0.0), 2)
+        orec["contribution_score"] = compute_aggregated_member_score(orec.pop("_active_entries", []))
         orec["member_count"] = len(orec.pop("_member_keys", set()))
         organizations_list.append(orec)
     organizations_list.sort(

@@ -120,11 +120,25 @@
       "type": "string",
       "description": "Open-source Hugging Face dataset repo ID under contributor's own user/org namespace (e.g. your-lab/robocasa-rua-v1). Maintainers record official Collection status separately in registry/verified.json upon merge."
     },
+    "hf_revision": {
+      "type": "string",
+      "pattern": "^([0-9a-f]{40}|main)$",
+      "description": "Optional (recommended) 40-char lowercase Hugging Face Git commit SHA pinning the exact audited snapshot so future upstream HF updates do not break verification. Omit or set 'main' for legacy unpinned submissions."
+    },
     "source_dataset_url": {"type": "string"},
     "license": {"type": "string"},
     "holdout_verified": {"type": "boolean"},
     "holdout_statement": {"type": "string"},
     "submitted_at": {"type": "string"},
+    "updated_at": {
+      "type": "string",
+      "description": "Optional ISO date (YYYY-MM-DD) of the latest in-place HF receipt sync; keeps original submitted_at intact."
+    },
+    "initial_episodes": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Optional original episode count auto-recorded on in-place sync so later expansions never retroactively take Scene Pioneer slots from other contributors."
+    },
     "dataset_meta": {
       "type": "object",
       "description": "Structured metadata filled by the contributor or their coding agent to power the ShareRUA Data Dashboard.",

@@ -322,6 +322,15 @@ def validate_submission(submission: dict[str, Any], errors: list[str], warnings:
             errors.append(
                 f"submission.json: 'hf_dataset_id' must be a valid '<org-or-user>/<dataset-name>' repo ID (got {hf_id!r})"
             )
+    hf_rev = submission.get("hf_revision")
+    if hf_rev is not None:
+        if not isinstance(hf_rev, str) or not re.fullmatch(r"([0-9a-f]{40}|main)", hf_rev.strip()):
+            errors.append(
+                f"submission.json: 'hf_revision' must be a 40-char lowercase Hugging Face commit SHA or 'main' (got {hf_rev!r})"
+            )
+    init_eps = submission.get("initial_episodes")
+    if init_eps is not None and (isinstance(init_eps, bool) or not isinstance(init_eps, int) or init_eps < 0):
+        errors.append("submission.json: 'initial_episodes' must be a non-negative integer when provided")
     if submission.get("source_track") not in {"native_agentic", "offline_demo_converted"}:
         errors.append("submission.json: source_track must be 'native_agentic' or 'offline_demo_converted'")
     if submission.get("cot_source") not in {"native", "retrospective_synthetic", "none"}:
@@ -437,10 +446,11 @@ def hf_preview_filename(hf_dataset_id: str) -> str | None:
     return f"{match[1]}.html" if match else None
 
 
-def hf_preview_download_url(hf_dataset_id: str) -> str | None:
+def hf_preview_download_url(hf_dataset_id: str, hf_revision: str | None = None) -> str | None:
     filename = hf_preview_filename(hf_dataset_id)
     if filename:
-        return f"https://huggingface.co/datasets/{hf_dataset_id}/resolve/main/{filename}?download=true"
+        rev = (hf_revision or "").strip() or "main"
+        return f"https://huggingface.co/datasets/{hf_dataset_id}/resolve/{rev}/{filename}?download=true"
     return None
 
 
