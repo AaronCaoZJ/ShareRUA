@@ -1,0 +1,62 @@
+{
+  "id": "real_piper",
+  "name": "Real-Robot: AgileX Piper",
+  "category": "Real Robot",
+  "source_suite": "RealWorld",
+  "priority": "high",
+  "status": "collecting",
+  "target_episodes": 10000,
+  "preferred_tracks": [
+    "native_agentic",
+    "offline_demo_converted"
+  ],
+  "cameras_expected": [
+    "third_person_rgb",
+    "wrist_rgb"
+  ],
+  "wanted_description": "Real-world AgileX Piper single-arm or dual-arm tabletop manipulation trajectories (closed-loop agent rollouts or teleop demos) with explicit camera views, physical contract, and separated complete vs. partial tiers.",
+  "holdout_rule": "Document physical station/task split and separate held-out eval stations or tasks via dataset_split='eval' or meta.split='eval'.",
+  "eval_doc_url": "",
+  "collection_details": {
+    "eval_scope": "Physical AgileX Piper tabletop manipulation across everyday tasks (single-arm or bimanual)",
+    "total_tasks": 0,
+    "layouts_or_seeds": "Physical stations x tasks; keep held-out eval stations/tasks documented in submission.json",
+    "scores_anchor": "",
+    "contract_ref": {
+      "embodiment": "AgileX Piper (Single-Arm / Dual-Arm)",
+      "action_mode": "base_frame_eef_or_tool_calls (verify in contract.json)",
+      "action_dim": 7,
+      "action_channels": [
+        "eef_x_m",
+        "eef_y_m",
+        "eef_z_m",
+        "eef_rx_rad",
+        "eef_ry_rad",
+        "eef_rz_rad",
+        "gripper"
+      ]
+    },
+    "groups": [
+      {
+        "name": "Tier 1 · 成功完成目标 (success_complete)",
+        "tasks": 0,
+        "collection_policy": "open",
+        "note": "端到端成功完成任务目标的高质量 Piper 真机轨迹（meta.success=true, meta.outcome_tier=\"success_complete\"）。",
+        "per_method_scale": "~500-3k eps (<=20/setup)"
+      },
+      {
+        "name": "Tier 2 · 正确接近目标 (goal_directed_partial)",
+        "tasks": 0,
+        "collection_policy": "open",
+        "note": "虽未最终完结但有明确、正确子阶段推进的 Piper 真机轨迹（meta.success=false, meta.outcome_tier=\"goal_directed_partial\"）；需与成功集分开提交或逐条标注。",
+        "per_method_scale": "~500-2k eps (<=20/setup)"
+      }
+    ],
+    "task_lists": [],
+    "max_episodes_per_layout": 20,
+    "native_layout_universe": "Physical AgileX Piper stations x manipulation tasks (<=20/setup recommended); separate success_complete and goal_directed_partial tiers.",
+    "cap_formula": "~500 physical station setups x <=20/setup = 10k cap",
+    "real_robot_two_tier": true
+  },
+  "wave1_max_lanes": 6
+}

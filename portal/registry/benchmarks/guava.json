@@ -1,0 +1,48 @@
+{
+  "id": "guava",
+  "name": "Guava Tabletop",
+  "category": "Tabletop Manipulation",
+  "source_suite": "Simulation",
+  "priority": "medium",
+  "status": "collecting",
+  "target_episodes": 10000,
+  "preferred_tracks": [
+    "native_agentic",
+    "offline_demo_converted"
+  ],
+  "cameras_expected": [
+    "scene_rgb",
+    "wrist_rgb"
+  ],
+  "wanted_description": "Simulated tabletop manipulation and tool-use trajectories with scene/wrist observations, reasoning traces, and error-recovery branches.",
+  "holdout_rule": "Separate any held-out evaluation tasks or seeds into dataset_split='eval' (training_eligible=false) and verify zero leakage into train.",
+  "eval_doc_url": "",
+  "collection_details": {
+    "eval_scope": "Tabletop pick-and-place, container placement, and tool-calling manipulation tasks",
+    "total_tasks": 0,
+    "layouts_or_seeds": "Diverse tabletop task layouts (<=10/layout per lane)",
+    "scores_anchor": "",
+    "contract_ref": {
+      "embodiment": "Guava Tabletop Arm",
+      "action_mode": "tool_call",
+      "action_dim": 0,
+      "action_channels": [
+        "tool_call"
+      ]
+    },
+    "groups": [
+      {
+        "name": "Tabletop Manipulation & Recovery",
+        "tasks": 0,
+        "collection_policy": "open",
+        "note": "Successful tabletop manipulation and self-correcting grasp recovery episodes.",
+        "per_method_scale": "<= 5k eps"
+      }
+    ],
+    "task_lists": [],
+    "max_episodes_per_layout": 10,
+    "native_layout_universe": "Simulated tabletop layouts with native tool calls and reasoning traces.",
+    "cap_formula": "~1,000 layouts x <=10/layout = 10k cap"
+  },
+  "wave1_max_lanes": 4
+}
