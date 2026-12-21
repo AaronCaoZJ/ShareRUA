@@ -21,7 +21,14 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from portal.scripts.registry import load_registry, load_verified_registry
-from datakit.scripts.validate import TURN_HIST_BUCKETS, compute_action_dim, hf_preview_download_url, hf_preview_filename
+from datakit.scripts.validate import (
+    TURN_HIST_BUCKETS,
+    classify_action_space_kind,
+    compute_action_dim,
+    hf_preview_download_url,
+    hf_preview_filename,
+    resolve_environment_domain,
+)
 
 
 def _hf_fetch_headers() -> dict[str, str]:
@@ -116,12 +123,13 @@ def _normalize_org_name(raw: Any) -> str:
 def _classify_origin_bucket(entry: dict[str, Any]) -> tuple[str, float]:
     """Return (origin_bucket, origin_multiplier) for transparent ranking & anti-split aggregation."""
     source_suite = str(entry.get("source_suite") or "")
+    env_domain = str(entry.get("environment_domain") or "")
     bid = str(entry.get("benchmark_id") or "")
     ctype = str(entry.get("contribution_type") or "new_dataset")
     data_origin = str(entry.get("data_origin") or "other")
     source_track = str(entry.get("source_track") or "offline_demo_converted")
     outcome_tier = str(entry.get("outcome_tier") or "")
-    is_real = source_suite == "RealWorld" or bid.startswith("real_")
+    is_real = source_suite == "RealWorld" or env_domain == "real_world" or bid.startswith("real_")
 
     if ctype == "keyframe_rationale_augmentation":
         bucket, mult = "cot_augmentation", 0.6
@@ -394,7 +402,17 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
             preview_name = hf_preview_filename(hf_id)
             bid = str(submission.get("benchmark_id", "custom"))
             dmeta = submission.get("dataset_meta") if isinstance(submission.get("dataset_meta"), dict) else {}
-            source_suite = benchmarks_by_id[bid]["source_suite"] if bid in benchmarks_by_id else "Custom"
+            reg_suite = benchmarks_by_id[bid]["source_suite"] if bid in benchmarks_by_id else None
+            env_domain = resolve_environment_domain(submission, reg_suite)
+            if reg_suite:
+                source_suite = reg_suite
+            elif env_domain == "real_world":
+                source_suite = "RealWorld"
+            else:
+                source_suite = "Custom"
+            action_kind = classify_action_space_kind(contract)
+            raw_action_dim = compute_action_dim(contract)
+            eff_action_dim = 0 if (action_kind in {"tool_code", "discrete"} and raw_action_dim <= 1) else raw_action_dim
 
             storage_format = str(
                 report.get("storage_format") or ("parquet" if report.get("parquet_shards") else "jsonl_frames")
@@ -497,6 +515,7 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                 "summary": submission.get("summary", ""),
                 "benchmark_id": bid,
                 "source_suite": source_suite,
+                "environment_domain": env_domain,
                 "contribution_type": ctype,
                 "source_track": submission.get("source_track", "offline_demo_converted"),
                 "cot_source": submission.get("cot_source", "none"),
@@ -545,7 +564,8 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                 "embodiment": contract.get("embodiment", "unknown"),
                 "cameras": [c.get("id") for c in contract.get("cameras", []) if isinstance(c, dict)],
                 "control_mode": contract.get("action_spec", {}).get("control_mode", ""),
-                "action_dim": compute_action_dim(contract),
+                "action_kind": action_kind,
+                "action_dim": eff_action_dim,
                 "action_frame": contract.get("action_spec", {}).get("coordinate_frame", ""),
                 "validation_status": report.get("status", "UNVALIDATED"),
                 "storage_format": storage_format,
@@ -645,7 +665,7 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                 seen_person_keys.add(norm_key)
                 unique_people.append((norm_key, person))
 
-            is_real = entry["source_suite"] == "RealWorld" or bid.startswith("real_")
+            is_real = entry["source_suite"] == "RealWorld" or entry.get("environment_domain") == "real_world" or bid.startswith("real_")
             has_cot = str(entry.get("cot_source") or "none") != "none"
             is_parquet = entry.get("storage_format") == "parquet"
             n_authors = max(1, len(unique_people))

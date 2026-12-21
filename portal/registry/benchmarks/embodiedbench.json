@@ -1,0 +1,54 @@
+{
+  "id": "embodiedbench",
+  "name": "EmbodiedBench",
+  "category": "Embodied Planning & Navigation",
+  "source_suite": "Simulation",
+  "priority": "medium",
+  "status": "collecting",
+  "target_episodes": 10000,
+  "preferred_tracks": [
+    "native_agentic",
+    "offline_demo_converted"
+  ],
+  "cameras_expected": [
+    "ego_rgb"
+  ],
+  "wanted_description": "Multi-turn VLM planning, household manipulation, and indoor navigation rollouts across EmbodiedBench suites (EB-ALFRED, EB-Habitat, EB-Navigation, EB-Manipulation).",
+  "holdout_rule": "EmbodiedBench official benchmark tasks are evaluation suites; tag official eval trajectories with dataset_split='eval' and training_eligible=false unless collected on disjoint training scenes.",
+  "eval_doc_url": "https://embodiedbench.github.io/",
+  "collection_details": {
+    "eval_scope": "EmbodiedBench 4 suites: EB-ALFRED, EB-Habitat, EB-Navigation, and EB-Manipulation",
+    "total_tasks": 0,
+    "layouts_or_seeds": "Official suite evaluation tasks (eval split) or disjoint training layouts",
+    "scores_anchor": "",
+    "contract_ref": {
+      "embodiment": "EmbodiedBench Agent (Discrete Plan / Gripper Pose)",
+      "action_mode": "discrete_action_plan",
+      "action_dim": 0,
+      "action_channels": [
+        "action_id"
+      ]
+    },
+    "groups": [
+      {
+        "name": "EB-Habitat & EB-ALFRED",
+        "tasks": 0,
+        "collection_policy": "open",
+        "note": "First-person household manipulation and high-level planning rollouts.",
+        "per_method_scale": "<= 2k eps / suite"
+      },
+      {
+        "name": "EB-Navigation & EB-Manipulation",
+        "tasks": 0,
+        "collection_policy": "open",
+        "note": "Object-goal indoor navigation and low-level tabletop manipulation rollouts.",
+        "per_method_scale": "<= 2k eps / suite"
+      }
+    ],
+    "task_lists": [],
+    "max_episodes_per_layout": 10,
+    "native_layout_universe": "EmbodiedBench multi-suite evaluation episodes (<=10 trajectories/layout per lane).",
+    "cap_formula": "4 suites x <=2.5k eps = 10k cap"
+  },
+  "wave1_max_lanes": 4
+}

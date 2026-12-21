@@ -29,6 +29,11 @@
       "type": "string",
       "description": "Matches a registry/benchmarks/<id>.json file id or custom_<name>"
     },
+    "environment_domain": {
+      "type": "string",
+      "enum": ["real_world", "simulation", "mixed"],
+      "description": "Optional explicit environment domain ('real_world', 'simulation', or 'mixed'). Recommended especially for custom_* real-robot datasets so portal telemetry and rankings count real-robot episodes accurately without relying on benchmark_id prefixes."
+    },
     "contribution_type": {
       "type": "string",
       "enum": [

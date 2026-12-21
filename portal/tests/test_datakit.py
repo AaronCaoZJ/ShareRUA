@@ -60,7 +60,10 @@ class ShareRUATestSuite(unittest.TestCase):
     def test_registry_loads_per_benchmark_files(self) -> None:
         reg = load_registry(REPO_ROOT)
         ids = [b["id"] for b in reg["benchmarks"]]
-        self.assertEqual(len(ids), 20)
+        self.assertEqual(len(ids), 23)
+        self.assertIn("real_piper", ids)
+        self.assertIn("embodiedbench", ids)
+        self.assertIn("guava", ids)
         self.assertEqual(len(set(ids)), len(ids))
         self.assertEqual(ids[0], "libero")
         self.assertIn("wave1_policy", reg)
@@ -2077,6 +2080,151 @@ class ShareRUATestSuite(unittest.TestCase):
             self.assertEqual(ds_by_slug["exp_a"]["pioneer_episodes"], 200)
             self.assertEqual(ds_by_slug["exp_b"]["pioneer_episodes"], 800)
             self.assertEqual(ds_by_slug["exp_b"]["pioneer_multiplier"], 1.5)
+
+    def test_environment_domain_action_kind_leakage_and_preview_warnings(self) -> None:
+        from datakit.scripts.validate import classify_action_space_kind, resolve_environment_domain
+        from portal.scripts.audit_pr import inspect_review_html
+        from portal.scripts.build_site import build_site_catalog
+
+        # 1. Real-robot detection decoupled from benchmark_id prefix
+        self.assertEqual(
+            resolve_environment_domain({"benchmark_id": "custom_franka_gello", "environment_domain": "real_world"}),
+            "real_world",
+        )
+        self.assertEqual(
+            resolve_environment_domain(
+                {"benchmark_id": "custom_franka_gello", "dataset_meta": {"environment": "Real Franka tabletop"}}
+            ),
+            "real_world",
+        )
+        self.assertEqual(
+            resolve_environment_domain(
+                {"benchmark_id": "custom_openeta", "dataset_meta": {"environment": "Simulation"}}
+            ),
+            "simulation",
+        )
+
+        # 2. Action space classification removes misleading 1 DoF for symbolic/tool/discrete actions
+        self.assertEqual(
+            classify_action_space_kind({"action_spec": {"control_mode": "agent_tool_calls", "fields": [{"name": "call", "shape": [1]}]}}),
+            "tool_code",
+        )
+        self.assertEqual(
+            classify_action_space_kind({"action_spec": {"control_mode": "discrete_action_plan", "fields": [{"name": "id", "shape": [1]}]}}),
+            "discrete",
+        )
+        self.assertEqual(
+            classify_action_space_kind({"action_spec": {"control_mode": "ee_delta_pose", "fields": [{"name": "dx", "shape": [7]}]}}),
+            "continuous",
+        )
+
+        # 3. End-to-end build_site_catalog: custom real dataset credited as RealWorld + tool_code action_dim=0
+        with tempfile.TemporaryDirectory(prefix="sharerua_test_domain_") as td:
+            fake_repo = Path(td) / "repo"
+            (fake_repo / "contributions" / "custom_real_demo").mkdir(parents=True)
+            (fake_repo / "portal" / "site").mkdir(parents=True)
+            shutil.copytree(REPO_ROOT / "portal" / "registry", fake_repo / "portal" / "registry")
+
+            sub = {
+                "schema_version": "sharerua.submission.v1",
+                "slug": "custom_real_demo",
+                "title": "Custom Real Demo",
+                "summary": "Real Franka GELLO demo",
+                "benchmark_id": "custom_franka_gello",
+                "environment_domain": "real_world",
+                "contribution_type": "new_dataset",
+                "source_track": "native_agentic",
+                "cot_source": "native",
+                "dataset_split": "train",
+                "training_eligible": True,
+                "is_example": False,
+                "hf_dataset_id": "demo/custom-real-demo",
+                "license": "MIT",
+                "submitted_at": "2026-12-20",
+                "contributors": [{"name": "Alice", "github": "alice_r", "affiliation": "Real Lab"}],
+                "dataset_meta": {"data_origin": "teleop_demo", "environment": "Real Franka tabletop", "outcome_tier": "success_complete"},
+            }
+            con = {
+                "schema_version": "sharerua.contract.v1",
+                "embodiment": "franka_gello_per_arm",
+                "cameras": [{"id": "front", "role": "third_person"}],
+                "state_spec": {"coordinate_frame": "base", "fields": [{"name": "eef_xyz", "shape": [3], "unit": "m"}]},
+                "action_spec": {"coordinate_frame": "base", "control_mode": "agent_tool_calls", "fields": [{"name": "tool", "shape": [1], "unit": "tool_call"}]},
+            }
+            rep = {
+                "status": "PASS",
+                "storage_format": "parquet",
+                "stats": {"episodes": 140, "supervised_turns": 1400, "image_references": 2800, "unique_tasks": 28, "unique_layouts": 140},
+            }
+            cdir = fake_repo / "contributions" / "custom_real_demo"
+            (cdir / "submission.json").write_text(json.dumps(sub), encoding="utf-8")
+            (cdir / "contract.json").write_text(json.dumps(con), encoding="utf-8")
+            (cdir / "validation_report.json").write_text(json.dumps(rep), encoding="utf-8")
+
+            cat = build_site_catalog(fake_repo)
+            ds = cat["datasets"][0]
+            self.assertEqual(ds["source_suite"], "RealWorld")
+            self.assertEqual(ds["environment_domain"], "real_world")
+            self.assertEqual(ds["action_kind"], "tool_code")
+            self.assertEqual(ds["action_dim"], 0)
+            self.assertEqual(cat["contributors"][0]["real_robot_episodes"], 140)
+            self.assertTrue(any(b["id"] == "real_piper" for b in cat["benchmarks"]))
+            self.assertTrue(any(b["id"] == "embodiedbench" for b in cat["benchmarks"]))
+            self.assertTrue(any(b["id"] == "guava" for b in cat["benchmarks"]))
+
+        # 4. Host-path and internal agent system prompt leakage caught by validate_dataset
+        with tempfile.TemporaryDirectory(prefix="sharerua_test_leak_") as td:
+            td_p = Path(td)
+
+            def _inject_host_leak(_i, row):
+                row["messages"][0]["content"] = "You are Codex, an agent based on GPT-6. Inspect /data/captain/episodes/ep1/workspace/.codex/config."
+                return row
+
+            bad_dir = self._clone_example(td_p, "leak_case", {}, _inject_host_leak)
+            leak_rep = validate_dataset(bad_dir, write_report=False)
+            self.assertEqual(leak_rep["status"], "FAIL")
+            self.assertFalse(leak_rep["checks"]["no_host_path_or_prompt_leakage"])
+            self.assertTrue(any("local host path" in e for e in leak_rep["errors"]))
+            self.assertTrue(any("internal coding-agent identity prompt" in e for e in leak_rep["errors"]))
+
+        # 5. Soft yellow warnings on oversized (>8 MiB) / >5-episode preview HTML (never hard ERROR)
+        fake_eps = [{"uid": f"ep_{i}", "turns": [{"user_text": "obs", "images": []}]} for i in range(6)]
+        padding = " " * (8 * 1024 * 1024 + 65536)
+        payload_json = json.dumps({"meta": {"cameras": ["front"]}, "episodes": fake_eps})
+        fake_html = f"<script>const PAYLOAD = {payload_json};\nconst $ = x => x;{padding}</script>"
+        errs: list[str] = []
+        warns: list[str] = []
+        summary = inspect_review_html(fake_html, ["front"], errs, warns, "big.html")
+        self.assertEqual(errs, [])
+        self.assertGreater(summary["size_mib"], 8.0)
+        self.assertTrue(any(">8 MiB" in w for w in warns))
+        self.assertTrue(any("embeds 6 episodes" in w for w in warns))
+
+        # 6. Custom + Adapter missing HF preview HTML produces a clear GitHub Actions / PR prompt
+        from portal.scripts.audit_pr import format_audit_markdown
+
+        ca_md = format_audit_markdown(
+            {
+                "status": "PASS",
+                "slug": "openeta_demo",
+                "title": "OpenETA Demo",
+                "benchmark_id": "custom_openeta",
+                "source_track": "native_agentic",
+                "contribution_type": "new_dataset",
+                "storage_format": "custom_adapter",
+                "dataset_split": "eval",
+                "hf_dataset_id": "org/OpenETA-ShareRUA",
+                "hf_review_url": None,
+                "preview_filename": "OpenETA-ShareRUA.html",
+                "reported_episodes": 4,
+                "reported_supervised_turns": 142,
+                "size_mib": 0.01,
+                "errors": [],
+                "warnings": [],
+            }
+        )
+        self.assertIn("Missing `OpenETA-ShareRUA.html` at HF repo root", ca_md)
+        self.assertIn("attach it to the PR page", ca_md)
 
 
 if __name__ == "__main__":

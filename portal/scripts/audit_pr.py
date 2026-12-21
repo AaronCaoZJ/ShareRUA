@@ -21,6 +21,8 @@ from datakit.scripts.validate import LEAKAGE_PATTERNS, hf_preview_download_url, 
 
 PAYLOAD_RE = re.compile(r"const\s+PAYLOAD\s*=\s*(\{.*?\});\s*\n\s*const\s+\$", re.DOTALL)
 MAX_CONTRIB_DIR_BYTES = 1 * 1024 * 1024  # 1 MiB guardrail for Git repo health
+PREVIEW_HTML_WARN_BYTES = 8 * 1024 * 1024  # 8 MiB soft warning for offline preview HTML
+PREVIEW_HTML_WARN_MAX_EPISODES = 5
 
 
 def inspect_review_html(
@@ -31,22 +33,34 @@ def inspect_review_html(
     source_label: str = "trajectory preview",
 ) -> dict[str, Any]:
     """Parse and inspect the embedded ShareRUA payload."""
+    html_bytes = len(html_text.encode("utf-8", errors="ignore"))
+    html_mib = round(html_bytes / (1024 * 1024), 2)
     m = PAYLOAD_RE.search(html_text)
     if not m:
         errors.append(f"{source_label}: could not locate valid ShareRUA PAYLOAD JSON block")
-        return {}
+        return {"source": source_label, "size_mib": html_mib}
     try:
         payload = json.loads(m.group(1).replace("<\\/", "</"))
         p_meta = payload.get("meta", {})
         p_eps = payload.get("episodes", [])
         summary = {
             "source": source_label,
+            "size_mib": html_mib,
             "embedded_episodes": len(p_eps),
             "embedded_turns": sum(len(ep.get("turns", [])) for ep in p_eps),
             "cameras": p_meta.get("cameras", []),
         }
         if not p_eps:
             errors.append(f"{source_label}: contains 0 embedded preview episodes")
+        if html_bytes > PREVIEW_HTML_WARN_BYTES:
+            warnings.append(
+                f"{source_label} is {html_mib:.2f} MiB (>8 MiB recommended); install Pillow and regenerate with "
+                "`build_review.py --max-episodes 5 --max-turns 20` so offline previews stay lightweight (1-4 MiB)."
+            )
+        if len(p_eps) > PREVIEW_HTML_WARN_MAX_EPISODES:
+            warnings.append(
+                f"{source_label} embeds {len(p_eps)} episodes (5 diverse episodes via `--max-episodes 5` are recommended for fast preview loading)."
+            )
         if p_meta.get("cameras") != declared_cameras and declared_cameras:
             warnings.append(
                 f"{source_label} cameras {p_meta.get('cameras')} differ from contract.json {declared_cameras}"
@@ -573,7 +587,11 @@ def audit_contribution(
                 errors.append(f"HF repo '{hf_id}' is missing or cannot serve root '{preview_name}' ({exc})")
         elif storage_format == "custom_adapter":
             warnings.append(
-                "Use the contributed converter to reproduce the sample HTML, then audit it with --review-html."
+                f"HF repo '{hf_id}' does not yet contain root preview HTML '{preview_name}'. "
+                "Without it, the ShareRUA Hub card cannot display an interactive 'Preview' button. "
+                f"Please generate a lightweight 5-episode sample preview (`python3 datakit/scripts/build_review.py <sample_dir> --max-episodes 5 --out {preview_name}`) "
+                f"and either upload just `{preview_name}` to the HF repo root (`hf upload {hf_id} {preview_name} {preview_name} --repo-type dataset`, zero data re-upload) "
+                "or attach/link it directly on the PR page (do not commit `.html` into Git; reviewers can also audit locally with `--review-html`)."
             )
     else:
         warnings.append("To inspect the preview, rerun with --verify-hf or pass a local HTML file with --review-html.")
@@ -638,6 +656,10 @@ def format_audit_markdown(audit: dict[str, Any]) -> str:
         lines.append(f"- **Outcome Tier**: `{audit['outcome_tier']}`{ot_detail}")
     if hf_review_url:
         lines.append(f"- **HF preview**: [`{preview_name}`]({hf_review_url})")
+    elif fmt == "custom_adapter" and preview_name:
+        lines.append(
+            f"- **HF preview**: ⚠️ Missing `{preview_name}` at HF repo root — please generate a 5-episode sample HTML with `build_review.py` and upload it to HF root (for the portal Preview button) or attach it to the PR page for review (do not commit `.html` to Git)."
+        )
     lines.extend(
         [
             f"- **Reported Volume**: `{audit.get('reported_episodes')}` episodes · `{audit.get('reported_supervised_turns')}` supervised turns",
