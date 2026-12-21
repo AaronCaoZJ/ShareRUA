@@ -1,4 +1,4 @@
-# Credit, Incentives, and Ranking (`sharerua.ranking.v1`)
+# Credit, Incentives, and Ranking (`sharerua.ranking.v2`)
 
 ShareRUA is built as a shared community commons for Robot-Use Agent (RUA) trajectories. This document explains how contributor credit, the Contributors Wall ordering, and **ShareRUA Technical Report** co-authorship work.
 
@@ -15,7 +15,7 @@ ShareRUA is built as a shared community commons for Robot-Use Agent (RUA) trajec
 
 ---
 
-## 2. Active Contribution Formula (`sharerua.ranking.v1`)
+## 2. Active Contribution Formula (`sharerua.ranking.v2`)
 
 Every active, validated community dataset (`validation_status == "PASS"`, non-example, non-superseded) receives a transparent `dataset_score` computed purely from fields already present in `submission.json` and `validation_report.json`:
 
@@ -68,11 +68,11 @@ pioneer_multiplier = 1.0 + 0.5 * (pioneer_eps / dataset_episodes)
 
 If a submission crosses the 1,000-episode boundary on a scene, the episodes inside the first 1,000 receive `1.5x` and the remainder receive `1.0x` smoothly with no cliff. Contributors with `pioneer_eps > 0` receive a **Scene Pioneer** highlight on the Contributors Wall.
 
-### 2.5 Multi-Author Credit & Organization View
+### 2.5 Multi-Author Credit, Organization View, and In-Place Updates
 
 - **Individual detail view**: Always lists every dataset a contributor participated in along with each dataset's full scale.
-- **Individual default ordering**: When a dataset has `N` listed contributors, each contributor receives `dataset_score / sqrt(N)` toward default ordering, balancing solo contributions and collaborative lab releases.
-- **Organization / Lab view**: Aggregates datasets by distinct `affiliation` (counting each dataset once per lab, or `1 / sqrt(K)` across `K` collaborating affiliations), so universities and research teams have a clean lab-level view.
+- **Update-fair aggregation (no penalty for updating in place)**: On the Contributors Wall and Organizations Wall, a contributor's (or lab's) active full-standard datasets within the same `(benchmark_id, collection category)` are aggregated **before** applying `sqrt(episodes)`. Updating one slug from 200 to 1,000 episodes yields the exact same score as submitting five 200-episode PRs on that scene—while contributing across distinct benchmarks still adds independently to reward multi-scene diversity. For a single dataset with `N` co-authors (or `K` collaborating affiliations), this reduces identically to `dataset_score / sqrt(N)` (or `/ sqrt(K)`).
+- **In-place HF updates without retroactive pioneer crowd-out**: When an existing slug is synced in place (`hf_revision` + `updated_at`), its original `submitted_at` is kept and its claim on the 1,000-episode Scene Pioneer window is automatically capped at its initial episode count (`initial_episodes` or maintainer-set `pioneer_episodes_cap` in `verified.json`). Authors get full scale credit for newly added episodes without taking Scene Pioneer bonuses away from later contributors.
 
 ---
 
