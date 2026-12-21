@@ -1,0 +1,124 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "franka_gello_per_arm",
+  "execution_paradigm": "direct_action",
+  "control_frequency_hz": 15,
+  "cameras": [
+    {
+      "id": "external_camera",
+      "role": "external_third_person",
+      "resolution": [
+        224,
+        224
+      ]
+    },
+    {
+      "id": "right_wrist_camera",
+      "role": "eye_in_hand",
+      "resolution": [
+        224,
+        224
+      ]
+    }
+  ],
+  "optional_cameras": [
+    {
+      "id": "left_wrist_camera",
+      "role": "eye_in_hand",
+      "resolution": [
+        224,
+        224
+      ],
+      "condition": "dual-arm episodes only, third image"
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "robot_base",
+    "fields": [
+      {
+        "name": "position_xyz_m",
+        "shape": [
+          3
+        ],
+        "unit": "m",
+        "description": "TCP position in the base of the active arm"
+      },
+      {
+        "name": "quaternion_xyzw",
+        "shape": [
+          4
+        ],
+        "unit": "unit quaternion",
+        "description": "TCP orientation in that base, scalar last"
+      },
+      {
+        "name": "gripper_command_m",
+        "shape": [
+          1
+        ],
+        "unit": "m",
+        "description": "Commanded width from w_cmd, not measured contact"
+      }
+    ],
+    "notes": "One state object per arm in meta.active_arms, named left or right. The bases are independent."
+  },
+  "action_spec": {
+    "control_mode": "ee_delta_pose",
+    "coordinate_frame": "eef",
+    "horizon_steps_range": [
+      3,
+      5
+    ],
+    "fields": [
+      {
+        "name": "delta_xyz_m",
+        "shape": [
+          3
+        ],
+        "unit": "m",
+        "description": "Previous TCP frame, R_prev transpose times change in base position"
+      },
+      {
+        "name": "delta_euler_xyz_rad",
+        "shape": [
+          3
+        ],
+        "unit": "rad",
+        "description": "SciPy as_euler lowercase xyz of R_prev transpose times R_next"
+      },
+      {
+        "name": "gripper_open_fraction",
+        "shape": [
+          1
+        ],
+        "unit": "fraction",
+        "description": "Absolute target width divided by 0.100 m. 0 closed and 1 open."
+      }
+    ],
+    "notes": "Per-arm schema. Each entry of actions contains right only (7 numbers) or left then right (14 numbers). No padding. Use meta.active_arms, meta.action_dim and meta.camera_order. Nominal sample rate 15 Hz."
+  },
+  "variants": {
+    "single": {
+      "arms": [
+        "right"
+      ],
+      "action_dim": 7,
+      "images": [
+        "external_camera",
+        "right_wrist_camera"
+      ]
+    },
+    "dual": {
+      "arms": [
+        "left",
+        "right"
+      ],
+      "action_dim": 14,
+      "images": [
+        "external_camera",
+        "right_wrist_camera",
+        "left_wrist_camera"
+      ]
+    }
+  }
+}
