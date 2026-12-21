@@ -1,0 +1,143 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "aloha_agilex_dual_arm",
+  "execution_paradigm": "direct_action",
+  "cameras": [
+    {
+      "id": "head_camera",
+      "role": "external_third_person",
+      "resolution": [
+        320,
+        240
+      ]
+    },
+    {
+      "id": "left_camera",
+      "role": "eye_in_hand",
+      "resolution": [
+        320,
+        240
+      ]
+    },
+    {
+      "id": "right_camera",
+      "role": "eye_in_hand",
+      "resolution": [
+        320,
+        240
+      ]
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "world",
+    "fields": [
+      {
+        "name": "left.eef.position_xyz",
+        "shape": [
+          3
+        ],
+        "unit": "m",
+        "description": "World tool center position in the simulator"
+      },
+      {
+        "name": "left.eef.orientation_quaternion_wxyz",
+        "shape": [
+          4
+        ],
+        "unit": "unit quaternion",
+        "description": "Scalar-first orientation"
+      },
+      {
+        "name": "left.eef.finger_joint_positions",
+        "shape": [
+          2
+        ],
+        "unit": "m",
+        "description": "Finger joint positions in native order"
+      },
+      {
+        "name": "left.joint_positions_rad",
+        "shape": [
+          6
+        ],
+        "unit": "rad",
+        "description": "Measured joint angles in controller order"
+      },
+      {
+        "name": "right.eef.position_xyz",
+        "shape": [
+          3
+        ],
+        "unit": "m",
+        "description": "World tool center position in the simulator"
+      },
+      {
+        "name": "right.eef.orientation_quaternion_wxyz",
+        "shape": [
+          4
+        ],
+        "unit": "unit quaternion",
+        "description": "Scalar-first orientation"
+      },
+      {
+        "name": "right.eef.finger_joint_positions",
+        "shape": [
+          2
+        ],
+        "unit": "m",
+        "description": "Finger joint positions in native order"
+      },
+      {
+        "name": "right.joint_positions_rad",
+        "shape": [
+          6
+        ],
+        "unit": "rad",
+        "description": "Measured joint angles in controller order"
+      }
+    ]
+  },
+  "action_spec": {
+    "control_mode": "absolute_joint_position",
+    "coordinate_frame": "joint_space",
+    "fields": [
+      {
+        "name": "left.arm.joint_position_targets_rad",
+        "shape": [
+          6
+        ],
+        "unit": "rad",
+        "description": "Absolute joint targets in controller order"
+      },
+      {
+        "name": "left.gripper.native_opening_target",
+        "shape": [
+          1
+        ],
+        "unit": "fraction",
+        "description": "0 closed, 1 open"
+      },
+      {
+        "name": "right.arm.joint_position_targets_rad",
+        "shape": [
+          6
+        ],
+        "unit": "rad",
+        "description": "Absolute joint targets in controller order"
+      },
+      {
+        "name": "right.gripper.native_opening_target",
+        "shape": [
+          1
+        ],
+        "unit": "fraction",
+        "description": "0 closed, 1 open"
+      }
+    ],
+    "horizon_steps_range": [
+      1,
+      1
+    ],
+    "notes": "DOMINO. Absolute joint targets rad, 1 gripper open and 0 closed. Do not infer Cartesian displacement from joint targets. Variable-duration TOPP interpolation with 0.004 s physics ticks."
+  }
+}
