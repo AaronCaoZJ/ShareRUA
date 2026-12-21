@@ -83,7 +83,10 @@
     "robocasa_tabletop",
     "simple_humanoid",
     "libero_plus",
+    "embodiedbench",
+    "guava",
     "real_franka",
+    "real_piper",
     "real_bimanual",
     "real_humanoid_umi"
   ]
