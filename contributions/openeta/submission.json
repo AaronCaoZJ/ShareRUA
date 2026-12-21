@@ -9,8 +9,9 @@
   "cot_source": "native",
   "dataset_split": "eval",
   "training_eligible": false,
-  "contributors": [{"name": "OpenETA 团队"}],
+  "contributors": [{"name": "OpenETA 团队", "github": "SII-ZhangYiFei", "affiliation": "OpenETA"}],
   "hf_dataset_id": "SII-ZhangYiFei/OpenETA-ShareRUA",
+  "hf_revision": "11d5e072e29f79a950026d925d611ef81c6ca38f",
   "source_dataset_url": "https://huggingface.co/datasets/OpenMOSS-Team/ETA0-PostTraining-Data/tree/a785530317ffe23dceb8542e2a909241446f4ca2",
   "license": "other",
   "holdout_verified": true,
@@ -26,6 +27,6 @@
     "task_families": ["LIBERO", "LIBERO-Long", "LIBERO-Pro", "RoboCasa", "RoboDojo", "RLBench", "RoboTwin"],
     "policy_or_agent": "ETA0, PEAR, Qwen3.8-27B Base, Kimi-K3.1-Pro and multiple post-training sources",
     "language": "en",
-    "notes": "Revision e6f273c2e8df8f96c77db8a6018a7ba8f3126d3d. The adapter checks the manifest and selected shard digests. The contract and validation report cover four review episodes. Across the full release, inspect each system prompt and source metadata for the controller, observation order and episode windows. The source_dataset_url applies to the post-training subset. Source-specific terms continue to apply."
+    "notes": "The converter pins data revision e6f273c2e8df8f96c77db8a6018a7ba8f3126d3d. The submission revision adds only the four-episode HTML preview. The adapter checks the manifest and selected shard digests. The contract and validation report cover four review episodes. Across the full release, inspect each system prompt and source metadata for the controller, observation order and episode windows. The source_dataset_url applies to the post-training subset. Source-specific terms continue to apply."
   }
 }
