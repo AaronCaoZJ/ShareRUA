@@ -25,6 +25,18 @@ from datakit.scripts.validate import compute_action_dim, hf_preview_filename, pa
 
 _SIPS_BIN = shutil.which("sips")
 DEFAULT_MAX_REVIEW_TURNS = 20
+_PILLOW_WARNED = False
+
+
+def _warn_missing_pillow_once() -> None:
+    global _PILLOW_WARNED
+    if not _PILLOW_WARNED:
+        _PILLOW_WARNED = True
+        print(
+            "WARNING: Pillow is not installed; embedding raw images without JPEG thumbnail compression "
+            "may bloat the offline preview HTML (>8 MB). Run `pip install Pillow` and regenerate.",
+            file=sys.stderr,
+        )
 
 
 def encode_preview_image_bytes(
@@ -48,7 +60,8 @@ def encode_preview_image_bytes(
             b64 = base64.b64encode(buf.getvalue()).decode("ascii")
             return f"data:image/jpeg;base64,{b64}"
     except ImportError:
-        pass
+        if len(raw_bytes) > 25_000:
+            _warn_missing_pillow_once()
 
     mime, _ = mimetypes.guess_type(rel_hint)
     mime = mime or "image/jpeg"

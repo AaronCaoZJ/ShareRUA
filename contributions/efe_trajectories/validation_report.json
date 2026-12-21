@@ -661,8 +661,8 @@
       "split": "eval",
       "episodes": 23,
       "images": 780,
-      "sha256": "6191e1090c96a69b0313571b7b52955d40be9470259ed61978668b07f2da7ff6",
-      "size_bytes": 258019212
+      "sha256": "33fb923eb3ea8d9c80c4701608cb84a180c59bfe1f5efbfd0cc180aa3a07e737",
+      "size_bytes": 247152478
     },
     {
       "path": "data/public_set/behavior-1k/codex-gpt-6.1-sol-high-00008.parquet",
@@ -845,8 +845,8 @@
       "split": "eval",
       "episodes": 10,
       "images": 523,
-      "sha256": "b15bf2cde81be70b7ff5eeaa76acd703b360f79fbfa4b042bf1f6dc95ad36079",
-      "size_bytes": 237841769
+      "sha256": "0e2e0cc82d86f55cbf17d2ee4973e63e2c3c551671bd40352d3880cb2b33b4a6",
+      "size_bytes": 231568429
     },
     {
       "path": "data/public_set/behavior-1k/codex-gpt-6.2-astra-high-00000.parquet",
@@ -2653,8 +2653,8 @@
       "split": "eval",
       "episodes": 6,
       "images": 238,
-      "sha256": "64d4f36cc90651950bc40a2e3fd0435b0b43a556ad3932e6e232e85f5f51592e",
-      "size_bytes": 40886763
+      "sha256": "c84c2cdb5c492c9835fecf3276d50f95a5e6a99488470368288f0493a5fbaa2b",
+      "size_bytes": 35841863
     },
     {
       "path": "data/public_set/robopaint/codex-gpt-6.1-sol-medium-00000.parquet",
@@ -2917,8 +2917,8 @@
       "split": "eval",
       "episodes": 6,
       "images": 175,
-      "sha256": "68d3bcbe9fe9b0ecb7aed6e2be08e39ba73f5d2e2419c7345a141676f738fe70",
-      "size_bytes": 36434031
+      "sha256": "1db51fbb29472a0eea3bbe37099f647603d22e61a9757b4272128914a368575a",
+      "size_bytes": 33379010
     },
     {
       "path": "data/public_set/ambench/claude_code-qwen4-max-high-00000.parquet",
@@ -3277,8 +3277,8 @@
       "split": "eval",
       "episodes": 3,
       "images": 99,
-      "sha256": "e50d95097d7a7d098b194dfa2b24d13d262658e60b33628e1f8fa85e863ed09d",
-      "size_bytes": 91718273
+      "sha256": "53b643b6dbac30eb8dd028862f0911237c7c0a6ecf2a5ab0b11b0b029e47d3b8",
+      "size_bytes": 47402494
     },
     {
       "path": "data/public_set/bigym2/codex-gpt-6.2-astra-high-00000.parquet",
@@ -3429,8 +3429,8 @@
       "split": "eval",
       "episodes": 8,
       "images": 226,
-      "sha256": "4e8be967310c633c458e1d8e0dce118e95d78b1906e7b66b5eac67fc49e394ef",
-      "size_bytes": 20130874
+      "sha256": "0d6f3f1ccaf4247b477326156f5caf8440b461229a44dfeefcedc29d2c23ba70",
+      "size_bytes": 12588428
     },
     {
       "path": "data/public_set/robocasa365/codex-gpt-6.2-astra-high-00000.parquet",
