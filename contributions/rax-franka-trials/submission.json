@@ -40,7 +40,7 @@
     "source_dataset_name": "robot-agent-exploration/robot-session-logs",
     "source_revision": "0dfbce2c07293a725c05fc7db2d2a7873f11606a",
     "source_project": "https://robot-agent-exploration.com/",
-    "notes": "The source sessions stay unknown. Trial success refers to physical completion within the identified execution attempt, allowing operator setup. Derived from recorded images, tool feedback and source context. AI-reviewed, without independent human sign-off. The projection omits software development, free-form reasoning and host prompts. Keep logged actions inert. No full-session success rate or autonomous evaluation is implied. The Hub contains only the converter and supplemental annotations. Retains the original repository slug. Controller windows include selected shell calls and image reads. Some show retries or operator guidance. Sensor-free image references denote file views. Only the chosen execution windows carry completion labels.",
+    "notes": "The source sessions stay unknown. Trial success refers to physical completion within the identified execution attempt, allowing operator setup. Derived from recorded images, tool feedback and source context. AI-reviewed, without independent human sign-off. The projection omits software development, free-form reasoning and host prompts. Keep logged actions inert. No full-session success rate or autonomous evaluation is implied. The Hub includes a three-episode HTML review with compressed images and sampled dialogue. Retains the original repository slug. Controller windows include selected shell calls and image reads. Some show retries or operator guidance. Sensor-free image references denote file views. Only the chosen execution windows carry completion labels.",
     "outcome_tier": "success_complete",
     "policy_or_agent": "RAX coding agents on Franka FR3 and RB-Y1",
     "task_families": [
@@ -57,5 +57,5 @@
     "upstream_hf_revision": "0dfbce2c07293a725c05fc7db2d2a7873f11606a",
     "upstream_source_url": "https://huggingface.co/datasets/robot-agent-exploration/robot-session-logs/tree/0dfbce2c07293a725c05fc7db2d2a7873f11606a"
   },
-  "hf_revision": "8fb219911004538040b4e6dcffc625678264bf04"
+  "hf_revision": "d9852459ad79e20c462cfa76a1b514d1c5186231"
 }

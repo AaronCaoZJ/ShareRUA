@@ -6,14 +6,22 @@ Run converter.py --out review for three samples, --all --out data for the capped
 Use --source-dir PATH to reuse a local author snapshot. --offline prohibits network access.
 Keep original terms and attribution. Never execute recorded commands or actions."""
 
-import argparse, base64, hashlib, io, json, os, re, tarfile, shutil
-from pathlib import Path
+import argparse
+import base64
+import hashlib
+import io
+import json
+import re
+import shutil
+import tarfile
 from collections import Counter
+from pathlib import Path
 from urllib.parse import quote
+
 import requests
+from PIL import Image
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
-from PIL import Image
 
 session = requests.Session()
 session.mount(
@@ -40,12 +48,7 @@ def checked(cache, name, expected=None, root=None):
     if not path.is_file():
         if OFFLINE:
             raise FileNotFoundError(path)
-        headers = {}
-        if SOURCE == "acap" and os.getenv("HF_TOKEN") and root == ROOT:
-            headers["Authorization"] = "Bearer " + os.environ["HF_TOKEN"]
-        with session.get(
-            root + quote(name, safe="/"), headers=headers, stream=True, timeout=180
-        ) as r:
+        with session.get(root + quote(name, safe="/"), stream=True, timeout=180) as r:
             r.raise_for_status()
             with tmp.open("wb") as g:
                 for b in r.iter_content(1 << 20):
@@ -230,7 +233,7 @@ SUBMISSION = {
         "source_dataset_name": "robot-agent-exploration/robot-session-logs",
         "source_revision": "0dfbce2c07293a725c05fc7db2d2a7873f11606a",
         "source_project": "https://robot-agent-exploration.com/",
-        "notes": "The source sessions stay unknown. Trial success refers to physical completion within the identified execution attempt, allowing operator setup. Derived from recorded images, tool feedback and source context. AI-reviewed, without independent human sign-off. The projection omits software development, free-form reasoning and host prompts. Keep logged actions inert. No full-session success rate or autonomous evaluation is implied. The Hub contains only the converter and supplemental annotations. Retains the original repository slug. Controller windows include selected shell calls and image reads. Some show retries or operator guidance. Sensor-free image references denote file views. Only the chosen execution windows carry completion labels.",
+        "notes": "The source sessions stay unknown. Trial success refers to physical completion within the identified execution attempt, allowing operator setup. Derived from recorded images, tool feedback and source context. AI-reviewed, without independent human sign-off. The projection omits software development, free-form reasoning and host prompts. Keep logged actions inert. No full-session success rate or autonomous evaluation is implied. The Hub includes a three-episode HTML review with compressed images and sampled dialogue. Retains the original repository slug. Controller windows include selected shell calls and image reads. Some show retries or operator guidance. Sensor-free image references denote file views. Only the chosen execution windows carry completion labels.",
         "outcome_tier": "success_complete",
         "policy_or_agent": "RAX coding agents on Franka FR3 and RB-Y1",
         "task_families": [
@@ -291,10 +294,10 @@ CONTRACT = {
         "helper_api_doc": "franka_observe returns selected cameras and state. Movement commands return state or errors. Controller calls are logged as data only. RB-Y1 head observations and controller file reads are selective. Read results can be processed views. Local paths are normalized.",
     },
 }
-ANNOTATIONS_SHA256 = "ec6b9df8bf0f565528d01b07960491d0940f3dfd129efac7b6d1ecc8f97ebb17"
+ANNOTATIONS_SHA256 = "3083da6e9a0db5d29cb8ad399ea44771c61da7e95b83ee59c5bc177324385bd8"
 TRIALS = {
     "20261003T235019Z_find_the_cube_aa6d82": [
-        "oar_rax_8d00dcf5d39bcfc00222",
+        "20261003T235019Z_find_the_cube_aa6d82",
         "franka/20261003T235019Z_find_the_cube_aa6d82/20261003T235019Z_find_the_cube_aa6d82.tar",
         "45cc9ee6c1141542bc5e0969ec8cb7d65f54d857c6358b492d5fe19cd0fc50df",
         [
@@ -345,7 +348,7 @@ TRIALS = {
         ],
     ],
     "20261004T131834Z_air_fry_pan_dbb6a4": [
-        "oar_rax_387dbebf70bb78cf72d0",
+        "20261004T131834Z_air_fry_pan_dbb6a4",
         "franka/20261004T131834Z_air_fry_pan_dbb6a4/20261004T131834Z_air_fry_pan_dbb6a4.tar",
         "f42bc81da5e0924ee12e630c29c1bc5c0fe29b1e43ef60ee4944cb20c60b67d0",
         [
@@ -549,7 +552,7 @@ TRIALS = {
         ],
     ],
     "20261006T132109Z_swipe_table_9f3e18": [
-        "oar_rax_b9e56743f8f137e933a5",
+        "20261006T132109Z_swipe_table_9f3e18",
         "franka/20261006T132109Z_swipe_table_9f3e18/20261006T132109Z_swipe_table_9f3e18.tar",
         "5a596d4e12d64e73ee537be0f4b48c9e063f9d2d7a7caa5f8d064e39477d2651",
         [
@@ -644,7 +647,7 @@ TRIALS = {
         ],
     ],
     "20261007T024357Z_peg_insertion_cc65b7": [
-        "oar_rax_af1fded0f7ddbdb0b37c",
+        "20261007T024357Z_peg_insertion_cc65b7",
         "franka/20261007T024357Z_peg_insertion_cc65b7/20261007T024357Z_peg_insertion_cc65b7.tar",
         "6cadb619cb798124f2de92b9718fa541300ab5cf12087542f965a439b0c35bbf",
         [
@@ -800,7 +803,7 @@ TRIALS = {
         ],
     ],
     "20261009T000539Z_pnp_box_f75f61": [
-        "oar_rax_cc9a6a324c5ed6cc25a0",
+        "20261009T000539Z_pnp_box_f75f61",
         "rby1/20261009T000539Z_pnp_box_f75f61/20261009T000539Z_pnp_box_f75f61.tar",
         "6ff2e1047d4755a1982c17867bf9e4bfc59d28aac3645338398f774f601c75e2",
         [
@@ -864,7 +867,7 @@ TRIALS = {
         ],
     ],
     "20261009T185605Z_push_chair_4ab505": [
-        "oar_rax_40ec03f502ff49d2ef39",
+        "20261009T185605Z_push_chair_4ab505",
         "rby1/20261009T185605Z_push_chair_4ab505/20261009T185605Z_push_chair_4ab505.tar",
         "7fe31235f37717c3052d91ab5b4b380f81b62e6030b97f77e12dd0510382c124",
         [
@@ -941,7 +944,7 @@ TRIALS = {
         ],
     ],
     "20261010T011251Z_compositional_manipulation_aa1adf": [
-        "oar_rax_8a2840f9e7abc039b880",
+        "20261010T011251Z_compositional_manipulation_aa1adf",
         "rby1/20261010T011251Z_compositional_manipulation_aa1adf/20261010T011251Z_compositional_manipulation_aa1adf.tar",
         "6ae1cc76e34aac9717c8075b6cd10096e82e1613a028bf21de25890b35fc2b7b",
         [
@@ -1549,7 +1552,7 @@ TRIALS = {
         ],
     ],
     "20261010T151340Z_bandu_ff0fa2": [
-        "oar_rax_26b479ddf5c8a865be13",
+        "20261010T151340Z_bandu_ff0fa2",
         "franka/20261010T151340Z_bandu_ff0fa2/20261010T151340Z_bandu_ff0fa2.tar",
         "73cd147bb196d252efdbe0b7e7da3b25d873be5a7a0a391c26033c7c9bd2bd7f",
         [
