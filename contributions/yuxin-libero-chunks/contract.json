@@ -1,0 +1,88 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "franka_panda",
+  "execution_paradigm": "direct_action",
+  "control_frequency_hz": 20,
+  "cameras": [
+    {
+      "id": "image",
+      "role": "external_third_person",
+      "resolution": [
+        256,
+        256
+      ]
+    },
+    {
+      "id": "wrist_image",
+      "role": "eye_in_hand",
+      "resolution": [
+        256,
+        256
+      ]
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "world",
+    "fields": [
+      {
+        "name": "position_xyz",
+        "shape": [
+          3
+        ],
+        "unit": "m",
+        "description": "Measured EEF position"
+      },
+      {
+        "name": "orientation_axis_angle",
+        "shape": [
+          3
+        ],
+        "unit": "rad",
+        "description": "EEF rotation vector"
+      },
+      {
+        "name": "finger_joint_positions",
+        "shape": [
+          2
+        ],
+        "unit": "m",
+        "description": "Signed finger joint coordinates"
+      }
+    ]
+  },
+  "action_spec": {
+    "control_mode": "normalized_osc_delta_pose",
+    "coordinate_frame": "world",
+    "fields": [
+      {
+        "name": "arm.delta_position_control",
+        "shape": [
+          3
+        ],
+        "unit": "normalized",
+        "description": "OSC relative translation inputs, not metres"
+      },
+      {
+        "name": "arm.delta_rotation_axis_angle_control",
+        "shape": [
+          3
+        ],
+        "unit": "normalized",
+        "description": "OSC relative rotation inputs, not radians"
+      },
+      {
+        "name": "gripper.open_command",
+        "shape": [
+          1
+        ],
+        "unit": "binary",
+        "description": "1 open and 0 close"
+      }
+    ],
+    "horizon_steps_range": [
+      3,
+      5
+    ],
+    "notes": "Variable horizon. Execute actions in array order, one controller command per source row. The array length is the actual horizon. No interpolation across removed idle steps."
+  }
+}

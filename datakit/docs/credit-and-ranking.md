@@ -1,4 +1,4 @@
-# Credit, Incentives, and Ranking (`sharerua.ranking.v1`)
+# Credit, Incentives, and Ranking (`sharerua.ranking.v3`)
 
 ShareRUA is built as a shared community commons for Robot-Use Agent (RUA) trajectories. This document explains how contributor credit, the Contributors Wall ordering, and **ShareRUA Technical Report** co-authorship work.
 
@@ -15,7 +15,7 @@ ShareRUA is built as a shared community commons for Robot-Use Agent (RUA) trajec
 
 ---
 
-## 2. Active Contribution Formula (`sharerua.ranking.v1`)
+## 2. Active Contribution Formula (`sharerua.ranking.v3`)
 
 Every active, validated community dataset (`validation_status == "PASS"`, non-example, non-superseded) receives a transparent `dataset_score` computed purely from fields already present in `submission.json` and `validation_report.json`:
 
@@ -23,12 +23,14 @@ Every active, validated community dataset (`validation_status == "PASS"`, non-ex
 dataset_score = base_scale * origin_multiplier * quality_multiplier * pioneer_multiplier
 ```
 
-### 2.1 Scale, Decision Depth, and Layout Diversity (`base_scale`)
+### 2.1 Scale, Multi-Turn Decision Volume, and Layout Diversity (`base_scale`)
 
 - **Full standardized datasets (`Parquet Standard` and `JSONL Compatible`)**:
-  - Uses smooth sublinear episode growth (`10 * sqrt(episodes)`) so both focused high-value collections and large-scale releases remain meaningfully represented side by side.
-  - **Multi-turn decision depth**: Smoothly weights average supervised turns per episode up to 50 turns (`1.0 + 0.25 * log1p(min(50, turns / episodes)) / log1p(50)`), recognizing long-horizon interaction density.
-  - **Layout diversity**: Smoothly rewards distinct scene layouts (`1.0 + 0.25 * sqrt(min(unique_layouts, episodes) / episodes)`). When `layout_id` is not annotated, a conservative estimate (`0.25 * episodes`) is used.
+  - Balances **episode breadth** and **multi-turn supervised decision volume** 50/50 (treating `20` supervised turns as one standard multi-turn episode unit, with average turns per episode capped at `120` to prevent high-frequency raw-control inflation):
+    `scale = 10 * (0.5 * sqrt(episodes) + 0.5 * sqrt(episodes * min(avg_turns, 120) / 20))`
+  - **Honest layout diversity**: Unannotated layouts (`unique_layouts == 0`) receive a neutral `1.0x` (never rewarded above real annotations). Annotated layouts (`unique_layouts > 0`) earn up to `+25%` combining both absolute distinct layouts (up to 1,000) and layout-to-episode ratio:
+    `diversity_factor = 1.0 + 0.15 * min(1.0, log1p(unique_layouts) / log1p(1000)) + 0.10 * sqrt(min(unique_layouts, episodes) / episodes)`
+  - `base_scale = scale * diversity_factor`
 - **Zero-reupload lightweight index (`Custom + Adapter`)**:
   - Indexed with a sample-verified preview and reproducible `converter.py`, receiving a lightweight community-index base (`8 + 2 * sqrt(min(verified_sample_episodes, 25))`). Upgrading the dataset to full `Parquet Standard` or `JSONL Compatible` automatically updates it to full scale credit.
 
@@ -68,11 +70,11 @@ pioneer_multiplier = 1.0 + 0.5 * (pioneer_eps / dataset_episodes)
 
 If a submission crosses the 1,000-episode boundary on a scene, the episodes inside the first 1,000 receive `1.5x` and the remainder receive `1.0x` smoothly with no cliff. Contributors with `pioneer_eps > 0` receive a **Scene Pioneer** highlight on the Contributors Wall.
 
-### 2.5 Multi-Author Credit & Organization View
+### 2.5 Multi-Author Credit, Organization View, and In-Place Updates
 
 - **Individual detail view**: Always lists every dataset a contributor participated in along with each dataset's full scale.
-- **Individual default ordering**: When a dataset has `N` listed contributors, each contributor receives `dataset_score / sqrt(N)` toward default ordering, balancing solo contributions and collaborative lab releases.
-- **Organization / Lab view**: Aggregates datasets by distinct `affiliation` (counting each dataset once per lab, or `1 / sqrt(K)` across `K` collaborating affiliations), so universities and research teams have a clean lab-level view.
+- **Update-fair aggregation (no penalty for updating in place)**: On the Contributors Wall and Organizations Wall, a contributor's (or lab's) active full-standard datasets within the same `benchmark_id` are aggregated **before** applying `sqrt(episodes)`, with episode-weighted `origin_multiplier` and `quality_multiplier`. Updating one slug from 200 to 1,000 episodes—or splitting complete and partial runs on the same robot into separate PRs—never inflates scores, while contributing across distinct benchmarks still adds independently to reward multi-scene diversity. For a single dataset with `N` co-authors (or `K` collaborating affiliations), this reduces identically to `dataset_score / sqrt(N)` (or `/ sqrt(K)`).
+- **In-place HF updates without retroactive pioneer crowd-out**: When an existing slug is synced in place (`hf_revision` + `updated_at`), its original `submitted_at` is kept and its claim on the 1,000-episode Scene Pioneer window is automatically capped at its initial episode count (`initial_episodes` or maintainer-set `pioneer_episodes_cap` in `verified.json`). Authors get full scale credit for newly added episodes without taking Scene Pioneer bonuses away from later contributors.
 
 ---
 
@@ -88,4 +90,4 @@ Contributors of merged reusable trajectory datasets co-author the **ShareRUA Tec
 
 ## 4. Evolving This Policy
 
-Have suggestions for improving weights, new robotics modalities, or verification credit? Open a discussion in [`rua-index/ShareRUA` Discussions](https://github.com/rua-index/ShareRUA/discussions) or a Pull Request updating this document alongside [`portal/scripts/build_site.py`](../../portal/scripts/build_site.py). Any change updates the formula version (e.g. `sharerua.ranking.v2`) and applies transparently across all datasets.
+Have suggestions for improving weights, new robotics modalities, or verification credit? Open a discussion in [`rua-index/ShareRUA` Discussions](https://github.com/rua-index/ShareRUA/discussions) or a Pull Request updating this document alongside [`portal/scripts/build_site.py`](../../portal/scripts/build_site.py). Any change updates the formula version (e.g. `sharerua.ranking.v3`) and applies transparently across all datasets.

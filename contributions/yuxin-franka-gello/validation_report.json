@@ -1,0 +1,229 @@
+{
+  "schema_version": "sharerua.validation.v1",
+  "status": "PASS",
+  "storage_format": "parquet",
+  "validated_at": "2026-12-17T13:02:41Z",
+  "stats": {
+    "episodes": 140,
+    "unique_physical_episodes": 140,
+    "messages": 13528,
+    "assistant_turns": 6694,
+    "supervised_turns": 6694,
+    "masked_assistant_turns": 0,
+    "image_references": 14274,
+    "tool_returned_images": 0,
+    "unique_images_decoded": 14274,
+    "cameras_declared": 2,
+    "contract_has_eef_state": true,
+    "observation_turns_with_state": 6694,
+    "episodes_with_tools": 0,
+    "tool_call_turns": 0,
+    "total_tool_calls": 0,
+    "tool_response_messages": 0,
+    "turns_with_think_rationale": 6694,
+    "avg_rationale_words": 88.0,
+    "json_structured_action_turns": 6694,
+    "unique_tasks": 28,
+    "unique_layouts": 28,
+    "episodes_with_layout_id": 140,
+    "episodes_missing_layout_id": 0,
+    "max_episodes_per_layout": 5,
+    "layout_cap_limit": 10,
+    "layouts_over_cap": 0,
+    "top_over_cap_layouts": [],
+    "success_episodes": 140,
+    "outcome_tier_counts": {
+      "success_complete": 140,
+      "goal_directed_partial": 0,
+      "unlabeled": 0
+    },
+    "split_counts": {
+      "train": 125,
+      "eval": 15,
+      "unlabeled": 0
+    },
+    "turns_per_episode": {
+      "min": 28,
+      "median": 43,
+      "mean": 47.8,
+      "max": 129
+    },
+    "turn_histogram": {
+      "1": 0,
+      "2-5": 0,
+      "6-10": 0,
+      "11-20": 0,
+      "21-50": 109,
+      "51+": 31
+    },
+    "avg_images_per_episode": 102.0
+  },
+  "hashes": {
+    "rollouts_jsonl_sha256": "9ae286fa67cb83529382a2a1383b1930bc6cdf979090a0a28c2a4678f499d3ce",
+    "contract_json_sha256": "165d72f43c2937bce2f3108736c17d57c18546bc7fe7da3733fe564c20640315",
+    "submission_json_sha256": "bee86d20179d0127d075f1e7d3b9d184f2349db44fa453966b3acc3617e5a4a7"
+  },
+  "checks": {
+    "chat_roles_and_boundaries": true,
+    "tool_call_pairing_ok": true,
+    "all_referenced_images_decoded": true,
+    "causal_user_anti_leakage": true,
+    "holdout_split_check": true,
+    "layout_diversity_cap_ok": true,
+    "outcome_tier_separation_ok": true
+  },
+  "errors": [],
+  "error_count": 0,
+  "warnings": [
+    "rollouts.jsonl:76 (fr075): user message 1 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 3 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 5 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 7 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 9 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 11 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 13 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 15 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 17 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 19 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 21 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 23 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 25 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 27 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 29 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 31 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 33 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 35 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 37 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 39 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 41 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 43 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 45 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 47 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 49 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 51 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 53 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 55 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 57 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 59 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 61 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 63 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 65 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 67 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 69 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 71 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 73 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 75 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 77 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 79 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 81 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 83 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 85 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 87 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 89 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 91 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 93 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 95 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 97 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:76 (fr075): user message 99 has 3 images, while contract.json declares 2 cameras"
+  ],
+  "warning_count": 887,
+  "validation_scope": "full",
+  "parquet_shards": [
+    {
+      "path": "data/train-00000-of-00010.parquet",
+      "split": "train",
+      "episodes": 17,
+      "images": 1378,
+      "size_bytes": 103204461,
+      "sha256": "5cfdd664a869d57bc873aa014b04a146cdae61851e11950cdb275c21b0a5c28b"
+    },
+    {
+      "path": "data/train-00001-of-00010.parquet",
+      "split": "train",
+      "episodes": 17,
+      "images": 1274,
+      "size_bytes": 100358426,
+      "sha256": "a6c2b659d729f60c949ed00970943e7c89ba9be055ad06153a09c44e36f33b44"
+    },
+    {
+      "path": "data/train-00002-of-00010.parquet",
+      "split": "train",
+      "episodes": 15,
+      "images": 1192,
+      "size_bytes": 99665555,
+      "sha256": "484720aca2b1ca909d2fc4620cc637e3640161c53f54e23b5e5e5b4dbe0e7d10"
+    },
+    {
+      "path": "data/train-00003-of-00010.parquet",
+      "split": "train",
+      "episodes": 16,
+      "images": 1228,
+      "size_bytes": 98617644,
+      "sha256": "73f6f9c1f2371d61ed981fdc6ad5081fa02a9af3f3f45e04c28dd5b14bd64e5b"
+    },
+    {
+      "path": "data/train-00004-of-00010.parquet",
+      "split": "train",
+      "episodes": 8,
+      "images": 1271,
+      "size_bytes": 93890249,
+      "sha256": "fc2d74f1e0e2d61013953045210938d0ad2f5f8d0c6bdaa509ad9392bb4425ca"
+    },
+    {
+      "path": "data/train-00005-of-00010.parquet",
+      "split": "train",
+      "episodes": 5,
+      "images": 1233,
+      "size_bytes": 95990752,
+      "sha256": "d86a522a6700de544b8b4117d97a72fb431fef89c78d45d95a94c774fa0220c2"
+    },
+    {
+      "path": "data/train-00006-of-00010.parquet",
+      "split": "train",
+      "episodes": 6,
+      "images": 1314,
+      "size_bytes": 100559632,
+      "sha256": "a731fd2918cab70724eacd957606959a5aa62396d43842f22edbd09dab570068"
+    },
+    {
+      "path": "data/train-00007-of-00010.parquet",
+      "split": "train",
+      "episodes": 13,
+      "images": 1344,
+      "size_bytes": 101384320,
+      "sha256": "e8a4fbfb492a4246b39986367edb7ab970227229f87f4ce0a8f19894f180371d"
+    },
+    {
+      "path": "data/train-00008-of-00010.parquet",
+      "split": "train",
+      "episodes": 13,
+      "images": 1334,
+      "size_bytes": 99388282,
+      "sha256": "8edfb6938dcd1f696e27f61e18e58d7011e4822252f45d09094c712199c9c8b1"
+    },
+    {
+      "path": "data/train-00009-of-00010.parquet",
+      "split": "train",
+      "episodes": 15,
+      "images": 1324,
+      "size_bytes": 103809011,
+      "sha256": "340e8aa476a11aead38d0aef6a9573ce0300007a17dc75dd7ce6820618931d36"
+    },
+    {
+      "path": "data/eval-00000-of-00002.parquet",
+      "split": "eval",
+      "episodes": 14,
+      "images": 1272,
+      "size_bytes": 98017551,
+      "sha256": "088e2f93a08abb20297fc5385934e653c221f972caf25b3a9310a8c74b21fb92"
+    },
+    {
+      "path": "data/eval-00001-of-00002.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 110,
+      "size_bytes": 8393526,
+      "sha256": "7389169b2fb3a71fb58d0bf98602a8ef01cc6448094402cba0bbad4edd92e1d8"
+    }
+  ]
+}

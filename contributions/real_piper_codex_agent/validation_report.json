@@ -1,0 +1,194 @@
+{
+  "schema_version": "sharerua.validation.v1",
+  "status": "PASS",
+  "storage_format": "parquet",
+  "validated_at": "2026-12-14T12:29:42Z",
+  "stats": {
+    "episodes": 540,
+    "unique_physical_episodes": 540,
+    "messages": 73186,
+    "assistant_turns": 36081,
+    "supervised_turns": 36081,
+    "masked_assistant_turns": 0,
+    "image_references": 27024,
+    "tool_returned_images": 25806,
+    "unique_images_decoded": 27024,
+    "cameras_declared": 3,
+    "contract_has_eef_state": true,
+    "observation_turns_with_state": 31254,
+    "episodes_with_tools": 540,
+    "tool_call_turns": 35946,
+    "total_tool_calls": 35947,
+    "tool_response_messages": 35898,
+    "turns_with_think_rationale": 2311,
+    "avg_rationale_words": 105.4,
+    "json_structured_action_turns": 0,
+    "unique_tasks": 51,
+    "unique_layouts": 79,
+    "episodes_with_layout_id": 540,
+    "episodes_missing_layout_id": 0,
+    "max_episodes_per_layout": 20,
+    "layout_cap_limit": 10,
+    "layouts_over_cap": 18,
+    "top_over_cap_layouts": [
+      {
+        "layout": "real_piper/取出试剂::layout=master2_task_60b31418",
+        "episodes": 20
+      },
+      {
+        "layout": "real_piper/叠周转盒::layout=master5_task_a2c0deda",
+        "episodes": 20
+      },
+      {
+        "layout": "real_piper/打开抽屉::layout=master2_task_98b5e14e",
+        "episodes": 20
+      },
+      {
+        "layout": "real_piper/把葡萄放入盘子里::layout=master2_task_ee9dd094",
+        "episodes": 20
+      },
+      {
+        "layout": "real_piper/提起纸袋::layout=master3_task_63e200af",
+        "episodes": 20
+      }
+    ],
+    "success_episodes": 540,
+    "outcome_tier_counts": {
+      "success_complete": 540,
+      "goal_directed_partial": 0,
+      "unlabeled": 0
+    },
+    "split_counts": {
+      "train": 490,
+      "eval": 50,
+      "unlabeled": 0
+    },
+    "turns_per_episode": {
+      "min": 20,
+      "median": 61,
+      "mean": 66.8,
+      "max": 197
+    },
+    "turn_histogram": {
+      "1": 0,
+      "2-5": 0,
+      "6-10": 0,
+      "11-20": 2,
+      "21-50": 163,
+      "51+": 375
+    },
+    "avg_images_per_episode": 50.0
+  },
+  "hashes": {
+    "rollouts_jsonl_sha256": "204469505d0a4606778418d990caf299cc186094b31bae538cfd39b1de2c61af",
+    "contract_json_sha256": "d6829ec67e4b89c9c6c9332493bb098e89f5d9879bbe8d05c79fab6e410706b9",
+    "submission_json_sha256": "05d386dabe1cdca5648252ba667e99145c38c6a8e0bd7bfafbd898247a421a3b"
+  },
+  "checks": {
+    "chat_roles_and_boundaries": true,
+    "tool_call_pairing_ok": true,
+    "all_referenced_images_decoded": true,
+    "causal_user_anti_leakage": true,
+    "holdout_split_check": true,
+    "layout_diversity_cap_ok": false,
+    "outcome_tier_separation_ok": true
+  },
+  "errors": [],
+  "error_count": 0,
+  "warnings": [
+    "rollouts.jsonl:56 (piper_master1_20260921_081505_104b71a6): user message 1 has 12 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:68 (piper_master1_20260923_005217_e73a2fae): user message 1 has 4 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:69 (piper_master1_20260923_021954_af59a1f4): user message 1 has 4 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:70 (piper_master1_20260923_031422_8fe876c4): user message 1 has 4 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:71 (piper_master1_20260923_033620_380cd765): user message 1 has 4 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:72 (piper_master1_20260923_052808_9307f320): user message 1 has 4 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:73 (piper_master1_20260923_055939_a51d84da): user message 1 has 4 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:74 (piper_master1_20260923_065219_de8181e9): user message 1 has 4 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:79 (piper_master1_20260923_212653_c0ca9417): user message 1 has 15 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:80 (piper_master1_20260923_215648_4a0596a7): user message 1 has 15 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:81 (piper_master1_20260923_234125_8fce2343): user message 1 has 15 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:82 (piper_master1_20260924_015125_692a1afa): user message 1 has 15 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:83 (piper_master1_20260924_021312_caf375d4): user message 1 has 15 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:84 (piper_master1_20260924_024338_c2f3d98b): user message 1 has 15 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:85 (piper_master1_20260924_030953_268592f7): user message 1 has 15 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:86 (piper_master1_20260924_034029_b210bca0): user message 1 has 15 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:87 (piper_master1_20260924_061645_1f66d9cd): user message 1 has 16 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:88 (piper_master1_20260924_072458_65051b18): user message 1 has 16 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:89 (piper_master1_20260924_075159_046448b4): user message 1 has 16 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:90 (piper_master1_20260924_081510_f1bda41f): user message 1 has 15 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:91 (piper_master1_20260924_085437_f4107c2d): user message 1 has 14 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:92 (piper_master1_20260924_095409_8d4ae99f): user message 1 has 15 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:96 (piper_master1_20260925_012920_d1311988): user message 1 has 2 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:184 (piper_master2_20260920_233433_76c1c11c): user message 1 has 12 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:200 (piper_master2_20260923_011706_c826623c): user message 1 has 4 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:201 (piper_master2_20260923_014847_990305fe): user message 1 has 4 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:202 (piper_master2_20260923_020934_f127cd88): user message 1 has 4 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:203 (piper_master2_20260923_023329_e000a627): user message 1 has 4 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:204 (piper_master2_20260923_025757_8f377f10): user message 1 has 4 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:205 (piper_master2_20260923_031933_6fd8ff45): user message 1 has 4 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:206 (piper_master2_20260923_053352_a68a9eb7): user message 1 has 4 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:207 (piper_master2_20260923_055102_f5da2774): user message 1 has 4 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:208 (piper_master2_20260923_064633_8a5f030b): user message 1 has 4 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:209 (piper_master2_20260923_074407_c934137e): user message 1 has 4 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:210 (piper_master2_20260923_081444_b75ddd37): user message 1 has 4 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:211 (piper_master2_20260923_084025_b055db05): user message 1 has 4 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:212 (piper_master2_20260923_091504_1b1bf5d0): user message 1 has 4 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:213 (piper_master2_20260923_094637_ba8b670f): user message 1 has 4 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:214 (piper_master2_20260923_104740_8fb20f5d): user message 1 has 4 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:215 (piper_master2_20260923_111057_7fa5d95d): user message 1 has 4 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:216 (piper_master2_20260923_130525_f209043a): user message 1 has 4 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:217 (piper_master2_20260923_132754_09363853): user message 1 has 4 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:218 (piper_master2_20260923_150023_30246538): user message 1 has 4 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:219 (piper_master2_20260923_184928_008882f9): user message 1 has 4 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:220 (piper_master2_20260923_193320_9e849ec6): user message 1 has 4 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:221 (piper_master2_20260923_200415_8dd82636): user message 1 has 4 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:222 (piper_master2_20260923_212205_e009cb00): user message 1 has 16 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:223 (piper_master2_20260923_220849_e1ca5084): user message 1 has 16 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:224 (piper_master2_20260924_000904_830a5903): user message 1 has 16 images, while contract.json declares 3 cameras",
+    "rollouts.jsonl:225 (piper_master2_20260924_004908_3890bcb7): user message 1 has 16 images, while contract.json declares 3 cameras"
+  ],
+  "warning_count": 136,
+  "validation_scope": "full",
+  "parquet_shards": [
+    {
+      "path": "data/train-00000-of-00004.parquet",
+      "split": "train",
+      "episodes": 155,
+      "images": 6870,
+      "size_bytes": 230276313,
+      "sha256": "a340bc23e83d98c26bfb41e35833dcf1e2481ed4fe1d73e584cdf2197217756b"
+    },
+    {
+      "path": "data/train-00001-of-00004.parquet",
+      "split": "train",
+      "episodes": 110,
+      "images": 6616,
+      "size_bytes": 238930939,
+      "sha256": "34450c233f26c51d3a16326615555b477a677229567a89773ef898341f133702"
+    },
+    {
+      "path": "data/train-00002-of-00004.parquet",
+      "split": "train",
+      "episodes": 137,
+      "images": 6613,
+      "size_bytes": 223061351,
+      "sha256": "f32d3378e1ad4a5633af348133f84103e3b373e92d62293ac71025e941f5840d"
+    },
+    {
+      "path": "data/train-00003-of-00004.parquet",
+      "split": "train",
+      "episodes": 88,
+      "images": 4127,
+      "size_bytes": 168866552,
+      "sha256": "97d6d288b1bf6239321740678fbf6f3d4787f6316ee81ff03cc0d6af5ffb74eb"
+    },
+    {
+      "path": "data/eval-00000-of-00001.parquet",
+      "split": "eval",
+      "episodes": 50,
+      "images": 2798,
+      "size_bytes": 96776048,
+      "sha256": "63597ce7e0990f164be877d8e87b4903e9904ef00b1999c60d3211f7d3cc990a"
+    }
+  ]
+}

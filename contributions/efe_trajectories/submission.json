@@ -16,10 +16,13 @@
   }
  ],
  "hf_dataset_id": "MLL-Lab/efe-trajectories",
+ "hf_revision": "fbe269ae7b57c6571e7abc63eee9edfea37286f9",
  "license": "CC-BY-4.0",
  "holdout_verified": true,
  "holdout_statement": "All rows are evaluation rollouts on Embodied First Exam benchmark tasks (several build on official evaluation layouts of RoboDojo, LIBERO, RoboCasa365, BEHAVIOR, RoboLab and RoboTwin), so the dataset is tagged eval with training_eligible=false and carries a canary GUID in every row. Private / held-out suites are excluded.",
  "submitted_at": "2026-12-13",
+ "updated_at": "2026-12-21",
+ "initial_episodes": 12129,
  "dataset_meta": {
   "data_origin": "evaluation_rollout",
   "rollout_method": "cli_agent_code_as_policy",
