@@ -1,0 +1,46 @@
+{
+ "schema_version": "sharerua.contract.v1",
+ "embodiment": "multi_embodiment_simulated (per-episode robot in meta.efe.task.robot)",
+ "cameras": [
+  {
+   "id": "on_demand_rgb",
+   "role": "on_demand_render_read_by_agent",
+   "notes": "Coding agents render or read camera images on demand through tools (file Read, view_image, MCP render). Each image block is exactly what the model received in that tool result; count per turn varies (0..n) and resolution varies by task."
+  }
+ ],
+ "state_spec": {
+  "coordinate_frame": "task_defined",
+  "fields": [
+   {
+    "name": "tool_observation",
+    "shape": [
+     1
+    ],
+    "unit": "text_and_rgb_receipt",
+    "description": "Tool results returned to the agent (shell output, file contents, simulator API returns, rendered images). Physical state units and frames are defined per task in its instruction (first user turn)."
+   }
+  ]
+ },
+ "action_spec": {
+  "control_mode": "agent_tool_calls",
+  "coordinate_frame": "task_defined",
+  "fields": [
+   {
+    "name": "tool_call",
+    "shape": [
+     1
+    ],
+    "unit": "tool_call_json",
+    "description": "Serialized harness tool calls as <tool_call>{\"name\", \"arguments\"}</tool_call> blocks (shell, file edit, simulator/MCP calls). The agent writes control code or trajectories that the task's simulator executes; the graded artifact is produced by that code, not by per-turn low-level actions."
+   }
+  ]
+ },
+ "execution_paradigm": "cli_coding_agent",
+ "runtime_spec": {
+  "sandbox_type": "cli_wrapper",
+  "helper_api_doc": "Each task ships its own simulator API and instruction (first user turn); the agent works in a Linux container through the harness's shell / file / view tools.",
+  "action_granularity": "program_block",
+  "active_vision_tools": true,
+  "tool_namespace": "each harness's built-in tools (shell, file read/write/edit, image view); schemas per row in tools_json"
+ }
+}

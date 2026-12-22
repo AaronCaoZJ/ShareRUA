@@ -1,0 +1,41 @@
+{
+  "schema_version": "sharerua.submission.v1",
+  "slug": "robodojo-cross-embodiment-franka-demos",
+  "title": "RoboDojo Cross-Embodiment Pick-and-Place Demonstrations on Franka Panda (retargeted from ARX X5)",
+  "summary": "20 successful t03_a_place_target episodes (pick the block and place it on the target mat) on a single-arm Franka Panda, obtained by IK-retargeting ARX X5 scripted-expert trajectories and replaying them open loop in Isaac Sim, kept only when the task check passed. Front-facing head camera and a wrist camera; the state includes the simulator end-effector pose; actions are 16-step (0.64 s) joint-position chunks at 25 Hz.",
+  "benchmark_id": "custom_robodojo_retarget_franka",
+  "contribution_type": "new_dataset",
+  "source_track": "offline_demo_converted",
+  "cot_source": "none",
+  "dataset_split": "train",
+  "training_eligible": true,
+  "contributors": [
+    {
+      "name": "Yucheng Wang",
+      "github": "WANGAndyYucheng",
+      "hf": "WANGAndyYucheng",
+      "affiliation": "HKUST"
+    }
+  ],
+  "hf_dataset_id": "WANGAndyYucheng/robodojo-cross-embodiment-franka-demos",
+  "license": "Apache-2.0",
+  "holdout_verified": true,
+  "holdout_statement": "Source episodes use the atomic-task training seed 91 (layouts 0-19); none use the atomic test seed 101.",
+  "dataset_meta": {
+    "data_origin": "scripted_demo",
+    "rollout_method": "ik_retargeted_expert_replay",
+    "cot_pattern": "none_direct_action",
+    "harness": "RoboDojo offline DLS IK retargeting + open-loop Isaac Sim replay",
+    "policy_or_agent": "scripted planner expert (ARX X5), retargeted",
+    "environment": "RoboDojo franka_showcase, Isaac Sim 5.1",
+    "task_families": [
+      "t03_a_place_target"
+    ],
+    "success_filter": "success_only",
+    "collection_period": "2026-10",
+    "notes": "50 Hz replays are taken every second step (25 Hz). Each episode is one ARX X5 source episode (meta.source_episode) on the same layout, so layout i is the same task instance as on the X5. The end-effector pose is the one reported by the simulator (quaternion wxyz).",
+    "execution_paradigm": "direct_action",
+    "trace_fidelity": "offline_converted",
+    "language": "en"
+  }
+}

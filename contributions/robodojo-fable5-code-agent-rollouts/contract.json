@@ -1,0 +1,80 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "arx_x5_dual_arm",
+  "execution_paradigm": "code_as_policy",
+  "runtime_spec": {
+    "sandbox_type": "python_repl_stateful",
+    "helper_symbols": [
+      "robot.goto",
+      "robot.gripper",
+      "robot.home",
+      "robot.look",
+      "robot.find",
+      "robot.measure",
+      "robot.state",
+      "robot.task"
+    ],
+    "helper_api_doc": "Fast-RUA rua_harness RoboDojo robot API (harness/prompts/robodojo/03_api.md, https://github.com/roboterax/Fast-RUA); robot.find/measure use SAM3 text-prompted segmentation plus head depth",
+    "harness_guards": [
+      "ik_reachability",
+      "table_collision_check",
+      "slip_stop",
+      "step_budget"
+    ],
+    "action_granularity": "skill_macro",
+    "active_vision_tools": false
+  },
+  "cameras": [
+    {
+      "id": "head",
+      "role": "head RGB (returned by robot.look)",
+      "resolution": [
+        640,
+        480
+      ]
+    },
+    {
+      "id": "left_wrist",
+      "role": "left wrist RGB",
+      "resolution": [
+        640,
+        480
+      ]
+    },
+    {
+      "id": "right_wrist",
+      "role": "right wrist RGB",
+      "resolution": [
+        640,
+        480
+      ]
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "robot_world",
+    "fields": [
+      {
+        "name": "tool_observation",
+        "shape": [
+          1
+        ],
+        "unit": "text_and_rgb_receipt",
+        "description": "Text receipts of each python cell (grasp-point poses in metres, gripper opening 0..1, SAM3 masks/measurements, step budget) plus RGB pictures the agent requested with robot.look, delivered in the following user message."
+      }
+    ]
+  },
+  "action_spec": {
+    "control_mode": "python_tool_calls",
+    "coordinate_frame": "robot_world",
+    "fields": [
+      {
+        "name": "tool_call",
+        "shape": [
+          1
+        ],
+        "unit": "python_code_string",
+        "description": "One python(code) call per assistant turn using the robot API; goto targets are grasp-point positions (m) with pitch/yaw/roll (deg) per arm, gripper 0=closed 1=open."
+      }
+    ]
+  }
+}

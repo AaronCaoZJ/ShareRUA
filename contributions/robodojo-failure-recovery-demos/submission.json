@@ -1,0 +1,42 @@
+{
+  "schema_version": "sharerua.submission.v1",
+  "slug": "robodojo-failure-recovery-demos",
+  "title": "RoboDojo Failure-Recovery Demonstrations: Pick-and-Place and Block Stacking (ARX X5)",
+  "summary": "250 successful RoboDojo ARX X5 episodes on two atomic tasks (t03_a_place_target: 150, t12_a_stack_two: 100) for learning failure recovery. Each episode begins with a perturbed scripted expert going wrong (place/grasp offset, knock, early release, high drop, far carry). At a fork point, 0.4 s after the failure starts (194 episodes), at its start (51) or 0.4 s before it (5), the unperturbed expert takes over: it sets the object down, returns home, re-plans from the scene as it is and completes the task. The perturbed part is kept as unsupervised context; the takeover turns are supervised. Three 640x480 cameras per turn, world-frame EEF state, and 16-step (0.64 s) absolute EEF action chunks at 25 Hz.",
+  "benchmark_id": "robodojo",
+  "contribution_type": "new_dataset",
+  "source_track": "offline_demo_converted",
+  "cot_source": "none",
+  "dataset_split": "train",
+  "training_eligible": true,
+  "contributors": [
+    {
+      "name": "Yucheng Wang",
+      "github": "WANGAndyYucheng",
+      "hf": "WANGAndyYucheng",
+      "affiliation": "HKUST"
+    }
+  ],
+  "hf_dataset_id": "WANGAndyYucheng/robodojo-failure-recovery-demos",
+  "license": "Apache-2.0",
+  "holdout_verified": true,
+  "holdout_statement": "All episodes use the arx_x5 atomic-task training seed 91 (layouts 0-14 for t03, layouts 0-9 for t12); none use the atomic test seed 101 or the official 42-task evaluation layouts.",
+  "dataset_meta": {
+    "data_origin": "scripted_demo",
+    "rollout_method": "perturbed_expert_fork_replay",
+    "cot_pattern": "error_recovery_branch",
+    "harness": "RoboDojo scripted expert with perturbation injection and fork replay",
+    "policy_or_agent": "scripted planner expert",
+    "environment": "RoboDojo arx_x5, Isaac Sim 5.1",
+    "task_families": [
+      "t03_a_place_target",
+      "t12_a_stack_two"
+    ],
+    "success_filter": "recovery_branches",
+    "collection_period": "2026-10",
+    "notes": "Each episode replays a perturbed-expert rollout up to a fork anchor and continues with the unperturbed expert, and reached task success. A turn starts exactly at the anchor. Turns before it are annotated perturbed_prefix and left out of supervise; turns from the anchor until the task is done are annotated error_recovery (takeover at or after the failure start) or corrective_replan (takeover before it). meta.perturbation records the perturbation, recovery level (L1 retry / L2 adapt / L3 object), the failure start step computed from simulator state, the anchor and their offset. Per layout at most 10 episodes are kept, going round the perturbation types and preferring the latest takeover. Actions are forward kinematics (ARX X5 URDF, grasp point 0.145 m past link6) of the recorded joint commands; the recorded joint states are also given in the state. Atomic tasks are RoboDojo single-skill tasks outside the 42-task list.",
+    "execution_paradigm": "direct_action",
+    "trace_fidelity": "offline_converted",
+    "language": "en"
+  }
+}

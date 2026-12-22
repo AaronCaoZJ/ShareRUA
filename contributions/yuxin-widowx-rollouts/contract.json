@@ -1,0 +1,88 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "widowx",
+  "execution_paradigm": "direct_action",
+  "cameras": [
+    {
+      "id": "3rd_view_camera",
+      "role": "external_third_person",
+      "resolution": [
+        640,
+        480
+      ]
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "world",
+    "fields": [
+      {
+        "name": "position_xyz",
+        "shape": [
+          3
+        ],
+        "unit": "m",
+        "description": "World tool center position in the simulator"
+      },
+      {
+        "name": "orientation_quaternion_wxyz",
+        "shape": [
+          4
+        ],
+        "unit": "unit quaternion",
+        "description": "Scalar-first orientation"
+      },
+      {
+        "name": "finger_joint_positions.left_finger",
+        "shape": [
+          1
+        ],
+        "unit": "m",
+        "description": "Native gripper joint position"
+      },
+      {
+        "name": "finger_joint_positions.right_finger",
+        "shape": [
+          1
+        ],
+        "unit": "m",
+        "description": "Native gripper joint position"
+      }
+    ]
+  },
+  "action_spec": {
+    "control_mode": "ee_delta_pose",
+    "coordinate_frame": "ee_align2",
+    "fields": [
+      {
+        "name": "arm.delta_position_m",
+        "shape": [
+          3
+        ],
+        "unit": "m",
+        "description": "Native aligned translation delta"
+      },
+      {
+        "name": "arm.delta_rotation_axis_angle_rad",
+        "shape": [
+          3
+        ],
+        "unit": "rad",
+        "description": "Rotation vector"
+      },
+      {
+        "name": "gripper.native_command",
+        "shape": [
+          1
+        ],
+        "unit": "normalized",
+        "description": "WidowX. ee_align2 accumulated target deltas in m and rad. Positive gripper opens, negative closes, zero intermediate."
+      }
+    ],
+    "horizon_steps_range": [
+      1,
+      5
+    ],
+    "notes": "WidowX. ee_align2 accumulated target deltas in m and rad. Positive gripper opens, negative closes, zero intermediate. Preserve the recorded command order."
+  },
+  "control_frequency_hz": 5
+}
