@@ -2,14 +2,14 @@
   "schema_version": "sharerua.validation.v1",
   "status": "PASS",
   "storage_format": "custom_adapter",
-  "validated_at": "2026-12-22T08:52:01Z",
+  "validated_at": "2026-12-22T16:13:42Z",
   "stats": {
     "episodes": 3,
     "unique_physical_episodes": 3,
-    "messages": 152,
+    "messages": 158,
     "assistant_turns": 80,
-    "supervised_turns": 72,
-    "masked_assistant_turns": 8,
+    "supervised_turns": 62,
+    "masked_assistant_turns": 18,
     "image_references": 69,
     "tool_returned_images": 63,
     "unique_images_decoded": 66,
@@ -19,7 +19,7 @@
     "episodes_with_tools": 0,
     "tool_call_turns": 72,
     "total_tool_calls": 72,
-    "tool_response_messages": 69,
+    "tool_response_messages": 72,
     "turns_with_think_rationale": 0,
     "avg_rationale_words": 0.0,
     "json_structured_action_turns": 0,
@@ -59,9 +59,9 @@
     "avg_images_per_episode": 23.0
   },
   "hashes": {
-    "rollouts_jsonl_sha256": "d32b06a91f1858703a3a2ab6902b1c720add1695dd22ec17d36e59b0bcddb80d",
+    "rollouts_jsonl_sha256": "109a1f45276e25ec94e5b692021888b9409d9540b17cfbd33e63a1c9086c4e95",
     "contract_json_sha256": "886f8d485362b43e3848131bd7b97b6d434f21592d9cea6b5d2162bb35e6a751",
-    "submission_json_sha256": "acbcd70c984a8bdbd5d0ef151b5b18db5060079c4e3f554573e479f92b554571"
+    "submission_json_sha256": "8313399be3555a173df55a57c46e8e77f9aa168403cafe404b882916b3c541c7"
   },
   "checks": {
     "chat_roles_and_boundaries": true,

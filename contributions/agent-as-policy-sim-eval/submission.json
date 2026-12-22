@@ -44,14 +44,14 @@
       "RoboTwin",
       "VLA-Arena"
     ],
-    "source_attribution": "Mengzhao Jia, Yang Lin, Xixin Zhang, Zhihan Zhang and Meng Jiang (University of Notre Dame, UC San Diego and San Diego State University) published the source data. Open Agentic Robotics packaged the distribution. ShareRUA Maintainers (StarVLA Community) selected records, implemented the adapter and validated a sample.",
+    "source_attribution": "Mengzhao Jia, Yang Lin, Xixin Zhang, Zhihan Zhang and Meng Jiang (University of Notre Dame, UC San Diego and San Diego State University) published the source data. ShareRUA Maintainers (StarVLA Community) selected records, implemented the adapter and validated a sample.",
     "source_dataset_name": "Agent-as-Policy/agent-as-policy-sim",
     "source_revision": "0286d531c69037c3a23f25784cc010a58eb20375",
     "source_project": "https://agent-as-policy-2026.github.io/",
-    "upstream_hf_dataset_id": "open-agentic-robotics/OpenAgenticRobotics",
-    "upstream_hf_revision": "c67e353cae63b98cc642586cab3c7742476f38ae",
-    "upstream_source_url": "https://huggingface.co/datasets/open-agentic-robotics/OpenAgenticRobotics/tree/c67e353cae63b98cc642586cab3c7742476f38ae/sources/agent-as-policy-sim",
-    "notes": "Review covers LIBERO-Plus. Original collect, eval and evaluated records remain isolated from training. The authors apply CC BY 4.0 to their annotations and tables. Rendered images, crops and recordings remain subject to the individual environment and asset terms. Model output terms also apply. Use --benchmark to restrict downloads to an environment you can use. Counts refer to candidate source episodes before layout limits. The physical contract covers the sample. The shareRUA repository hosts scripts and metadata only."
+    "upstream_hf_dataset_id": "Agent-as-Policy/agent-as-policy-sim",
+    "upstream_hf_revision": "0286d531c69037c3a23f25784cc010a58eb20375",
+    "upstream_source_url": "https://huggingface.co/datasets/Agent-as-Policy/agent-as-policy-sim/tree/0286d531c69037c3a23f25784cc010a58eb20375",
+    "notes": "Review covers LIBERO-Plus. Original collect, eval and evaluated records remain isolated from training. The authors apply CC BY 4.0 to their annotations and tables. Rendered images, crops and recordings remain subject to the individual environment and asset terms. Model output terms also apply. Use --benchmark to restrict downloads to an environment you can use. All 10,480 successful episodes fit the cap across 7,641 layouts. The physical contract covers the sample. The shareRUA repository hosts scripts and metadata only."
   },
-  "hf_revision": "ae047b458df07036f80b1c3ff055eb9b106e57b3"
+  "hf_revision": "304d7451f1fc7dddfd4593b009901519aab0d368"
 }
