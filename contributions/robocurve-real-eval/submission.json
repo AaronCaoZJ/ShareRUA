@@ -36,9 +36,9 @@
     "success_filter": "success_only",
     "declared_total_episodes": 360,
     "environment": "real",
-    "source_attribution": "Robocurve (Robocurve, Inc.) published the original data. Open Agentic Robotics packaged the source. ShareRUA Maintainers (StarVLA Community) curated the subset, implemented the adapter and validated the sample.",
+    "source_attribution": "Robocurve (Robocurve, Inc.) published the original data. ShareRUA Maintainers (StarVLA Community) curated the subset, implemented the adapter and validated the sample.",
     "source_dataset_name": "https://robocurve.org/all-runs/",
-    "source_revision": "records.2fbc2bff4bce",
+    "source_revision": "runs.13c99d48cc26",
     "source_project": "https://robocurve.org/all-runs/",
     "notes": "Of 489 successes, 129 exceed the limit of 20 per benchmark, rig and task. For 63 records without a rig field the adapter recovers the explicit hardware identifier from the native RoboDojo ID. It ignores the run suffix. Coding traces retain the source prompt with local paths normalized. No separate monitoring video is used. Partial trials are handled separately. The review sample covers three DataCenterBench YAM trials. The contract describes the review sample. The Hub hosts only the adapter, documentation and metadata.",
     "outcome_tier": "success_complete",
@@ -49,9 +49,7 @@
       "Simple Tasks",
       "Six Easy Tasks"
     ],
-    "upstream_hf_dataset_id": "open-agentic-robotics/OpenAgenticRobotics",
-    "upstream_hf_revision": "c67e353cae63b98cc642586cab3c7742476f38ae",
-    "upstream_source_url": "https://huggingface.co/datasets/open-agentic-robotics/OpenAgenticRobotics/tree/c67e353cae63b98cc642586cab3c7742476f38ae/sources/robocurve"
+    "upstream_source_url": "https://robocurve.org/all-runs/runs.13c99d48cc26.json"
   },
-  "hf_revision": "d6fed929f48cce32b0bc8db9695d1e048dfc3cf7"
+  "hf_revision": "dfbb14e3fc4a9f79a212c914a6c94573b0b14545"
 }
