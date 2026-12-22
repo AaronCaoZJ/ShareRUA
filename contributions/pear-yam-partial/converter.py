@@ -25,13 +25,13 @@ SOURCE = "pear-real"
 REV = "c67e353cae63b98cc642586cab3c7742476f38ae"
 MANIFEST = "d0230e25c97aad50afd8f3574ae2bd3374fe70ec7a573950a71912adc8a41c8c"
 ROOT = f"https://huggingface.co/datasets/open-agentic-robotics/OpenAgenticRobotics/resolve/{REV}/sources/{SOURCE}/"
-ANNOTATIONS_SHA256 = "fb37d202a4ee6cedd577d9af4ca0c0c4ad4f00a93366d780a958522d87a35b5a"
-EXPECTED_COUNT = 57
+ANNOTATIONS_SHA256 = "f5d829c11f6686dcb29fd5855353a401b5054dedc562b6733ad2a0e62e6fa6a1"
+EXPECTED_COUNT = 71
 SUBMISSION = {
     "schema_version": "sharerua.submission.v1",
     "slug": "pear-yam-partial",
     "title": "PEAR bimanual YAM partial progress",
-    "summary": "57 operator-labeled failures with visual evidence of block alignment work or a directed pickup attempt. The original failure labels remain intact. ShareRUA Maintainers curated the subset and added progress labels for evaluation.",
+    "summary": "71 operator-labeled failures with visual evidence of block alignment work or a directed pickup attempt. The original failure labels remain intact. ShareRUA Maintainers curated the subset and added progress labels for evaluation.",
     "benchmark_id": "real_bimanual",
     "contribution_type": "public_dataset_conversion",
     "source_track": "native_agentic",
@@ -59,13 +59,13 @@ SUBMISSION = {
         "execution_paradigm": "direct_action",
         "trace_fidelity": "offline_converted",
         "success_filter": "goal_directed_partial",
-        "declared_total_episodes": 57,
+        "declared_total_episodes": 71,
         "environment": "real",
         "source_attribution": "PEAR team (MIT HAN Lab) collected and labeled the trials. Open Agentic Robotics indexed the recordings. ShareRUA Maintainers (StarVLA Community) selected trials, added progress labels, converted and validated the subset.",
         "source_dataset_name": "zhuoyang20/pear-real-robot-evals-oar",
         "source_revision": "38ca7dbcca6d5eee63cbfc51b6e9c3acf80db9cf",
         "source_project": "https://github.com/mit-han-lab/pear",
-        "notes": "Keep only goal-directed failures after excluding station faults and reviewing head and wrist images. Approach indicates visual grounding and reaching, with no inference of grasp success. Qualitative AI review, no independent human verification of progress. Group by original evaluation and layout or object. Preserve the action text once and mask unexecuted commands. The Hub hosts only supplemental labels and the converter.",
+        "notes": "All 95 operator failures were checked at the trial and execution levels. Six with station faults were excluded. Progress labels use reviewed head or wrist images, including around gripper closures. Changing the ruler pose does not imply improved alignment. Approach indicates visual grounding and reaching, with no inference of grasp success. Qualitative AI review, no independent human verification of progress. Group by original evaluation and layout or object. Preserve the action text once and mask unexecuted commands. The Hub hosts only supplemental labels and the converter.",
         "outcome_tier": "goal_directed_partial",
         "policy_or_agent": "Qwen3.8-27B, PEAR and PEAR-LIBERO_only",
         "task_families": ["Block alignment", "Object pickup"],
