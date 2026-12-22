@@ -23,7 +23,7 @@
     }
   ],
   "hf_dataset_id": "shareRUA/pear-yam-partial",
-  "source_dataset_url": "https://huggingface.co/datasets/zhuoyang20/pear-real-robot-evals-oar/tree/38ca7dbcca6d5eee63cbfc51b6e9c3acf80db9cf",
+  "source_dataset_url": "https://huggingface.co/zhuoyang20#datasets",
   "license": "CC-BY-4.0",
   "holdout_verified": true,
   "holdout_statement": "All selected trials and windows remain in eval. No training export. This curated subset cannot estimate benchmark success rates.",
@@ -37,19 +37,19 @@
     "declared_total_episodes": 71,
     "environment": "real",
     "source_attribution": "PEAR team (MIT HAN Lab) collected and labeled the trials. ShareRUA Maintainers (StarVLA Community) selected trials, added progress labels, converted and validated the subset.",
-    "source_dataset_name": "zhuoyang20/pear-real-robot-evals-oar",
+    "source_dataset_name": "PEAR real-robot evaluations (zhuoyang20)",
     "source_revision": "38ca7dbcca6d5eee63cbfc51b6e9c3acf80db9cf",
     "source_project": "https://github.com/mit-han-lab/pear",
-    "notes": "All 95 operator failures were checked at the trial and execution levels. Six with station faults were excluded. Progress labels use reviewed head or wrist images, including around gripper closures. Changing the ruler pose does not imply improved alignment. Approach indicates visual grounding and reaching, with no inference of grasp success. Qualitative AI review, no independent human verification of progress. Group by original evaluation and layout or object. Preserve the action text once and mask unexecuted commands. The Hub hosts only supplemental labels and the converter.",
+    "notes": "All 95 operator failures were checked at the trial and execution levels. Six with station faults were excluded. Progress labels use reviewed head or wrist images, including around gripper closures. Changing the ruler pose does not imply improved alignment. Approach indicates visual grounding and reaching, with no inference of grasp success. Qualitative AI review, no independent human verification of progress. Group by original evaluation and layout or object. Preserve the action text once and mask unexecuted commands. The Hub includes a three-episode HTML review with compressed images and sampled dialogue.",
     "outcome_tier": "goal_directed_partial",
     "policy_or_agent": "Qwen3.8-27B, PEAR and PEAR-LIBERO_only",
     "task_families": [
       "Block alignment",
       "Object pickup"
     ],
-    "upstream_hf_dataset_id": "zhuoyang20/pear-real-robot-evals-oar",
     "upstream_hf_revision": "38ca7dbcca6d5eee63cbfc51b6e9c3acf80db9cf",
-    "upstream_source_url": "https://huggingface.co/datasets/zhuoyang20/pear-real-robot-evals-oar/tree/38ca7dbcca6d5eee63cbfc51b6e9c3acf80db9cf"
+    "upstream_source_url": "https://huggingface.co/zhuoyang20#datasets",
+    "source_hub_id": "6b28bc178ba8e595427ad5cd"
   },
-  "hf_revision": "c608a99397198709fca4ffa1efff0ad1aac5ffcc"
+  "hf_revision": "83efd6909a6b55f664a2e842e927e4a2f26cfb81"
 }

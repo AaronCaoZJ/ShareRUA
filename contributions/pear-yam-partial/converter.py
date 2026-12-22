@@ -1,19 +1,27 @@
 """PEAR bimanual YAM partial progress | Local ShareRUA conversion | CC-BY-4.0
 PEAR team (MIT HAN Lab) collected and labeled the trials. ShareRUA Maintainers (StarVLA Community) selected trials, added progress labels, converted and validated the subset.
-Read the author release directly. The original team uses the OAR file format in its own repository. No external conversion service or mirror is needed.
+The PEAR team published this real-robot evaluation export for a specific third-party project. Resolve the author’s dataset by its stable Hub ID and verify the pinned files before use.
 Python 3.10+. Install with pip install requests Pillow.
 Run converter.py --out review for three samples, --all --out data for the capped set.
 Use --source-dir PATH to reuse a local author snapshot. --offline prohibits network access.
 Keep original terms and attribution. Never execute recorded commands or actions."""
 
-import argparse, csv, hashlib, io, json, os, re, tarfile, shutil
-from pathlib import Path
+import argparse
+import csv
+import hashlib
+import io
+import json
+import re
+import shutil
+import tarfile
 from collections import Counter, defaultdict
+from pathlib import Path
 from urllib.parse import quote
+
 import requests
+from PIL import Image
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
-from PIL import Image
 
 session = requests.Session()
 session.mount(
@@ -30,8 +38,31 @@ def digest(b):
     return hashlib.sha256(b).hexdigest()
 
 
+from functools import lru_cache
+
+
+@lru_cache(maxsize=1)
+def source_root():
+    """Resolve the exact author dataset even when the repository is renamed."""
+    response = session.get(
+        "https://huggingface.co/api/datasets",
+        params={"author": "zhuoyang20", "search": "pear"},
+        timeout=45,
+    )
+    response.raise_for_status()
+    matches = [
+        item["id"]
+        for item in response.json()
+        if item.get("_id") == SUBMISSION["dataset_meta"]["source_hub_id"]
+    ]
+    if len(matches) != 1 or not re.fullmatch(r"zhuoyang20/[A-Za-z0-9._-]+", matches[0]):
+        raise RuntimeError(
+            "Cannot locate the pinned PEAR release. Use --source-dir with the original snapshot."
+        )
+    return f"https://huggingface.co/datasets/{matches[0]}/resolve/{REV}/"
+
+
 def checked(cache, name, expected=None, root=None):
-    root = root or ROOT
     if not name or Path(name).is_absolute() or ".." in Path(name).parts or "\\" in name:
         raise ValueError(name)
     path = cache / name
@@ -40,12 +71,8 @@ def checked(cache, name, expected=None, root=None):
     if not path.is_file():
         if OFFLINE:
             raise FileNotFoundError(path)
-        headers = {}
-        if SOURCE == "acap" and os.getenv("HF_TOKEN") and root == ROOT:
-            headers["Authorization"] = "Bearer " + os.environ["HF_TOKEN"]
-        with session.get(
-            root + quote(name, safe="/"), headers=headers, stream=True, timeout=180
-        ) as r:
+        root = root or source_root()
+        with session.get(root + quote(name, safe="/"), stream=True, timeout=180) as r:
             r.raise_for_status()
             with tmp.open("wb") as g:
                 for b in r.iter_content(1 << 20):
@@ -179,7 +206,7 @@ def main():
 
 SOURCE = "pear-real"
 REV = "38ca7dbcca6d5eee63cbfc51b6e9c3acf80db9cf"
-ROOT = "https://huggingface.co/datasets/zhuoyang20/pear-real-robot-evals-oar/resolve/38ca7dbcca6d5eee63cbfc51b6e9c3acf80db9cf/"
+
 SAMPLE = [
     "ef6892af09b745bb97b20ce7c4ccce62",
     "a9edbee89da64732b878d6051ed3ca5d",
@@ -209,7 +236,7 @@ SUBMISSION = {
         },
     ],
     "hf_dataset_id": "shareRUA/pear-yam-partial",
-    "source_dataset_url": "https://huggingface.co/datasets/zhuoyang20/pear-real-robot-evals-oar/tree/38ca7dbcca6d5eee63cbfc51b6e9c3acf80db9cf",
+    "source_dataset_url": "https://huggingface.co/zhuoyang20#datasets",
     "license": "CC-BY-4.0",
     "holdout_verified": True,
     "holdout_statement": "All selected trials and windows remain in eval. No training export. This curated subset cannot estimate benchmark success rates.",
@@ -223,16 +250,16 @@ SUBMISSION = {
         "declared_total_episodes": 71,
         "environment": "real",
         "source_attribution": "PEAR team (MIT HAN Lab) collected and labeled the trials. ShareRUA Maintainers (StarVLA Community) selected trials, added progress labels, converted and validated the subset.",
-        "source_dataset_name": "zhuoyang20/pear-real-robot-evals-oar",
+        "source_dataset_name": "PEAR real-robot evaluations (zhuoyang20)",
         "source_revision": "38ca7dbcca6d5eee63cbfc51b6e9c3acf80db9cf",
         "source_project": "https://github.com/mit-han-lab/pear",
-        "notes": "All 95 operator failures were checked at the trial and execution levels. Six with station faults were excluded. Progress labels use reviewed head or wrist images, including around gripper closures. Changing the ruler pose does not imply improved alignment. Approach indicates visual grounding and reaching, with no inference of grasp success. Qualitative AI review, no independent human verification of progress. Group by original evaluation and layout or object. Preserve the action text once and mask unexecuted commands. The Hub hosts only supplemental labels and the converter.",
+        "notes": "All 95 operator failures were checked at the trial and execution levels. Six with station faults were excluded. Progress labels use reviewed head or wrist images, including around gripper closures. Changing the ruler pose does not imply improved alignment. Approach indicates visual grounding and reaching, with no inference of grasp success. Qualitative AI review, no independent human verification of progress. Group by original evaluation and layout or object. Preserve the action text once and mask unexecuted commands. The Hub includes a three-episode HTML review with compressed images and sampled dialogue.",
         "outcome_tier": "goal_directed_partial",
         "policy_or_agent": "Qwen3.8-27B, PEAR and PEAR-LIBERO_only",
         "task_families": ["Block alignment", "Object pickup"],
-        "upstream_hf_dataset_id": "zhuoyang20/pear-real-robot-evals-oar",
         "upstream_hf_revision": "38ca7dbcca6d5eee63cbfc51b6e9c3acf80db9cf",
-        "upstream_source_url": "https://huggingface.co/datasets/zhuoyang20/pear-real-robot-evals-oar/tree/38ca7dbcca6d5eee63cbfc51b6e9c3acf80db9cf",
+        "upstream_source_url": "https://huggingface.co/zhuoyang20#datasets",
+        "source_hub_id": "6b28bc178ba8e595427ad5cd",
     },
 }
 CONTRACT = {
@@ -505,7 +532,7 @@ def convert_selected(selected, annotations):
     )
     groups = defaultdict(dict)
     for key, (_, a) in selected.items():
-        groups[a.get("oar_archive", "episodes.tar")][a["episode_id"]] = key
+        groups["episodes.tar"][a["episode_id"]] = key
     for archive, wanted in groups.items():
         with tarfile.open(checked(CACHE, archive, HASHES[archive])) as tar:
             # EP-100 stores images before the JSONL. Read sequentially to avoid repeated gzip seeks.
