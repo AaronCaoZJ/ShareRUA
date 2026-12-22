@@ -2,7 +2,7 @@
   "schema_version": "sharerua.submission.v1",
   "slug": "fastrua-ora-eval",
   "title": "ORA simulation evaluations",
-  "summary": "Open models operate simulated robots through tools and Python across LIBERO-Pro, RoboCasa365, RoboDojo, RoboLab and RoboTwin. The index selects 2,757 episodes solved within the official limit. Evaluation only. ShareRUA Maintainers curated the selection and verified three sample episodes.",
+  "summary": "Open models operate simulated robots through tools and Python across five environments. The pinned ORA index yields 2,687 in-limit successes after layout caps for evaluation. ShareRUA Maintainers curated this evaluation-only adapter.",
   "benchmark_id": "custom_ora",
   "contribution_type": "public_dataset_conversion",
   "source_track": "native_agentic",
@@ -34,13 +34,13 @@
     "execution_paradigm": "hybrid",
     "trace_fidelity": "offline_converted",
     "success_filter": "success_only",
-    "declared_total_episodes": 2757,
+    "declared_total_episodes": 2687,
     "environment": "simulation",
     "source_attribution": "FastRUA (Hao AI Lab, UC San Diego) published the original data. Open Agentic Robotics packaged the source. ShareRUA Maintainers (StarVLA Community) curated the subset, implemented the adapter and validated the sample.",
     "source_dataset_name": "FastRUA/ora-traces",
     "source_revision": "0d12b1adc2db66960bc1971df62ff66283163b4f",
     "source_project": "https://github.com/fast-rua",
-    "notes": "Review uses three single-segment LIBERO-Pro code episodes. The adapter handles repeated context and rolling observations by supervising new calls only. Excludes 371 late completions and 429 unsolved trials. The declared count is the eligible source pool before per-layout limits. The contract describes the review sample. See each episode for its own task, sensors and control interface. The adapter fetches third-party records from the pinned OAR distribution. Original assets retain their terms. The shareRUA Hub repository contains the adapter and its configuration only.",
+    "notes": "The official step limit excludes 371 late completions and 429 unsolved trials. Of 2,757 in-limit successes, the pinned index places 70 above the 10-trial limit across six RoboDojo groups. The remaining 2,687 are the index-based selection across 1,411 groups. The layout key uses simulator, native task and seed. Repeated context windows count once per source trial. Review uses three single-segment LIBERO-Pro code episodes. The adapter handles repeated context and rolling observations by supervising new calls only. The contract describes the review sample. The Hub hosts only the adapter, documentation and metadata.",
     "policy_or_agent": "FastRUA ORA with seven open models",
     "task_families": [
       "LIBERO-Pro",
@@ -53,5 +53,5 @@
     "upstream_hf_revision": "c67e353cae63b98cc642586cab3c7742476f38ae",
     "upstream_source_url": "https://huggingface.co/datasets/open-agentic-robotics/OpenAgenticRobotics/tree/c67e353cae63b98cc642586cab3c7742476f38ae/sources/ora"
   },
-  "hf_revision": "4a6f210ac1b2d17d087bdbcb0864cf8f01dcd9b7"
+  "hf_revision": "e86b174b4e6de7cfc8c6d133f615f267f6517406"
 }
