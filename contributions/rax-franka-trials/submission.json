@@ -36,7 +36,7 @@
     "success_filter": "success_only",
     "declared_total_episodes": 8,
     "environment": "real",
-    "source_attribution": "Runhan Huang and the RAX team (Harvard University, NVIDIA, UC Berkeley, MIT and Stanford University) released the sessions. Open Agentic Robotics indexed the records. ShareRUA Maintainers (StarVLA Community) sliced trials, labeled progress and results, projected the robot interactions and verified the conversion.",
+    "source_attribution": "Runhan Huang and the RAX team (Harvard University, NVIDIA, UC Berkeley, MIT and Stanford University) released the sessions. ShareRUA Maintainers (StarVLA Community) sliced trials, labeled progress and results, projected the robot interactions and verified the conversion.",
     "source_dataset_name": "robot-agent-exploration/robot-session-logs",
     "source_revision": "0dfbce2c07293a725c05fc7db2d2a7873f11606a",
     "source_project": "https://robot-agent-exploration.com/",
@@ -53,9 +53,9 @@
       "Multi-object room reset",
       "Bandu tower"
     ],
-    "upstream_hf_dataset_id": "open-agentic-robotics/OpenAgenticRobotics",
-    "upstream_hf_revision": "c67e353cae63b98cc642586cab3c7742476f38ae",
-    "upstream_source_url": "https://huggingface.co/datasets/open-agentic-robotics/OpenAgenticRobotics/tree/c67e353cae63b98cc642586cab3c7742476f38ae/sources/rax"
+    "upstream_hf_dataset_id": "robot-agent-exploration/robot-session-logs",
+    "upstream_hf_revision": "0dfbce2c07293a725c05fc7db2d2a7873f11606a",
+    "upstream_source_url": "https://huggingface.co/datasets/robot-agent-exploration/robot-session-logs/tree/0dfbce2c07293a725c05fc7db2d2a7873f11606a"
   },
-  "hf_revision": "16d6c5a195da01814c8fb312b4d1cdb659603802"
+  "hf_revision": "8fb219911004538040b4e6dcffc625678264bf04"
 }
