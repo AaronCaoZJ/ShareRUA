@@ -1,0 +1,43 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "Two YAM arms on DataCenterBench rigs",
+  "execution_paradigm": "hybrid",
+  "scope": "Review covers three DataCenterBench YAM trials. The rig and task define a conservative setup group. Preserve inline motion notes and execution receipts. Excludes separate monitoring videos.",
+  "cameras": [
+    {
+      "id": "top_cam",
+      "role": "observation"
+    },
+    {
+      "id": "left_cam",
+      "role": "observation"
+    },
+    {
+      "id": "right_cam",
+      "role": "observation"
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "individual arm bases",
+    "notes": "Positions in m, rotations in rad relative to trial start. X forward, Y left, Z up in each arm base. Gripper 0 closed to 1 open.",
+    "fields": [
+      {
+        "name": "eef_state",
+        "unit": "m, rad, normalized opening",
+        "description": "Positions in m, rotations in rad relative to trial start. X forward, Y left, Z up in each arm base. Gripper 0 closed to 1 open."
+      }
+    ]
+  },
+  "action_spec": {
+    "coordinate_frame": "individual arm bases",
+    "control_mode": "agent_tool_calls",
+    "fields": [],
+    "notes": "Absolute Cartesian targets in the sample. Unspecified axes hold. Different rigs may use other controllers, refer to each system prompt and tool schema.",
+    "interface": "Variable-size assistant.tool_calls governed by the supplied function schemas. There is no fixed action vector."
+  },
+  "runtime_spec": {
+    "action_granularity": "mixed",
+    "active_vision_tools": true,
+    "helper_api_doc": "Each dialogue carries the tools available to the model. Preserve the original tool definitions and read the system prompt before interpreting commands."
+  }
+}
