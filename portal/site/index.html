@@ -159,6 +159,8 @@ main{max-width:1240px;margin:0 auto;padding:18px 24px 64px}
   display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
   margin-bottom:14px;
 }
+.panel-head > div:first-child{flex:1 1 280px;min-width:0}
+.panel-head > .chip-row,.panel-head > .btn{flex-shrink:0}
 .panel-head h2,.panel-head h3{margin:0;font-size:17px;letter-spacing:-.01em}
 .panel-head p{margin:3px 0 0;font-size:13px;color:var(--muted)}
 .sub-muted{font-size:12.5px;color:var(--muted)}
@@ -950,7 +952,7 @@ footer{
       <div class="hero-copy">
         <h1 data-i18n="hero_title">ShareRUA · 机器人交互轨迹共享社区</h1>
         <p class="lead" data-i18n="hero_lead">
-          通用具身智能离不开大规模、多本体的交互轨迹，而靠单一实验室很难覆盖千差万别的仿真与真机场景。大家在研究 Agentic Robot 与体验 RUA 过程中产出的评测、RL rollout 与交互轨迹，往往在实验结束后沉睡在各自硬盘里。<strong>ShareRUA</strong> 是一次面向开源社区的数据共建行动：我们通过统一规范与公开讨论，把分散的多轮轨迹汇成开放共享的公共数据池，让每一份轨迹都在真实训测中被检验、被复用，一起沉淀真正好用的开源机器人交互数据底座。
+          我们相信，丰富多样的 RUA 交互轨迹是训练通用具身智能的重要数据。而大家在研究 Agentic Robot、搭建 RoboHarness、探索 RoboRSI 与体验前沿大模型操控机器人的过程中产出的大量评测、RL rollout 和交互轨迹，往往在实验结束后散落在各个实验室的硬盘里，难以跨平台复用。<strong>ShareRUA</strong> 希望把分散在仿真与真机上的多轮轨迹汇成开放共享的数据池，通过统一规范与社区公开讨论，让每一份轨迹都在真实训测中检验效果，与社区一起沉淀真正好用的开源版机器人交互数据。
         </p>
         <div class="incentive-pills">
           <button type="button" class="incentive-pill" data-i18n="inc_1"
@@ -1241,12 +1243,9 @@ hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; workspace/&lt;slug&gt;/hf_dat
       <div class="panel-head">
         <div>
           <h3 data-i18n="guide_sec_title">📐 数据格式与 VLM 输入输出边界</h3>
-          <p data-i18n="guide_sec_sub">统一超集 Chat-JSON（v2）原生兼容直出动作、工具调用/MCP、Code-as-Policies、CLI Agent 与分层 Harness；转换数据时强推荐提供 EEF 可辨识状态。</p>
+          <p data-i18n="guide_sec_sub">统一多轮 Chat-JSON 格式，原生兼容动作向量、工具调用 / MCP 与 Code Agent；推荐附带 EEF 可辨识状态。</p>
         </div>
-        <div class="chip-row">
-          <button type="button" class="btn sm" onclick="openSampleReview('sample')" data-i18n="guide_open_sample">🔍 打开交互轨迹样例</button>
-          <a class="btn sm" href="https://github.com/rua-index/ShareRUA/blob/main/datakit/docs/data-format.md" target="_blank" rel="noopener" data-i18n="guide_doc_link">📖 格式规范 →</a>
-        </div>
+        <a class="btn sm" href="https://github.com/rua-index/ShareRUA/blob/main/datakit/docs/data-format.md" target="_blank" rel="noopener" data-i18n="guide_doc_link">📖 格式规范 →</a>
       </div>
       <div id="boundaryGuideBox"></div>
     </div>
@@ -1798,7 +1797,7 @@ const I18N = {
     nav_contributors: `${sico('s-trophy','sm')} 贡献者`,
     nav_contribute: `${sico('s-wrench','sm')} 参与贡献`,
     hero_title: 'ShareRUA · 机器人交互轨迹共享社区',
-    hero_lead: '通用具身智能离不开大规模、多本体的交互轨迹，而靠单一实验室很难覆盖千差万别的仿真与真机场景。大家在研究 Agentic Robot 与体验 RUA 过程中产出的评测、RL rollout 与交互轨迹，往往在实验结束后沉睡在各自硬盘里。<strong>ShareRUA</strong> 是一次面向开源社区的数据共建行动：我们通过统一规范与公开讨论，把分散的多轮轨迹汇成开放共享的公共数据池，让每一份轨迹都在真实训测中被检验、被复用，一起沉淀真正好用的开源机器人交互数据底座。',
+    hero_lead: '我们相信，丰富多样的 RUA 交互轨迹是训练通用具身智能的重要数据。而大家在研究 Agentic Robot、搭建 RoboHarness、探索 RoboRSI 与体验前沿大模型操控机器人的过程中产出的大量评测、RL rollout 和交互轨迹，往往在实验结束后散落在各个实验室的硬盘里，难以跨平台复用。<strong>ShareRUA</strong> 希望把分散在仿真与真机上的多轮轨迹汇成开放共享的数据池，通过统一规范与社区公开讨论，让每一份轨迹都在真实训测中检验效果，与社区一起沉淀真正好用的开源版机器人交互数据。',
     cta_contribute: `${sico('s-rocket')} 贡献轨迹`,
     cta_sample: `${sico('s-search')} 预览样例与导览`,
     inc_1: `${sico('s-trophy','sm')} 公开贡献者榜单 <span class="qdot">ⓘ</span>`,
@@ -1879,8 +1878,7 @@ python3 datakit/scripts/pack_submission.py workspace/&lt;slug&gt;
 # 上传全量 Parquet 数据到你自己的 Hugging Face 组织/账号（不含零散 frames/）
 hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; workspace/&lt;slug&gt;/hf_dataset --repo-type dataset`,
     guide_sec_title: '📐 数据格式与 VLM 输入输出边界',
-    guide_sec_sub: '统一超集 Chat-JSON（v2）原生兼容直出动作、工具调用/MCP、Code-as-Policies、CLI Agent 与分层 Harness；转换数据时强推荐提供 EEF 可辨识状态。',
-    guide_open_sample: '🔍 打开交互轨迹样例',
+    guide_sec_sub: '统一多轮 Chat-JSON 格式，原生兼容动作向量、工具调用 / MCP 与 Code Agent；推荐附带 EEF 可辨识状态。',
     guide_doc_link: '📖 格式规范 →',
     checker_title: `${sico('s-flask')} 本地轨迹快速自检`,
     drop_prompt: '点击选择或拖拽本地 rollouts.jsonl 到这里',
@@ -1893,7 +1891,7 @@ hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; workspace/&lt;slug&gt;/hf_dat
     nav_contributors: `${sico('s-trophy','sm')} Contributors`,
     nav_contribute: `${sico('s-wrench','sm')} Contribute`,
     hero_title: 'ShareRUA · Open Robot-Use Data Hub',
-    hero_lead: 'General embodied intelligence demands diverse multi-turn interaction data that no single lab can collect alone—yet countless evaluation runs, RL rollouts, and interaction trajectories produced while researching Agentic Robots and exploring RUA end up sitting idle on local drives. <strong>ShareRUA</strong> is a community-driven commons that pools simulation and real-robot trajectories under unified specs and open discussion, letting every dataset be battle-tested in real training and evaluation to co-build an open foundation of usable robot interaction data.',
+    hero_lead: 'We believe rich and diverse RUA interaction trajectories are vital data for training general embodied intelligence. Yet the many evaluation runs, RL rollouts, and interaction trajectories produced while researching Agentic Robots, building RoboHarness, exploring RoboRSI, and letting frontier LLMs drive robots often sit on lab hard drives once experiments end, rarely reused across platforms. <strong>ShareRUA</strong> hopes to pool these multi-turn simulation and real-robot trajectories into an open, shared data pool, using unified specs and open community discussion so every trajectory is tested in real training and evaluation, and to build genuinely usable open-source robot interaction data together with the community.',
     cta_contribute: `${sico('s-rocket')} Contribute Trajectories`,
     cta_sample: `${sico('s-search')} Preview &amp; Guide`,
     inc_1: `${sico('s-trophy','sm')} Contributors Wall <span class="qdot">ⓘ</span>`,
@@ -1974,8 +1972,7 @@ python3 datakit/scripts/pack_submission.py workspace/&lt;slug&gt;
 # Upload the pure Parquet dataset folder to your own Hugging Face user or org (no loose frames/)
 hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; workspace/&lt;slug&gt;/hf_dataset --repo-type dataset`,
     guide_sec_title: '📐 Data Format &amp; VLM I/O Boundaries',
-    guide_sec_sub: 'One backward-compatible Chat-JSON (v2) envelope covering Direct Actions, Tool-Calling/MCP, Code-as-Policies, CLI Agents, and Layered Harnesses; EEF-interpretable state strongly recommended for converted data.',
-    guide_open_sample: '🔍 Open Interactive Sample',
+    guide_sec_sub: 'Unified multi-turn Chat-JSON natively supporting action vectors, tool / MCP calls, and Code Agents; EEF-interpretable state recommended.',
     guide_doc_link: '📖 Format Spec →',
     checker_title: `${sico('s-flask')} Local Trajectory Quick Checker`,
     drop_prompt: 'Click or drag &amp; drop a local rollouts.jsonl file here',

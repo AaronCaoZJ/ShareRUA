@@ -632,13 +632,17 @@ main{max-width:1440px;margin:0 auto;padding:20px 26px 56px}
 .ecard .title{font-size:13px;font-weight:650;color:var(--ink);display:block;margin-bottom:3px;word-break:break-word}
 .ecard .meta{font-size:11.5px;color:var(--ink2);overflow-wrap:anywhere;word-break:break-word;line-height:1.45}
 .viewer{background:var(--card);border:1px solid var(--ring);border-radius:13px;padding:18px;min-width:0}
-.vhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}
-.ctrls{display:flex;gap:7px;align-items:center;flex-wrap:wrap;flex-shrink:0}
-.btn{font-size:12.5px;padding:5px 12px;border-radius:8px;border:1px solid var(--ring);background:#fff;color:var(--ink)}
+.vhead{display:flex;align-items:center;gap:8px;margin-bottom:9px;min-width:0}
+.vhead .badges{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0}
+.vhead .badges::-webkit-scrollbar{display:none}
+.vhead .badge{flex-shrink:0;white-space:nowrap}
+.nav-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid var(--ring)}
+.ctrls{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.btn{font-size:12.5px;padding:5px 11px;border-radius:8px;border:1px solid var(--ring);background:#fff;color:var(--ink);white-space:nowrap}
 .btn:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}
 .btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
 .btn.pri:hover{color:#fff;filter:brightness(1.06)}
-.strip{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid var(--ring)}
+.strip{display:flex;gap:5px;flex-wrap:wrap;align-items:center;flex:1;min-width:0;margin:0;padding:0;border:0}
 .strip button{border:1px solid var(--ring);min-width:30px;height:28px;padding:0 7px;border-radius:6px;font:600 12px var(--mono);background:var(--surface);color:var(--ink2)}
 .strip button.sup{border-color:#bfd4fe}
 .strip button.on{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -703,13 +707,15 @@ details.drawer pre{margin-top:10px;max-height:300px;overflow:auto}
     <section class="viewer">
       <div class="vhead">
         <div class="badges" id="epBadges"></div>
+      </div>
+      <div class="nav-row">
         <div class="ctrls">
           <button class="btn" id="prevBtn">◀ 上一轮</button>
           <button class="btn pri" id="playBtn">▶ 播放</button>
           <button class="btn" id="nextBtn">下一轮 ▶</button>
         </div>
+        <div class="strip" id="stripBox" aria-label="对话轮次时间轴"></div>
       </div>
-      <div class="strip" id="stripBox" aria-label="对话轮次时间轴"></div>
       <div class="io-grid">
         <div class="panel">
           <div class="panel-head">
@@ -896,19 +902,21 @@ function selectTurn(k){
   turnIdx = Math.max(0, Math.min(ep.turns.length - 1, k));
   const t = ep.turns[turnIdx];
   const totalT = ep.total_turns || ep.num_turns || ep.turns.length;
-  const sampledNote = ep.turns.length < totalT ? ` · 抽样 ${ep.turns.length} 轮` : '';
+  const sampledNote = ep.turns.length < totalT ? ` (抽样 ${ep.turns.length})` : '';
 
   const em = ep.meta || {};
-  const layoutTag = em.layout_id || em.initial_state_id || em.scene_id || em.seed || '';
+  const rawLayout = String(em.layout_id || em.initial_state_id || em.scene_id || em.seed || '');
+  const layoutTag = rawLayout.length > 16 ? `${rawLayout.slice(0, 14)}…` : rawLayout;
   const ann = t.turn_annotation;
   $('epBadges').innerHTML = [
     `<span class="badge blue uid-chip" title="${esc(ep.uid)}">${esc(ep.uid)}</span>`,
-    `<span class="badge">轮次 #${t.turn_number} / ${totalT}${sampledNote} (msg #${t.assistant_msg_index})</span>`,
+    `<span class="badge" title="assistant msg #${t.assistant_msg_index}">轮次 #${t.turn_number} / ${totalT}${sampledNote}</span>`,
     ann && ann.kind ? `<span class="badge warn">tag: ${esc(ann.kind)}</span>` : '',
-    layoutTag ? `<span class="badge">layout: ${esc(layoutTag)}</span>` : '',
+    layoutTag ? `<span class="badge" title="layout: ${esc(rawLayout)}">layout: ${esc(layoutTag)}</span>` : '',
     em.split ? `<span class="badge ${em.split === 'eval' ? 'warn' : 'ok'}">split: ${esc(em.split)}</span>` : '',
-    em.outcome_tier ? `<span class="badge ${em.outcome_tier === 'success_complete' ? 'ok' : 'warn'}">${esc(em.outcome_tier)}</span>` : '',
-    em.success_evidence ? `<span class="badge ok">${esc(em.success_evidence)}</span>` : ''
+    em.outcome_tier
+      ? `<span class="badge ${em.outcome_tier === 'success_complete' ? 'ok' : 'warn'}"${em.success_evidence ? ` title="${esc(em.success_evidence)}"` : ''}>${esc(em.outcome_tier)}</span>`
+      : (em.success_evidence ? `<span class="badge ok">${esc(em.success_evidence)}</span>` : '')
   ].join('');
 
   $('prevBtn').disabled = turnIdx === 0;
