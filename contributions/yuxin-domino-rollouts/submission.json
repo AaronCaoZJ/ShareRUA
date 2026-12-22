@@ -9,7 +9,7 @@
   "contribution_type": "new_dataset",
   "contributors": [
     {
-      "name": "ShareRUA Maintainer",
+      "name": "ShareRUA Maintainers",
       "github": "rua-index",
       "affiliation": "StarVLA Community"
     }
@@ -46,7 +46,7 @@
       "shake_bottle",
       "shake_bottle_horizontally"
     ],
-    "source_attribution": "ShareRUA Maintainer, DOMINO simulator rollouts",
-    "notes": "ShareRUA Maintainer collected these DOMINO evaluation rollouts using GPT Astra-only. GPT-6.1 Terra (high) generated English rationales after execution from the current camera observations, task, EEF state and executed action chunk. These explanations are retrospective annotations, not decision-time model reasoning. The original decision notes and full-precision action values are retained separately in the archive. EEF poses were recovered by replay. All camera frames matched the original RGB pixels and the final native success was reproduced. Actions use four decimal places in the dialogue. In dom008 the original bread variant was restored after a file enumeration difference."
+    "source_attribution": "ShareRUA Maintainers, DOMINO simulator rollouts",
+    "notes": "ShareRUA Maintainers collected these DOMINO evaluation rollouts using GPT Astra-only. GPT-6.1 Terra (high) generated English rationales after execution from the current camera observations, task, EEF state and executed action chunk. These explanations are retrospective annotations, not decision-time model reasoning. The original decision notes and full-precision action values are retained separately in the archive. EEF poses were recovered by replay. All camera frames matched the original RGB pixels and the final native success was reproduced. Actions use four decimal places in the dialogue. In dom008 the original bread variant was restored after a file enumeration difference."
   }
 }
