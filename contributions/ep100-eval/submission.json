@@ -2,7 +2,7 @@
   "schema_version": "sharerua.submission.v1",
   "slug": "ep100-eval",
   "title": "Embodied Playground EP-100 evaluations",
-  "summary": "Agents solve simulated manipulation tasks by running Python and inspecting displayed observations. The pinned EP-100 release contains 1,323 successful attempts with image references. Evaluation only. ShareRUA Maintainers curated the selection and verified three sample episodes.",
+  "summary": "Agents solve simulated manipulation tasks by running Python and inspecting observations. The converter selects 553 successful visual attempts across 66 EP-100 tasks for evaluation. ShareRUA Maintainers curated this evaluation-only adapter.",
   "benchmark_id": "custom_ep100",
   "contribution_type": "public_dataset_conversion",
   "source_track": "native_agentic",
@@ -34,13 +34,13 @@
     "execution_paradigm": "code_as_policy",
     "trace_fidelity": "offline_converted",
     "success_filter": "success_only",
-    "declared_total_episodes": 1323,
+    "declared_total_episodes": 553,
     "environment": "simulation",
     "source_attribution": "Feng Chen and the Embodied Playground team (HKU, Sharpa, Tsinghua University, Stanford University, UNC Chapel Hill, MIT) published the original data. Open Agentic Robotics packaged the source. ShareRUA Maintainers (StarVLA Community) curated the subset, implemented the adapter and validated the sample.",
     "source_dataset_name": "Winniechen2002/Embodied_Playground",
     "source_revision": "338113834808255139363b58b3e24d73c6e6338b",
     "source_project": "https://winniechen2002.github.io/Agent-bench-website/",
-    "notes": "Review covers three Hanoi Panda attempts. Keep privileged observations in their original evaluation context. Use the SDK action spec for each task. Excludes 26 successes without images. The declared count is the eligible source pool before per-layout limits. The contract describes the review sample. See each episode for its own task, sensors and control interface. The adapter fetches third-party records from the pinned OAR distribution. Original assets retain their terms. The shareRUA Hub repository contains the adapter and its configuration only.",
+    "notes": "Of 1,349 successes, 26 have no observation images. The remaining 1,323 yield 553 selected attempts and 770 over the limit. Each native task name identifies a layout group with at most 10 trials. Run, trial and attempt numbers do not establish a different initial state. The adapter preserves the original evaluation context. Review covers three Hanoi Panda attempts. Keep privileged observations in their original evaluation context. Use the SDK action spec for each task. The contract describes the review sample. The Hub hosts only the adapter, documentation and metadata.",
     "policy_or_agent": "Embodied Playground evaluation agents",
     "task_families": [
       "EP-100"
@@ -49,5 +49,5 @@
     "upstream_hf_revision": "c67e353cae63b98cc642586cab3c7742476f38ae",
     "upstream_source_url": "https://huggingface.co/datasets/open-agentic-robotics/OpenAgenticRobotics/tree/c67e353cae63b98cc642586cab3c7742476f38ae/sources/ep100"
   },
-  "hf_revision": "561049c4fda070f0eb52e036511fefd752f29a48"
+  "hf_revision": "035294b1d0a524ace561fa268a492f38d0360d53"
 }
