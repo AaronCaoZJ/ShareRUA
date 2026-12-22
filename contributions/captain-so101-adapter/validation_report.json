@@ -2,26 +2,26 @@
   "schema_version": "sharerua.validation.v1",
   "status": "PASS",
   "storage_format": "custom_adapter",
-  "validated_at": "2026-12-22T16:07:10Z",
+  "validated_at": "2026-12-22T16:23:03Z",
   "stats": {
     "episodes": 3,
     "unique_physical_episodes": 3,
-    "messages": 61,
-    "assistant_turns": 27,
-    "supervised_turns": 27,
+    "messages": 68,
+    "assistant_turns": 31,
+    "supervised_turns": 31,
     "masked_assistant_turns": 0,
-    "image_references": 16,
-    "tool_returned_images": 16,
-    "unique_images_decoded": 16,
+    "image_references": 18,
+    "tool_returned_images": 18,
+    "unique_images_decoded": 18,
     "cameras_declared": 2,
     "contract_has_eef_state": true,
-    "observation_turns_with_state": 3,
+    "observation_turns_with_state": 4,
     "episodes_with_tools": 3,
-    "tool_call_turns": 27,
-    "total_tool_calls": 27,
-    "tool_response_messages": 24,
-    "turns_with_think_rationale": 27,
-    "avg_rationale_words": 24.8,
+    "tool_call_turns": 31,
+    "total_tool_calls": 31,
+    "tool_response_messages": 28,
+    "turns_with_think_rationale": 31,
+    "avg_rationale_words": 24.0,
     "json_structured_action_turns": 0,
     "unique_tasks": 3,
     "unique_layouts": 3,
@@ -43,25 +43,25 @@
       "unlabeled": 0
     },
     "turns_per_episode": {
-      "min": 8,
+      "min": 9,
       "median": 9,
-      "mean": 9.0,
-      "max": 10
+      "mean": 10.3,
+      "max": 13
     },
     "turn_histogram": {
       "1": 0,
       "2-5": 0,
-      "6-10": 3,
-      "11-20": 0,
+      "6-10": 2,
+      "11-20": 1,
       "21-50": 0,
       "51+": 0
     },
-    "avg_images_per_episode": 5.3
+    "avg_images_per_episode": 6.0
   },
   "hashes": {
-    "rollouts_jsonl_sha256": "97d181754c5067a7406a944dc57c67173fcefe886158d8a1e60b6e2123937625",
+    "rollouts_jsonl_sha256": "f06db15d1cf93e8a22cb20f1b268884e9dcfcafbda658dc799ba31dd7fac9a02",
     "contract_json_sha256": "f89aa2d5bd80598a891468cf8afb83b52d338b4051f37471ef72d8bff4a50f86",
-    "submission_json_sha256": "3b77f474d53f3bc68aa39ec9e0a2926b4a1fb2e2b26a55187509fdbbce80d22e"
+    "submission_json_sha256": "2ca6e130e5e9698da05c87f288d79b4ee9110a3f52b08c49e08432dbd5032f3e"
   },
   "checks": {
     "chat_roles_and_boundaries": true,

@@ -49,5 +49,5 @@
     "upstream_source_url": "https://huggingface.co/datasets/YijiaFan/CaPtain-SO101-SFT-Data/tree/3467b65704986e9e8510e4414940ef19637c76dc",
     "notes": "The original split is SFT. This adapter assigns it to review only. Historical training exposure rules out independent benchmark claims. Preserve native rationales and calls without inferring missing feedback. The upstream card declares MIT and identifies separate model output terms and third-party simulator assets. Check those terms before any other use. Counts refer to candidate source episodes before layout limits. The physical contract covers the sample. The shareRUA repository hosts scripts and metadata only."
   },
-  "hf_revision": "3397ce6295280376553b682e2478af828a97cac3"
+  "hf_revision": "8592963776eebaa575682e77fe0c940042b5132e"
 }

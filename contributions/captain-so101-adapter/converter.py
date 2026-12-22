@@ -8,7 +8,7 @@ Keep original terms and attribution. Never execute recorded commands or actions.
 
 import argparse, hashlib, io, json, os, re, shutil
 from pathlib import Path
-from collections import Counter
+from collections import Counter, defaultdict
 from urllib.parse import quote
 import requests
 from requests.adapters import HTTPAdapter
@@ -298,7 +298,9 @@ def stream():
 
 
 def convert_selected(selected, annotations):
-    # Each native request repeats its context. Retain the last context and its reply once.
+    # Contexts can be compacted. Keep the original response to each request,
+    # attaching its first recorded tool result, even when later requests omit it.
+    history = defaultdict(list)
     counts = Counter()
     completed = set()
     for line in stream():
@@ -307,11 +309,35 @@ def convert_selected(selected, annotations):
         if key not in selected:
             continue
         layout, r = selected[key]
+        history[key].append(a)
         counts[key] += 1
         if counts[key] < r["rows"]:
             continue
         messages = []
-        for m in a["messages"]:
+        turns = history.pop(key)
+        responses = {}
+        for turn in turns:
+            for m in turn["messages"]:
+                if m["role"] == "tool":
+                    responses.setdefault(m["tool_call_id"], m)
+        sequence = turns[0]["messages"][:-1]
+        for j, turn in enumerate(turns):
+            src = turn["messages"]
+            if j:
+                extra = []
+                for item in reversed(src[:-1]):
+                    if item["role"] != "user":
+                        break
+                    extra.append(item)
+                sequence.extend(reversed(extra))
+            reply = src[-1]
+            if reply["role"] != "assistant":
+                raise ValueError(turn["id"])
+            sequence.append(reply)
+            for c in reply.get("tool_calls") or []:
+                if c["id"] in responses:
+                    sequence.append(responses[c["id"]])
+        for m in sequence:
             if m["role"] == "system":
                 if "# TASK.md" in m["content"]:
                     m["content"] = m["content"].split("# TASK.md", 1)[1].strip()
@@ -354,7 +380,7 @@ def convert_selected(selected, annotations):
             if m.get("tool_calls")
             and not any(c["id"] in failed for c in m["tool_calls"])
         ]
-        if not a["images"] or not a["meta"]["host_final_success"]:
+        if not any(t["images"] for t in turns) or not a["meta"]["host_final_success"]:
             raise ValueError(key)
         meta = dict(
             episode_id=key,
