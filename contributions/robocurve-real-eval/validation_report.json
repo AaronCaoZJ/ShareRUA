@@ -2,7 +2,7 @@
   "schema_version": "sharerua.validation.v1",
   "status": "PASS",
   "storage_format": "custom_adapter",
-  "validated_at": "2026-12-22T16:12:32Z",
+  "validated_at": "2026-12-22T16:23:03Z",
   "stats": {
     "episodes": 3,
     "unique_physical_episodes": 3,
@@ -10,9 +10,9 @@
     "assistant_turns": 33,
     "supervised_turns": 32,
     "masked_assistant_turns": 1,
-    "image_references": 9,
+    "image_references": 96,
     "tool_returned_images": 0,
-    "unique_images_decoded": 9,
+    "unique_images_decoded": 96,
     "cameras_declared": 3,
     "contract_has_eef_state": true,
     "observation_turns_with_state": 32,
@@ -56,12 +56,12 @@
       "21-50": 0,
       "51+": 0
     },
-    "avg_images_per_episode": 3.0
+    "avg_images_per_episode": 32.0
   },
   "hashes": {
-    "rollouts_jsonl_sha256": "357798e1543f5d806cee43f5479ad8db567dc672ccfbcf46d1f4c6673820065d",
+    "rollouts_jsonl_sha256": "c30af410b8f21ff89bbd5c39dad8f7f8a092c7235320be64648f018a4cd2f382",
     "contract_json_sha256": "72c73128971856675d54de69855259e6a4db3a8ea185abe18ec3b915bb6bd514",
-    "submission_json_sha256": "9993ca2bbcc374dc8e4b235675dd0db7c6c1d87cdce932d046702d006100cc12"
+    "submission_json_sha256": "e441e0fcb4e29c53971507de917acac0d89c0cb568b81b5990b6af69dae1cfdc"
   },
   "checks": {
     "chat_roles_and_boundaries": true,
