@@ -36,7 +36,7 @@
     "success_filter": "success_only",
     "declared_total_episodes": 553,
     "environment": "simulation",
-    "source_attribution": "Feng Chen and the Embodied Playground team (HKU, Sharpa, Tsinghua University, Stanford University, UNC Chapel Hill, MIT) published the original data. Open Agentic Robotics packaged the source. ShareRUA Maintainers (StarVLA Community) curated the subset, implemented the adapter and validated the sample.",
+    "source_attribution": "Feng Chen and the Embodied Playground team (HKU, Sharpa, Tsinghua University, Stanford University, UNC Chapel Hill, MIT) published the original data. ShareRUA Maintainers (StarVLA Community) curated the subset, implemented the adapter and validated the sample.",
     "source_dataset_name": "Winniechen2002/Embodied_Playground",
     "source_revision": "338113834808255139363b58b3e24d73c6e6338b",
     "source_project": "https://winniechen2002.github.io/Agent-bench-website/",
@@ -45,9 +45,9 @@
     "task_families": [
       "EP-100"
     ],
-    "upstream_hf_dataset_id": "open-agentic-robotics/OpenAgenticRobotics",
-    "upstream_hf_revision": "c67e353cae63b98cc642586cab3c7742476f38ae",
-    "upstream_source_url": "https://huggingface.co/datasets/open-agentic-robotics/OpenAgenticRobotics/tree/c67e353cae63b98cc642586cab3c7742476f38ae/sources/ep100"
+    "upstream_hf_dataset_id": "Winniechen2002/Embodied_Playground",
+    "upstream_hf_revision": "338113834808255139363b58b3e24d73c6e6338b",
+    "upstream_source_url": "https://huggingface.co/datasets/Winniechen2002/Embodied_Playground/tree/338113834808255139363b58b3e24d73c6e6338b"
   },
-  "hf_revision": "035294b1d0a524ace561fa268a492f38d0360d53"
+  "hf_revision": "cb1d073aa43aece71852071f0852b1e7bb2b0e15"
 }
