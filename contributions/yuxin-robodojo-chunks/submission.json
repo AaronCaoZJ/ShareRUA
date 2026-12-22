@@ -9,9 +9,9 @@
   "contribution_type": "public_dataset_conversion",
   "contributors": [
     {
-      "name": "Yuxin Chen",
-      "github": "yx-chen-ust",
-      "hf": "chen210210203"
+      "name": "ShareRUA Maintainer",
+      "github": "rua-index",
+      "affiliation": "StarVLA Community"
     }
   ],
   "hf_dataset_id": "shareRUA/robodojo-training-conversations-gpt61-terra-high-175ep",
@@ -32,7 +32,7 @@
     "language": "en",
     "environment": "robodojo",
     "source_dataset_name": "RoboDojo-Benchmark/RoboDojo",
-    "source_attribution": "RoboDojo-Benchmark/RoboDojo; original benchmark: RoboDojo. Conversion: Yuxin Chen.",
+    "source_attribution": "RoboDojo-Benchmark/RoboDojo; original benchmark: RoboDojo. Conversion: ShareRUA Maintainer.",
     "notes": "Generated English explanations conditioned on current views, state and recorded actions using GPT-6.1 Terra high (22,657 turns) and GPT-6.1 Sol high (165 turns). Success labels are contributor declarations based on training-demonstration provenance. The source has no terminal success flag. The source training demonstrations lack official simulator layout IDs. We keep every row in eval to avoid overlap with the 42 x 5 held-out layouts. Observed scene groups use initial images and manual comparison. The fixed tic-tac-toe board is shared by five demonstrations.",
     "policy_or_agent": "LeRobot training demonstrations",
     "task_families": [
