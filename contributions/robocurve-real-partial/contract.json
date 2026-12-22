@@ -1,0 +1,43 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "Two YAM arms with parallel grippers on RoboDojo RC rigs",
+  "execution_paradigm": "hybrid",
+  "scope": "Selected real RoboDojo RC Tier 1 and Simple Tasks end-effector trials. Check the per-trial system prompt for control limits. Annotation fields are outside the policy context.",
+  "cameras": [
+    {
+      "id": "top_cam",
+      "role": "observation"
+    },
+    {
+      "id": "left_cam",
+      "role": "observation"
+    },
+    {
+      "id": "right_cam",
+      "role": "observation"
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "individual arm bases",
+    "notes": "Read the measured joints and end-effector state from each observation. Positions use metres in each arm base, X forward, Y left, Z up. Rotation is in radians relative to the initial orientation. Gripper opening runs from 0 closed to 1 open.",
+    "fields": [
+      {
+        "name": "eef_state",
+        "unit": "m, rad, normalized opening",
+        "description": "Read the measured joints and end-effector state from each observation. Positions use metres in each arm base, X forward, Y left, Z up. Rotation is in radians relative to the initial orientation. Gripper opening runs from 0 closed to 1 open."
+      }
+    ]
+  },
+  "action_spec": {
+    "coordinate_frame": "individual arm bases",
+    "control_mode": "agent_tool_calls",
+    "fields": [],
+    "notes": "move_to accepts a variable subset of absolute target dimensions for each arm. Unspecified axes hold. Use the bounds and active axes in the original tool schema. Stop calls and rejected moves are context only.",
+    "interface": "Variable-size assistant.tool_calls governed by the supplied function schemas. There is no fixed action vector."
+  },
+  "runtime_spec": {
+    "action_granularity": "mixed",
+    "active_vision_tools": false,
+    "helper_api_doc": "Each dialogue carries the tools available to the model. Preserve the original tool definitions and read the system prompt before interpreting commands."
+  }
+}

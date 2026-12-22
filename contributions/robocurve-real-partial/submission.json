@@ -1,0 +1,59 @@
+{
+  "schema_version": "sharerua.submission.v1",
+  "slug": "robocurve-real-partial",
+  "title": "Robocurve real robot partial progress",
+  "summary": "Dual YAM arms make verified progress on six tabletop tasks without meeting the full goal. ShareRUA Maintainers selected 145 evaluation trials and added progress labels and visual evidence references.",
+  "benchmark_id": "custom_robocurve",
+  "contribution_type": "public_dataset_conversion",
+  "source_track": "native_agentic",
+  "cot_source": "native",
+  "dataset_split": "eval",
+  "training_eligible": false,
+  "contributors": [
+    {
+      "name": "Robocurve",
+      "affiliation": "Robocurve, Inc.",
+      "role": "Original data"
+    },
+    {
+      "name": "ShareRUA Maintainers",
+      "github": "rua-index",
+      "affiliation": "StarVLA Community",
+      "role": "Curation, progress annotation, conversion and validation"
+    }
+  ],
+  "hf_dataset_id": "shareRUA/robocurve-real-partial",
+  "source_dataset_url": "https://robocurve.org/all-runs/",
+  "license": "MIT",
+  "holdout_verified": true,
+  "holdout_statement": "All reviewed records stay in eval. No training export. This selection is conditioned on progress and cannot estimate benchmark success rates.",
+  "dataset_meta": {
+    "data_origin": "public_dataset_conversion",
+    "rollout_method": "robocurve-real-partial",
+    "cot_pattern": "tool_use_trace",
+    "execution_paradigm": "hybrid",
+    "trace_fidelity": "offline_converted",
+    "success_filter": "goal_directed_partial",
+    "declared_total_episodes": 145,
+    "environment": "real",
+    "source_attribution": "Robocurve (Robocurve, Inc.) provided the original observations, trials and grades. Open Agentic Robotics indexed the source. ShareRUA Maintainers (StarVLA Community) selected trials, annotated progress, implemented the converter and validated the export.",
+    "source_dataset_name": "https://robocurve.org/all-runs/",
+    "source_revision": "records.2fbc2bff4bce",
+    "source_project": "https://robocurve.org/all-runs/",
+    "notes": "Robocurve RoboDojo RC Tier 1 and Simple Tasks. Each label combines the original grade explanation, task-specific rules and AI visual review of sampled overhead observations. Subtask counts and transient milestones refer to the upstream assessment. Reviewed frames provide context and may precede the final state. Confidence is qualitative. No independent human review. Missing evidence, ambiguous cases and overheat stops are held out. Rig and task define the physical setup. Source MIT notice is included in converter.py. No monitoring video is used. The Hub contains only the converter and supplemental labels.",
+    "outcome_tier": "goal_directed_partial",
+    "policy_or_agent": "Robocurve robot and coding agents",
+    "task_families": [
+      "Cap Pen",
+      "Pack And Pour Fruit",
+      "Sort Objects",
+      "Stack Bowls",
+      "Stand Up Bottles",
+      "Store In Safe"
+    ],
+    "upstream_hf_dataset_id": "open-agentic-robotics/OpenAgenticRobotics",
+    "upstream_hf_revision": "c67e353cae63b98cc642586cab3c7742476f38ae",
+    "upstream_source_url": "https://huggingface.co/datasets/open-agentic-robotics/OpenAgenticRobotics/tree/c67e353cae63b98cc642586cab3c7742476f38ae/sources/robocurve"
+  },
+  "hf_revision": "f59b4bdd2cb82403ce372b00eebc5d110c302e4b"
+}
