@@ -1,0 +1,43 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "Dual AgileX Piper arms in the review subset",
+  "execution_paradigm": "hierarchical_harness",
+  "scope": "Review covers two Direct trials and one ACAP trial on dual Piper arms. Completions require a matching source index, a native completed outcome and a recorded summary. No independent human grading is claimed. Actor windows share the source episode ID and timestamps. The original Hub is gated. This converter uses the public CC BY 4.0 OAR distribution and retains source attribution. Respect applicable access conditions and privacy.",
+  "cameras": [
+    {
+      "id": "front",
+      "role": "external"
+    },
+    {
+      "id": "wrist_left",
+      "role": "eye_in_hand"
+    },
+    {
+      "id": "wrist_right",
+      "role": "eye_in_hand"
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "separate arm bases in review sample",
+    "notes": "Each arm has six revolute joints in radians. Cartesian poses use metres and fixed-axis XYZ angles in radians. Use the recorded calibration before relating arm frames.",
+    "fields": [
+      {
+        "name": "eef_pose",
+        "unit": "m, rad",
+        "description": "Each arm has six revolute joints in radians. Cartesian poses use metres and fixed-axis XYZ angles in radians. Use the recorded calibration before relating arm frames."
+      }
+    ]
+  },
+  "action_spec": {
+    "coordinate_frame": "separate arm bases in review sample",
+    "control_mode": "agent_tool_calls",
+    "fields": [],
+    "notes": "ACE exec and wait calls carry programs and coordination messages. Retain native gripper commands and feedback in the source units. Interpret each platform through its own observation and tool definitions.",
+    "interface": "Variable-length programs and tool arguments. No fixed numeric action dimension."
+  },
+  "runtime_spec": {
+    "action_granularity": "mixed",
+    "active_vision_tools": true,
+    "helper_api_doc": "ACE exec and wait calls carry programs and coordination messages. Retain native gripper commands and feedback in the source units. Interpret each platform through its own observation and tool definitions."
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "schema_version": "sharerua.submission.v1",
+  "slug": "acap-real-eval",
+  "title": "ACAP real robot coordination traces",
+  "summary": "ACAP compares asynchronous coordination, fixed delegation and direct control on physical Piper and Galaxea robots. The catalog reports 135 completions among 162 trials. Outcomes are policy reports. Actor-specific windows retain separate observations and tool feedback. ShareRUA Maintainers curated this evaluation-only adapter.",
+  "benchmark_id": "custom_acap_real",
+  "contribution_type": "public_dataset_conversion",
+  "source_track": "native_agentic",
+  "cot_source": "native",
+  "dataset_split": "eval",
+  "training_eligible": false,
+  "contributors": [
+    {
+      "name": "Zexin He and the ACAP team",
+      "affiliation": "S-Lab, Nanyang Technological University, University of Oxford and ACE Robotics",
+      "role": "Original data"
+    },
+    {
+      "name": "ShareRUA Maintainers",
+      "github": "rua-index",
+      "affiliation": "StarVLA Community",
+      "role": "Curation, conversion and validation"
+    }
+  ],
+  "hf_dataset_id": "shareRUA/acap-real-eval",
+  "source_dataset_url": "https://huggingface.co/datasets/zxhezexin/acap-rollout-dataset/tree/d8062d5c1873ebdabab7626c105b1a4493f587db",
+  "license": "CC-BY-4.0",
+  "holdout_verified": true,
+  "holdout_statement": "All source splits and actor windows are assigned to eval. No training export. Selection by outcome and prior model exposure preclude independent benchmark estimates.",
+  "dataset_meta": {
+    "data_origin": "public_dataset_conversion",
+    "rollout_method": "acap-real-eval",
+    "cot_pattern": "tool_use_trace",
+    "execution_paradigm": "hierarchical_harness",
+    "trace_fidelity": "offline_converted",
+    "success_filter": "success_only",
+    "declared_total_episodes": 135,
+    "environment": "real",
+    "policy_or_agent": "ACAP, Direct and Fixed Delegation",
+    "task_families": [
+      "Parallel",
+      "Parallel-Sequential",
+      "Collaborative"
+    ],
+    "source_attribution": "Zexin He and the ACAP team (S-Lab, Nanyang Technological University, University of Oxford and ACE Robotics) published the source data. Open Agentic Robotics packaged the distribution. ShareRUA Maintainers (StarVLA Community) selected records, implemented the adapter and validated a sample.",
+    "source_dataset_name": "zxhezexin/acap-rollout-dataset",
+    "source_revision": "d8062d5c1873ebdabab7626c105b1a4493f587db",
+    "source_project": "https://projects.zxhezexin.com/acap/",
+    "upstream_hf_dataset_id": "open-agentic-robotics/OpenAgenticRobotics",
+    "upstream_hf_revision": "c67e353cae63b98cc642586cab3c7742476f38ae",
+    "upstream_source_url": "https://huggingface.co/datasets/open-agentic-robotics/OpenAgenticRobotics/tree/c67e353cae63b98cc642586cab3c7742476f38ae/sources/acap",
+    "notes": "Review covers two Direct trials and one ACAP trial on dual Piper arms. Completions require a matching source index, a native completed outcome and a recorded summary. No independent human grading is claimed. Actor windows share the source episode ID and timestamps. The original Hub is gated. This converter uses the public CC BY 4.0 OAR distribution and retains source attribution. Respect applicable access conditions and privacy. Counts refer to candidate source episodes before layout limits. The physical contract covers the sample. The shareRUA repository hosts scripts and metadata only.",
+    "outcome_tier": "success_complete"
+  },
+  "hf_revision": "d8b5b671c9a4c5e585b9b155cf3fae18f26d27dd"
+}
