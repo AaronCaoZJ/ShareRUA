@@ -9,15 +9,20 @@
   "contribution_type": "public_dataset_conversion",
   "contributors": [
     {
+      "name": "NVIDIA GR00T, VLA-Arena, LIBERO and RoboTwin",
+      "role": "Original data"
+    },
+    {
       "name": "ShareRUA Maintainers",
       "github": "rua-index",
-      "affiliation": "StarVLA Community"
+      "affiliation": "StarVLA Community",
+      "role": "Curation, conversion, retrospective annotation and validation"
     }
   ],
   "hf_dataset_id": "shareRUA/sim-vla-demos-sft",
-  "hf_revision": "a0a1a504b7fb97580dd45f46069faaeda742006b",
+  "hf_revision": "a3eab2e70c1525e74960a75765ac7da66ae2f4a3",
   "license": "other",
-  "source_dataset_url": "https://huggingface.co/datasets/shareRUA/sim-vla-demos-sft/blob/a0a1a504b7fb97580dd45f46069faaeda742006b/sources.json",
+  "source_dataset_url": "https://huggingface.co/datasets/shareRUA/sim-vla-demos-sft/blob/a3eab2e70c1525e74960a75765ac7da66ae2f4a3/sources.json",
   "dataset_split": "train",
   "training_eligible": false,
   "holdout_verified": false,
@@ -33,7 +38,7 @@
     "environment": "simulation",
     "language": "en",
     "source_dataset_name": "NVIDIA GR00T GR1; VLA-Arena L0 / PKU-Alignment; LIBERO / clip-rt; RoboTwin Clean / StarVLA",
-    "source_attribution": "NVIDIA; VLA-Arena; LIBERO (clip-rt HDF5 edition regenerated with OpenVLA); RoboTwin (StarVLA Clean repack).",
+    "source_attribution": "NVIDIA GR00T, VLA-Arena, LIBERO and RoboTwin provided the demonstrations. The LIBERO data uses the clip-rt HDF5 release regenerated with OpenVLA. StarVLA published the RoboTwin Clean repack. ShareRUA Maintainers (StarVLA Community) selected and deduplicated trajectories, defined physical contracts and task prompts, added retrospective GPT-6.1 Terra (xhigh) explanations to all 40,897 supervised turns, and validated the conversion.",
     "source_datasets": [
       {
         "benchmark": "gr1",

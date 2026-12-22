@@ -5,7 +5,7 @@
   "validation_scope": "per_source_full",
   "scope": "Aggregate of full source-level validation results, not a combined submission audit. Shards matched to HF by SHA-256. unique_tasks counts normalized groups within sources. Camera order and action widths are source-specific.",
   "validator_revision": "dc9d9b0ecfa6715f150a0455b119646e769bcfd5",
-  "hf_revision": "a0a1a504b7fb97580dd45f46069faaeda742006b",
+  "hf_revision": "a3eab2e70c1525e74960a75765ac7da66ae2f4a3",
   "source_validation": {
     "gr1": {
       "status": "PASS",
