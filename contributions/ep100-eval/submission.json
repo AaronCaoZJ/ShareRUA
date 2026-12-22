@@ -22,8 +22,7 @@
       "role": "Curation, conversion and validation"
     }
   ],
-  "hf_dataset_id": "open-agentic-robotics/OpenAgenticRobotics",
-  "hf_revision": "c67e353cae63b98cc642586cab3c7742476f38ae",
+  "hf_dataset_id": "shareRUA/ep100-eval",
   "source_dataset_url": "https://huggingface.co/datasets/Winniechen2002/Embodied_Playground/tree/338113834808255139363b58b3e24d73c6e6338b",
   "license": "CC-BY-4.0",
   "holdout_verified": true,
@@ -41,10 +40,14 @@
     "source_dataset_name": "Winniechen2002/Embodied_Playground",
     "source_revision": "338113834808255139363b58b3e24d73c6e6338b",
     "source_project": "https://winniechen2002.github.io/Agent-bench-website/",
-    "notes": "Review covers three Hanoi Panda attempts. Keep privileged observations in their original evaluation context. Use the SDK action spec for each task. Excludes 26 successes without images. The declared count is the eligible source pool before per-layout limits. The contract describes the review sample. See each episode for its own task, sensors and control interface. The adapter fetches third-party records from the pinned OAR distribution. Original assets retain their terms.",
+    "notes": "Review covers three Hanoi Panda attempts. Keep privileged observations in their original evaluation context. Use the SDK action spec for each task. Excludes 26 successes without images. The declared count is the eligible source pool before per-layout limits. The contract describes the review sample. See each episode for its own task, sensors and control interface. The adapter fetches third-party records from the pinned OAR distribution. Original assets retain their terms. The shareRUA Hub repository contains the adapter and its configuration only.",
     "policy_or_agent": "Embodied Playground evaluation agents",
     "task_families": [
       "EP-100"
-    ]
-  }
+    ],
+    "upstream_hf_dataset_id": "open-agentic-robotics/OpenAgenticRobotics",
+    "upstream_hf_revision": "c67e353cae63b98cc642586cab3c7742476f38ae",
+    "upstream_source_url": "https://huggingface.co/datasets/open-agentic-robotics/OpenAgenticRobotics/tree/c67e353cae63b98cc642586cab3c7742476f38ae/sources/ep100"
+  },
+  "hf_revision": "561049c4fda070f0eb52e036511fefd752f29a48"
 }
