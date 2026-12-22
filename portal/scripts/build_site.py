@@ -208,10 +208,12 @@ def _hf_fetch_headers() -> dict[str, str]:
     return headers
 
 
-RANKING_SCHEMA_VERSION = "sharerua.ranking.v2"
+RANKING_SCHEMA_VERSION = "sharerua.ranking.v3"
 SCENE_PIONEER_EPISODE_LIMIT = 1000
 SCENE_PIONEER_BONUS = 0.5
-MAX_EFFECTIVE_TURNS_PER_EPISODE = 50.0
+STANDARD_TURNS_PER_EPISODE = 20.0
+MAX_EFFECTIVE_TURNS_PER_EPISODE = 120.0
+LAYOUT_LOG_REF = 1000.0
 DEFAULT_ORG_LABEL = "Independent Contributors"
 GITHUB_REPO_SLUG = "rua-index/ShareRUA"
 _PR_MERGE_RE = re.compile(r"Merge pull request #(\d+)\b")
@@ -340,8 +342,28 @@ def _is_lightweight_index(entry: dict[str, Any]) -> bool:
     return storage_format == "custom_adapter" or validation_scope == "sample_verified"
 
 
+def _compute_full_base_scale(
+    eff_episodes: float, total_episodes: int, total_turns: int, total_layouts: int
+) -> float:
+    """Compute transparent base_scale balancing episode breadth, multi-turn depth, and real layout diversity."""
+    if eff_episodes <= 0.0 or total_episodes <= 0:
+        return 0.0
+    avg_turns_eff = max(1.0, min(MAX_EFFECTIVE_TURNS_PER_EPISODE, total_turns / float(total_episodes)))
+    turn_scale_factor = 0.5 + 0.5 * math.sqrt(avg_turns_eff / STANDARD_TURNS_PER_EPISODE)
+    if total_layouts > 0:
+        ratio = min(float(total_layouts), float(total_episodes)) / float(total_episodes)
+        diversity_factor = (
+            1.0
+            + 0.15 * min(1.0, math.log1p(float(total_layouts)) / math.log1p(LAYOUT_LOG_REF))
+            + 0.10 * math.sqrt(ratio)
+        )
+    else:
+        diversity_factor = 1.0
+    return 10.0 * math.sqrt(eff_episodes) * turn_scale_factor * diversity_factor
+
+
 def compute_dataset_score(entry: dict[str, Any], *, pioneer_eps: int = 0) -> dict[str, Any]:
-    """Compute transparent sharerua.ranking.v2 dataset credit (see datakit/docs/credit-and-ranking.md)."""
+    """Compute transparent sharerua.ranking.v3 dataset credit (see datakit/docs/credit-and-ranking.md)."""
     episodes = max(0, int(entry.get("episodes", 0)))
     turns = max(0, int(entry.get("supervised_turns", 0)))
     layouts = max(0, int(entry.get("unique_layouts", 0)))
@@ -360,13 +382,7 @@ def compute_dataset_score(entry: dict[str, Any], *, pioneer_eps: int = 0) -> dic
     if is_lightweight_index:
         base_scale = 8.0 + 2.0 * math.sqrt(float(min(episodes, 25)))
     else:
-        layouts_eff = float(layouts) if layouts > 0 else max(1.0, episodes * 0.25)
-        avg_turns_eff = min(MAX_EFFECTIVE_TURNS_PER_EPISODE, turns / float(episodes))
-        turn_depth_factor = 1.0 + 0.25 * (
-            math.log1p(avg_turns_eff) / math.log1p(MAX_EFFECTIVE_TURNS_PER_EPISODE)
-        )
-        diversity_factor = 1.0 + 0.25 * math.sqrt(min(layouts_eff, float(episodes)) / float(episodes))
-        base_scale = 10.0 * math.sqrt(float(episodes)) * turn_depth_factor * diversity_factor
+        base_scale = _compute_full_base_scale(float(episodes), episodes, turns, layouts)
 
     _, origin_mult = _classify_origin_bucket(entry)
     quality_mult = _quality_multiplier(entry)
@@ -392,12 +408,13 @@ def compute_dataset_score(entry: dict[str, Any], *, pioneer_eps: int = 0) -> dic
 def compute_aggregated_member_score(entries_with_divisors: list[tuple[dict[str, Any], int]]) -> float:
     """Aggregate active datasets for one contributor or org without penalizing in-place updates vs split PRs.
 
-    Full-standard datasets sharing the same (benchmark_id, origin_bucket) are aggregated BEFORE
-    applying sqrt(episodes), so updating one slug to 1,000 episodes yields the exact same score as
-    splitting into ten 100-episode PRs—while multi-benchmark contributions still add independently.
-    For a single dataset in a bucket, this reduces identically to dataset_score / sqrt(divisor).
+    Full-standard datasets sharing the same benchmark_id are aggregated BEFORE applying
+    sqrt(episodes), with episode-weighted origin and quality multipliers, so splitting a scene into
+    multiple PRs (including complete vs partial splits on the same robot) never inflates scores—while
+    multi-benchmark contributions still add independently. For a single dataset in a bucket, this
+    reduces identically to dataset_score / sqrt(divisor).
     """
-    full_buckets: dict[tuple[str, str], list[tuple[dict[str, Any], int]]] = defaultdict(list)
+    full_buckets: dict[str, list[tuple[dict[str, Any], int]]] = defaultdict(list)
     lightweight_by_repo: dict[str, float] = {}
 
     for entry, divisor in entries_with_divisors:
@@ -410,8 +427,7 @@ def compute_aggregated_member_score(entries_with_divisors: list[tuple[dict[str, 
             repo_key = str(entry.get("hf_dataset_id") or entry.get("slug") or "")
             lightweight_by_repo[repo_key] = max(lightweight_by_repo.get(repo_key, 0.0), share)
         else:
-            origin_bucket, _ = _classify_origin_bucket(entry)
-            key = (str(entry.get("benchmark_id") or "custom"), origin_bucket)
+            key = str(entry.get("benchmark_id") or "custom")
             full_buckets[key].append((entry, div))
 
     total = sum(lightweight_by_repo.values())
@@ -423,7 +439,7 @@ def compute_aggregated_member_score(entries_with_divisors: list[tuple[dict[str, 
         total_eps = 0
         total_eff_eps = 0.0
         total_turns = 0
-        total_eff_layouts = 0.0
+        total_layouts = 0
         weighted_origin = 0.0
         weighted_quality = 0.0
         total_pioneer_eps = 0
@@ -431,7 +447,6 @@ def compute_aggregated_member_score(entries_with_divisors: list[tuple[dict[str, 
             eps = max(0, int(entry.get("episodes", 0)))
             turns = max(0, int(entry.get("supervised_turns", 0)))
             layouts = max(0, int(entry.get("unique_layouts", 0)))
-            layouts_eff = min(float(eps), float(layouts) if layouts > 0 else max(1.0, eps * 0.25))
             _, o_mult = _classify_origin_bucket(entry)
             q_mult = _quality_multiplier(entry)
             p_eps = max(0, min(int(entry.get("pioneer_episodes", 0)), eps))
@@ -439,19 +454,14 @@ def compute_aggregated_member_score(entries_with_divisors: list[tuple[dict[str, 
             total_eps += eps
             total_eff_eps += float(eps) / float(div)
             total_turns += turns
-            total_eff_layouts += layouts_eff
+            total_layouts += layouts
             weighted_origin += o_mult * eps
             weighted_quality += q_mult * eps
             total_pioneer_eps += p_eps
 
         if total_eps <= 0 or total_eff_eps <= 0.0:
             continue
-        avg_turns_eff = min(MAX_EFFECTIVE_TURNS_PER_EPISODE, total_turns / float(total_eps))
-        turn_depth_factor = 1.0 + 0.25 * (
-            math.log1p(avg_turns_eff) / math.log1p(MAX_EFFECTIVE_TURNS_PER_EPISODE)
-        )
-        diversity_factor = 1.0 + 0.25 * math.sqrt(min(total_eff_layouts, float(total_eps)) / float(total_eps))
-        base_scale = 10.0 * math.sqrt(total_eff_eps) * turn_depth_factor * diversity_factor
+        base_scale = _compute_full_base_scale(total_eff_eps, total_eps, total_turns, total_layouts)
         origin_mult = weighted_origin / float(total_eps)
         quality_mult = weighted_quality / float(total_eps)
         pioneer_cap = min(total_pioneer_eps, total_eps)

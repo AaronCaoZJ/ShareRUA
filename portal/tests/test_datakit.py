@@ -2071,7 +2071,7 @@ class ShareRUATestSuite(unittest.TestCase):
             _add("exp_b", bid="robodojo", submitted_at="2026-12-02", eps=800, gh="exp_b", name="Exp B", aff="Exp Lab B")
 
             cat = build_site_catalog(fake_repo)
-            self.assertEqual(cat["ranking_policy"]["schema_version"], "sharerua.ranking.v2")
+            self.assertEqual(cat["ranking_policy"]["schema_version"], "sharerua.ranking.v3")
             by_gh = {c["github"]: c for c in cat["contributors"]}
             ds_by_slug = {d["slug"]: d for d in cat["datasets"]}
 
@@ -2080,6 +2080,54 @@ class ShareRUATestSuite(unittest.TestCase):
             self.assertEqual(ds_by_slug["exp_a"]["pioneer_episodes"], 200)
             self.assertEqual(ds_by_slug["exp_b"]["pioneer_episodes"], 800)
             self.assertEqual(ds_by_slug["exp_b"]["pioneer_multiplier"], 1.5)
+
+            # 4. Ranking v3 invariants: honest layouts (0 never beats annotated), multi-turn depth (capped at 120),
+            #    and same-benchmark merge across real_complete + real_partial splits
+            from portal.scripts.build_site import compute_aggregated_member_score, compute_dataset_score
+
+            base_sim = {
+                "benchmark_id": "custom_test",
+                "source_suite": "Custom",
+                "environment_domain": "simulation",
+                "contribution_type": "new_dataset",
+                "data_origin": "evaluation_rollout",
+                "source_track": "native_agentic",
+                "cot_source": "native",
+                "storage_format": "parquet",
+                "validation_scope": "full",
+                "episodes": 1000,
+                "supervised_turns": 20000,
+                "unique_layouts": 0,
+            }
+            s_nolay = compute_dataset_score(base_sim, pioneer_eps=1000)["score"]
+            s_withlay = compute_dataset_score({**base_sim, "unique_layouts": 80}, pioneer_eps=1000)["score"]
+            self.assertGreater(s_withlay, s_nolay)
+
+            s_long = compute_dataset_score({**base_sim, "supervised_turns": 115000, "unique_layouts": 80}, pioneer_eps=1000)["score"]
+            s_cap120 = compute_dataset_score({**base_sim, "supervised_turns": 120000, "unique_layouts": 80}, pioneer_eps=1000)["score"]
+            s_overcap = compute_dataset_score({**base_sim, "supervised_turns": 500000, "unique_layouts": 80}, pioneer_eps=1000)["score"]
+            self.assertGreater(s_long, s_withlay * 1.5)
+            self.assertEqual(s_cap120, s_overcap)
+
+            real_comp = {
+                **base_sim,
+                "benchmark_id": "real_piper",
+                "environment_domain": "real_world",
+                "outcome_tier": "success_complete",
+                "episodes": 500,
+                "supervised_turns": 25000,
+                "unique_layouts": 50,
+                "pioneer_episodes": 500,
+            }
+            real_part = {
+                **real_comp,
+                "outcome_tier": "goal_directed_partial",
+                "pioneer_episodes": 500,
+            }
+            real_comp["ranking_score"] = compute_dataset_score(real_comp, pioneer_eps=500)["score"]
+            real_part["ranking_score"] = compute_dataset_score(real_part, pioneer_eps=500)["score"]
+            merged_score = compute_aggregated_member_score([(real_comp, 1), (real_part, 1)])
+            self.assertLess(merged_score, real_comp["ranking_score"] + real_part["ranking_score"])
 
     def test_environment_domain_action_kind_leakage_and_preview_warnings(self) -> None:
         from datakit.scripts.validate import classify_action_space_kind, resolve_environment_domain

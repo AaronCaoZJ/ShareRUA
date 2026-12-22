@@ -13,9 +13,9 @@
 
 ---
 
-We believe rich and diverse Robot-Use Agent (RUA) interaction trajectories are vital data for training general embodied intelligence. Yet vast numbers of evaluation rollouts, RL rollouts, teleoperation demonstrations, and interaction logs sit unused on lab drives after experiments end.
+General embodied intelligence demands diverse multi-turn interaction data that no single lab can collect alone—yet countless evaluation runs, RL rollouts, teleoperation demonstrations, and interaction logs produced while researching Agentic Robots and exploring Robot-Use Agents (RUA) end up sitting idle on local drives.
 
-**ShareRUA** pools multi-turn simulation and real-robot trajectories into an open shared commons. You keep full open-source ownership under **your own Hugging Face namespace**, while unified specs, deterministic validation, and an offline `<dataset-name>.html` viewer ensure every trajectory is genuinely reusable.
+**ShareRUA** is a community-driven commons that pools simulation and real-robot trajectories under unified specs and open discussion. Contributors keep full open-source ownership under **their own Hugging Face namespace**, while deterministic validation, an offline `<dataset-name>.html` viewer, and real training/evaluation feedback co-build an open foundation of genuinely usable robot interaction data.
 
 ## Two Parts of This Repository
 
