@@ -9,7 +9,7 @@
   "contribution_type": "new_dataset",
   "contributors": [
     {
-      "name": "ShareRUA Maintainer",
+      "name": "ShareRUA Maintainers",
       "github": "rua-index",
       "affiliation": "StarVLA Community"
     }
@@ -34,7 +34,7 @@
     "task_families": [
       "build_tower"
     ],
-    "source_attribution": "ShareRUA Maintainer, RoboDojo simulator rollouts",
-    "notes": "ShareRUA Maintainer collected these RoboDojo evaluation rollouts using GPT-Harness · QwenPI v3 + GPT. GPT-6.1 Terra (high) generated English rationales after execution from the current camera observations, task, EEF state and executed action chunk. These explanations are retrospective annotations, not decision-time model reasoning. The original decision notes and full-precision action values are retained separately in the archive. Native link6 poses were checked against the recorded observations. Actions use four decimal places in the dialogue."
+    "source_attribution": "ShareRUA Maintainers, RoboDojo simulator rollouts",
+    "notes": "ShareRUA Maintainers collected these RoboDojo evaluation rollouts using GPT-Harness · QwenPI v3 + GPT. GPT-6.1 Terra (high) generated English rationales after execution from the current camera observations, task, EEF state and executed action chunk. These explanations are retrospective annotations, not decision-time model reasoning. The original decision notes and full-precision action values are retained separately in the archive. Native link6 poses were checked against the recorded observations. Actions use four decimal places in the dialogue."
   }
 }
