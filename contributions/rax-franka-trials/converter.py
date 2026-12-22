@@ -1,6 +1,6 @@
-"""RAX Franka physical execution trials | ShareRUA Maintainers, StarVLA Community.
+"""RAX Franka and RB-Y1 physical execution trials | ShareRUA Maintainers, StarVLA Community.
 
-Original dataset by Runhan Huang and the RAX team. Extracts selected physical execution attempts. No raw session data included.
+Original dataset by Runhan Huang and the RAX team. Selected physical execution attempts. No raw session data included.
 
 Source terms: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
 See the source links, credits and changes in SUBMISSION. The labels are
@@ -25,14 +25,14 @@ SOURCE = "rax"
 REV = "c67e353cae63b98cc642586cab3c7742476f38ae"
 MANIFEST = "101ee5a766705c9d029915f61437f7bc2fac16d7730c2064752835ee6371d8c1"
 ROOT = f"https://huggingface.co/datasets/open-agentic-robotics/OpenAgenticRobotics/resolve/{REV}/sources/{SOURCE}/"
-ANNOTATIONS_SHA256 = "619b172ffffea14a94c584b0f9ce70ed6fa6c03e549b4d6dc0e14ea66d705af1"
-EXPECTED_COUNT = 4
+ANNOTATIONS_SHA256 = "ec6b9df8bf0f565528d01b07960491d0940f3dfd129efac7b6d1ecc8f97ebb17"
+EXPECTED_COUNT = 8
 SUBMISSION = {
     "schema_version": "sharerua.submission.v1",
     "slug": "rax-franka-trials",
-    "title": "RAX Franka physical execution trials",
-    "summary": "Four agent-directed Franka FR3 trials cover cube retrieval, air fryer loading, table wiping and peg insertion. ShareRUA Maintainers identified the trial boundaries and added evidence for physical completion. These selected trials include setup assistance and direct control.",
-    "benchmark_id": "custom_rax_franka",
+    "title": "RAX Franka and RB-Y1 physical execution trials",
+    "summary": "Eight physical execution windows across Franka FR3 and RB-Y1 sessions. ShareRUA Maintainers identified the attempts and annotated physical completion using visual observations, tool feedback and session assessments. Some attempts include operator guidance or retries.",
+    "benchmark_id": "custom_rax",
     "contribution_type": "public_dataset_conversion",
     "source_track": "native_agentic",
     "cot_source": "none",
@@ -63,20 +63,24 @@ SUBMISSION = {
         "execution_paradigm": "cli_coding_agent",
         "trace_fidelity": "projected_execution",
         "success_filter": "success_only",
-        "declared_total_episodes": 4,
+        "declared_total_episodes": 8,
         "environment": "real",
         "source_attribution": "Runhan Huang and the RAX team (Harvard University, NVIDIA, UC Berkeley, MIT and Stanford University) released the sessions. Open Agentic Robotics indexed the records. ShareRUA Maintainers (StarVLA Community) sliced trials, labeled progress and results, projected the robot interactions and verified the conversion.",
         "source_dataset_name": "robot-agent-exploration/robot-session-logs",
         "source_revision": "0dfbce2c07293a725c05fc7db2d2a7873f11606a",
         "source_project": "https://robot-agent-exploration.com/",
-        "notes": "The source sessions stay unknown. Trial success refers to physical completion within the identified execution attempt, allowing operator setup. Derived from recorded images, tool feedback and source context. AI-reviewed, without independent human sign-off. The projection omits software development, free-form reasoning and host prompts. Keep logged actions inert. No full-session success rate or autonomous evaluation is implied. The Hub contains only the converter and supplemental annotations.",
+        "notes": "The source sessions stay unknown. Trial success refers to physical completion within the identified execution attempt, allowing operator setup. Derived from recorded images, tool feedback and source context. AI-reviewed, without independent human sign-off. The projection omits software development, free-form reasoning and host prompts. Keep logged actions inert. No full-session success rate or autonomous evaluation is implied. The Hub contains only the converter and supplemental annotations. Retains the original repository slug. Controller windows include selected shell calls and image reads. Some show retries or operator guidance. Sensor-free image references denote file views. Only the chosen execution windows carry completion labels.",
         "outcome_tier": "success_complete",
-        "policy_or_agent": "RAX coding agent on Franka FR3",
+        "policy_or_agent": "RAX coding agents on Franka FR3 and RB-Y1",
         "task_families": [
             "Cube retrieval",
             "Air fryer loading",
             "Wipe table",
             "Peg insertion L1",
+            "Box transfer",
+            "Chair tuck",
+            "Multi-object room reset",
+            "Bandu tower",
         ],
         "upstream_hf_dataset_id": "open-agentic-robotics/OpenAgenticRobotics",
         "upstream_hf_revision": "c67e353cae63b98cc642586cab3c7742476f38ae",
@@ -85,17 +89,19 @@ SUBMISSION = {
 }
 CONTRACT = {
     "schema_version": "sharerua.contract.v1",
-    "embodiment": "Franka FR3 with parallel gripper",
+    "embodiment": "Franka FR3 with parallel gripper or RB-Y1 mobile bimanual robot",
     "execution_paradigm": "cli_coding_agent",
-    "scope": "One physical execution window per selected Franka session. Only the requested camera views appear at a given observation.",
+    "scope": "One bounded physical attempt per selected session. Inspect the embodiment and task in each record. Includes both direct robot tools and selected controller interactions. The Bandu trial uses file views of paired cameras.",
     "cameras": [
         {"id": "left", "role": "external"},
         {"id": "right", "role": "external"},
         {"id": "wrist", "role": "eye_in_hand"},
+        {"id": "head_camera", "role": "observation"},
+        {"id": "file_view", "role": "observation"},
     ],
     "state_spec": {
         "coordinate_frame": "robot_base",
-        "notes": "Franka base frame. TCP positions in metres, quaternion xyzw in native calls, joint angles in radians. Use per-frame calibration. Wrist depth has limits at short range.",
+        "notes": "Franka only. Franka base frame. TCP positions in metres, quaternion xyzw in native calls, joint angles in radians. Use per-frame calibration. Wrist depth has limits at short range. For RB-Y1 use the named components, odometry and head camera in individual receipts. File views have no implied calibration.",
         "fields": [
             {
                 "name": "tcp_position",
@@ -115,13 +121,13 @@ CONTRACT = {
         "coordinate_frame": "robot_base",
         "control_mode": "agent_tool_calls",
         "fields": [],
-        "notes": "Follow native absolute or relative pose calls, joint presets, gripper and observation requests, and recorded controller programs. Preserve widths in metres and forces in newtons. Do not execute these programs.",
+        "notes": "Follow native absolute or relative pose calls, joint presets, gripper and observation requests, and recorded controller programs. Preserve widths in metres and forces in newtons. Do not execute these programs. RB-Y1 uses platform-specific base, torso, joint and gripper commands. Retain the explicit units in the controller calls and responses.",
         "interface": "Variable tool arguments including pose, gripper and observation commands.",
     },
     "runtime_spec": {
         "action_granularity": "mixed",
         "active_vision_tools": True,
-        "helper_api_doc": "franka_observe returns selected cameras and state. Movement commands return state or errors. Controller calls are logged as data only.",
+        "helper_api_doc": "franka_observe returns selected cameras and state. Movement commands return state or errors. Controller calls are logged as data only. RB-Y1 head observations and controller file reads are selective. Read results can be processed views. Local paths are normalized.",
     },
 }
 CAP = 20
@@ -272,20 +278,17 @@ def labels(cache, source, sub):
 def convert(a, label):
     if (
         a["environment"]["domain"] != "real"
-        or a["environment"]["embodiment"]["name"] != "franka"
+        or a["environment"]["embodiment"]["name"] not in ("franka", "rby1")
         or a["result"]["outcome"] != "unknown"
     ):
-        raise ValueError("Expected the original Franka session")
+        raise ValueError("Expected the original real session")
     spec = label["trial"]
     source = a["trajectory"]
     pos = {e["event_id"]: i for i, e in enumerate(source)}
     events = source[pos[spec["start"]] : pos[spec["end"]] + 1]
     by_id = {e["event_id"]: e for e in events}
     for event_id in label["progress_evidence"]["reviewed_events"]:
-        if not any(
-            b["type"] == "image" and b.get("sensor_id")
-            for b in by_id[event_id]["content"]
-        ):
+        if not any(b["type"] == "image" for b in by_id[event_id]["content"]):
             raise ValueError("Missing reviewed observation")
     for event_id in label["progress_evidence"]["tool_receipts"]:
         e = by_id[event_id]
@@ -299,7 +302,8 @@ def convert(a, label):
         for c in event.get("tool_calls", []):
             fn = c["function"]["name"]
             if fn.startswith("mcp__robot__") or (
-                fn == "Bash" and event["event_id"] in spec["controller_events"]
+                fn in ("Bash", "Read")
+                and event["event_id"] in spec["controller_events"]
             ):
                 calls[c["id"]] = c
     if not set(calls) <= results.keys():
@@ -322,7 +326,18 @@ def convert(a, label):
                 continue
             e = dict(e, content=[], tool_calls=kept)
             if all(
-                results[c["id"]].get("execution_status")
+                c["function"]["name"] != "Read"
+                and not any(
+                    marker in str(results[c["id"]]["content"]).lower()
+                    for marker in (
+                        "no_action_executed",
+                        "exit code 1",
+                        "traceback (most recent call last)",
+                        "command running in background",
+                        'control_uncertain": true',
+                    )
+                )
+                and results[c["id"]].get("execution_status")
                 not in ("error", "failed", "rejected", "blocked")
                 and c["function"]["name"] != "mcp__robot__request_operator"
                 for c in kept
@@ -339,8 +354,15 @@ def convert(a, label):
         text = re.sub(
             r"/opt/rax/runtime/sessions/[^/\s]+/agent-workspace", "/workspace", text
         )
+        text = re.sub(r"/home/[^/\s]+/", "/workspace/", text)
+        text = re.sub(r"/(?:private/)?tmp/[^/\s]+/", "/scratch/", text)
         messages.append(json.loads(text))
         timeline.append([len(messages) - 1, e["event_id"], e.get("t_ms")])
+    if not set(
+        label["progress_evidence"]["reviewed_events"]
+        + label["progress_evidence"]["tool_receipts"]
+    ) <= {row[1] for row in timeline}:
+        raise ValueError("Evidence omitted by projection")
     if not refs or len(supervise) < 2:
         raise ValueError("Missing visual interaction")
     task = a["task"]["name"]
@@ -353,7 +375,7 @@ def convert(a, label):
         source_session_outcome=a["result"]["outcome"],
         split="eval",
         suite_or_task=task,
-        layout_id=f"franka/{task}",
+        layout_id=f"{a['environment']['embodiment']['name']}/{task}",
         source_timeline=timeline,
         context_fidelity="reconstructed",
         success_evidence=label["progress_evidence"]["basis"],

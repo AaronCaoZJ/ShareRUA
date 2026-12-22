@@ -2,7 +2,7 @@
   "schema_version": "sharerua.validation.v1",
   "status": "PASS",
   "storage_format": "custom_adapter",
-  "validated_at": "2026-12-22T09:20:00Z",
+  "validated_at": "2026-12-22T09:48:05Z",
   "stats": {
     "episodes": 3,
     "unique_physical_episodes": 3,
@@ -13,7 +13,7 @@
     "image_references": 118,
     "tool_returned_images": 118,
     "unique_images_decoded": 118,
-    "cameras_declared": 3,
+    "cameras_declared": 5,
     "contract_has_eef_state": true,
     "observation_turns_with_state": 161,
     "episodes_with_tools": 0,
@@ -60,8 +60,8 @@
   },
   "hashes": {
     "rollouts_jsonl_sha256": "e2c595102a187c4a4ad0558f1a28824a0c468248a64b1e541f84a4e450ab8c37",
-    "contract_json_sha256": "d11847d8afdd49339ed8f719a5cfbd14cea21820d500a24a3e4fc8c96ef51ab4",
-    "submission_json_sha256": "500d63ceda0c05111e1b02e4816f32cbe93a4b5a85a762bd06ef92d8d57fb682"
+    "contract_json_sha256": "d9189f450dc7c093bc7fee95ddb314901355cb3583cd38226b73bf056369522a",
+    "submission_json_sha256": "540153fd8d840a83790612ff2624207e55f53447976be3238fa39efa20a8d895"
   },
   "checks": {
     "chat_roles_and_boundaries": true,
@@ -77,7 +77,7 @@
   "error_count": 0,
   "warnings": [
     "contract.json: action_spec.fields is empty; named fields are strongly recommended",
-    "rollouts.jsonl: 1 episode(s) exceed 50 turns and 0 episode(s) exceed 150 images; if converting high-frequency teleop (20-50Hz), consider sparse manipulation keyframes or action-chunked turns (horizon_steps_per_turn)"
+    "rollouts.jsonl: 1 episode(s) exceed 50 turns and 0 episode(s) exceed 250 images; if converting high-frequency teleop (20-50Hz), consider sparse manipulation keyframes or action-chunked turns (horizon_steps_per_turn)"
   ],
   "warning_count": 2,
   "validation_scope": "sample_verified",
