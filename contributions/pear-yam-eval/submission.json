@@ -22,8 +22,7 @@
       "role": "Curation, conversion and validation"
     }
   ],
-  "hf_dataset_id": "open-agentic-robotics/OpenAgenticRobotics",
-  "hf_revision": "c67e353cae63b98cc642586cab3c7742476f38ae",
+  "hf_dataset_id": "shareRUA/pear-yam-eval",
   "source_dataset_url": "https://huggingface.co/datasets/zhuoyang20/pear-real-robot-evals-oar/tree/38ca7dbcca6d5eee63cbfc51b6e9c3acf80db9cf",
   "license": "CC-BY-4.0",
   "holdout_verified": true,
@@ -41,12 +40,16 @@
     "source_dataset_name": "zhuoyang20/pear-real-robot-evals-oar",
     "source_revision": "38ca7dbcca6d5eee63cbfc51b6e9c3acf80db9cf",
     "source_project": "https://github.com/mit-han-lab/pear",
-    "notes": "Three alignment trials form the sample. Keep the original action text once. Omit duplicate parsed calls and status events that the model did not see. The declared count is the eligible source pool before per-layout limits. The contract describes the review sample. See each episode for its own task, sensors and control interface. The adapter fetches third-party records from the pinned OAR distribution. Original assets retain their terms.",
+    "notes": "Three alignment trials form the sample. Keep the original action text once. Omit duplicate parsed calls and status events that the model did not see. The declared count is the eligible source pool before per-layout limits. The contract describes the review sample. See each episode for its own task, sensors and control interface. The adapter fetches third-party records from the pinned OAR distribution. Original assets retain their terms. The shareRUA Hub repository contains the adapter and its configuration only.",
     "outcome_tier": "success_complete",
     "policy_or_agent": "Qwen3.8-27B, PEAR and PEAR-LIBERO_only",
     "task_families": [
       "Block alignment",
       "Object pickup"
-    ]
-  }
+    ],
+    "upstream_hf_dataset_id": "open-agentic-robotics/OpenAgenticRobotics",
+    "upstream_hf_revision": "c67e353cae63b98cc642586cab3c7742476f38ae",
+    "upstream_source_url": "https://huggingface.co/datasets/open-agentic-robotics/OpenAgenticRobotics/tree/c67e353cae63b98cc642586cab3c7742476f38ae/sources/pear-real"
+  },
+  "hf_revision": "3e852604d78948801091cfe61475637301b7d0eb"
 }
