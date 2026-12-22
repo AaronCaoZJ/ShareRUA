@@ -2172,6 +2172,106 @@ class ShareRUATestSuite(unittest.TestCase):
             self.assertTrue(any(b["id"] == "embodiedbench" for b in cat["benchmarks"]))
             self.assertTrue(any(b["id"] == "guava" for b in cat["benchmarks"]))
 
+            # 3b. Custom + Adapter declared_total_episodes propagates cleanly to card & boards
+            ca_dir = fake_repo / "contributions" / "ca_large"
+            ca_dir.mkdir(parents=True)
+            ca_sub = dict(sub, slug="ca_large", benchmark_id="custom_openeta", environment_domain="simulation",
+                          contributors=[{"name": "OpenETA", "github": "openeta_u", "affiliation": "OpenETA Org"}],
+                          dataset_meta={"data_origin": "other", "declared_total_episodes": 20700})
+            ca_rep = {
+                "status": "PASS",
+                "storage_format": "custom_adapter",
+                "validation_scope": "sample_verified",
+                "stats": {"episodes": 4, "supervised_turns": 142, "image_references": 200, "unique_tasks": 4, "unique_layouts": 4},
+            }
+            (ca_dir / "submission.json").write_text(json.dumps(ca_sub), encoding="utf-8")
+            (ca_dir / "contract.json").write_text(json.dumps(con), encoding="utf-8")
+            (ca_dir / "validation_report.json").write_text(json.dumps(ca_rep), encoding="utf-8")
+            (ca_dir / "converter.py").write_text("# adapter\n", encoding="utf-8")
+            cat2 = build_site_catalog(fake_repo)
+            ca_entry = next(d for d in cat2["datasets"] if d["slug"] == "ca_large")
+            self.assertEqual(ca_entry["declared_total_episodes"], 20700)
+            self.assertEqual(cat2["summary"]["declared_external_episodes"], 20700)
+            ca_contrib = next(c for c in cat2["contributors"] if c["github"] == "openeta_u")
+            self.assertEqual(ca_contrib["episodes"], 4)
+            self.assertEqual(ca_contrib["declared_total_episodes"], 20700)
+            self.assertEqual(ca_contrib["sample_verified_datasets"], 1)
+            self.assertEqual(ca_contrib["full_verified_datasets"], 0)
+            ca_org = next(o for o in cat2["organizations"] if o["affiliation"] == "OpenETA Org")
+            self.assertEqual(ca_org["declared_total_episodes"], 20700)
+            self.assertEqual(ca_org["sample_verified_datasets"], 1)
+            self.assertEqual(ca_org["full_verified_datasets"], 0)
+
+            # 3c. Multi-config non-data/ Parquet shards supported by find_parquet_shards & verify_hf_remote
+            from unittest import mock
+            from datakit.scripts.parquet_io import find_parquet_shards
+            from portal.scripts.audit_pr import verify_hf_remote
+
+            mc_dir = Path(td) / "mc_repo"
+            (mc_dir / "LIBERO-Long" / "ETA0").mkdir(parents=True)
+            (mc_dir / "RoboCasa" / "Kimi").mkdir(parents=True)
+            (mc_dir / "LIBERO-Long" / "ETA0" / "eval-00000.parquet").write_bytes(b"p1")
+            (mc_dir / "RoboCasa" / "Kimi" / "eval-00000.parquet").write_bytes(b"p2")
+            found_mc = [p.relative_to(mc_dir).as_posix() for p in find_parquet_shards(mc_dir)]
+            self.assertEqual(found_mc, ["LIBERO-Long/ETA0/eval-00000.parquet", "RoboCasa/Kimi/eval-00000.parquet"])
+
+            mc_rev = "11d5e072e29f79a950026d925d611ef81c6ca38f"
+            sha_a = "a" * 64
+            sha_b = "b" * 64
+
+            def _fake_urlopen(req, timeout=15):
+                url = req.full_url if hasattr(req, "full_url") else str(req)
+                if url.endswith("/api/datasets/org/OpenETA-ShareRUA"):
+                    body = json.dumps({"private": False, "sha": mc_rev}).encode()
+                elif url.endswith(f"/tree/{mc_rev}"):
+                    body = json.dumps([
+                        {"path": "LIBERO-Long", "type": "directory"},
+                        {"path": "RoboCasa", "type": "directory"},
+                        {"path": "OpenETA-ShareRUA.html", "type": "file"},
+                        {"path": "contract.json", "type": "file"},
+                    ]).encode()
+                elif f"/tree/{mc_rev}/LIBERO-Long?recursive=true" in url:
+                    body = json.dumps([
+                        {"path": "LIBERO-Long/ETA0/eval-00000.parquet", "type": "file", "lfs": {"oid": sha_a}},
+                    ]).encode()
+                elif f"/tree/{mc_rev}/RoboCasa?recursive=true" in url:
+                    body = json.dumps([
+                        {"path": "RoboCasa/Kimi/eval-00000.parquet", "type": "file", "lfs": {"oid": sha_b}},
+                    ]).encode()
+                else:
+                    raise AssertionError(f"Unexpected URL: {url}")
+
+                class _Resp:
+                    headers = {}
+                    def read(self_inner):
+                        return body
+                    def __enter__(self_inner):
+                        return self_inner
+                    def __exit__(self_inner, *exc):
+                        return False
+
+                return _Resp()
+
+            mc_errs: list[str] = []
+            mc_warns: list[str] = []
+            with mock.patch("urllib.request.urlopen", side_effect=_fake_urlopen):
+                mc_res = verify_hf_remote(
+                    "org/OpenETA-ShareRUA",
+                    None,
+                    mc_errs,
+                    mc_warns,
+                    expected_parquet_shards=[
+                        {"path": "LIBERO-Long/ETA0/eval-00000.parquet", "sha256": sha_a},
+                        {"path": "RoboCasa/Kimi/eval-00000.parquet", "sha256": sha_b},
+                    ],
+                    storage_format="parquet",
+                    hf_revision=mc_rev,
+                )
+            self.assertEqual(mc_errs, [])
+            self.assertEqual(mc_res["parquet_shards_found"], 2)
+            self.assertTrue(mc_res["parquet_sha256_match"])
+            self.assertTrue(mc_res["review_html_found"])
+
         # 4. Host-path and internal agent system prompt leakage caught by validate_dataset
         with tempfile.TemporaryDirectory(prefix="sharerua_test_leak_") as td:
             td_p = Path(td)

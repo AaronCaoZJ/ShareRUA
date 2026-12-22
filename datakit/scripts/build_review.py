@@ -590,6 +590,8 @@ body.embedded header{position:static;padding:10px 20px;background:#fbfcfe}
 body.embedded header h1{display:none}
 body.embedded header .sub{margin-top:0;color:var(--ink2)}
 body.embedded main{padding:16px 20px 36px}
+body.showcase header,body.showcase .stats{display:none}
+body.showcase main{padding:14px 20px 32px}
 .header-inner{max-width:1440px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
 header h1{font-size:19px;margin:0;letter-spacing:-.01em}
 header .sub{font-size:12.5px;color:var(--muted);margin-top:2px}
@@ -613,7 +615,7 @@ main{max-width:1440px;margin:0 auto;padding:20px 26px 56px}
 .layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:18px;align-items:start}
 @media(max-width:980px){.layout{grid-template-columns:1fr}}
 .elist{background:var(--card);border:1px solid var(--ring);border-radius:13px;padding:10px;max-height:780px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
-.ecard{border:1px solid var(--ring);background:#fff;border-radius:10px;padding:10px 12px;text-align:left;transition:all .14s;width:100%}
+.ecard{border:1px solid var(--ring);background:#fff;border-radius:10px;padding:10px 12px;text-align:left;transition:all .14s;width:100%;overflow:hidden}
 .ecard:hover{border-color:var(--blue)}
 .ecard.on{background:var(--blue-wash);border-color:var(--blue)}
 .ecard .top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;font-family:var(--mono)}
@@ -628,7 +630,7 @@ main{max-width:1440px;margin:0 auto;padding:20px 26px 56px}
 }
 #epUidPop.open{display:block}
 .ecard .title{font-size:13px;font-weight:650;color:var(--ink);display:block;margin-bottom:3px;word-break:break-word}
-.ecard .meta{font-size:11.5px;color:var(--ink2)}
+.ecard .meta{font-size:11.5px;color:var(--ink2);overflow-wrap:anywhere;word-break:break-word;line-height:1.45}
 .viewer{background:var(--card);border:1px solid var(--ring);border-radius:13px;padding:18px;min-width:0}
 .vhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}
 .ctrls{display:flex;gap:7px;align-items:center;flex-wrap:wrap;flex-shrink:0}
@@ -643,10 +645,12 @@ main{max-width:1440px;margin:0 auto;padding:20px 26px 56px}
 .io-grid{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,0.96fr);gap:16px;align-items:stretch}
 @media(max-width:960px){.io-grid{grid-template-columns:1fr}}
 .panel{border:1px solid var(--ring);border-radius:11px;overflow:hidden;background:#fff;min-width:0;display:flex;flex-direction:column}
-.panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 13px;border-bottom:1px solid var(--ring);background:#f8f9fc}
-.panel-head.asst{background:#f3f7ff}
-.role-pill{font:700 11px var(--mono);padding:2px 8px;border-radius:5px;background:#e6eaf2;color:var(--ink)}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 13px;border-bottom:1px solid var(--ring);background:#f8f9fc}
+.panel-head.asst{background:#f8f9fc}
+.panel-head.asst.masked{background:#f8fafc}
+.role-pill{font:700 11px var(--mono);padding:2px 8px;border-radius:5px;background:#e6eaf2;color:var(--ink);white-space:nowrap}
 .panel-head.asst .role-pill{background:#dbeafe;color:#1d4ed8}
+.panel-head.asst.masked .role-pill{background:#e6eaf2;color:var(--ink2)}
 .panel-body{padding:13px;flex:1}
 .lbl{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin:12px 0 5px}
 .lbl:first-child{margin-top:0}
@@ -660,6 +664,7 @@ pre.box{margin:0;white-space:pre-wrap;word-break:break-word;font:12px/1.6 var(--
 pre.box.sys{background:#fafafa;color:var(--ink2);max-height:130px;overflow-y:auto}
 pre.box.think{background:var(--blue-wash);color:#1e3a8a;border-color:#bfd4fe;font-family:system-ui,-apple-system,sans-serif;font-size:13.2px;line-height:1.68}
 pre.box.act{background:var(--green-wash);color:#065f46;border-color:#a7f3d0}
+#asstPanel.is-masked pre.box.think,#asstPanel.is-masked pre.box.act{background:#f8fafc;color:var(--ink2);border-color:#cbd5e1;border-style:dashed}
 pre.box.tool-out{background:#fffbeb;color:#78350f;border-color:#fde68a}
 .tc-card{border:1px solid #a7f3d0;background:#f0fdf7;border-radius:9px;padding:9px 11px;margin-bottom:8px}
 .tc-card:last-child{margin-bottom:0}
@@ -708,15 +713,15 @@ details.drawer pre{margin-top:10px;max-height:300px;overflow:auto}
       <div class="io-grid">
         <div class="panel">
           <div class="panel-head">
-            <span class="role-pill" id="leftRolePill">USER · 模型输入 (Observation &amp; Context)</span>
+            <span class="role-pill" id="leftRolePill">USER · 模型输入</span>
             <span class="badge" id="camCountBadge"></span>
           </div>
           <div class="panel-body" id="userPanel"></div>
         </div>
         <div class="panel">
-          <div class="panel-head asst">
-            <span class="role-pill" id="rightRolePill">ASSISTANT · 监督输出 (Reasoning &amp; Action)</span>
-            <span class="badge" id="supBadge"></span>
+          <div class="panel-head asst" id="asstHead">
+            <span class="role-pill" id="rightRolePill">ASSISTANT · 监督输出</span>
+            <span class="badge" id="supBadge" style="white-space:nowrap"></span>
           </div>
           <div class="panel-body" id="asstPanel"></div>
         </div>
@@ -791,6 +796,7 @@ function zoomImg(src){
 
 function initHeader(){
   const m = PAYLOAD.meta;
+  if(m.is_showcase) document.body.classList.add('showcase');
   $('docTitle').textContent = m.title;
   $('docSub').textContent = `Benchmark: ${m.benchmark_id} · Embodiment: ${m.embodiment}`;
   const valCls = m.validation_status === 'PASS' ? 'ok' : (m.validation_status === 'FAIL' ? 'bad' : 'warn');
@@ -829,8 +835,10 @@ function initHeader(){
 function renderEpList(){
   $('epList').innerHTML = PAYLOAD.episodes.map((ep, i) => {
     const em = ep.meta || {};
-    const layoutTag = em.layout_id || em.initial_state_id || em.scene_id || em.seed || '';
+    const rawLayout = String(em.layout_id || em.initial_state_id || em.scene_id || em.seed || '');
+    const layoutTag = rawLayout.length > 18 ? `${rawLayout.slice(0, 15)}…` : rawLayout;
     const bits = [];
+    if(ep.source_label) bits.push(ep.source_label);
     if(em.outcome_tier) bits.push(em.outcome_tier === 'success_complete' ? '✅ complete' : '🎯 partial');
     else bits.push(em.success === true ? '✓ success' : (em.success === false ? 'partial/unsolved' : 'rollout'));
     if(em.split) bits.push(`split:${em.split}`);
@@ -839,7 +847,7 @@ function renderEpList(){
     <button class="ecard ${i===epIdx?'on':''}" onclick="selectEp(${i})">
       <div class="top"><span class="ep-uid" onmouseenter="showUidPop(this,${i})" onmouseleave="scheduleUidPopHide()">#${i+1} · ${esc(ep.uid)}</span><span class="ep-turns">${ep.supervised_turns}/${ep.num_turns} turns</span></div>
       <span class="title">${esc(ep.task)}</span>
-      <div class="meta">${esc(bits.join(' · '))}</div>
+      <div class="meta"${rawLayout ? ` title="${esc('layout:' + rawLayout)}"` : ''}>${esc(bits.join(' · '))}</div>
     </button>`;
   }).join('');
 }
@@ -872,6 +880,9 @@ function selectEp(i){
   $('toolsDrawer').style.display = hasTools ? 'block' : 'none';
   if(hasTools){
     $('toolsBox').textContent = JSON.stringify(ep.tools, null, 2);
+  }
+  if(ep.contract){
+    $('contractBox').textContent = JSON.stringify(ep.contract, null, 2);
   }
   $('stripBox').innerHTML = ep.turns.map((t, j) =>
     `<button class="${t.supervised?'sup':'masked'}" onclick="stopPlay();selectTurn(${j})" title="Turn #${t.turn_number} (${t.supervised?'Supervised':'Context only'})">${t.turn_number}</button>`
@@ -907,11 +918,11 @@ function selectTurn(k){
   const hasToolResps = Array.isArray(t.tool_responses) && t.tool_responses.length > 0;
   const hasToolCalls = Array.isArray(t.tool_calls) && t.tool_calls.length > 0;
   $('leftRolePill').textContent = hasToolResps
-    ? 'USER / TOOL · 模型输入与工具回执'
-    : 'USER · 模型输入 (Observation & Context)';
+    ? 'USER / TOOL · 输入与回执'
+    : 'USER · 模型输入';
   $('rightRolePill').textContent = hasToolCalls
-    ? 'ASSISTANT · 监督输出 (Reasoning & Tool Calls)'
-    : 'ASSISTANT · 监督输出 (Reasoning & Action)';
+    ? 'ASSISTANT · 模型输出 (Tools)'
+    : 'ASSISTANT · 模型输出';
 
   const nCams = t.images.length;
   $('camCountBadge').textContent = `${nCams} 张同步观测图`;
@@ -945,8 +956,17 @@ function selectTurn(k){
 
   $('userPanel').innerHTML = `${sysHtml}${camsHtml}${toolRespHtml}${userTextHtml}`;
 
-  $('supBadge').className = 'badge ' + (t.supervised ? 'ok' : 'warn');
-  $('supBadge').textContent = t.supervised ? 'SUPERVISED (loss_mask = 1)' : 'CONTEXT ONLY (loss_mask = 0)';
+  const asstHead = $('asstHead');
+  if(asstHead) asstHead.classList.toggle('masked', !t.supervised);
+  $('asstPanel').classList.toggle('is-masked', !t.supervised);
+  if(t.supervised){
+    $('supBadge').style.display = 'none';
+    $('supBadge').textContent = '';
+  } else {
+    $('supBadge').style.display = 'inline-flex';
+    $('supBadge').className = 'badge warn';
+    $('supBadge').textContent = 'Context Only (masked)';
+  }
 
   const cotLbl = t.reasoning_source === 'reasoning_content' ? 'reasoning_content 推理依据' : '&lt;think&gt; 动作依据';
   const cotHtml = t.rationale !== null

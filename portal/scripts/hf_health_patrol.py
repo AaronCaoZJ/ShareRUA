@@ -289,14 +289,21 @@ def sync_contribution_receipt(
     removed_shards: list[str] = []
 
     if storage_format == "parquet":
-        data_tree_url = f"https://huggingface.co/api/datasets/{hf_id}/tree/{target_sha}/data?recursive=true"
-        data_tree = _fetch_hf_tree(data_tree_url, timeout=20, hf_token=resolved_token)
-        remote_parquets = {
-            str(item["path"]): item
-            for item in data_tree
-            if isinstance(item, dict) and str(item.get("path", "")).endswith(".parquet")
-        }
         old_shards = list(rep.get("parquet_shards") or [])
+        shard_roots = sorted(
+            {
+                str(s.get("path") or "").split("/", 1)[0]
+                for s in old_shards
+                if isinstance(s, dict) and "/" in str(s.get("path") or "")
+            }
+        ) or ["data"]
+        remote_parquets: dict[str, dict[str, Any]] = {}
+        for root_dir in shard_roots:
+            sub_tree_url = f"https://huggingface.co/api/datasets/{hf_id}/tree/{target_sha}/{root_dir}?recursive=true"
+            sub_tree = _fetch_hf_tree(sub_tree_url, timeout=20, hf_token=resolved_token)
+            for item in sub_tree:
+                if isinstance(item, dict) and str(item.get("path", "")).endswith(".parquet"):
+                    remote_parquets[str(item["path"])] = item
         old_by_path = {str(s.get("path")): s for s in old_shards if isinstance(s, dict) and s.get("path")}
 
         new_shards: list[dict[str, Any]] = []

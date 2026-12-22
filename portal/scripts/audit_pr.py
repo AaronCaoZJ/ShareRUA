@@ -212,11 +212,28 @@ def verify_hf_remote(
                 errors.append(f"HF repo '{hf_dataset_id}' appears empty")
             result["review_html_found"] = preview_name in files_by_path
         elif expect_parquet:
-            if "data" not in files_by_path:
+            shard_roots = sorted(
+                {
+                    str(s.get("path") or "").split("/", 1)[0]
+                    for s in (expected_parquet_shards or [])
+                    if "/" in str(s.get("path") or "")
+                }
+            )
+            data_by_path: dict[str, dict[str, Any]] = dict(files_by_path)
+            if not shard_roots and "data" in files_by_path:
+                shard_roots = ["data"]
+            missing_roots = [r for r in shard_roots if r not in files_by_path]
+            if shard_roots == ["data"] and missing_roots:
                 errors.append(f"HF repo '{hf_dataset_id}' is missing 'data/' directory for declared Parquet shards")
             else:
-                data_tree = _fetch_hf_tree(data_tree_url, timeout=15, hf_token=resolved_token)
-                data_by_path = {item.get("path"): item for item in data_tree if isinstance(item, dict)}
+                for root_dir in shard_roots:
+                    if root_dir not in files_by_path:
+                        continue
+                    sub_tree_url = f"https://huggingface.co/api/datasets/{hf_dataset_id}/tree/{resolved_rev}/{root_dir}?recursive=true"
+                    sub_tree = _fetch_hf_tree(sub_tree_url, timeout=15, hf_token=resolved_token)
+                    for item in sub_tree:
+                        if isinstance(item, dict) and item.get("path"):
+                            data_by_path[str(item["path"])] = item
                 found_count = 0
                 lfs_checked = 0
                 lfs_all_match = True
@@ -498,6 +515,12 @@ def audit_contribution(
         if not (contrib_dir / adapter_name).exists():
             errors.append(
                 f"Custom + Adapter submission must include reproducible '{adapter_name}' inside contributions/{contrib_dir.name}/"
+            )
+        dmeta_obj = submission.get("dataset_meta") if isinstance(submission.get("dataset_meta"), dict) else {}
+        if not isinstance(dmeta_obj.get("declared_total_episodes"), int) or dmeta_obj.get("declared_total_episodes", 0) < 1:
+            warnings.append(
+                "Custom + Adapter submission omits dataset_meta.declared_total_episodes; set it to the full upstream "
+                "episode count so the ShareRUA Hub displays both the full source scale and the sample-verified count."
             )
     elif not is_example and storage_format != "parquet":
         n_imgs = int(rep_stats.get("unique_images_decoded", 0) or 0)

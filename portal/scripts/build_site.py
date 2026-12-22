@@ -21,6 +21,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from portal.scripts.registry import load_registry, load_verified_registry
+from datakit.scripts.build_review import REVIEW_HTML_TEMPLATE, _sample_turn_indices
 from datakit.scripts.validate import (
     TURN_HIST_BUCKETS,
     classify_action_space_kind,
@@ -29,6 +30,174 @@ from datakit.scripts.validate import (
     hf_preview_filename,
     resolve_environment_domain,
 )
+
+_REVIEW_PAYLOAD_RE = re.compile(r"const\s+PAYLOAD\s*=\s*(\{.*?\});\s*\n\s*const\s+\$", re.DOTALL)
+FEATURED_SHOWCASE_SLUGS: tuple[tuple[str, str], ...] = (
+    ("b3-teleop-cotfilling", "SmartMore B3 · Real Bimanual"),
+    ("robodojo-fable5-code-agent-rollouts", "RoboDojo · Code Agent"),
+    ("rua-datumwell", "DROID Franka · Real"),
+    ("rua-pear", "LIBERO · Multi-View Sim"),
+    ("rua-yam", "YAM · Real Bimanual"),
+    ("efe_trajectories", "EFE · Coding Agent"),
+)
+
+
+def _normalize_showcase_episode(
+    ep_raw: dict[str, Any],
+    *,
+    label: str,
+    contract: dict[str, Any],
+    dataset_entry: dict[str, Any],
+    max_turns: int = 12,
+) -> dict[str, Any]:
+    """Normalize both standard build_review.py episodes and legacy custom-key payloads for the showcase viewer."""
+    ep = dict(ep_raw)
+    raw_turns = list(ep.get("turns") or [])
+    orig_total = int(ep.get("total_turns") or ep.get("num_turns") or len(raw_turns))
+    if len(raw_turns) > max_turns:
+        idxs = _sample_turn_indices(len(raw_turns), max_turns)
+        raw_turns = [raw_turns[i] for i in idxs]
+
+    norm_turns: list[dict[str, Any]] = []
+    for idx, t_raw in enumerate(raw_turns):
+        t = dict(t_raw) if isinstance(t_raw, dict) else {}
+        t_num = t.get("turn_number")
+        if not isinstance(t_num, int):
+            t_num = idx + 1
+        asst_idx = t.get("assistant_msg_index")
+        if not isinstance(asst_idx, int):
+            asst_idx = idx * 2 + 2
+        supervised = bool(t["supervised"]) if "supervised" in t else True
+        rationale = t.get("rationale")
+        if rationale is None and "cot" in t and isinstance(t.get("cot"), str) and t["cot"].strip():
+            rationale = t["cot"].strip()
+        r_words = t.get("rationale_words")
+        if not isinstance(r_words, int):
+            r_words = len(rationale.split()) if isinstance(rationale, str) and rationale.strip() else 0
+        action_val = t.get("action")
+        if isinstance(action_val, (list, dict)):
+            action_val = json.dumps(action_val, ensure_ascii=False, indent=2)
+        elif action_val is None:
+            action_val = ""
+        else:
+            action_val = str(action_val)
+        t["turn_number"] = t_num
+        t["assistant_msg_index"] = asst_idx
+        t["supervised"] = supervised
+        t["rationale"] = rationale
+        t["rationale_words"] = r_words
+        t["action"] = action_val
+        t.setdefault("user_text", "")
+        t.setdefault("images", [])
+        t.setdefault("raw_messages", [])
+        norm_turns.append(t)
+
+    meta = dict(ep.get("meta") or {}) if isinstance(ep.get("meta"), dict) else {}
+    if not meta.get("split") and dataset_entry.get("dataset_split") in {"train", "eval"}:
+        meta["split"] = dataset_entry["dataset_split"]
+    if not meta.get("outcome_tier") and dataset_entry.get("outcome_tier") in {"success_complete", "goal_directed_partial"}:
+        meta["outcome_tier"] = dataset_entry["outcome_tier"]
+    if "success" not in meta and meta.get("outcome_tier") == "success_complete":
+        meta["success"] = True
+
+    ep["uid"] = str(ep.get("uid") or f"{dataset_entry.get('slug', 'ep')}_0")
+    ep["task"] = str(ep.get("task") or ep.get("instruction") or dataset_entry.get("title") or ep["uid"])
+    ep["meta"] = meta
+    ep["turns"] = norm_turns
+    ep["num_turns"] = orig_total
+    ep["total_turns"] = orig_total
+    ep["supervised_turns"] = int(ep.get("supervised_turns")) if isinstance(ep.get("supervised_turns"), int) else sum(
+        1 for t in norm_turns if t["supervised"]
+    )
+    ep["source_label"] = label
+    ep["contract"] = contract
+    return ep
+
+
+def _build_featured_showcase(
+    reviews_dir: Path,
+    contracts_dir: Path,
+    datasets: list[dict[str, Any]],
+    max_items: int = 5,
+    max_turns: int = 12,
+) -> str | None:
+    """Combine 1 curated episode from up to 5 distinct real datasets into one lightweight showcase HTML."""
+    by_slug = {d["slug"]: d for d in datasets if not d.get("is_example")}
+    picked_eps: list[dict[str, Any]] = []
+    seen_slugs: set[str] = set()
+
+    candidates: list[tuple[str, str]] = list(FEATURED_SHOWCASE_SLUGS)
+    for d in datasets:
+        if not d.get("is_example") and d["slug"] not in {s for s, _ in candidates}:
+            candidates.append((d["slug"], str(d.get("title") or d["slug"])))
+
+    for slug, label in candidates:
+        if len(picked_eps) >= max_items:
+            break
+        if slug in seen_slugs or slug not in by_slug:
+            continue
+        rev_file = reviews_dir / f"{slug}.html"
+        if not rev_file.exists() or rev_file.stat().st_size < 1024:
+            continue
+        try:
+            html_txt = rev_file.read_text(encoding="utf-8", errors="ignore")
+            m = _REVIEW_PAYLOAD_RE.search(html_txt)
+            if not m:
+                continue
+            pl = json.loads(m.group(1).replace("<\\/", "</"))
+            eps = pl.get("episodes") or []
+            if not eps:
+                continue
+            contract = pl.get("contract") if isinstance(pl.get("contract"), dict) and pl.get("contract") else {}
+            if not contract:
+                cfile = contracts_dir / f"{slug}.json"
+                if cfile.exists():
+                    contract = json.loads(cfile.read_text(encoding="utf-8"))
+            ep = _normalize_showcase_episode(
+                eps[0],
+                label=label,
+                contract=contract,
+                dataset_entry=by_slug[slug],
+                max_turns=max_turns,
+            )
+            picked_eps.append(ep)
+            seen_slugs.add(slug)
+        except Exception:
+            continue
+
+    if not picked_eps:
+        return None
+
+    payload = {
+        "meta": {
+            "title": "ShareRUA Featured Real Trajectories",
+            "benchmark_id": "multi_benchmark",
+            "embodiment": "multi_embodiment",
+            "validation_status": "PASS",
+            "dataset_split": "train",
+            "is_showcase": True,
+            "cameras": [],
+            "control_mode": "multi",
+            "action_dim": 0,
+            "action_frame": "per_dataset",
+        },
+        "stats": {
+            "total_episodes": len(picked_eps),
+            "total_supervised_turns": sum(int(e.get("supervised_turns") or len(e.get("turns") or [])) for e in picked_eps),
+            "cameras_declared": 0,
+            "unique_layouts": len(picked_eps),
+            "avg_rationale_words": 0,
+        },
+        "contract": picked_eps[0].get("contract") or {},
+        "episodes": picked_eps,
+    }
+    safe_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
+    out_file = reviews_dir / "_featured_showcase.html"
+    out_file.write_text(
+        REVIEW_HTML_TEMPLATE.replace("__PAGE_TITLE__", "ShareRUA Featured Trajectories").replace("__PAYLOAD_JSON__", safe_json),
+        encoding="utf-8",
+    )
+    return "reviews/_featured_showcase.html"
 
 
 def _hf_fetch_headers() -> dict[str, str]:
@@ -509,6 +678,12 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                 else None
             )
 
+            raw_declared_eps = dmeta.get("declared_total_episodes")
+            declared_total_eps = (
+                int(raw_declared_eps)
+                if isinstance(raw_declared_eps, int) and not isinstance(raw_declared_eps, bool) and raw_declared_eps > 0
+                else 0
+            )
             entry = {
                 "slug": slug,
                 "title": submission.get("title", slug),
@@ -573,6 +748,7 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                 "has_converter": has_converter,
                 "converter_url": converter_url,
                 "episodes": int(stats.get("episodes", 0)),
+                "declared_total_episodes": declared_total_eps,
                 "supervised_turns": int(stats.get("supervised_turns", 0)),
                 "images": int(stats.get("image_references", 0)),
                 "unique_tasks": int(stats.get("unique_tasks", 0)),
@@ -668,6 +844,7 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
             is_real = entry["source_suite"] == "RealWorld" or entry.get("environment_domain") == "real_world" or bid.startswith("real_")
             has_cot = str(entry.get("cot_source") or "none") != "none"
             is_parquet = entry.get("storage_format") == "parquet"
+            is_sample_only_entry = _is_lightweight_index(entry)
             n_authors = max(1, len(unique_people))
 
             org_members_on_entry: dict[str, tuple[str, list[tuple[str, str]]]] = {}
@@ -681,7 +858,10 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                         "hf": person.get("hf", ""),
                         "affiliation": person.get("affiliation", ""),
                         "datasets": 0,
+                        "full_verified_datasets": 0,
+                        "sample_verified_datasets": 0,
                         "episodes": 0,
+                        "declared_total_episodes": 0,
                         "supervised_turns": 0,
                         "unique_layouts": 0,
                         "real_robot_episodes": 0,
@@ -707,7 +887,13 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
 
                 if is_active:
                     rec["datasets"] += 1
+                    if is_sample_only_entry:
+                        rec["sample_verified_datasets"] += 1
+                    else:
+                        rec["full_verified_datasets"] += 1
                     rec["episodes"] += entry["episodes"]
+                    if entry.get("declared_total_episodes", 0) > entry["episodes"]:
+                        rec["declared_total_episodes"] += entry["declared_total_episodes"]
                     rec["supervised_turns"] += entry["supervised_turns"]
                     rec["unique_layouts"] += entry["unique_layouts"]
                     rec["_active_entries"].append((entry, n_authors))
@@ -738,7 +924,10 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                     {
                         "affiliation": org_display,
                         "datasets": 0,
+                        "full_verified_datasets": 0,
+                        "sample_verified_datasets": 0,
                         "episodes": 0,
+                        "declared_total_episodes": 0,
                         "supervised_turns": 0,
                         "unique_layouts": 0,
                         "real_robot_episodes": 0,
@@ -765,7 +954,13 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
 
                 if is_active:
                     orec["datasets"] += 1
+                    if is_sample_only_entry:
+                        orec["sample_verified_datasets"] += 1
+                    else:
+                        orec["full_verified_datasets"] += 1
                     orec["episodes"] += entry["episodes"]
+                    if entry.get("declared_total_episodes", 0) > entry["episodes"]:
+                        orec["declared_total_episodes"] += entry["declared_total_episodes"]
                     orec["supervised_turns"] += entry["supervised_turns"]
                     orec["unique_layouts"] += entry["unique_layouts"]
                     orec["_active_entries"].append((entry, k_orgs))
@@ -819,8 +1014,11 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
         if int(b.get("target_episodes", 0)) > 0
     ]
 
+    featured_showcase_url = _build_featured_showcase(reviews_dir, contracts_dir, datasets)
+
     catalog = {
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "featured_showcase_url": featured_showcase_url,
         "wave1_policy": wishlist.get("wave1_policy", {"wave_name": "Wave 1", "contributor_cap": 50, "max_episodes_per_layout": 10}),
         "ranking_policy": {
             "schema_version": RANKING_SCHEMA_VERSION,
@@ -836,6 +1034,11 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
             "collected_in_hf_sharerua": collected_count,
             "example_datasets": len(datasets) - len(community_datasets),
             "community_episodes": sum(d["episodes"] for d in active_community_datasets),
+            "declared_external_episodes": sum(
+                d["declared_total_episodes"]
+                for d in active_community_datasets
+                if d.get("declared_total_episodes", 0) > d["episodes"]
+            ),
             "community_supervised_turns": sum(d["supervised_turns"] for d in active_community_datasets),
             "contributors_count": len(contributors_list),
             "organizations_count": len(organizations_list),

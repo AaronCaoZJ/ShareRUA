@@ -127,11 +127,12 @@ code{font-family:var(--mono);font-size:.88em;background:var(--surface);padding:2
 /* Compact Hoverable Incentive Pills */
 .incentive-pills{
   margin-top:9px;
-  display:flex;gap:8px;flex-wrap:wrap;align-items:center;
+  display:flex;gap:7px;flex-wrap:nowrap;align-items:center;
 }
+@media(max-width:960px){.incentive-pills{flex-wrap:wrap}}
 .incentive-pill{
-  display:inline-flex;align-items:center;gap:5px;
-  padding:4px 11px;border-radius:99px;font-size:12.2px;font-weight:650;
+  display:inline-flex;align-items:center;gap:4.5px;white-space:nowrap;
+  padding:4px 10px;border-radius:99px;font-size:12px;font-weight:650;
   background:rgba(255,255,255,.88);border:1px solid #cbd5e1;color:var(--ink);
   transition:border-color .16s ease,background .16s ease,transform .16s ease,box-shadow .16s ease;
 }
@@ -959,20 +960,20 @@ footer{
           <button type="button" class="incentive-pill" data-i18n="inc_2"
             onmouseenter="showIncentiveTip(event,'hf')" onmouseleave="hideHoldoutTip()"
             onfocus="showIncentiveTip(event,'hf')" onblur="hideHoldoutTip()"
-            onclick="hideHoldoutTip();switchTab('contribute')">🤗 Hugging Face 归属保留 <span class="qdot">ⓘ</span></button>
+            onclick="hideHoldoutTip();switchTab('contribute')">🤗 HF 归属保留 <span class="qdot">ⓘ</span></button>
           <button type="button" class="incentive-pill" data-i18n="inc_3"
             onmouseenter="showIncentiveTip(event,'report')" onmouseleave="hideHoldoutTip()"
             onfocus="showIncentiveTip(event,'report')" onblur="hideHoldoutTip()"
-            onclick="hideHoldoutTip();switchTab('contribute')">📝 技术报告共同署名 <span class="qdot">ⓘ</span></button>
+            onclick="hideHoldoutTip();switchTab('contribute')">📝 技术报告署名 <span class="qdot">ⓘ</span></button>
           <button type="button" class="incentive-pill" data-i18n="inc_4"
             onmouseenter="showIncentiveTip(event,'discuss')" onmouseleave="hideHoldoutTip()"
             onfocus="showIncentiveTip(event,'discuss')" onblur="hideHoldoutTip()"
-            onclick="hideHoldoutTip();window.open('https://github.com/rua-index/ShareRUA/discussions/categories/dataset-verification','_blank','noopener')">💬 社区讨论与训测效果 <span class="qdot">ⓘ</span></button>
+            onclick="hideHoldoutTip();window.open('https://github.com/rua-index/ShareRUA/discussions/categories/dataset-verification','_blank','noopener')">💬 社区讨论与训测 <span class="qdot">ⓘ</span></button>
         </div>
       </div>
       <div class="hero-actions">
         <button class="btn pri" onclick="switchTab('contribute')" data-i18n="cta_contribute"><svg class="sico" aria-hidden="true"><use href="#s-rocket"></use></svg> 贡献轨迹</button>
-        <button class="btn" onclick="openSampleReview('sample')" data-i18n="cta_sample"><svg class="sico" aria-hidden="true"><use href="#s-search"></use></svg> 预览样例与导览</button>
+        <button class="btn" onclick="openSampleReview()" data-i18n="cta_sample"><svg class="sico" aria-hidden="true"><use href="#s-search"></use></svg> 预览样例与导览</button>
       </div>
     </div>
   </div>
@@ -1306,10 +1307,9 @@ let dashScope = 'community';
 let contribScope = 'real';
 let contribView = 'individuals';
 let contribSort = 'overall';
-let guideSlide = 'sample';
-let sampleModalMode = 'sample';
+let guideSlide = 'overview';
+let sampleModalMode = 'diagrams';
 let sampleModalDiagram = 'overview';
-let selectedShowcaseSlug = '';
 let isSampleModalOpen = false;
 const flippedWishCards = new Set();
 const CARD_PAGE_SIZE = 12;
@@ -1802,9 +1802,9 @@ const I18N = {
     cta_contribute: `${sico('s-rocket')} 贡献轨迹`,
     cta_sample: `${sico('s-search')} 预览样例与导览`,
     inc_1: `${sico('s-trophy','sm')} 公开贡献者榜单 <span class="qdot">ⓘ</span>`,
-    inc_2: '🤗 Hugging Face 归属保留 <span class="qdot">ⓘ</span>',
-    inc_3: '📝 技术报告共同署名 <span class="qdot">ⓘ</span>',
-    inc_4: '💬 社区讨论与训测效果 <span class="qdot">ⓘ</span>',
+    inc_2: '🤗 HF 归属保留 <span class="qdot">ⓘ</span>',
+    inc_3: '📝 技术报告署名 <span class="qdot">ⓘ</span>',
+    inc_4: '💬 社区讨论与训测 <span class="qdot">ⓘ</span>',
     dash_title: '数据总览',
     dash_sub: '实时汇总社区已验证的多轮机器人轨迹规模、来源分布与场景覆盖。',
     dash_scope_comm: '仅社区数据',
@@ -1897,9 +1897,9 @@ hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; workspace/&lt;slug&gt;/hf_dat
     cta_contribute: `${sico('s-rocket')} Contribute Trajectories`,
     cta_sample: `${sico('s-search')} Preview &amp; Guide`,
     inc_1: `${sico('s-trophy','sm')} Contributors Wall <span class="qdot">ⓘ</span>`,
-    inc_2: '🤗 Keep Hugging Face Credit <span class="qdot">ⓘ</span>',
-    inc_3: '📝 Report Co-Authorship <span class="qdot">ⓘ</span>',
-    inc_4: '💬 Community Discussion &amp; Eval <span class="qdot">ⓘ</span>',
+    inc_2: '🤗 Keep HF Credit <span class="qdot">ⓘ</span>',
+    inc_3: '📝 Co-Authorship <span class="qdot">ⓘ</span>',
+    inc_4: '💬 Open Discussions <span class="qdot">ⓘ</span>',
     dash_title: 'Trajectory Telemetry',
     dash_sub: 'Live overview of verified multi-turn robot trajectories, data origins, and scene coverage.',
     dash_scope_comm: 'Community Only',
@@ -2169,14 +2169,14 @@ function renderDashKpis(totals){
     [totals.datasets || 0, '数据集', null, ''],
     [totals.episodes || 0, '多轮轨迹', null, ''],
     [totals.supervised_turns || 0, '对话轮次', null, ''],
-    [estTokens, '估算多模态 Tokens', fmtTokensCompact, tokTip],
+    [estTokens, '多模态 Tokens', fmtTokensCompact, tokTip],
     [totals.unique_tasks || 0, '去重任务数', null, ''],
     [totals.contributors || 0, '贡献者 / 团队', null, '']
   ] : [
     [totals.datasets || 0, 'Datasets', null, ''],
     [totals.episodes || 0, 'Episodes', null, ''],
     [totals.supervised_turns || 0, 'Dialogue Turns', null, ''],
-    [estTokens, 'Est. Multimodal Tokens', fmtTokensCompact, tokTip],
+    [estTokens, 'Multimodal Tokens', fmtTokensCompact, tokTip],
     [totals.unique_tasks || 0, 'Unique Tasks', null, ''],
     [totals.contributors || 0, 'Contributors', null, '']
   ];
@@ -2221,6 +2221,16 @@ const CORE_TAG_META = {
   'closed-loop':       { group: 'reasoning', zh: '闭环在线', en: 'Closed-Loop' },
   'offline-demo':      { group: 'reasoning', zh: '离线示教', en: 'Offline Demo' },
   'rl-rollout':        { group: 'reasoning', zh: 'RL Rollout', en: 'RL Rollout' },
+  'model-gpt':         { group: 'model', zh: 'GPT / Codex', en: 'GPT / Codex' },
+  'model-claude':      { group: 'model', zh: 'Claude', en: 'Claude' },
+  'model-qwen':        { group: 'model', zh: 'Qwen / PEAR', en: 'Qwen / PEAR' },
+  'model-deepseek':    { group: 'model', zh: 'DeepSeek', en: 'DeepSeek' },
+  'model-kimi':        { group: 'model', zh: 'Kimi', en: 'Kimi' },
+  'model-gemini':      { group: 'model', zh: 'Gemini / Antigravity', en: 'Gemini / Antigravity' },
+  'model-vla':         { group: 'model', zh: 'Guava / ETA0 / VLA', en: 'Guava / ETA0 / VLA' },
+  'model-multi':       { group: 'model', zh: '多模型混合', en: 'Multi-Model' },
+  'model-human-teleop':{ group: 'model', zh: '人类遥操作', en: 'Human Teleop' },
+  'model-expert':      { group: 'model', zh: '规划器 / 专家示教', en: 'Planner / Expert' },
   'bimanual':          { group: 'capability', zh: '双臂协同', en: 'Bimanual' },
   'deformable':        { group: 'capability', zh: '柔性体', en: 'Deformable' },
   'mobile-nav':        { group: 'capability', zh: '移动 / 导航', en: 'Mobile / Nav' },
@@ -2282,6 +2292,46 @@ function extractDatasetTags(d){
   if(d.source_track === 'native_agentic') all.add('closed-loop');
   if(d.source_track === 'offline_demo_converted') all.add('offline-demo');
   if(d.data_origin === 'rl_rollout') all.add('rl-rollout');
+
+  // Rollout model / policy family tags
+  const modelHay = [
+    dm.policy_or_agent,
+    dm.harness,
+    d.rollout_method,
+    d.title,
+    d.slug
+  ].filter(Boolean).join(' ').toLowerCase();
+  const matchedModels = [];
+  if(/\b(gpt|astra|codex|gpt-?5|gpt-?6|sol)\b/.test(modelHay) || modelHay.includes('gpt6') || modelHay.includes('gpt-6')){
+    all.add('model-gpt'); matchedModels.push('model-gpt');
+  }
+  if(/\b(claude|opus|fable|sonnet)\b/.test(modelHay)){
+    all.add('model-claude'); matchedModels.push('model-claude');
+  }
+  if(/\b(qwen|pear|qwenpi)\b/.test(modelHay) || modelHay.includes('qwen3')){
+    all.add('model-qwen'); matchedModels.push('model-qwen');
+  }
+  if(/\bdeepseek\b/.test(modelHay)){
+    all.add('model-deepseek'); matchedModels.push('model-deepseek');
+  }
+  if(/\bkimi\b/.test(modelHay)){
+    all.add('model-kimi'); matchedModels.push('model-kimi');
+  }
+  if(/\b(gemini|antigravity)\b/.test(modelHay)){
+    all.add('model-gemini'); matchedModels.push('model-gemini');
+  }
+  if(/\b(guava|eta0|deepthinkvla|deepthink|agent-as-policy|starroboharness)\b/.test(modelHay)){
+    all.add('model-vla'); matchedModels.push('model-vla');
+  }
+  if(matchedModels.length >= 2 || /several models|source models|multiple post-training|see meta\.model/.test(modelHay)){
+    all.add('model-multi');
+  }
+  if(d.data_origin === 'teleop_demo' || /\b(human operator|human teleop|gello)\b/.test(modelHay)){
+    all.add('model-human-teleop');
+  }
+  if(d.data_origin === 'scripted_demo' || /\b(scripted planner|planner expert|replayed libero|lerobot training demonstrations)\b/.test(modelHay)){
+    all.add('model-expert');
+  }
 
   // Capability / scene core tags
   if(/bimanual|dual|aloha/.test(emb) || bid === 'robotwin' || bid === 'real_bimanual') all.add('bimanual');
@@ -2644,6 +2694,71 @@ function outcomeTierPill(d){
   return '';
 }
 
+function datasetEpisodesPillText(d){
+  const eps = Number(d.episodes || 0);
+  const turns = Number(d.supervised_turns || 0);
+  const dec = Number(d.declared_total_episodes || (d.dataset_meta && d.dataset_meta.declared_total_episodes) || 0);
+  if(d.validation_scope === 'sample_verified'){
+    if(dec > eps){
+      return LANG==='zh'
+        ? `源库 ${dec.toLocaleString()} eps · 抽验 ${eps.toLocaleString()} eps`
+        : `${dec.toLocaleString()} source eps · ${eps.toLocaleString()} verified`;
+    }
+    return LANG==='zh'
+      ? `抽样 ${eps.toLocaleString()} eps · ${turns.toLocaleString()} turns`
+      : `${eps.toLocaleString()} sample eps · ${turns.toLocaleString()} turns`;
+  }
+  return `${eps.toLocaleString()} eps · ${turns.toLocaleString()} turns`;
+}
+
+function isSampleOnlyRow(row){
+  return Number(row.sample_verified_datasets || 0) > 0 && Number(row.full_verified_datasets || 0) === 0;
+}
+
+function boardEpisodesCellHtml(row){
+  const eps = Number(row.episodes || 0);
+  const dec = Number(row.declared_total_episodes || 0);
+  if(isSampleOnlyRow(row)){
+    if(dec > eps){
+      const tip = LANG==='zh'
+        ? `Custom + Adapter 零重传索引：上游 HF 源库声明 ${dec.toLocaleString()} 条，已抽验 ${eps.toLocaleString()} 条样本`
+        : `Custom + Adapter zero-reupload index: ${dec.toLocaleString()} declared upstream episodes (${eps.toLocaleString()} sample-verified)`;
+      const top = LANG==='zh' ? `源库 ${dec.toLocaleString()}` : `~${dec.toLocaleString()}`;
+      const sub = LANG==='zh' ? `抽验 ${eps.toLocaleString()}` : `${eps.toLocaleString()} verified`;
+      return `<div title="${esc(tip)}"><div>${esc(top)}</div><div style="font-size:11px;color:var(--muted);line-height:1.25;margin-top:1px">${esc(sub)}</div></div>`;
+    }
+    const lbl = LANG==='zh' ? `抽验 ${eps.toLocaleString()}` : `${eps.toLocaleString()} sample`;
+    return `<span title="${esc(LANG==='zh' ? 'Custom + Adapter 抽样验证条目' : 'Custom + Adapter sample-verified entry')}">${esc(lbl)}</span>`;
+  }
+  if(dec > 0){
+    const sub = LANG==='zh' ? `+源库 ${dec.toLocaleString()}` : `+${dec.toLocaleString()} source`;
+    return `<div><div>${eps.toLocaleString()}</div><div style="font-size:11px;color:var(--muted);line-height:1.25;margin-top:1px">${esc(sub)}</div></div>`;
+  }
+  return eps.toLocaleString();
+}
+
+function boardTurnsCellHtml(row){
+  const turns = Number(row.supervised_turns || 0);
+  if(isSampleOnlyRow(row)){
+    const tip = LANG==='zh'
+      ? `仅抽验样本（${turns.toLocaleString()} 轮），未统计源库全量对话轮次`
+      : `Sample-verified only (${turns.toLocaleString()} sample turns; full upstream turns not counted)`;
+    return `<span class="sub-muted" title="${esc(tip)}">${LANG==='zh' ? '仅抽验' : 'Sample only'}</span>`;
+  }
+  return turns.toLocaleString();
+}
+
+function boardLayoutsCellHtml(row){
+  const lay = Number(row.unique_layouts || 0);
+  if(isSampleOnlyRow(row)){
+    const tip = LANG==='zh'
+      ? `仅抽验样本（${lay.toLocaleString()} 布局），未统计源库全量独立布局`
+      : `Sample-verified only (${lay.toLocaleString()} sample layouts; full upstream layouts not counted)`;
+    return `<span class="sub-muted" title="${esc(tip)}">-</span>`;
+  }
+  return lay > 0 ? lay.toLocaleString() : '-';
+}
+
 function storageFormatPill(d){
   if(d.is_example || d.is_preview) return '';
   const fmt = d.storage_format || '';
@@ -2756,6 +2871,7 @@ function renderDatasets(){
     drawerEl.classList.toggle('open', showTagDrawer);
     if(showTagDrawer){
       const groupDefs = [
+        ['model', LANG==='zh'?'模型 / Rollout':'Model / Rollout'],
         ['split', LANG==='zh'?'数据分组':'Split & Type'],
         ['action', LANG==='zh'?'动作范式':'Action Paradigm'],
         ['reasoning', LANG==='zh'?'推理与来源':'Reasoning & Track'],
@@ -2859,7 +2975,7 @@ function renderDatasets(){
           </div>
           <p class="desc">${esc(d.summary)}</p>
           <div class="meta-list">
-            <span class="pill">${d.validation_scope === 'sample_verified' ? (LANG==='zh' ? `抽样 ${d.episodes.toLocaleString()} eps` : `${d.episodes.toLocaleString()} sample eps`) : `${d.episodes.toLocaleString()} eps`} · ${d.supervised_turns.toLocaleString()} turns</span>
+            <span class="pill" title="${d.validation_scope === 'sample_verified' && (d.declared_total_episodes || 0) > d.episodes ? (LANG==='zh' ? `上游源库声明 ${Number(d.declared_total_episodes).toLocaleString()} eps，已抽验 ${d.episodes.toLocaleString()} eps / ${d.supervised_turns.toLocaleString()} turns` : `${Number(d.declared_total_episodes).toLocaleString()} declared upstream eps; ${d.episodes.toLocaleString()} eps / ${d.supervised_turns.toLocaleString()} turns sample-verified`) : ''}">${esc(datasetEpisodesPillText(d))}</span>
             ${storageFormatPill(d)}
             ${pioneerPill}
             ${qNoticePill}
@@ -2980,6 +3096,9 @@ function contribHighlightPills(item){
   if(item.has_cot){
     pills.push(`<span class="pill">${sico('s-sparkles','sm')} CoT</span>`);
   }
+  if(isSampleOnlyRow(item)){
+    pills.push(`<span class="pill amber" title="${esc(LANG==='zh' ? 'Custom + Adapter 零重传抽验索引（非全量验证）' : 'Custom + Adapter zero-reupload sample index (not full-repo verified)')}">🔗 ${LANG==='zh'?'抽验索引':'Sample Index'}</span>`);
+  }
   if(Number(item.datasets || 0) === 0 && Number(item.historical_superseded_datasets || 0) > 0){
     pills.push(`<span class="pill amber">${LANG==='zh'?'历史署名保留':'Historical Credit'}</span>`);
   }
@@ -3065,7 +3184,7 @@ function renderMatchedDatasetsHtml(matchedDs){
                 <div class="sub-muted">${esc(d.benchmark_id)} · ${esc(d.embodiment)}</div>
                 <h5>${esc(d.title)}</h5>
               </div>
-              <span class="pill">${(d.episodes||0).toLocaleString()} eps · ${(d.supervised_turns||0).toLocaleString()} turns</span>
+              <span class="pill">${esc(datasetEpisodesPillText(d))}</span>
             </div>
             <p class="cd-ds-desc">${esc(d.summary || '')}</p>
             <div class="meta-list">
@@ -3079,7 +3198,7 @@ function renderMatchedDatasetsHtml(matchedDs){
             <div class="cd-ds-actions">
               ${reviewBtn}
               ${d.hf_dataset_id && !d.is_example ? `<a class="btn sm" href="${esc(hfHref)}" target="_blank" rel="noopener">🤗 ${LANG==='zh'?'数据集':'Dataset'}</a>` : ''}
-              <button type="button" class="btn sm" onclick="openDatasetFeedbackModal('${esc(d.slug)}')">${sico('s-flask','sm')} ${LANG==='zh'?'实测与答疑':'Verify & Q&A'}</button>
+              <button type="button" class="btn sm" onclick="openDatasetFeedbackModal('${esc(d.slug)}')">${sico('s-flask','sm')} ${LANG==='zh'?'讨论与训测效果':'Discuss & Results'}</button>
             </div>
           </div>`;
       }).join('')}
@@ -3134,16 +3253,18 @@ function openContributorDetailModal(idx){
         <div class="v">${Number(c.datasets || 0).toLocaleString()}</div>
       </div>
       <div class="wd-kpi">
-        <div class="k">${LANG==='zh'?'已验证轨迹':'Verified Episodes'}</div>
-        <div class="v">${Number(c.episodes || 0).toLocaleString()}</div>
+        <div class="k">${isSampleOnlyRow(c) ? (LANG==='zh'?'抽验 / 源库轨迹':'Sample / Source Eps') : (LANG==='zh'?'已验证轨迹':'Verified Episodes')}</div>
+        <div class="v">${isSampleOnlyRow(c) && Number(c.declared_total_episodes || 0) > Number(c.episodes || 0) ? `~${Number(c.declared_total_episodes).toLocaleString()}` : Number(c.episodes || 0).toLocaleString()}</div>
+        ${isSampleOnlyRow(c) ? `<div class="sub-muted" style="font-size:11px;margin-top:2px">${LANG==='zh' ? `已抽验 ${Number(c.episodes || 0).toLocaleString()} 条` : `${Number(c.episodes || 0).toLocaleString()} sample-verified`}</div>` : (Number(c.declared_total_episodes || 0) > 0 ? `<div class="sub-muted" style="font-size:11px;margin-top:2px">${LANG==='zh' ? `+源库 ${Number(c.declared_total_episodes).toLocaleString()}` : `+${Number(c.declared_total_episodes).toLocaleString()} source`}</div>` : '')}
       </div>
       <div class="wd-kpi">
         <div class="k">${LANG==='zh'?'对话轮次':'Dialogue Turns'}</div>
-        <div class="v">${Number(c.supervised_turns || 0).toLocaleString()}</div>
+        <div class="v">${isSampleOnlyRow(c) ? '-' : Number(c.supervised_turns || 0).toLocaleString()}</div>
+        ${isSampleOnlyRow(c) ? `<div class="sub-muted" style="font-size:11px;margin-top:2px">${LANG==='zh' ? `抽验 ${Number(c.supervised_turns || 0).toLocaleString()} 轮` : `${Number(c.supervised_turns || 0).toLocaleString()} sample`}</div>` : ''}
       </div>
       <div class="wd-kpi">
         <div class="k">${LANG==='zh'?'独立布局':'Unique Layouts'}</div>
-        <div class="v">${Number(c.unique_layouts || 0) > 0 ? Number(c.unique_layouts).toLocaleString() : '-'}</div>
+        <div class="v">${isSampleOnlyRow(c) ? '-' : (Number(c.unique_layouts || 0) > 0 ? Number(c.unique_layouts).toLocaleString() : '-')}</div>
       </div>
     </div>
 
@@ -3226,16 +3347,18 @@ function openOrgDetailModal(idx){
         <div class="v">${Number(o.datasets || 0).toLocaleString()}</div>
       </div>
       <div class="wd-kpi">
-        <div class="k">${LANG==='zh'?'已验证轨迹':'Verified Episodes'}</div>
-        <div class="v">${Number(o.episodes || 0).toLocaleString()}</div>
+        <div class="k">${isSampleOnlyRow(o) ? (LANG==='zh'?'抽验 / 源库轨迹':'Sample / Source Eps') : (LANG==='zh'?'已验证轨迹':'Verified Episodes')}</div>
+        <div class="v">${isSampleOnlyRow(o) && Number(o.declared_total_episodes || 0) > Number(o.episodes || 0) ? `~${Number(o.declared_total_episodes).toLocaleString()}` : Number(o.episodes || 0).toLocaleString()}</div>
+        ${isSampleOnlyRow(o) ? `<div class="sub-muted" style="font-size:11px;margin-top:2px">${LANG==='zh' ? `已抽验 ${Number(o.episodes || 0).toLocaleString()} 条` : `${Number(o.episodes || 0).toLocaleString()} sample-verified`}</div>` : (Number(o.declared_total_episodes || 0) > 0 ? `<div class="sub-muted" style="font-size:11px;margin-top:2px">${LANG==='zh' ? `+源库 ${Number(o.declared_total_episodes).toLocaleString()}` : `+${Number(o.declared_total_episodes).toLocaleString()} source`}</div>` : '')}
       </div>
       <div class="wd-kpi">
         <div class="k">${LANG==='zh'?'对话轮次':'Dialogue Turns'}</div>
-        <div class="v">${Number(o.supervised_turns || 0).toLocaleString()}</div>
+        <div class="v">${isSampleOnlyRow(o) ? '-' : Number(o.supervised_turns || 0).toLocaleString()}</div>
+        ${isSampleOnlyRow(o) ? `<div class="sub-muted" style="font-size:11px;margin-top:2px">${LANG==='zh' ? `抽验 ${Number(o.supervised_turns || 0).toLocaleString()} 轮` : `${Number(o.supervised_turns || 0).toLocaleString()} sample`}</div>` : ''}
       </div>
       <div class="wd-kpi">
         <div class="k">${LANG==='zh'?'独立布局':'Unique Layouts'}</div>
-        <div class="v">${Number(o.unique_layouts || 0) > 0 ? Number(o.unique_layouts).toLocaleString() : '-'}</div>
+        <div class="v">${isSampleOnlyRow(o) ? '-' : (Number(o.unique_layouts || 0) > 0 ? Number(o.unique_layouts).toLocaleString() : '-')}</div>
       </div>
     </div>
 
@@ -3402,9 +3525,9 @@ function renderContributors(){
                   </div>
                 </td>
                 <td class="col-c">${o.datasets}</td>
-                <td class="col-c">${(o.episodes || 0).toLocaleString()}</td>
-                <td class="col-c">${(o.supervised_turns || 0).toLocaleString()}</td>
-                <td class="col-c">${fmtLayouts(o.unique_layouts)}</td>
+                <td class="col-c">${boardEpisodesCellHtml(o)}</td>
+                <td class="col-c">${boardTurnsCellHtml(o)}</td>
+                <td class="col-c">${boardLayoutsCellHtml(o)}</td>
                 <td class="col-c"><button type="button" class="btn sm" onclick="event.stopPropagation();openOrgDetailModal(${idx})">${sico('s-list','sm')} ${LANG==='zh'?'详情':'Details'}</button></td>
               </tr>`).join('')}
           </tbody>
@@ -3442,9 +3565,9 @@ function renderContributors(){
                   </div>
                 </td>
                 <td class="col-c">${c.datasets}</td>
-                <td class="col-c">${(c.episodes || 0).toLocaleString()}</td>
-                <td class="col-c">${(c.supervised_turns || 0).toLocaleString()}</td>
-                <td class="col-c">${fmtLayouts(c.unique_layouts)}</td>
+                <td class="col-c">${boardEpisodesCellHtml(c)}</td>
+                <td class="col-c">${boardTurnsCellHtml(c)}</td>
+                <td class="col-c">${boardLayoutsCellHtml(c)}</td>
                 <td class="col-c"><button type="button" class="btn sm" onclick="event.stopPropagation();openContributorDetailModal(${idx})">${sico('s-list','sm')} ${LANG==='zh'?'详情':'Details'}</button></td>
               </tr>`).join('')}
           </tbody>
@@ -4476,49 +4599,12 @@ const GUIDE_ITEMS = {
   }
 };
 
-const FEATURED_SHOWCASE_DEFS = [
-  { slug: 'b3-teleop-cotfilling', zh: '思谋 B3 · 真机双臂', en: 'SmartMore B3 · Real Bimanual' },
-  { slug: 'rua-yam', zh: 'YAM · 真机双臂叠毛巾', en: 'YAM · Real Bimanual' },
-  { slug: 'rua-datumwell', zh: 'DROID Franka · 真机', en: 'DROID Franka · Real' },
-  { slug: 'rua-pear', zh: 'LIBERO · 多视角仿真', en: 'LIBERO · Multi-View Sim' },
-  { slug: 'efe_trajectories', zh: 'EFE · 代码代理轨迹', en: 'EFE · Coding Agent' }
-];
-
-function getFeaturedShowcaseDatasets(){
-  const all = (CATALOG.datasets || []).filter(d => !d.is_example && d.review_url);
-  const bySlug = new Map(all.map(d => [d.slug, d]));
-  const picked = [];
-  const seen = new Set();
-  FEATURED_SHOWCASE_DEFS.forEach(def => {
-    const d = bySlug.get(def.slug);
-    if(d){
-      picked.push({ dataset: d, labelZh: def.zh, labelEn: def.en });
-      seen.add(def.slug);
-    }
-  });
-  for(const d of all){
-    if(picked.length >= 5) break;
-    if(!seen.has(d.slug)){
-      picked.push({ dataset: d, labelZh: d.title || d.slug, labelEn: d.title || d.slug });
-      seen.add(d.slug);
-    }
-  }
-  return picked;
-}
-
-function getActiveShowcaseItem(){
-  const items = getFeaturedShowcaseDatasets();
-  if(!items.length) return null;
-  const hit = items.find(x => x.dataset.slug === selectedShowcaseSlug);
-  if(hit) return hit;
-  selectedShowcaseSlug = items[0].dataset.slug;
-  return items[0];
-}
-
-function selectShowcaseDataset(slug){
-  selectedShowcaseSlug = slug;
-  renderBoundaryGuide();
-  if(isSampleModalOpen) renderSampleReviewModal();
+function getShowcasePreviewUrl(){
+  if(CATALOG.featured_showcase_url) return CATALOG.featured_showcase_url;
+  const realDemo = (CATALOG.datasets || []).find(d => !d.is_example && d.review_url);
+  if(realDemo) return realDemo.review_url;
+  const anyDemo = (CATALOG.datasets || []).find(d => d.review_url);
+  return anyDemo ? anyDemo.review_url : null;
 }
 
 function setGuideSlide(key){
@@ -4530,13 +4616,11 @@ function renderBoundaryGuide(){
   const host = document.getElementById('boundaryGuideBox');
   if(!host) return;
   const lang = LANG === 'en' ? 'en' : 'zh';
-  const showcaseItems = getFeaturedShowcaseDatasets();
-  const activeItem = getActiveShowcaseItem();
-  const demo = activeItem ? activeItem.dataset : null;
-  if(guideSlide === 'sample' && !demo) guideSlide = 'overview';
-  if(!['sample', 'overview', 'video'].includes(guideSlide)) guideSlide = demo ? 'sample' : 'overview';
-  const keys = demo
-    ? ['sample', 'overview', 'video']
+  const showcaseUrl = getShowcasePreviewUrl();
+  if(guideSlide === 'sample' && !showcaseUrl) guideSlide = 'overview';
+  if(!['overview', 'sample', 'video'].includes(guideSlide)) guideSlide = 'overview';
+  const keys = showcaseUrl
+    ? ['overview', 'sample', 'video']
     : ['overview', 'video'];
   const tabsHtml = keys.map(k => {
     const lbl = k === 'sample'
@@ -4548,26 +4632,12 @@ function renderBoundaryGuide(){
   let mediaHtml = '';
   let captionTxt = '';
   let actionBtn = '';
-  let subSwitcherHtml = '';
-  if(guideSlide === 'sample' && demo){
-    const iframeSrc = `${demo.review_url}${demo.review_url.includes('?') ? '&' : '?'}embed=1`;
-    if(showcaseItems.length > 1){
-      subSwitcherHtml = `
-        <div class="guide-bar" style="padding:8px 14px;background:#f8fafc;border-bottom:1px solid var(--border)">
-          <div class="guide-tabs" style="gap:6px;flex-wrap:wrap">
-            <span class="sub-muted" style="font-size:12px;margin-right:2px">${lang==='zh'?'切换精选轨迹：':'Featured trajectories:'}</span>
-            ${showcaseItems.map(it => {
-              const on = it.dataset.slug === demo.slug;
-              const lbl = lang === 'en' ? it.labelEn : it.labelZh;
-              return `<button type="button" class="chip ${on?'on':''}" style="font-size:12px;padding:3px 10px" onclick="selectShowcaseDataset('${esc(it.dataset.slug)}')">${esc(lbl)}</button>`;
-            }).join('')}
-          </div>
-        </div>`;
-    }
+  if(guideSlide === 'sample' && showcaseUrl){
+    const iframeSrc = `${showcaseUrl}${showcaseUrl.includes('?') ? '&' : '?'}embed=1`;
     mediaHtml = `<iframe src="${esc(iframeSrc)}" style="width:100%;height:100%;border:0;display:block;background:#f6f8fc"></iframe>`;
     captionTxt = lang==='zh'
-      ? `${activeItem.labelZh}（${Number(demo.episodes||0).toLocaleString()} ep / ${Number(demo.supervised_turns||0).toLocaleString()} turns）：逐帧查看真实多视角图像、状态、推理与动作输出。`
-      : `${activeItem.labelEn} (${Number(demo.episodes||0).toLocaleString()} ep / ${Number(demo.supervised_turns||0).toLocaleString()} turns): inspect real multi-view frames, robot state, reasoning, and actions turn by turn.`;
+      ? '精选 5 条不同机器人与场景的真实轨迹：左侧切换 #1–#5，右侧逐帧核验多视角图像、状态、推理与动作输出。'
+      : '5 curated real trajectories across diverse robots and benchmarks: pick #1–#5 on the left to inspect frames, state, reasoning, and actions.';
     actionBtn = `<button type="button" class="btn sm" onclick="openSampleReview('sample')">⤢ ${lang==='zh'?'弹窗大图查看':'Expand Viewer'}</button>`;
   } else if(guideSlide === 'video'){
     const cur = GUIDE_ITEMS.video[lang];
@@ -4586,7 +4656,6 @@ function renderBoundaryGuide(){
       <div class="guide-tabs">${tabsHtml}</div>
       <div class="guide-tabs">${actionBtn}</div>
     </div>
-    ${subSwitcherHtml}
     <div class="guide-stage">
       <div class="guide-media-wrap">${mediaHtml}</div>
       <div class="guide-caption">
@@ -4620,15 +4689,13 @@ function setSampleModalMode(mode, diagramKey){
 
 function renderSampleReviewModal(){
   const lang = LANG === 'en' ? 'en' : 'zh';
-  const showcaseItems = getFeaturedShowcaseDatasets();
-  const activeItem = getActiveShowcaseItem();
-  const demo = activeItem ? activeItem.dataset : null;
+  const showcaseUrl = getShowcasePreviewUrl();
   const modes = [
-    ['sample', lang==='zh' ? '🔍 真实轨迹交互样例' : '🔍 Interactive Trajectory Sample'],
     ['diagrams', lang==='zh' ? '📐 VLM 输入输出总览' : '📐 VLM I/O Overview'],
+    ['sample', lang==='zh' ? '🔍 真实轨迹交互样例' : '🔍 Interactive Trajectory Sample'],
     ['video', lang==='zh' ? '▶ 43s 格式与边界视频' : '▶ 43s Boundary Video']
   ];
-  if(!demo && sampleModalMode === 'sample') sampleModalMode = 'diagrams';
+  if(!showcaseUrl && sampleModalMode === 'sample') sampleModalMode = 'diagrams';
 
   document.getElementById('modalCard').classList.remove('narrow');
   document.getElementById('modalTitle').innerHTML = `${sico('s-search')} ${esc(lang==='zh'
@@ -4643,34 +4710,21 @@ function renderSampleReviewModal(){
     <div class="modal-switch-bar">
       <div class="guide-tabs">
         ${modes.map(([k, lbl]) => {
-          if(k === 'sample' && !demo) return '';
+          if(k === 'sample' && !showcaseUrl) return '';
           return `<button type="button" class="chip ${sampleModalMode===k?'on':''}" onclick="setSampleModalMode('${k}')">${esc(lbl)}</button>`;
         }).join('')}
       </div>
       <span class="sub-muted" style="font-size:12px">${lang==='zh'?'顶部可随时切换中/英双语导览':'Switch ZH / EN anytime from the header'}</span>
     </div>`;
 
-  if(sampleModalMode === 'sample' && demo){
+  if(sampleModalMode === 'sample' && showcaseUrl){
     const bust = Date.now();
-    const url = demo.review_url;
-    const newTabHref = /^https?:\/\//i.test(url) ? url : `${url}${url.includes('?') ? '&' : '?'}v=${bust}`;
+    const newTabHref = /^https?:\/\//i.test(showcaseUrl) ? showcaseUrl : `${showcaseUrl}${showcaseUrl.includes('?') ? '&' : '?'}v=${bust}`;
     nt.href = newTabHref;
-    nt.textContent = lang==='zh' ? '↗ 新窗口打开轨迹' : '↗ Open Trajectory in New Tab';
+    nt.textContent = lang==='zh' ? '↗ 新窗口打开样例' : '↗ Open Sample in New Tab';
     nt.style.display = 'inline-flex';
-    const iframeSrc = /^https?:\/\//i.test(url) ? url : `${url}${url.includes('?') ? '&' : '?'}embed=1&v=${bust}`;
-    const dsSwitcher = showcaseItems.length > 1 ? `
-      <div class="modal-switch-bar" style="background:#f8fafc;padding:8px 16px;border-top:0">
-        <div class="guide-tabs" style="gap:6px;flex-wrap:wrap">
-          <span class="sub-muted" style="font-size:12px;margin-right:2px">${lang==='zh'?'精选真实数据集：':'Featured real datasets:'}</span>
-          ${showcaseItems.map(it => {
-            const on = it.dataset.slug === demo.slug;
-            const lbl = lang === 'en' ? it.labelEn : it.labelZh;
-            return `<button type="button" class="chip ${on?'on':''}" style="font-size:12px;padding:3px 10px" onclick="selectShowcaseDataset('${esc(it.dataset.slug)}')">${esc(lbl)}</button>`;
-          }).join('')}
-        </div>
-        <span class="sub-muted" style="font-size:12px">${Number(demo.episodes||0).toLocaleString()} ep · ${Number(demo.supervised_turns||0).toLocaleString()} turns</span>
-      </div>` : '';
-    body.innerHTML = `${switchBar}${dsSwitcher}<iframe class="modal-iframe" style="height:70vh" src="${esc(iframeSrc)}"></iframe>`;
+    const iframeSrc = /^https?:\/\//i.test(showcaseUrl) ? showcaseUrl : `${showcaseUrl}${showcaseUrl.includes('?') ? '&' : '?'}embed=1&v=${bust}`;
+    body.innerHTML = `${switchBar}<iframe class="modal-iframe" style="height:74vh" src="${esc(iframeSrc)}"></iframe>`;
   } else if(sampleModalMode === 'diagrams'){
     const cur = GUIDE_ITEMS.overview[lang];
     nt.href = cur.src;
@@ -4699,7 +4753,7 @@ function renderSampleReviewModal(){
           <video controls playsinline preload="metadata" poster="${esc(cur.poster)}" src="${esc(cur.src)}"></video>
           <div class="guide-caption">
             <span>${esc(cur.caption)}</span>
-            ${demo ? `<button type="button" class="btn sm pri" onclick="setSampleModalMode('sample')">🔍 ${lang==='zh'?'继续体验真实轨迹交互 →':'Explore Live Trajectories →'}</button>` : ''}
+            ${showcaseUrl ? `<button type="button" class="btn sm pri" onclick="setSampleModalMode('sample')">🔍 ${lang==='zh'?'继续体验真实轨迹样例 →':'Try Live Trajectory Sample →'}</button>` : ''}
           </div>
         </div>
       </div>`;
@@ -4708,7 +4762,7 @@ function renderSampleReviewModal(){
 
 function openSampleReview(mode, diagramKey){
   isSampleModalOpen = true;
-  sampleModalMode = mode || 'sample';
+  sampleModalMode = mode || 'diagrams';
   if(diagramKey) sampleModalDiagram = diagramKey;
   renderSampleReviewModal();
   document.getElementById('modal').classList.add('open');

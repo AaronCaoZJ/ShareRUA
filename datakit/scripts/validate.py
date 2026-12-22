@@ -500,6 +500,11 @@ def validate_submission(submission: dict[str, Any], errors: list[str], warnings:
             errors.append(
                 f"submission.json: dataset_meta.trace_fidelity must be one of {', '.join(TRACE_FIDELITY_VALUES)}"
             )
+        dec_eps = dmeta.get("declared_total_episodes")
+        if dec_eps is not None and (isinstance(dec_eps, bool) or not isinstance(dec_eps, int) or dec_eps < 1):
+            errors.append(
+                "submission.json: dataset_meta.declared_total_episodes must be a positive integer when provided"
+            )
         for rec_field in ("policy_or_agent", "environment", "task_families"):
             val = dmeta.get(rec_field)
             if not val or (isinstance(val, str) and not val.strip()):
@@ -522,13 +527,29 @@ def hf_preview_download_url(hf_dataset_id: str, hf_revision: str | None = None) 
     return None
 
 
+def _discover_parquet_files(dataset_dir: Path) -> list[Path]:
+    """Find Parquet shards under data/ (recursively) or multi-config subdirectories."""
+    data_sub = dataset_dir / "data"
+    if data_sub.is_dir():
+        in_data = sorted(
+            p for p in data_sub.rglob("*.parquet")
+            if p.is_file() and not any(part.startswith(".") for part in p.relative_to(dataset_dir).parts)
+        )
+        if in_data:
+            return in_data
+    skip_roots = {"staging", "hf_dataset", "hf_parquet", "__pycache__"}
+    return sorted(
+        p for p in dataset_dir.rglob("*.parquet")
+        if p.is_file()
+        and not any(part.startswith(".") for part in p.relative_to(dataset_dir).parts)
+        and (len(p.relative_to(dataset_dir).parts) == 1 or p.relative_to(dataset_dir).parts[0] not in skip_roots)
+    )
+
+
 def resolve_dataset_dir(dataset_dir: Path) -> Path:
     """Resolve workspace/<slug> to staging/ or hf_dataset/ when the split workspace layout is used."""
     resolved = dataset_dir.resolve()
-    data_dir = resolved / "data"
-    has_direct_parquet = data_dir.is_dir() and any(
-        p.is_file() and not p.name.startswith(".") for p in data_dir.glob("*.parquet")
-    )
+    has_direct_parquet = bool(_discover_parquet_files(resolved))
     if (resolved / "rollouts.jsonl").exists() or has_direct_parquet:
         return resolved
     staging_sub = resolved / "staging"
@@ -577,12 +598,7 @@ def validate_dataset(
         except json.JSONDecodeError as exc:
             errors.append(f"submission.json: invalid JSON ({exc})")
 
-    parquet_files: list[Path] = []
-    data_sub = dataset_dir / "data"
-    if data_sub.is_dir():
-        parquet_files = sorted(
-            p for p in data_sub.glob("*.parquet") if p.is_file() and not p.name.startswith(".")
-        )
+    parquet_files: list[Path] = _discover_parquet_files(dataset_dir)
     use_parquet = (not rollouts_path.exists()) and bool(parquet_files)
     storage_format = "parquet" if use_parquet else "jsonl_frames"
     parquet_shards_meta: list[dict[str, Any]] = []
@@ -1125,7 +1141,7 @@ def validate_dataset(
                 split_guess = pf.stem.split("-")[0] if "-" in pf.stem else "train"
                 parquet_shards_meta.append(
                     {
-                        "path": f"data/{pf.name}",
+                        "path": pf.relative_to(dataset_dir).as_posix(),
                         "split": split_guess,
                         "size_bytes": pf.stat().st_size,
                         "sha256": file_sha256(pf),
