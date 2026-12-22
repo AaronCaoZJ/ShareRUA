@@ -36,7 +36,7 @@
     "success_filter": "success_only",
     "declared_total_episodes": 2687,
     "environment": "simulation",
-    "source_attribution": "FastRUA (Hao AI Lab, UC San Diego) published the original data. Open Agentic Robotics packaged the source. ShareRUA Maintainers (StarVLA Community) curated the subset, implemented the adapter and validated the sample.",
+    "source_attribution": "FastRUA (Hao AI Lab, UC San Diego) published the original data. ShareRUA Maintainers (StarVLA Community) curated the subset, implemented the adapter and validated the sample.",
     "source_dataset_name": "FastRUA/ora-traces",
     "source_revision": "0d12b1adc2db66960bc1971df62ff66283163b4f",
     "source_project": "https://github.com/fast-rua",
@@ -49,9 +49,9 @@
       "RoboCasa365",
       "RoboLab"
     ],
-    "upstream_hf_dataset_id": "open-agentic-robotics/OpenAgenticRobotics",
-    "upstream_hf_revision": "c67e353cae63b98cc642586cab3c7742476f38ae",
-    "upstream_source_url": "https://huggingface.co/datasets/open-agentic-robotics/OpenAgenticRobotics/tree/c67e353cae63b98cc642586cab3c7742476f38ae/sources/ora"
+    "upstream_hf_dataset_id": "FastRUA/ora-traces",
+    "upstream_hf_revision": "0d12b1adc2db66960bc1971df62ff66283163b4f",
+    "upstream_source_url": "https://huggingface.co/datasets/FastRUA/ora-traces/tree/0d12b1adc2db66960bc1971df62ff66283163b4f"
   },
-  "hf_revision": "e86b174b4e6de7cfc8c6d133f615f267f6517406"
+  "hf_revision": "724211a5ca6b8b2209f5f904c2a53f582dab8438"
 }

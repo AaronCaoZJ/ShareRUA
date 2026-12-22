@@ -2,7 +2,7 @@
   "schema_version": "sharerua.validation.v1",
   "status": "PASS",
   "storage_format": "custom_adapter",
-  "validated_at": "2026-12-22T10:16:27Z",
+  "validated_at": "2026-12-22T16:07:10Z",
   "stats": {
     "episodes": 3,
     "unique_physical_episodes": 3,
@@ -59,9 +59,9 @@
     "avg_images_per_episode": 23.7
   },
   "hashes": {
-    "rollouts_jsonl_sha256": "02104a2a7ac92b6f278fdcd7ff41a765b016689789dedd55de1f83b84a9cf6e0",
+    "rollouts_jsonl_sha256": "1eb05f533fbf13085b5ec2192e765f8749a5384f6e8dc421496eb6be08896d84",
     "contract_json_sha256": "5be7bcc6ef118eb3a42f78c1f9e1e635298de4c6063663e3a087cb9c4d613708",
-    "submission_json_sha256": "9af0c62f3edf9cb066ed4fd5ba57868f91852102030d6df5efecf730620ea227"
+    "submission_json_sha256": "f4a3bf7039140c9642ab0659d1ad08e3a627d671f945274a50d8afee48d77c41"
   },
   "checks": {
     "chat_roles_and_boundaries": true,
@@ -77,15 +77,15 @@
   "error_count": 0,
   "warnings": [
     "contract.json: action_spec.fields is empty; named fields are strongly recommended",
-    "rollouts.jsonl:1 (oar_ora_0294c859c227ab617a50-0): user message 7 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:1 (oar_ora_0294c859c227ab617a50-0): user message 10 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:1 (oar_ora_0294c859c227ab617a50-0): user message 13 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:2 (oar_ora_50829ccca6210fba0318-0): user message 7 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:2 (oar_ora_50829ccca6210fba0318-0): user message 10 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:3 (oar_ora_1e8b7426abac32a88044-0): user message 7 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:3 (oar_ora_1e8b7426abac32a88044-0): user message 10 has 4 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:3 (oar_ora_1e8b7426abac32a88044-0): user message 15 has 3 images, while contract.json declares 2 cameras",
-    "rollouts.jsonl:3 (oar_ora_1e8b7426abac32a88044-0): user message 35 has 4 images, while contract.json declares 2 cameras"
+    "rollouts.jsonl:1 (ep-6e0973fe789f-0): user message 7 has 4 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:1 (ep-6e0973fe789f-0): user message 10 has 4 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:1 (ep-6e0973fe789f-0): user message 13 has 4 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:2 (ep-c03a8c37d8e9-0): user message 7 has 4 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:2 (ep-c03a8c37d8e9-0): user message 10 has 4 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:3 (ep-64460e9dc1d3-0): user message 7 has 4 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:3 (ep-64460e9dc1d3-0): user message 10 has 4 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:3 (ep-64460e9dc1d3-0): user message 15 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:3 (ep-64460e9dc1d3-0): user message 35 has 4 images, while contract.json declares 2 cameras"
   ],
   "warning_count": 10,
   "validation_scope": "sample_verified",
