@@ -40,14 +40,14 @@
     "task_families": [
       "SO-101 manipulation"
     ],
-    "source_attribution": "Yijia Fan and the CaPtain team (MMLab, The Chinese University of Hong Kong and NovaXBot) published the source data. Open Agentic Robotics packaged the distribution. ShareRUA Maintainers (StarVLA Community) selected records, implemented the adapter and validated a sample.",
+    "source_attribution": "Yijia Fan and the CaPtain team (MMLab, The Chinese University of Hong Kong and NovaXBot) published the source data. ShareRUA Maintainers (StarVLA Community) selected records, implemented the adapter and validated a sample.",
     "source_dataset_name": "YijiaFan/CaPtain-SO101-SFT-Data",
     "source_revision": "3467b65704986e9e8510e4414940ef19637c76dc",
     "source_project": "https://arxiv.org/abs/2610.40799",
-    "upstream_hf_dataset_id": "open-agentic-robotics/OpenAgenticRobotics",
-    "upstream_hf_revision": "c67e353cae63b98cc642586cab3c7742476f38ae",
-    "upstream_source_url": "https://huggingface.co/datasets/open-agentic-robotics/OpenAgenticRobotics/tree/c67e353cae63b98cc642586cab3c7742476f38ae/sources/captain-so101",
+    "upstream_hf_dataset_id": "YijiaFan/CaPtain-SO101-SFT-Data",
+    "upstream_hf_revision": "3467b65704986e9e8510e4414940ef19637c76dc",
+    "upstream_source_url": "https://huggingface.co/datasets/YijiaFan/CaPtain-SO101-SFT-Data/tree/3467b65704986e9e8510e4414940ef19637c76dc",
     "notes": "The original split is SFT. This adapter assigns it to review only. Historical training exposure rules out independent benchmark claims. Preserve native rationales and calls without inferring missing feedback. The upstream card declares MIT and identifies separate model output terms and third-party simulator assets. Check those terms before any other use. Counts refer to candidate source episodes before layout limits. The physical contract covers the sample. The shareRUA repository hosts scripts and metadata only."
   },
-  "hf_revision": "8ba749f5e4b71e27d461708197da35bc2803d3c5"
+  "hf_revision": "3397ce6295280376553b682e2478af828a97cac3"
 }
