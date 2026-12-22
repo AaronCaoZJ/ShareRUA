@@ -2,7 +2,7 @@
   "schema_version": "sharerua.validation.v1",
   "status": "PASS",
   "storage_format": "custom_adapter",
-  "validated_at": "2026-12-22T16:23:03Z",
+  "validated_at": "2026-12-22T16:37:01Z",
   "stats": {
     "episodes": 3,
     "unique_physical_episodes": 3,
@@ -61,7 +61,7 @@
   "hashes": {
     "rollouts_jsonl_sha256": "c30af410b8f21ff89bbd5c39dad8f7f8a092c7235320be64648f018a4cd2f382",
     "contract_json_sha256": "72c73128971856675d54de69855259e6a4db3a8ea185abe18ec3b915bb6bd514",
-    "submission_json_sha256": "e441e0fcb4e29c53971507de917acac0d89c0cb568b81b5990b6af69dae1cfdc"
+    "submission_json_sha256": "6bd28c6c8c97b2c6a977da38ae68be8e0605487df8a05d4e771900a24d629c5a"
   },
   "checks": {
     "chat_roles_and_boundaries": true,

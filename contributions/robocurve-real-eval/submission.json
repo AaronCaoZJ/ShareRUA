@@ -40,7 +40,7 @@
     "source_dataset_name": "https://robocurve.org/all-runs/",
     "source_revision": "runs.13c99d48cc26",
     "source_project": "https://robocurve.org/all-runs/",
-    "notes": "Of 489 successes, 129 exceed the limit of 20 per benchmark, rig and task. For 63 records without a rig field the adapter recovers the explicit hardware identifier from the native RoboDojo ID. It ignores the run suffix. Coding traces retain the source prompt with local paths normalized. No separate monitoring video is used. Partial trials are handled separately. The review sample covers three DataCenterBench YAM trials. The contract describes the review sample. The Hub hosts only the adapter, documentation and metadata.",
+    "notes": "Of 489 successes, 129 exceed the limit of 20 per benchmark, rig and task. For 63 records without a rig field the adapter recovers the explicit hardware identifier from the native RoboDojo ID. It ignores the run suffix. Coding traces retain the source prompt with local paths normalized. No separate monitoring video is used. Partial trials are handled separately. The review sample covers three DataCenterBench YAM trials. The contract describes the review sample. The Hub includes a three-episode HTML review with compressed images and sampled dialogue.",
     "outcome_tier": "success_complete",
     "policy_or_agent": "Robocurve robot and coding agents",
     "task_families": [
@@ -51,5 +51,5 @@
     ],
     "upstream_source_url": "https://robocurve.org/all-runs/runs.13c99d48cc26.json"
   },
-  "hf_revision": "fb5ca1b1c21705c0bf55e1905cc9a518dee14cea"
+  "hf_revision": "138ea710e8b70bf5abbf19a05142843766b1e95c"
 }
