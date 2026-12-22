@@ -1,0 +1,39 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "Single-arm LIBERO-Plus robot in the review subset",
+  "execution_paradigm": "hybrid",
+  "scope": "Review covers LIBERO-Plus. Original collect, eval and evaluated records remain isolated from training. The authors apply CC BY 4.0 to their annotations and tables. Rendered images, crops and recordings remain subject to the individual environment and asset terms. Model output terms also apply. Use --benchmark to restrict downloads to an environment you can use.",
+  "cameras": [
+    {
+      "id": "front",
+      "role": "external"
+    },
+    {
+      "id": "right_wrist",
+      "role": "eye_in_hand"
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "right arm base in review sample",
+    "notes": "Measured TCP position in metres, quaternion wxyz and pad gap in mm. X forward, Y left, Z up. Image query tools may return overlays.",
+    "fields": [
+      {
+        "name": "eef_pose",
+        "unit": "m, wxyz",
+        "description": "Measured TCP position in metres, quaternion wxyz and pad gap in mm. X forward, Y left, Z up. Image query tools may return overlays."
+      }
+    ]
+  },
+  "action_spec": {
+    "coordinate_frame": "right arm base in review sample",
+    "control_mode": "agent_tool_calls",
+    "fields": [],
+    "notes": "The sample uses run, measure and exec. Rotation options may be specified in degrees or as quaternions. The gripper accepts named operations and target width in mm. Refer to each episode for its own controller, camera order and units.",
+    "interface": "Variable-length programs and tool arguments. No fixed numeric action dimension."
+  },
+  "runtime_spec": {
+    "action_granularity": "mixed",
+    "active_vision_tools": true,
+    "helper_api_doc": "The sample uses run, measure and exec. Rotation options may be specified in degrees or as quaternions. The gripper accepts named operations and target width in mm. Refer to each episode for its own controller, camera order and units."
+  }
+}
