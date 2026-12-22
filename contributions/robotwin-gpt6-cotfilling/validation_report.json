@@ -1,0 +1,92 @@
+{
+  "schema_version": "sharerua.validation.v1",
+  "status": "PASS",
+  "storage_format": "parquet",
+  "validated_at": "2026-12-14T09:40:10Z",
+  "stats": {
+    "episodes": 250,
+    "unique_physical_episodes": 250,
+    "messages": 3670,
+    "assistant_turns": 1710,
+    "supervised_turns": 1710,
+    "masked_assistant_turns": 0,
+    "image_references": 5130,
+    "tool_returned_images": 0,
+    "unique_images_decoded": 5130,
+    "cameras_declared": 3,
+    "contract_has_eef_state": false,
+    "observation_turns_with_state": 1710,
+    "episodes_with_tools": 0,
+    "tool_call_turns": 0,
+    "total_tool_calls": 0,
+    "tool_response_messages": 0,
+    "turns_with_think_rationale": 1710,
+    "avg_rationale_words": 84.5,
+    "json_structured_action_turns": 1710,
+    "unique_tasks": 50,
+    "unique_layouts": 250,
+    "episodes_with_layout_id": 250,
+    "episodes_missing_layout_id": 0,
+    "max_episodes_per_layout": 1,
+    "layout_cap_limit": 10,
+    "layouts_over_cap": 0,
+    "top_over_cap_layouts": [],
+    "success_episodes": 43,
+    "outcome_tier_counts": {
+      "success_complete": 0,
+      "goal_directed_partial": 0,
+      "unlabeled": 250
+    },
+    "split_counts": {
+      "train": 0,
+      "eval": 250,
+      "unlabeled": 0
+    },
+    "turns_per_episode": {
+      "min": 4,
+      "median": 6,
+      "mean": 6.8,
+      "max": 14
+    },
+    "turn_histogram": {
+      "1": 0,
+      "2-5": 33,
+      "6-10": 208,
+      "11-20": 9,
+      "21-50": 0,
+      "51+": 0
+    },
+    "avg_images_per_episode": 20.5
+  },
+  "hashes": {
+    "rollouts_jsonl_sha256": "e1cdb42e803514f7cc4f6047c6cef02581122ef9573d294c62f4f137f3bba9c0",
+    "contract_json_sha256": "c97e3f3084db6adf04432feb8456cbe5414d105ea724a7700ff4aab21cdf1db4",
+    "submission_json_sha256": "b50e284e96844f916ed1e938faa70e158210bf9ea58a0907e533834aeb3f9ead"
+  },
+  "checks": {
+    "chat_roles_and_boundaries": true,
+    "tool_call_pairing_ok": true,
+    "all_referenced_images_decoded": true,
+    "causal_user_anti_leakage": true,
+    "holdout_split_check": true,
+    "layout_diversity_cap_ok": true,
+    "outcome_tier_separation_ok": true
+  },
+  "errors": [],
+  "error_count": 0,
+  "warnings": [
+    "contract.json: state_spec declares non-EEF fields only; when converting trajectories, prefer including physically interpretable EEF observation state (position, orientation, gripper in a named frame) whenever available"
+  ],
+  "warning_count": 1,
+  "validation_scope": "full",
+  "parquet_shards": [
+    {
+      "path": "data/eval-00000-of-00001.parquet",
+      "split": "eval",
+      "episodes": 250,
+      "images": 5130,
+      "size_bytes": 149199785,
+      "sha256": "1b1319f763d8966efa6fefa1813b9ce26acdb91c4dc206cc64cd812d42704f78"
+    }
+  ]
+}

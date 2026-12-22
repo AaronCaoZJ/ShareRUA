@@ -1,0 +1,114 @@
+{
+  "schema_version": "sharerua.validation.v1",
+  "status": "PASS",
+  "storage_format": "parquet",
+  "validated_at": "2026-12-16T06:13:54Z",
+  "stats": {
+    "episodes": 250,
+    "unique_physical_episodes": 250,
+    "messages": 10896,
+    "assistant_turns": 5323,
+    "supervised_turns": 3719,
+    "masked_assistant_turns": 1604,
+    "image_references": 15969,
+    "tool_returned_images": 0,
+    "unique_images_decoded": 15969,
+    "cameras_declared": 3,
+    "contract_has_eef_state": true,
+    "observation_turns_with_state": 5323,
+    "episodes_with_tools": 0,
+    "tool_call_turns": 0,
+    "total_tool_calls": 0,
+    "tool_response_messages": 0,
+    "turns_with_think_rationale": 0,
+    "avg_rationale_words": 0.0,
+    "json_structured_action_turns": 5323,
+    "unique_tasks": 2,
+    "unique_layouts": 25,
+    "episodes_with_layout_id": 250,
+    "episodes_missing_layout_id": 0,
+    "max_episodes_per_layout": 10,
+    "layout_cap_limit": 10,
+    "layouts_over_cap": 0,
+    "top_over_cap_layouts": [],
+    "success_episodes": 250,
+    "outcome_tier_counts": {
+      "success_complete": 0,
+      "goal_directed_partial": 0,
+      "unlabeled": 250
+    },
+    "split_counts": {
+      "train": 250,
+      "eval": 0,
+      "unlabeled": 0
+    },
+    "turns_per_episode": {
+      "min": 17,
+      "median": 21,
+      "mean": 21.3,
+      "max": 28
+    },
+    "turn_histogram": {
+      "1": 0,
+      "2-5": 0,
+      "6-10": 0,
+      "11-20": 76,
+      "21-50": 174,
+      "51+": 0
+    },
+    "avg_images_per_episode": 63.9
+  },
+  "hashes": {
+    "rollouts_jsonl_sha256": "a867cab6eb2688377734bcc0634652f8aa748e53d2ea4eb20f2fd5aa8cbe507b",
+    "contract_json_sha256": "bab194cdd73264438b7b51bd59bb1695cf61b277a6d4c7621cb81badd79c2add",
+    "submission_json_sha256": "ce183e15a1134505fa5b2f607ff9573c33b01520a70cb10a767a18a31a7feca3"
+  },
+  "checks": {
+    "chat_roles_and_boundaries": true,
+    "tool_call_pairing_ok": true,
+    "all_referenced_images_decoded": true,
+    "causal_user_anti_leakage": true,
+    "holdout_split_check": true,
+    "layout_diversity_cap_ok": true,
+    "outcome_tier_separation_ok": true
+  },
+  "errors": [],
+  "error_count": 0,
+  "warnings": [],
+  "warning_count": 0,
+  "validation_scope": "full",
+  "parquet_shards": [
+    {
+      "path": "data/train-00000-of-00004.parquet",
+      "split": "train",
+      "episodes": 76,
+      "images": 4830,
+      "size_bytes": 261823908,
+      "sha256": "26ccb7ac7af16c5fd355eec53242e935c40adc0b4c9b5500104ac2e4cb36dfda"
+    },
+    {
+      "path": "data/train-00001-of-00004.parquet",
+      "split": "train",
+      "episodes": 77,
+      "images": 4848,
+      "size_bytes": 263378889,
+      "sha256": "571cab5b5e90172a06e2f09ba3ce38d7a7b07bbaa70239d595b42f61f603259e"
+    },
+    {
+      "path": "data/train-00002-of-00004.parquet",
+      "split": "train",
+      "episodes": 75,
+      "images": 4869,
+      "size_bytes": 263063585,
+      "sha256": "5ea661279a00bfbee141d19ab0bf271125999ceb25d698d1c6738da66aa0b704"
+    },
+    {
+      "path": "data/train-00003-of-00004.parquet",
+      "split": "train",
+      "episodes": 22,
+      "images": 1422,
+      "size_bytes": 76921728,
+      "sha256": "c3316d464e9bc5a5f5d2bbea117422e1eb4f34ffd171a18fa04b993c1f9b61cd"
+    }
+  ]
+}

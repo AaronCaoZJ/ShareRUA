@@ -21,6 +21,8 @@ from datakit.scripts.validate import LEAKAGE_PATTERNS, hf_preview_download_url, 
 
 PAYLOAD_RE = re.compile(r"const\s+PAYLOAD\s*=\s*(\{.*?\});\s*\n\s*const\s+\$", re.DOTALL)
 MAX_CONTRIB_DIR_BYTES = 1 * 1024 * 1024  # 1 MiB guardrail for Git repo health
+PREVIEW_HTML_WARN_BYTES = 8 * 1024 * 1024  # 8 MiB soft warning for offline preview HTML
+PREVIEW_HTML_WARN_MAX_EPISODES = 5
 
 
 def inspect_review_html(
@@ -31,22 +33,34 @@ def inspect_review_html(
     source_label: str = "trajectory preview",
 ) -> dict[str, Any]:
     """Parse and inspect the embedded ShareRUA payload."""
+    html_bytes = len(html_text.encode("utf-8", errors="ignore"))
+    html_mib = round(html_bytes / (1024 * 1024), 2)
     m = PAYLOAD_RE.search(html_text)
     if not m:
         errors.append(f"{source_label}: could not locate valid ShareRUA PAYLOAD JSON block")
-        return {}
+        return {"source": source_label, "size_mib": html_mib}
     try:
         payload = json.loads(m.group(1).replace("<\\/", "</"))
         p_meta = payload.get("meta", {})
         p_eps = payload.get("episodes", [])
         summary = {
             "source": source_label,
+            "size_mib": html_mib,
             "embedded_episodes": len(p_eps),
             "embedded_turns": sum(len(ep.get("turns", [])) for ep in p_eps),
             "cameras": p_meta.get("cameras", []),
         }
         if not p_eps:
             errors.append(f"{source_label}: contains 0 embedded preview episodes")
+        if html_bytes > PREVIEW_HTML_WARN_BYTES:
+            warnings.append(
+                f"{source_label} is {html_mib:.2f} MiB (>8 MiB recommended); install Pillow and regenerate with "
+                "`build_review.py --max-episodes 5 --max-turns 20` so offline previews stay lightweight (1-4 MiB)."
+            )
+        if len(p_eps) > PREVIEW_HTML_WARN_MAX_EPISODES:
+            warnings.append(
+                f"{source_label} embeds {len(p_eps)} episodes (5 diverse episodes via `--max-episodes 5` are recommended for fast preview loading)."
+            )
         if p_meta.get("cameras") != declared_cameras and declared_cameras:
             warnings.append(
                 f"{source_label} cameras {p_meta.get('cameras')} differ from contract.json {declared_cameras}"
@@ -126,17 +140,24 @@ def verify_hf_remote(
     storage_format: str | None = None,
     hf_token: str | None = None,
     allow_private_hf: bool = False,
+    hf_revision: str | None = None,
 ) -> dict[str, Any]:
     """Verify public accessibility and LFS SHA256 of Parquet shards (or legacy rollouts.jsonl / custom_adapter) on HF Hub."""
     preview_name = hf_preview_filename(hf_dataset_id)
     resolved_fmt = storage_format or ("parquet" if expected_parquet_shards else "jsonl_frames")
     expect_parquet = resolved_fmt == "parquet" and bool(expected_parquet_shards)
     is_custom_adapter = resolved_fmt == "custom_adapter"
+    resolved_rev = (hf_revision or "").strip() or "main"
+    is_pinned_sha = bool(re.fullmatch(r"[0-9a-f]{40}", resolved_rev))
     resolved_token = _resolve_hf_token(hf_token)
     headers = _hf_headers(resolved_token)
     result: dict[str, Any] = {
         "checked": True,
         "hf_dataset_id": hf_dataset_id,
+        "hf_revision": resolved_rev,
+        "pinned_revision": is_pinned_sha,
+        "remote_main_sha": None,
+        "upstream_updated": False,
         "storage_format": resolved_fmt,
         "reachable": False,
         "is_public": False,
@@ -149,8 +170,8 @@ def verify_hf_remote(
         "review_html_found": None,
     }
     meta_url = f"https://huggingface.co/api/datasets/{hf_dataset_id}"
-    tree_url = f"https://huggingface.co/api/datasets/{hf_dataset_id}/tree/main"
-    data_tree_url = f"https://huggingface.co/api/datasets/{hf_dataset_id}/tree/main/data?recursive=true"
+    tree_url = f"https://huggingface.co/api/datasets/{hf_dataset_id}/tree/{resolved_rev}"
+    data_tree_url = f"https://huggingface.co/api/datasets/{hf_dataset_id}/tree/{resolved_rev}/data?recursive=true"
 
     try:
         req = urllib.request.Request(meta_url, headers=headers)
@@ -158,6 +179,14 @@ def verify_hf_remote(
             meta = json.loads(resp.read().decode("utf-8"))
         result["reachable"] = True
         result["is_public"] = not bool(meta.get("private", False))
+        remote_main_sha = str(meta.get("sha") or "").strip() or None
+        result["remote_main_sha"] = remote_main_sha
+        if is_pinned_sha and remote_main_sha and remote_main_sha != resolved_rev:
+            result["upstream_updated"] = True
+            warnings.append(
+                f"HF repo '{hf_dataset_id}' main branch ({remote_main_sha[:12]}) has newer commits than pinned "
+                f"hf_revision ({resolved_rev[:12]}); audited snapshot remains verified."
+            )
         if not result["is_public"]:
             if allow_private_hf:
                 result["private_allowed_by_staging"] = True
@@ -183,11 +212,28 @@ def verify_hf_remote(
                 errors.append(f"HF repo '{hf_dataset_id}' appears empty")
             result["review_html_found"] = preview_name in files_by_path
         elif expect_parquet:
-            if "data" not in files_by_path:
+            shard_roots = sorted(
+                {
+                    str(s.get("path") or "").split("/", 1)[0]
+                    for s in (expected_parquet_shards or [])
+                    if "/" in str(s.get("path") or "")
+                }
+            )
+            data_by_path: dict[str, dict[str, Any]] = dict(files_by_path)
+            if not shard_roots and "data" in files_by_path:
+                shard_roots = ["data"]
+            missing_roots = [r for r in shard_roots if r not in files_by_path]
+            if shard_roots == ["data"] and missing_roots:
                 errors.append(f"HF repo '{hf_dataset_id}' is missing 'data/' directory for declared Parquet shards")
             else:
-                data_tree = _fetch_hf_tree(data_tree_url, timeout=15, hf_token=resolved_token)
-                data_by_path = {item.get("path"): item for item in data_tree if isinstance(item, dict)}
+                for root_dir in shard_roots:
+                    if root_dir not in files_by_path:
+                        continue
+                    sub_tree_url = f"https://huggingface.co/api/datasets/{hf_dataset_id}/tree/{resolved_rev}/{root_dir}?recursive=true"
+                    sub_tree = _fetch_hf_tree(sub_tree_url, timeout=15, hf_token=resolved_token)
+                    for item in sub_tree:
+                        if isinstance(item, dict) and item.get("path"):
+                            data_by_path[str(item["path"])] = item
                 found_count = 0
                 lfs_checked = 0
                 lfs_all_match = True
@@ -470,6 +516,12 @@ def audit_contribution(
             errors.append(
                 f"Custom + Adapter submission must include reproducible '{adapter_name}' inside contributions/{contrib_dir.name}/"
             )
+        dmeta_obj = submission.get("dataset_meta") if isinstance(submission.get("dataset_meta"), dict) else {}
+        if not isinstance(dmeta_obj.get("declared_total_episodes"), int) or dmeta_obj.get("declared_total_episodes", 0) < 1:
+            warnings.append(
+                "Custom + Adapter submission omits dataset_meta.declared_total_episodes; set it to the full upstream "
+                "episode count so the ShareRUA Hub displays both the full source scale and the sample-verified count."
+            )
     elif not is_example and storage_format != "parquet":
         n_imgs = int(rep_stats.get("unique_images_decoded", 0) or 0)
         if n_imgs >= 2000:
@@ -508,6 +560,7 @@ def audit_contribution(
     resolved_allow_private = _allow_private_hf_env() if allow_private_hf is None else bool(allow_private_hf)
     hf_check: dict[str, Any] = {"checked": False}
     hf_id = str(submission.get("hf_dataset_id", ""))
+    hf_rev = str(submission.get("hf_revision") or "").strip() or "main"
     preview_name = hf_preview_filename(hf_id)
     if verify_hf and preview_name and not is_example:
         expected_sha = (report.get("hashes") or {}).get("rollouts_jsonl_sha256")
@@ -521,6 +574,7 @@ def audit_contribution(
             storage_format=storage_format,
             hf_token=resolved_token,
             allow_private_hf=resolved_allow_private,
+            hf_revision=hf_rev,
         )
 
     review_summary: dict[str, Any] = {}
@@ -546,7 +600,7 @@ def audit_contribution(
         if hf_check.get("review_html_found") is True or (
             storage_format != "custom_adapter" and hf_check.get("review_html_found") is not False
         ):
-            resolve_url = f"https://huggingface.co/datasets/{hf_id}/resolve/main/{preview_name}"
+            resolve_url = f"https://huggingface.co/datasets/{hf_id}/resolve/{hf_rev}/{preview_name}"
             try:
                 req = urllib.request.Request(resolve_url, headers=_hf_headers(resolved_token))
                 with urllib.request.urlopen(req, timeout=20) as resp:
@@ -556,13 +610,17 @@ def audit_contribution(
                 errors.append(f"HF repo '{hf_id}' is missing or cannot serve root '{preview_name}' ({exc})")
         elif storage_format == "custom_adapter":
             warnings.append(
-                "Use the contributed converter to reproduce the sample HTML, then audit it with --review-html."
+                f"HF repo '{hf_id}' does not yet contain root preview HTML '{preview_name}'. "
+                "Without it, the ShareRUA Hub card cannot display an interactive 'Preview' button. "
+                f"Please generate a lightweight 5-episode sample preview (`python3 datakit/scripts/build_review.py <sample_dir> --max-episodes 5 --out {preview_name}`) "
+                f"and either upload just `{preview_name}` to the HF repo root (`hf upload {hf_id} {preview_name} {preview_name} --repo-type dataset`, zero data re-upload) "
+                "or attach/link it directly on the PR page (do not commit `.html` into Git; reviewers can also audit locally with `--review-html`)."
             )
     else:
         warnings.append("To inspect the preview, rerun with --verify-hf or pass a local HTML file with --review-html.")
 
     hf_review_url = (
-        hf_preview_download_url(hf_id)
+        hf_preview_download_url(hf_id, hf_rev)
         if preview_name and not is_example and (storage_format != "custom_adapter" or hf_check.get("review_html_found") is True)
         else None
     )
@@ -581,6 +639,7 @@ def audit_contribution(
         "outcome_tier": str((submission.get("dataset_meta") or {}).get("outcome_tier") or ""),
         "outcome_tier_counts": (report.get("stats") or {}).get("outcome_tier_counts") or {},
         "hf_dataset_id": hf_id,
+        "hf_revision": hf_rev,
         "hf_review_url": hf_review_url,
         "preview_filename": preview_name,
         "size_mib": round(total_bytes / (1024 * 1024), 3),
@@ -620,6 +679,10 @@ def format_audit_markdown(audit: dict[str, Any]) -> str:
         lines.append(f"- **Outcome Tier**: `{audit['outcome_tier']}`{ot_detail}")
     if hf_review_url:
         lines.append(f"- **HF preview**: [`{preview_name}`]({hf_review_url})")
+    elif fmt == "custom_adapter" and preview_name:
+        lines.append(
+            f"- **HF preview**: ⚠️ Missing `{preview_name}` at HF repo root — please generate a 5-episode sample HTML with `build_review.py` and upload it to HF root (for the portal Preview button) or attach it to the PR page for review (do not commit `.html` to Git)."
+        )
     lines.extend(
         [
             f"- **Reported Volume**: `{audit.get('reported_episodes')}` episodes · `{audit.get('reported_supervised_turns')}` supervised turns",
@@ -646,9 +709,14 @@ def format_audit_markdown(audit: dict[str, Any]) -> str:
         )
     hf = audit.get("hf_remote_verification", {})
     if hf.get("checked"):
+        rev_label = hf.get("hf_revision") or "main"
+        rev_short = rev_label[:12] if len(rev_label) == 40 else rev_label
+        rev_suffix = f", rev=`{rev_short}`"
+        if hf.get("upstream_updated") and hf.get("remote_main_sha"):
+            rev_suffix += f" (upstream `main` @ `{str(hf['remote_main_sha'])[:12]}`)"
         if hf.get("storage_format") == "custom_adapter":
             lines.append(
-                f"- **HF Remote Check**: reachable=`{hf.get('reachable')}`, public=`{hf.get('is_public')}`, "
+                f"- **HF Remote Check**: reachable=`{hf.get('reachable')}`, public=`{hf.get('is_public')}`{rev_suffix}, "
                 f"mode=`Custom + Adapter` (zero re-upload), `{preview_name}`=`{hf.get('review_html_found')}`"
             )
         elif hf.get("storage_format") == "parquet":
@@ -658,7 +726,7 @@ def format_audit_markdown(audit: dict[str, Any]) -> str:
                 else ("LFS SHA256 MISMATCH ✕" if hf.get("parquet_sha256_match") is False else "blob checked")
             )
             lines.append(
-                f"- **HF Remote Check**: reachable=`{hf.get('reachable')}`, public=`{hf.get('is_public')}`, "
+                f"- **HF Remote Check**: reachable=`{hf.get('reachable')}`, public=`{hf.get('is_public')}`{rev_suffix}, "
                 f"parquet_shards=`{hf.get('parquet_shards_found')}/{hf.get('parquet_shards_expected')}` ({sha_note}), "
                 f"`{preview_name}`=`{hf.get('review_html_found')}`"
             )
@@ -669,7 +737,7 @@ def format_audit_markdown(audit: dict[str, Any]) -> str:
                 else ("LFS SHA256 MISMATCH ✕" if hf.get("rollouts_sha256_match") is False else "blob checked")
             )
             lines.append(
-                f"- **HF Remote Check**: reachable=`{hf.get('reachable')}`, public=`{hf.get('is_public')}`, "
+                f"- **HF Remote Check**: reachable=`{hf.get('reachable')}`, public=`{hf.get('is_public')}`{rev_suffix}, "
                 f"rollouts.jsonl=`{hf.get('rollouts_jsonl_found')}` ({sha_note}), `{preview_name}`=`{hf.get('review_html_found')}`"
             )
     if audit["errors"]:

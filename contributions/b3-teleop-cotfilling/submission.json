@@ -1,0 +1,42 @@
+{
+  "schema_version": "sharerua.submission.v1",
+  "slug": "b3-teleop-cotfilling",
+  "title": "SmartMore B3 Multi-Task Teleoperation",
+  "summary": "306 successful SmartMore B3 teleoperation episodes cover stacking blocks, pouring tea and threading a zip tie. Each of the 8,837 annotated keyframes pairs three camera views and a dual-arm state with an absolute action target and a retrospective English explanation.",
+  "benchmark_id": "real_bimanual",
+  "source_track": "offline_demo_converted",
+  "cot_source": "retrospective_synthetic",
+  "contribution_type": "new_dataset",
+  "contributors": [
+    {
+      "name": "ShareRUA Maintainers",
+      "github": "rua-index",
+      "affiliation": "StarVLA Community"
+    }
+  ],
+  "hf_dataset_id": "shareRUA/b3-teleop-cotfilling",
+  "license": "other",
+  "dataset_split": "train",
+  "training_eligible": true,
+  "holdout_verified": true,
+  "holdout_statement": "All three source exports assign these episodes to train (103 stack_blocks, 103 pour_tea, 100 thread_zip_tie). No online evaluation or holdout episodes were imported.",
+  "dataset_meta": {
+    "data_origin": "teleop_demo",
+    "rollout_method": "human_teleop",
+    "policy_or_agent": "Human operator",
+    "cot_pattern": "keyframe_rationale",
+    "execution_paradigm": "direct_action",
+    "trace_fidelity": "offline_converted",
+    "outcome_tier": "success_complete",
+    "environment": "real_bimanual",
+    "task_families": [
+      "stack_blocks",
+      "pour_tea",
+      "thread_zip_tie"
+    ],
+    "language": "en",
+    "success_filter": "success_only",
+    "cot_pattern_note": "English explanations were generated retrospectively from the recorded observations, task and actions.",
+    "notes": "The contributor confirmed that all 306 real-robot demonstrations succeeded. Each sampled turn uses the recorded same-row command at 50 Hz. Layouts are estimated from object placement in the first front-camera frame. The 103 stack_blocks episodes also appear in shareRUA/b3_stack_blocks. Do not count them twice."
+  }
+}

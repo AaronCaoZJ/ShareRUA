@@ -1,0 +1,145 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "PandaOmron mobile manipulator",
+  "execution_paradigm": "direct_action",
+  "control_frequency_hz": 20,
+  "cameras": [
+    {
+      "id": "robot0_agentview_left",
+      "role": "left_external",
+      "resolution": [
+        256,
+        256
+      ]
+    },
+    {
+      "id": "robot0_agentview_right",
+      "role": "right_external",
+      "resolution": [
+        256,
+        256
+      ]
+    },
+    {
+      "id": "robot0_eye_in_hand",
+      "role": "eye_in_hand",
+      "resolution": [
+        256,
+        256
+      ]
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "unavailable",
+    "fields": [],
+    "notes": "Only RGB and language were available to the policy. State is null."
+  },
+  "action_spec": {
+    "control_mode": "robocasa365.pandaomron.hybrid_mobile_base.native12/v1",
+    "coordinate_frame": "robot_base",
+    "horizon_steps_per_turn": 5,
+    "horizon_description": "At most 5 consecutive executed controls per selected decision. Actual length is len(actions), from 1 to 5. No padding.",
+    "fields": [
+      {
+        "name": "actions",
+        "shape": [
+          12
+        ],
+        "unit": "normalized_native12",
+        "description": "One vector per 20 Hz control step, time-major in the actions array. Order is eef_dx, eef_dy, eef_dz, eef_drx, eef_dry, eef_drz, gripper_close, base_forward, base_side, base_yaw, torso_delta, base_mode. EEF delta: robot base frame, unit=0.05m; base forward/side: current base frame, unit=1m/s; yaw unit=1.5rad/s; torso delta unit=0.05m. base-frame axis-angle delta, unit=0.5rad; binary base_mode 0=achieved arm goal, 1=desired arm goal. Gripper 0 opens, 1 closes."
+      }
+    ],
+    "channels": [
+      "eef_dx",
+      "eef_dy",
+      "eef_dz",
+      "eef_drx",
+      "eef_dry",
+      "eef_drz",
+      "gripper_close",
+      "base_forward",
+      "base_side",
+      "base_yaw",
+      "torso_delta",
+      "base_mode"
+    ],
+    "low": [
+      -1.0,
+      -1.0,
+      -1.0,
+      -1.0,
+      -1.0,
+      -1.0,
+      0.0,
+      -1.0,
+      -1.0,
+      -1.0,
+      -1.0,
+      0.0
+    ],
+    "high": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "native_spec": {
+      "mode": "robocasa365.pandaomron.hybrid_mobile_base.native12/v1",
+      "size": 12,
+      "names": [
+        "eef_dx",
+        "eef_dy",
+        "eef_dz",
+        "eef_drx",
+        "eef_dry",
+        "eef_drz",
+        "gripper_close",
+        "base_forward",
+        "base_side",
+        "base_yaw",
+        "torso_delta",
+        "base_mode"
+      ],
+      "low": [
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        0.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        0.0
+      ],
+      "high": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control_hz": 20,
+      "frame": "EEF delta: robot base frame, unit=0.05m; base forward/side: current base frame, unit=1m/s; yaw unit=1.5rad/s; torso delta unit=0.05m",
+      "rotation": "base-frame axis-angle delta, unit=0.5rad; binary base_mode 0=achieved arm goal, 1=desired arm goal",
+      "gripper": "binary 0=open, 1=close; native -1/+1; no fractional values"
+    }
+  }
+}

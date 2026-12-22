@@ -1,0 +1,35 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "Guava tabletop arm",
+  "cameras": [
+    {
+      "id": "scene",
+      "role": "scene RGB",
+      "resolution": [
+        512,
+        512
+      ]
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "table_aligned",
+    "fields": [
+      {
+        "name": "observation",
+        "unit": "source",
+        "description": "Position in metres, RPY in degrees, gripper percent open. Table z=0."
+      }
+    ]
+  },
+  "action_spec": {
+    "control_mode": "tool_call",
+    "coordinate_frame": "table_aligned",
+    "fields": [
+      {
+        "name": "tool_call",
+        "unit": "source",
+        "description": "Original tool names and arguments. Absolute move in metres, rotate in degrees about body axes. Terminal text retained."
+      }
+    ]
+  }
+}
