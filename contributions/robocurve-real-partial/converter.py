@@ -5114,7 +5114,11 @@ def coding(html, url):
             if k not in ("output", "error", "exit_code", "image", "t", "kind")
         }
         c = call(i, name, json.dumps(params))
-        if x.get("exit_code") in (None, 0) and not x.get("error"):
+        if (
+            name == "run" and x.get("exit_code") == 0
+            if ANNOTATED
+            else x.get("exit_code") in (None, 0)
+        ) and not x.get("error"):
             targets.append(len(messages))
         messages.extend(
             [
@@ -5155,7 +5159,14 @@ def robot(html):
             if role in ("system", "user"):
                 blocks = [text(value)]
                 if role == "user" and i:
-                    blocks += observations[i - 1]
+                    steps = set(
+                        map(
+                            int,
+                            re.findall(r"camera ['\"]?\w+['\"]? \(step (\d+)\)", value),
+                        )
+                    )
+                    for step in sorted(steps):
+                        blocks += observations[step]
                 messages.append(dict(role=role, content=blocks))
             elif role == "assistant":
                 msg = dict(role=role, content=value)
@@ -5180,7 +5191,11 @@ def robot(html):
                         content=[text(value)],
                     )
                 )
-                if not re.match(r"(error|rejected|failed|blocked)", value, re.I):
+                if (
+                    value.startswith("executing move_to over ")
+                    if ANNOTATED
+                    else not re.match(r"(error|rejected|failed|blocked)", value, re.I)
+                ):
                     targets.append(index)
     return messages, sorted(set(targets)), images
 
@@ -5196,6 +5211,15 @@ def convert_selected(selected, annotations):
         )
         if not images or not targets:
             raise ValueError("Missing visual interactions: " + key)
+        visible = {
+            b["image"]
+            for m in msgs
+            if isinstance(m["content"], list)
+            for b in m["content"]
+            if b["type"] == "image"
+        }
+        if not set(images) <= visible:
+            raise ValueError("Observation step mismatch: " + key)
         label = (
             annotations[uid]
             if ANNOTATED
@@ -5214,6 +5238,13 @@ def convert_selected(selected, annotations):
         if ANNOTATED:
             events = label["progress_evidence"].get("execution_receipts", [])
             for event, i in zip(events, RECEIPTS.get(uid, []), strict=True):
+                m = msgs[receipts[i]]
+                if not any(
+                    c["id"] == m["tool_call_id"]
+                    for t in targets
+                    for c in msgs[t].get("tool_calls", [])
+                ):
+                    raise ValueError("Unverified execution receipt " + event)
                 receipt_refs[event] = receipts[i]
         meta = dict(
             label,
