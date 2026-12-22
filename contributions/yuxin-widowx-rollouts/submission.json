@@ -9,9 +9,9 @@
   "contribution_type": "new_dataset",
   "contributors": [
     {
-      "name": "Yuxin Chen",
-      "github": "yx-chen-ust",
-      "hf": "chen210210203"
+      "name": "ShareRUA Maintainer",
+      "github": "rua-index",
+      "affiliation": "StarVLA Community"
     }
   ],
   "hf_dataset_id": "shareRUA/simplerenv-widowx-success-rollouts-terra-high",
@@ -37,7 +37,7 @@
       "widowx_spoon_on_towel",
       "widowx_stack_cube"
     ],
-    "source_attribution": "Yuxin Chen, SimplerEnv WidowX simulator rollouts",
-    "notes": "Yuxin Chen collected these SimplerEnv WidowX evaluation rollouts using GPT Astra-only. GPT-6.1 Terra (high) generated English rationales after execution from the current camera observations, task, EEF state and executed action chunk. These explanations are retrospective annotations, not decision-time model reasoning. The original decision notes and full-precision action values are retained separately in the archive. EEF poses were recovered by replay. All camera frames matched the original RGB pixels and the final native success was reproduced. Actions use four decimal places in the dialogue."
+    "source_attribution": "ShareRUA Maintainer, SimplerEnv WidowX simulator rollouts",
+    "notes": "ShareRUA Maintainer collected these SimplerEnv WidowX evaluation rollouts using GPT Astra-only. GPT-6.1 Terra (high) generated English rationales after execution from the current camera observations, task, EEF state and executed action chunk. These explanations are retrospective annotations, not decision-time model reasoning. The original decision notes and full-precision action values are retained separately in the archive. EEF poses were recovered by replay. All camera frames matched the original RGB pixels and the final native success was reproduced. Actions use four decimal places in the dialogue."
   }
 }
