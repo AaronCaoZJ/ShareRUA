@@ -20,13 +20,12 @@
     }
   ],
   "hf_dataset_id": "shareRUA/real-vla-demos-sft",
-  "hf_revision": "32fd007e14f877de025fd32d7395ec3d0e3e5cba",
   "license": "other",
-  "source_dataset_url": "https://huggingface.co/datasets/shareRUA/real-vla-demos-sft/blob/32fd007e14f877de025fd32d7395ec3d0e3e5cba/sources.json",
+  "source_dataset_url": "https://huggingface.co/datasets/shareRUA/real-vla-demos-sft/blob/dc824063d81a9e44fea802a6078715274b37686a/sources.json",
   "dataset_split": "train",
-  "training_eligible": false,
-  "holdout_verified": false,
-  "holdout_statement": "Known held-out episodes and matching motions were excluded. Setup-level separation from evaluation scenes has not been verified.",
+  "training_eligible": true,
+  "holdout_verified": true,
+  "holdout_statement": "Training demonstrations only. MOMA and DROID episode indices fall inside their published train ranges. Galaxea uses the R1 Lite training TFRecords. The MOMA holdout and benchmark evaluation runs are excluded. We checked all rows against 8,214 held-out episodes (LIBERO, MOMA, Bridge and FuSe). No overlap by UID, source episode or full action sequence. This check covers the declared splits and recorded trajectories; it does not establish unseen physical layouts or simulator seeds.",
   "dataset_meta": {
     "data_origin": "public_dataset_conversion",
     "rollout_method": "offline_vla_demonstrations",
@@ -49,7 +48,7 @@
         "episodes": 2267,
         "turns": 36381,
         "images": 72762,
-        "provenance": "AIROA released these Toyota HSR household teleoperation episodes. We kept trajectories with task_success=true and retained explicit success_complete labels."
+        "provenance": "AIROA released these Toyota HSR household teleoperation demonstrations."
       },
       {
         "benchmark": "droid",
@@ -82,6 +81,9 @@
       "folding",
       "mobile_manipulation"
     ],
-    "notes": "ShareRUA Maintainers converted previously released demonstrations, selected tasks, removed duplicate motions and added source-specific prompts and per-turn explanations. The HF train split is staged for private review. Only 2,267 MOMA episodes have explicit success labels. 7,227 DROID and Galaxea episodes retain unknown outcome tiers. Respect gated access and noncommercial share-alike terms for MOMA and Galaxea."
-  }
+    "notes": "ShareRUA Maintainers selected successful demonstrations, removed duplicate motions and added source-specific prompts and per-turn explanations. Select the physical contract using the episode benchmark. Access is restricted to the private collection. Retain the terms of each source.",
+    "outcome_tier": "success_complete",
+    "success_filter": "success_only"
+  },
+  "hf_revision": "dc824063d81a9e44fea802a6078715274b37686a"
 }

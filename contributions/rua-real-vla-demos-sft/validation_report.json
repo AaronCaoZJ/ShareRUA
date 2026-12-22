@@ -3,36 +3,36 @@
   "status": "PASS",
   "storage_format": "parquet",
   "validation_scope": "per_source_full",
-  "scope": "Aggregate of full source-level validation results, not a combined submission audit. Shards matched to HF by SHA-256. unique_tasks counts normalized groups within sources. Camera order and action widths are source-specific.",
-  "validator_revision": "dc9d9b0ecfa6715f150a0455b119646e769bcfd5",
-  "hf_revision": "32fd007e14f877de025fd32d7395ec3d0e3e5cba",
+  "scope": "Full validation of each source against its own physical contract, aggregated by benchmark. Tasks are normalized groups within sources, not physical layouts.",
+  "validator_revision": "3e4cf00873935378cd2d2bacb2a261429cad8124",
+  "validated_at": "2026-12-22T12:46:20Z",
   "source_validation": {
     "moma": {
       "status": "PASS",
       "episodes": 2267,
       "supervised_turns": 36381,
-      "turns_with_think_rationale": 36381,
       "image_references": 72762,
+      "turns_with_think_rationale": 36381,
       "contract_json_sha256": "dbb0cf7893ab243e40cd9c24125c968bcfab4e19bdc674d8b044259b482c6b51",
-      "source_validation_time": "2026-12-17T11:18:10Z"
+      "validated_at": "2026-12-22T12:43:06Z"
     },
     "droid": {
       "status": "PASS",
       "episodes": 7027,
       "supervised_turns": 117333,
-      "turns_with_think_rationale": 117333,
       "image_references": 351999,
+      "turns_with_think_rationale": 117333,
       "contract_json_sha256": "440e5a2740a3dda93f31cd917128371b70762fbf05af0482b14b84a675e0946d",
-      "source_validation_time": "2026-12-17T11:23:17Z"
+      "validated_at": "2026-12-22T12:46:12Z"
     },
     "galaxea": {
       "status": "PASS",
       "episodes": 200,
       "supervised_turns": 5389,
-      "turns_with_think_rationale": 5389,
       "image_references": 16167,
+      "turns_with_think_rationale": 5389,
       "contract_json_sha256": "d45a4a15a134ac1093e471f955396075ad00695826a98a5f957b8b78224703d5",
-      "source_validation_time": "2026-12-17T11:23:32Z"
+      "validated_at": "2026-12-22T12:46:20Z"
     }
   },
   "stats": {
@@ -46,13 +46,9 @@
     "json_structured_action_turns": 159103,
     "episodes_with_layout_id": 0,
     "episodes_missing_layout_id": 9494,
-    "success_episodes": 2267,
-    "unique_tasks": 2205,
-    "split_counts": {
-      "train": 9494,
-      "eval": 0,
-      "unlabeled": 0
-    },
+    "success_episodes": 9494,
+    "observation_turns_with_state": 159103,
+    "unique_physical_episodes": 9494,
     "turn_histogram": {
       "1": 0,
       "2-5": 221,
@@ -61,21 +57,53 @@
       "21-50": 2218,
       "51+": 161
     },
-    "outcome_tier_counts": {
-      "success_complete": 2267,
-      "goal_directed_partial": 0,
-      "unlabeled": 7227
+    "split_counts": {
+      "train": 9494,
+      "eval": 0,
+      "unlabeled": 0
     },
+    "outcome_tier_counts": {
+      "success_complete": 9494,
+      "goal_directed_partial": 0,
+      "unlabeled": 0
+    },
+    "unique_tasks": 2205,
     "avg_rationale_words": 273.1
+  },
+  "checks": {
+    "chat_roles_and_boundaries": true,
+    "tool_call_pairing_ok": true,
+    "all_referenced_images_decoded": true,
+    "causal_user_anti_leakage": true,
+    "no_host_path_or_prompt_leakage": true,
+    "holdout_split_check": true,
+    "layout_diversity_cap_ok": true,
+    "outcome_tier_separation_ok": true
+  },
+  "split_audit": {
+    "checked": 9494,
+    "held_out": {
+      "bridge-eval": 5147,
+      "fuse-eval": 2076,
+      "libero-eval": 391,
+      "moma-eval": 600
+    },
+    "uid_overlap": 0,
+    "source_episode_overlap": 0,
+    "action_sequence_overlap": 0
   },
   "errors": [],
   "error_count": 0,
   "warnings": [
-    "Per-source validation predates the combined submission. Submission approval and holdout isolation are pending.",
-    "No stable layout IDs. Task group counts are not layout counts.",
-    "7,227 real episodes lack explicit per-episode outcomes."
+    "moma: rollouts.jsonl: 2267/2267 episode(s) lack meta.layout_id (or initial_state_id/scene_id/instance_id/seed); record layout_id so per-layout diversity (<= 20/layout) can be verified",
+    "droid: rollouts.jsonl: 135 episode(s) exceed 50 turns and 135 episode(s) exceed 150 images; if converting high-frequency teleop (20-50Hz), consider sparse manipulation keyframes or action-chunked turns (horizon_steps_per_turn)",
+    "droid: contract.json: state_spec declares non-EEF fields only; when converting trajectories, prefer including physically interpretable EEF observation state (position, orientation, gripper in a named frame) whenever available",
+    "droid: rollouts.jsonl: 7027/7027 episode(s) lack meta.layout_id (or initial_state_id/scene_id/instance_id/seed); record layout_id so per-layout diversity (<= 20/layout) can be verified",
+    "galaxea: rollouts.jsonl: 26 episode(s) exceed 50 turns and 26 episode(s) exceed 150 images; if converting high-frequency teleop (20-50Hz), consider sparse manipulation keyframes or action-chunked turns (horizon_steps_per_turn)",
+    "galaxea: contract.json: state_spec declares non-EEF fields only; when converting trajectories, prefer including physically interpretable EEF observation state (position, orientation, gripper in a named frame) whenever available",
+    "galaxea: rollouts.jsonl: 200/200 episode(s) lack meta.layout_id (or initial_state_id/scene_id/instance_id/seed); record layout_id so per-layout diversity (<= 20/layout) can be verified"
   ],
-  "warning_count": 3,
+  "warning_count": 7,
   "parquet_shards": [
     {
       "path": "data/train-00000-of-00079.parquet",
@@ -256,458 +284,463 @@
     {
       "path": "data/train-00022-of-00079.parquet",
       "split": "train",
-      "size_bytes": 100263711,
-      "sha256": "18da2d139ba15f23b224e8a10eda563b3cf6f545f07590fae83ba1c71bf589fc",
+      "size_bytes": 100269425,
+      "sha256": "5c8751733f56ea8a05e1cd678a1dad883d9b302a0726eb058965fbefadfffdfc",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00023-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101404875,
-      "sha256": "51c2e76865a89ab208b7421eeb4c0930899f1e4005092143a47591b7f92b2c19",
+      "size_bytes": 101409913,
+      "sha256": "3cc0551737f56a18fda0f94f95201be3824c9ee3deaa869a2c60fcd29fece571",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00024-of-00079.parquet",
       "split": "train",
-      "size_bytes": 100286335,
-      "sha256": "ae24920656303c72829fba9dc3a526c8830f557016648daa2dd85b01707254c3",
+      "size_bytes": 100292396,
+      "sha256": "a8590b0a75eb069ad9f94c87fd982a8c369fef8deec7ab9ebf22e39e40235b2f",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00025-of-00079.parquet",
       "split": "train",
-      "size_bytes": 100239800,
-      "sha256": "3b9d39f5ae615dde4cd5cef9aa9c371e7da703c154228bca73d120ecf96402b7",
+      "size_bytes": 100246179,
+      "sha256": "9fa418f154052b35716e6d083a7d59e797c0b14556e38ac9012cb8dc32b3a1de",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00026-of-00079.parquet",
       "split": "train",
-      "size_bytes": 100638150,
-      "sha256": "acaf3b566100bab5381a22a8bd4ec51bb4fcbb20ea34bdf6e4b6c8f3e2fb73b8",
+      "size_bytes": 100645238,
+      "sha256": "6740a907685e7523cc92d84241d4224da6f95507e2da63a83d8a364f07845c86",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00027-of-00079.parquet",
       "split": "train",
-      "size_bytes": 100904905,
-      "sha256": "19394c4798e8783cc5cb9fdcfbd8146adf595259da714a13cd6de547cfca79f0",
+      "size_bytes": 100911653,
+      "sha256": "ea8e0151e1808e6a7267c2c92243ec025dfbff541a115fc57edeb26015cb5996",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00028-of-00079.parquet",
       "split": "train",
-      "size_bytes": 100645187,
-      "sha256": "8393821d95410c709ba455190d2a7030eecdd5279e421425c6ce282a5ba004be",
+      "size_bytes": 100654294,
+      "sha256": "d8f41a489ca9982b95e0d831f9db46f0f46f31b74e078bcad78071d76a7bdef5",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00029-of-00079.parquet",
       "split": "train",
-      "size_bytes": 102305926,
-      "sha256": "3a59bb7659a78f3aea2372cae2c932be7c06e4f3d5f6334e1971e773ea44bb0e",
+      "size_bytes": 102317026,
+      "sha256": "05682a76d2b8129c6227362095f12ec0c599f4e0c86a14571a8e31db69f52b05",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00030-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101069819,
-      "sha256": "bb588570d8aa447477ecceb8118bcba99acf2591e795475bca3d5ddac59c0b27",
+      "size_bytes": 101080279,
+      "sha256": "7b60a65c034f341362dcf42e9372b4e1b1d862b0dc090a89343bd9009d2ed426",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00031-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101771509,
-      "sha256": "1396692e8e3b290e7003857179105b98a4be085b32aadfc94744598239357181",
+      "size_bytes": 101783633,
+      "sha256": "c6689071bf25bd06aba3f38ab65c2368cefdc996ecbb3aee80550ddc6dd73484",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00032-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101693033,
-      "sha256": "73c091c1249cc5dd310866a38fd402a428151b3a291be2a70dc8989e59b042ef",
+      "size_bytes": 101705149,
+      "sha256": "ec022c3f5de9f39ed854d9cc5d2fb8189d3806297227276a679fa155d57f7668",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00033-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101712297,
-      "sha256": "89e688e22105d0e9bdfb0d9de072c276291f292b7029f4ae684b7c2fb5ba2e63",
+      "size_bytes": 101724091,
+      "sha256": "97fc6b67430ce78d8b85367439633ac2f3f1360e0e8cb3af4a6ea971578b699b",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00034-of-00079.parquet",
       "split": "train",
-      "size_bytes": 102484472,
-      "sha256": "90cab6d71f5fdcbbc135b5118fee85088c6d58951bfa48846ce575850ad600dc",
+      "size_bytes": 102497251,
+      "sha256": "54f42af1196c146dc4e9cbe12f1979385d849e4ab3a19b51040717e2de893854",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00035-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101165800,
-      "sha256": "96f9314591f5a1b5a9023740bb54442cb123597086d163f1cbe0957300821aff",
+      "size_bytes": 101176917,
+      "sha256": "e51263b7ccabbf9ac7f0abedd4dc18c83c844e80abe5296a50724534edb690fb",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00036-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101260999,
-      "sha256": "fe99ee7550739b5a1831215b58a2271ffe7bd5a0398a85e638844afa62813309",
+      "size_bytes": 101272126,
+      "sha256": "0e380873a9d5b6812b4ab9a5f4a91e44e23c7e23b74abf0f9b2eb0d6504c9a55",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00037-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101857590,
-      "sha256": "3a0fc2b5bb4b8c2061a8e9e3bdaf8f8ec5039a7acc383bc20c0bc7b5e4fb1836",
+      "size_bytes": 101869030,
+      "sha256": "f478f564045efcd967b801a3aeca4d34ecca5729639594bfd33209154c03abd7",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00038-of-00079.parquet",
       "split": "train",
-      "size_bytes": 100678531,
-      "sha256": "421b9b6cdf79cb33406b812d2226cd2a3cc236f0c1bf31d499c182a8f8ec305c",
+      "size_bytes": 100688958,
+      "sha256": "049f5473a5e5b723668fbe9e9b98b49f361d0cbc8a7693fd51d1e41a30853387",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00039-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101495181,
-      "sha256": "c5897e29874dfe50390afbc99d3f1d24d2c0975c4ef9b31c0e08097e7d8cb931",
+      "size_bytes": 101506632,
+      "sha256": "c17eb8658db2a94117b2742fc181ddff9d2f1f6d4a10d19f001dbc6fae1d27bf",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00040-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101752294,
-      "sha256": "2e7c8224d7254d203760cef665a2357db2ec67d8b8e428fb2b0b6c6723741b52",
+      "size_bytes": 101765081,
+      "sha256": "e27be36368500b54635008ffbb7633e6698c92ea57ffd48034f2cd60db389afa",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00041-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101525347,
-      "sha256": "7e5423b1328bf9bbf454632b6e0a1e4bba95a2deb86bc776ba08eb9cfad2f598",
+      "size_bytes": 101536782,
+      "sha256": "45cd88739cdd0df81d3ce943885a0c83693a300353ea5dd7c7314f1cbebeb545",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00042-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101008209,
-      "sha256": "7ad9e6521871c74f72652cc18922c68f8f0ffeefa5133f7ccec7298f0a3c7c3d",
+      "size_bytes": 101020311,
+      "sha256": "1ff3d3e5082d7b4e985761039dba32a82967829756207e120f02c0060cb61c12",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00043-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101295919,
-      "sha256": "00331da88ebd7e756568f8d0c5bf4b8efdc3f9684c3e123a83812952a3d022ac",
+      "size_bytes": 101308705,
+      "sha256": "55846fc62fb2434e8f1e1748a4138bdc10ec01f4f7d724be24323579b12989a1",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00044-of-00079.parquet",
       "split": "train",
-      "size_bytes": 100978019,
-      "sha256": "497fc51be13d4921d6bea9db057067034396b984c7817de791fc53cbcbec928b",
+      "size_bytes": 100989801,
+      "sha256": "86f481d18f2cd920238668ff64dda3c52be013bc42db190d6c13add6caffc7dd",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00045-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101209597,
-      "sha256": "1bf099fccc1b6643c088985d6f09534d38958db7bf5db02ceda72191262f0475",
+      "size_bytes": 101222392,
+      "sha256": "0af39535aaf67c79c743e395e8527924335216f805c417dbc9c1b50992e88633",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00046-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101045582,
-      "sha256": "ab9b1eb9e468cfe834a713616ff398813c453a6ebed2a4d88bf26bed616038ab",
+      "size_bytes": 101056705,
+      "sha256": "b3470fb185c4a87a00bc79b3e5bb69587444e54e36dcb95810d4e5d12e1c743d",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00047-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101194822,
-      "sha256": "bfeb4395aec0ff946bb5ff6e11c41d24b81b5e1b662fb219787ab613629df34e",
+      "size_bytes": 101206601,
+      "sha256": "374337fbd6a4623cf8cb9e98826a61829f51771c5bd04bf1475054a01ea2e6a1",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00048-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101516076,
-      "sha256": "a1092378706a886abc2593474c95ee697b3600aede17bbec56e2ca66ea862dde",
+      "size_bytes": 101529194,
+      "sha256": "3b74113f01837692c13dc30575231d7f91ae30e4c411949a9d7549b753ec2dbb",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00049-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101044544,
-      "sha256": "30a70e4fa1067d55b4470ce780ac6484f40a5404444626f1c4efd4e8e85e2de7",
+      "size_bytes": 101057336,
+      "sha256": "0949a70572f7ecfa7a14572549f6566cf2314f9327f6aa91dee88c39d07b3a3a",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00050-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101493107,
-      "sha256": "8b7dec073e1cf7fec896d5d46cff2c42eb40605288d319118e11e27ff55d68b6",
+      "size_bytes": 101505232,
+      "sha256": "a145f828aa713aaba4531f95c70eff4449853640d8e2ad166ff11b6c0c87df52",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00051-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101758450,
-      "sha256": "2785c644cba7b4a64813a164358db3e35452f4a9529fa4fd26ea6f39eeb83f8f",
+      "size_bytes": 101770588,
+      "sha256": "573f113734bf9f194ced4028fcb932888f2b0b890f28495fa0d7a1a2d1079ed2",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00052-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101233887,
-      "sha256": "bb9f7f5405d4765ea3913c728576319b64f78d92f467913d1b7debb2b7ad301b",
+      "size_bytes": 101246345,
+      "sha256": "602fc2bade7c54593b64f21cb58d0f136632b70888dba8b3f72b1e066e8d2e49",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00053-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101203210,
-      "sha256": "a11f1d44d178cc05b6d153e4c25b3aff7b9b12a1b34e19dee88c9c63ed51fb7b",
+      "size_bytes": 101214657,
+      "sha256": "6fe7c7c8149b1c31677c5136d50309e5da74b4410c25ad9e356e90a22258bd08",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00054-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101782179,
-      "sha256": "940d94c0289148dbaeb884afad335fa5667eb8d4ea4eb8fa0a307821beab165c",
+      "size_bytes": 101793611,
+      "sha256": "2abdc96149afe0e269c74c3a5904b302a5f927cab0600425796971ba47690059",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00055-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101636647,
-      "sha256": "7401a6235367ff3214dacea7ddc81f1cc6b7e950b3e8f499daaa4b609c388145",
+      "size_bytes": 101649457,
+      "sha256": "27bfb68de27f8f49d9c56b5947357a138e5a57fe4a7ff8959483fa2bf72e586f",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00056-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101455294,
-      "sha256": "27e6f0531229f43bd4f07b9983246b4f837048df12d280fb096b168a02053c3f",
+      "size_bytes": 101467732,
+      "sha256": "c20b32b87fc796b31bcbe320c38654757dc82e1fb49b4fa310dae054ad55002b",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00057-of-00079.parquet",
       "split": "train",
-      "size_bytes": 100979982,
-      "sha256": "309a470bbee10e92afef288fa3f795b91121b56d80d61228693af658ccb2382a",
+      "size_bytes": 100992089,
+      "sha256": "587748ea7d718f29d189e79e66fef85f65118c8e5b0c7d48636ac7b3d02a1ccc",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00058-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101161581,
-      "sha256": "776f28ccd87a0fe1076bd2de7a0539f4ed507ee51674781abe58bcdb876cdf8d",
+      "size_bytes": 101173352,
+      "sha256": "03002a3fa0fa81b1dc812925e26a9faf391181070e5daa5130ce97006198fd4d",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00059-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101288462,
-      "sha256": "15b89e67091ed0ef2956992236c9c425e75449e2bacec77011b3241e32e7416a",
+      "size_bytes": 101300250,
+      "sha256": "b2e3963d592e415e58b4805ac8f5c9d57961879c1455ecc90b0e9d150c13971f",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00060-of-00079.parquet",
       "split": "train",
-      "size_bytes": 100895087,
-      "sha256": "ab872ad8ee50b5bbb8f9e87d6c19548483e28e77cec2e75b8ddd2dacf3fe07d9",
+      "size_bytes": 100906539,
+      "sha256": "060ea40152fbd05f6aebe20e559ebce244b3b6f11e7f07c84430fc8a9039ef69",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00061-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101073338,
-      "sha256": "44c6f9e4321e46a9092c343baf7b3ede17652995054c2fd95bd17222b707894a",
+      "size_bytes": 101084436,
+      "sha256": "f950a71ba29198d0ba86f01107a049b353861043dc61bcf7040902722117f1fc",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00062-of-00079.parquet",
       "split": "train",
-      "size_bytes": 102841539,
-      "sha256": "4ce1f83a369f33871b9de94ba4313a0e470b020f1b504f34685232dd225f2f90",
+      "size_bytes": 102852984,
+      "sha256": "a71eb5a132f32e7393cc89c4a2b2e497a489a4b8dd37fb7aea3b35699f90d3da",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00063-of-00079.parquet",
       "split": "train",
-      "size_bytes": 100651625,
-      "sha256": "4406f56bdd6dc65ce7c0c0e8af4b629b3daa98e469ad4ae832df577b59ce210f",
+      "size_bytes": 100662403,
+      "sha256": "d4e0e1aa84e2c61f2d6752c7a7febeea7f2fb39ffecf0eb7c62c8db56cc2d762",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00064-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101110573,
-      "sha256": "0ba5c0835ab586ded7c6542c4bdc56ae68221e7bc9474f3198299ba4c184d68b",
+      "size_bytes": 101122013,
+      "sha256": "b4dd8c804a7ba3953c97ce26e398918e46f0885959b2bd4eaa0a2d3e834abbad",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00065-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101485766,
-      "sha256": "815c3d5fb4f45bd8f79ae99861f592f5c5eb57a1a1142e9b57e565780bae9b21",
+      "size_bytes": 101497909,
+      "sha256": "de059848d0ce6e0cb883f2ecafe71856358f728e9e64ea7f11c6c50c731ce2da",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00066-of-00079.parquet",
       "split": "train",
-      "size_bytes": 103032693,
-      "sha256": "9e99e3d52291a3f8215bf4c72f8e5c9cfcc18ea5448889afbdef7abf0a0de358",
+      "size_bytes": 103045491,
+      "sha256": "5fa98d65d7ecaac69fa509fda39a886290654e59da4ab76ad2799314a95e31d2",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00067-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101415822,
-      "sha256": "1818b6d4a062897831a474ea3547ae0f25bae284b05f1d73bb9280a7f43be180",
+      "size_bytes": 101427930,
+      "sha256": "8e678392923a5e61c0ec1c90d0f41816b77f572133f073f7274e2d6a0d6a0135",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00068-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101551645,
-      "sha256": "ca8afd4af0daa920b776169f1d6575e5d91cf4837a5deff0d636d67acd79e7a9",
+      "size_bytes": 101563756,
+      "sha256": "20e299f04f0c7a5bac09684bfb93e727991823b166e768a2cfd936ecb1a09ef2",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00069-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101032346,
-      "sha256": "4eb995ecca23aab4075f3f8d510f84b0b7d33e75d5c5eebc427baf2baa4e53da",
+      "size_bytes": 101044461,
+      "sha256": "173765993050932de9bcfc03220ee0af404c1cf7bc8fb5c641a501a1a7892a16",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00070-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101800188,
-      "sha256": "2fab609995f9148589989246c4efea492fb6aa663ed494eac1f44b017c1f2d12",
+      "size_bytes": 101812655,
+      "sha256": "4e882c422a826179dc0f3b49c857fad5b55c000d65276dd3fc724936b80b75b9",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00071-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101306591,
-      "sha256": "5584498ec8e873bf1e968ed4f787e85827edae2f3f5bff193fb1e7446ce110d4",
+      "size_bytes": 101317694,
+      "sha256": "fd91f3a1326ab4e8b1a8fcc375909862e74625aa52abace093d5357ec75bfce0",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00072-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101200392,
-      "sha256": "09bb865681df247d32d05aa1292116819b866845a81260242cb8f37d1173cbd9",
+      "size_bytes": 101212521,
+      "sha256": "725f88a9c053aa62ec6157ce0ce3f5d2b92dea46d59d1a41d5c3827b2bc9ea3d",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00073-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101342272,
-      "sha256": "6563c91eff10ac8c6f025608627b06c484639bcd616dc1582d1434b5b47be559",
+      "size_bytes": 101354743,
+      "sha256": "4efdebc1ed5912961cace7393803563438116e48ff74cdd4ecec2256407de822",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00074-of-00079.parquet",
       "split": "train",
-      "size_bytes": 100809565,
-      "sha256": "b47966590b089a6dbe25e4e35b9628ec7fe6a191c9d6997b9ae1747bc7cf8a3a",
+      "size_bytes": 100821672,
+      "sha256": "9ab7b240299fbb41ca547c7d75303aba9ccf2d86e9598d69c4c2d8ebf0eb406c",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00075-of-00079.parquet",
       "split": "train",
-      "size_bytes": 37848535,
-      "sha256": "c6b60f4c2cb045908bc95666e32b0ea9a20483d2df4d8d861f8f58a31e87d40b",
+      "size_bytes": 37852572,
+      "sha256": "427c69bf063ae3531055b00bd0e3c12a81c5cc073cdfb0b916dbe833f1c50e7d",
       "benchmark": "droid",
       "config": "droid"
     },
     {
       "path": "data/train-00076-of-00079.parquet",
       "split": "train",
-      "size_bytes": 103369411,
-      "sha256": "c1926c0eed06c0983cd02cbc8739e18cae8f806423d7c9de399af36d989fb4c0",
+      "size_bytes": 103375149,
+      "sha256": "19a813cc72e5a8efb83cdadbe7fd5279f6b4cf460a49e91c7a0522b93130105d",
       "benchmark": "galaxea",
       "config": "galaxea"
     },
     {
       "path": "data/train-00077-of-00079.parquet",
       "split": "train",
-      "size_bytes": 101336541,
-      "sha256": "b88ba475a19cfb2ab2836c1d3d51a4bfb25a9d83770e137360428138f8a941ff",
+      "size_bytes": 101347640,
+      "sha256": "0da332feee93a558f7071c3fb29f3b2e3a4f8d1f9a4b998a8ec87996a3bdea58",
       "benchmark": "galaxea",
       "config": "galaxea"
     },
     {
       "path": "data/train-00078-of-00079.parquet",
       "split": "train",
-      "size_bytes": 1699837,
-      "sha256": "bd012ec62b8e155978676d981c8aff72ceb6bbac22af00319a66286af632cb1d",
+      "size_bytes": 1700172,
+      "sha256": "d61bc20b6ce0a9dbcb9c2ecde3ae2bef82fc9300fc20df58288eac3788f6b3fb",
       "benchmark": "galaxea",
       "config": "galaxea"
     }
-  ]
+  ],
+  "hashes": {
+    "contract_json_sha256": "a38ddafa410c0b5d8b20d141e5ed2cd581f6c14489de78231e14f04acb947416",
+    "submission_json_sha256": "86ccaf5ba1e7eef625f525942c0f09c7c685a863795b140b962c030cac23a7da"
+  },
+  "hf_revision": "dc824063d81a9e44fea802a6078715274b37686a"
 }
