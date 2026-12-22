@@ -23,7 +23,7 @@
     }
   ],
   "hf_dataset_id": "shareRUA/pear-yam-eval",
-  "source_dataset_url": "https://huggingface.co/datasets/zhuoyang20/pear-real-robot-evals-oar/tree/38ca7dbcca6d5eee63cbfc51b6e9c3acf80db9cf",
+  "source_dataset_url": "https://huggingface.co/zhuoyang20#datasets",
   "license": "CC-BY-4.0",
   "holdout_verified": true,
   "holdout_statement": "All selected trials and their context windows remain in eval. No training rows are exported. Success filtering precludes estimating benchmark success rates.",
@@ -37,19 +37,19 @@
     "declared_total_episodes": 53,
     "environment": "real",
     "source_attribution": "PEAR team (MIT HAN Lab) published the original data. ShareRUA Maintainers (StarVLA Community) curated the subset, implemented the adapter and validated the sample.",
-    "source_dataset_name": "zhuoyang20/pear-real-robot-evals-oar",
+    "source_dataset_name": "PEAR real-robot evaluations (zhuoyang20)",
     "source_revision": "38ca7dbcca6d5eee63cbfc51b6e9c3acf80db9cf",
     "source_project": "https://github.com/mit-han-lab/pear",
-    "notes": "Three alignment trials form the sample. Keep the original action text once. Omit duplicate parsed calls and status events that the model did not see. The declared count is the eligible source pool before per-layout limits. The contract describes the review sample. See each episode for its own task, sensors and control interface. Original assets retain their terms. The shareRUA Hub repository contains the adapter and its configuration only.",
+    "notes": "Three alignment trials form the sample. Keep the original action text once. Omit duplicate parsed calls and status events that the model did not see. The declared count is the eligible source pool before per-layout limits. The contract describes the review sample. See each episode for its own task, sensors and control interface. Original assets retain their terms. The Hub includes a three-episode HTML review with compressed images and sampled dialogue.",
     "outcome_tier": "success_complete",
     "policy_or_agent": "Qwen3.8-27B, PEAR and PEAR-LIBERO_only",
     "task_families": [
       "Block alignment",
       "Object pickup"
     ],
-    "upstream_hf_dataset_id": "zhuoyang20/pear-real-robot-evals-oar",
     "upstream_hf_revision": "38ca7dbcca6d5eee63cbfc51b6e9c3acf80db9cf",
-    "upstream_source_url": "https://huggingface.co/datasets/zhuoyang20/pear-real-robot-evals-oar/tree/38ca7dbcca6d5eee63cbfc51b6e9c3acf80db9cf"
+    "upstream_source_url": "https://huggingface.co/zhuoyang20#datasets",
+    "source_hub_id": "6b28bc178ba8e595427ad5cd"
   },
-  "hf_revision": "6fbc3853056c7ff38f2d6d6468f03e4ca00e083a"
+  "hf_revision": "3336ed729d5d7a406b852680d385ba4f85acde1f"
 }
