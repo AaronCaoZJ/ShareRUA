@@ -40,7 +40,7 @@
     "source_dataset_name": "FastRUA/ora-traces",
     "source_revision": "0d12b1adc2db66960bc1971df62ff66283163b4f",
     "source_project": "https://github.com/fast-rua",
-    "notes": "The official step limit excludes 371 late completions and 429 unsolved trials. Of 2,757 in-limit successes, the pinned index places 70 above the 10-trial limit across six RoboDojo groups. The remaining 2,687 are the index-based selection across 1,411 groups. The layout key uses simulator, native task and seed. Repeated context windows count once per source trial. Review uses three single-segment LIBERO-Pro code episodes. The adapter handles repeated context and rolling observations by supervising new calls only. The contract describes the review sample. The Hub hosts only the adapter, documentation and metadata.",
+    "notes": "The official step limit excludes 371 late completions and 429 unsolved trials. Of 2,757 in-limit successes, the pinned index places 70 above the 10-trial limit across six RoboDojo groups. The remaining 2,687 are the index-based selection across 1,411 groups. The layout key uses simulator, native task and seed. Repeated context windows count once per source trial. Review uses three single-segment LIBERO-Pro code episodes. The adapter handles repeated context and rolling observations by supervising new calls only. The contract describes the review sample. The Hub includes a three-episode HTML review with compressed images and sampled dialogue.",
     "policy_or_agent": "FastRUA ORA with seven open models",
     "task_families": [
       "LIBERO-Pro",
@@ -53,5 +53,5 @@
     "upstream_hf_revision": "0d12b1adc2db66960bc1971df62ff66283163b4f",
     "upstream_source_url": "https://huggingface.co/datasets/FastRUA/ora-traces/tree/0d12b1adc2db66960bc1971df62ff66283163b4f"
   },
-  "hf_revision": "724211a5ca6b8b2209f5f904c2a53f582dab8438"
+  "hf_revision": "d80246f5f63128bc77927f30abb6071284ddbb8f"
 }

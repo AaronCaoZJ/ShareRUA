@@ -6,15 +6,22 @@ Run converter.py --out review for three samples, --all --out data for the capped
 Use --source-dir PATH to reuse a local author snapshot. --offline prohibits network access.
 Keep original terms and attribution. Never execute recorded commands or actions."""
 
-import argparse, gzip, hashlib, io, json, os, re, shutil
-from pathlib import Path
+import argparse
+import gzip
+import hashlib
+import io
+import json
+import re
+import shutil
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from urllib.parse import quote
+
 import requests
+from PIL import Image
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
-from PIL import Image
 
 session = requests.Session()
 session.mount(
@@ -41,12 +48,7 @@ def checked(cache, name, expected=None, root=None):
     if not path.is_file():
         if OFFLINE:
             raise FileNotFoundError(path)
-        headers = {}
-        if SOURCE == "acap" and os.getenv("HF_TOKEN") and root == ROOT:
-            headers["Authorization"] = "Bearer " + os.environ["HF_TOKEN"]
-        with session.get(
-            root + quote(name, safe="/"), headers=headers, stream=True, timeout=180
-        ) as r:
+        with session.get(root + quote(name, safe="/"), stream=True, timeout=180) as r:
             r.raise_for_status()
             with tmp.open("wb") as g:
                 for b in r.iter_content(1 << 20):
@@ -87,7 +89,6 @@ def main():
         help="Local author dataset snapshot, rooted at its repository directory",
     )
     ap.add_argument("--offline", action="store_true")
-    ap.add_argument("--annotations", type=Path)
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--limit", type=int, default=3)
     mode.add_argument("--all", action="store_true")
@@ -106,7 +107,7 @@ def main():
     here = Path(__file__).parent
     subpath = here / "submission.json"
     sub = json.loads(subpath.read_bytes()) if subpath.is_file() else SUBMISSION
-    annotations = labels(CACHE, args.annotations, sub) if ANNOTATED else {}
+    annotations = {}
     selected = {}
     counts = Counter()
     capped = 0
@@ -227,7 +228,7 @@ SUBMISSION = {
         "source_dataset_name": "FastRUA/ora-traces",
         "source_revision": "0d12b1adc2db66960bc1971df62ff66283163b4f",
         "source_project": "https://github.com/fast-rua",
-        "notes": "The official step limit excludes 371 late completions and 429 unsolved trials. Of 2,757 in-limit successes, the pinned index places 70 above the 10-trial limit across six RoboDojo groups. The remaining 2,687 are the index-based selection across 1,411 groups. The layout key uses simulator, native task and seed. Repeated context windows count once per source trial. Review uses three single-segment LIBERO-Pro code episodes. The adapter handles repeated context and rolling observations by supervising new calls only. The contract describes the review sample. The Hub hosts only the adapter, documentation and metadata.",
+        "notes": "The official step limit excludes 371 late completions and 429 unsolved trials. Of 2,757 in-limit successes, the pinned index places 70 above the 10-trial limit across six RoboDojo groups. The remaining 2,687 are the index-based selection across 1,411 groups. The layout key uses simulator, native task and seed. Repeated context windows count once per source trial. Review uses three single-segment LIBERO-Pro code episodes. The adapter handles repeated context and rolling observations by supervising new calls only. The contract describes the review sample. The Hub includes a three-episode HTML review with compressed images and sampled dialogue.",
         "policy_or_agent": "FastRUA ORA with seven open models",
         "task_families": [
             "LIBERO-Pro",
