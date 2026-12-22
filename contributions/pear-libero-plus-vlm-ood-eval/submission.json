@@ -1,0 +1,47 @@
+{
+  "schema_version": "sharerua.submission.v1",
+  "slug": "pear-libero-plus-vlm-ood-eval",
+  "title": "LIBERO-Plus and LIBERO-PRO OOD Closed-Loop Trajectories with VLM Visual Rationales",
+  "summary": "904 closed-loop verified OOD manipulation trajectories (9,911 decision turns) across LIBERO-Plus (background, camera, layout, lighting, sensor noise, robot initial state) and LIBERO-PRO (language, object, spatial swap) perturbations, with 384x384 dual-camera frames, robot_base cm/rad EEF states, and multimodal VLM visual rationales.",
+  "benchmark_id": "libero_plus",
+  "source_track": "offline_demo_converted",
+  "cot_source": "retrospective_synthetic",
+  "contribution_type": "new_dataset",
+  "contributors": [
+    {
+      "name": "jiehuihuang",
+      "github": "JackAILab",
+      "hf": "JackAILab"
+    }
+  ],
+  "hf_dataset_id": "JackAILab/pear-libero-plus-vlm-ood-eval",
+  "license": "Apache-2.0",
+  "dataset_split": "eval",
+  "training_eligible": false,
+  "holdout_verified": true,
+  "holdout_statement": "All 904 LIBERO-Plus and LIBERO-PRO out-of-distribution trajectories are strictly isolated in the eval split (dataset_split='eval', training_eligible=false) so OOD evaluation benchmarks never leak into standard LIBERO training splits.",
+  "dataset_meta": {
+    "data_origin": "public_dataset_conversion",
+    "rollout_method": "pear_adaptive_closed_loop_eef",
+    "cot_pattern": "keyframe_rationale",
+    "cot_pattern_note": "Multimodal VLM visual rationales grounded directly on the perturbed 384x384 agentview and wrist RGB frames and measured robot_base cm/rad end-effector poses.",
+    "execution_paradigm": "direct_action",
+    "trace_fidelity": "projected_execution",
+    "success_filter": "success_only",
+    "policy_or_agent": "PEAR 3D anchor-adaptive MotionController closed-loop execution + multimodal VLM visual grounding",
+    "environment": "LIBERO-Plus & LIBERO-PRO",
+    "task_families": [
+      "plus_background",
+      "plus_camera",
+      "plus_layout",
+      "plus_light",
+      "plus_noise",
+      "plus_robot",
+      "pro_lan",
+      "pro_object",
+      "pro_swap"
+    ],
+    "collection_period": "2026-12",
+    "language": "en"
+  }
+}
