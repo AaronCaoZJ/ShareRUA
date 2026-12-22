@@ -9,9 +9,9 @@
   "contribution_type": "public_dataset_conversion",
   "contributors": [
     {
-      "name": "Yuxin Chen",
-      "github": "yx-chen-ust",
-      "hf": "chen210210203"
+      "name": "ShareRUA Maintainer",
+      "github": "rua-index",
+      "affiliation": "StarVLA Community"
     }
   ],
   "hf_dataset_id": "shareRUA/franka-gello-single-dual-arm",
@@ -62,7 +62,7 @@
       "Use both arms to put the folded umbrella into the bag.",
       "Use both arms to put the glasses into the bag."
     ],
-    "source_attribution": "Yuxin Chen. Original datasets: https://huggingface.co/datasets/chen210210203/messy_pick_egg_place_white_bowl, https://huggingface.co/datasets/chen210210203/messy_pick_object_place_plat_spot, https://huggingface.co/datasets/chen210210203/messy_pick_object_place_white_bowl, https://huggingface.co/datasets/chen210210203/messy_water_to_cup, https://huggingface.co/datasets/chen210210203/messy_water_to_pot, https://www.modelscope.cn/datasets/yuxinchen/dual_arm_glass, https://www.modelscope.cn/datasets/yuxinchen/dual_arm_unber, https://www.modelscope.cn/datasets/yuxinchen/make_sandwich, https://www.modelscope.cn/datasets/yuxinchen/move_place_gaizi, https://www.modelscope.cn/datasets/yuxinchen/pick_place_weather",
-    "notes": "Yuxin Chen recorded these real tabletop demonstrations with GELLO. GPT-6.1 Terra (high) generated retrospective English action rationales from the current views, measured TCP poses, commanded gripper widths, task and recorded actions. These annotations describe the demonstrated motion. They are not operator testimony. Each episode preserves all original actions in order, segmented into 3–5 steps per turn. The dialogue uses four decimals. Full-precision commands and states are in original-records.zip. One repository includes both right-arm and dual-arm trajectories. The physical contract is specified per arm, with 7 or 14 action values and 2 or 3 views per step as indicated by episode metadata. There is no assumed shared base or calibrated cross-camera transform."
+    "source_attribution": "ShareRUA Maintainer. Original datasets: https://huggingface.co/datasets/chen210210203/messy_pick_egg_place_white_bowl, https://huggingface.co/datasets/chen210210203/messy_pick_object_place_plat_spot, https://huggingface.co/datasets/chen210210203/messy_pick_object_place_white_bowl, https://huggingface.co/datasets/chen210210203/messy_water_to_cup, https://huggingface.co/datasets/chen210210203/messy_water_to_pot, https://www.modelscope.cn/datasets/yuxinchen/dual_arm_glass, https://www.modelscope.cn/datasets/yuxinchen/dual_arm_unber, https://www.modelscope.cn/datasets/yuxinchen/make_sandwich, https://www.modelscope.cn/datasets/yuxinchen/move_place_gaizi, https://www.modelscope.cn/datasets/yuxinchen/pick_place_weather",
+    "notes": "ShareRUA Maintainer recorded these real tabletop demonstrations with GELLO. GPT-6.1 Terra (high) generated retrospective English action rationales from the current views, measured TCP poses, commanded gripper widths, task and recorded actions. These annotations describe the demonstrated motion. They are not operator testimony. Each episode preserves all original actions in order, segmented into 3–5 steps per turn. The dialogue uses four decimals. Full-precision commands and states are in original-records.zip. One repository includes both right-arm and dual-arm trajectories. The physical contract is specified per arm, with 7 or 14 action values and 2 or 3 views per step as indicated by episode metadata. There is no assumed shared base or calibrated cross-camera transform."
   }
 }
