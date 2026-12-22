@@ -1,0 +1,59 @@
+{
+  "schema_version": "sharerua.submission.v1",
+  "slug": "robodojo-fable5-code-agent-rollouts",
+  "title": "RoboDojo Code-Agent Rollouts with Failure Recovery (Claude Fable 5, Fast-RUA harness)",
+  "summary": "40 successful closed-loop RoboDojo (ARX X5 dual-arm, Isaac Sim 5.1) episodes over 20 tasks, driven by Claude Fable 5 through the Fast-RUA rua_harness python robot API with SAM3 perception. Native tool calls, execution receipts, requested camera pictures and summarized reasoning are kept. 20 episodes recover from a failed grasp, slip or error; 8 of them had an induced mid-carry slip. Layout sets 1-2 only.",
+  "benchmark_id": "robodojo",
+  "contribution_type": "new_dataset",
+  "source_track": "native_agentic",
+  "cot_source": "native",
+  "dataset_split": "train",
+  "training_eligible": true,
+  "contributors": [
+    {
+      "name": "Yucheng Wang",
+      "github": "WANGAndyYucheng",
+      "hf": "WANGAndyYucheng",
+      "affiliation": "HKUST"
+    }
+  ],
+  "hf_dataset_id": "WANGAndyYucheng/robodojo-fable5-code-agent-rollouts",
+  "license": "Apache-2.0",
+  "holdout_verified": true,
+  "holdout_statement": "All episodes use RoboDojo arx_x5 layout sets 1 and 2; none use layout set 0 (the official evaluation set) or the atomic-task test seed 101.",
+  "dataset_meta": {
+    "data_origin": "evaluation_rollout",
+    "rollout_method": "zero_shot_frontier_vlm_harness",
+    "cot_pattern": "code_execution_trace",
+    "execution_paradigm": "code_as_policy",
+    "trace_fidelity": "sanitized_native",
+    "harness": "Fast-RUA rua_harness (RuaHarness)",
+    "policy_or_agent": "Claude Fable 5 (reasoning effort high)",
+    "environment": "RoboDojo arx_x5, Isaac Sim 5.1",
+    "task_families": [
+      "arrange_largest_number",
+      "classify_objects",
+      "cover_blocks",
+      "deposit_coin",
+      "fill_egg_holder",
+      "hang_mugs",
+      "imitate_sorting_sequence",
+      "insert_key",
+      "insert_tubes",
+      "make_kong",
+      "play_Xylophone",
+      "play_tic_tac_toe",
+      "plug_in_charger",
+      "pour_balls_into_vase",
+      "push_T",
+      "push_T_random",
+      "sort_nesting_dolls_by_size",
+      "stack_blocks",
+      "stack_blocks_random",
+      "swap_T"
+    ],
+    "success_filter": "success_only",
+    "language": "en",
+    "notes": "Assistant turns whose python cell raised an error are kept as context but left out of supervise. Each robot.look picture is in the user turn that delivered it and each reply carries its summarized thinking, including the ones the harness later dropped from the live context (meta.restored_from_logs). meta.turn_annotations marks error_recovery turns (after harness feedback such as 'slipped out' or 'closed fully (empty)'); meta.perturbation records induced slips. Host paths are replaced with /workspace. Task cards carry the RoboDojo wiki score ladder and, where available, the per-task skill note as it appears in the public Fast-RUA-SFT-Action dataset (Haodong082399/Fast-RUA-SFT-Action), so prompts match Fast-RUA's own RoboDojo data."
+  }
+}

@@ -1,0 +1,257 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "dual_arm_arx_x5",
+  "cameras": [
+    {
+      "id": "head",
+      "role": "external_third_person",
+      "notes": "Native 640x480 or 640x360. Resolution can change between turns; no cropping or stretching."
+    },
+    {
+      "id": "left_wrist",
+      "role": "eye_in_hand",
+      "notes": "Native 640x480 or 640x360. Resolution can change between turns; no cropping or stretching."
+    },
+    {
+      "id": "right_wrist",
+      "role": "eye_in_hand",
+      "notes": "Native 640x480 or 640x360. Resolution can change between turns; no cropping or stretching."
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "robot_base",
+    "fields": [
+      {
+        "name": "left_arm.x",
+        "shape": [
+          1
+        ],
+        "unit": "cm",
+        "description": "Measured tool pose component in base frame"
+      },
+      {
+        "name": "left_arm.y",
+        "shape": [
+          1
+        ],
+        "unit": "cm",
+        "description": "Measured tool pose component in base frame"
+      },
+      {
+        "name": "left_arm.z",
+        "shape": [
+          1
+        ],
+        "unit": "cm",
+        "description": "Measured tool pose component in base frame"
+      },
+      {
+        "name": "left_arm.roll",
+        "shape": [
+          1
+        ],
+        "unit": "rad",
+        "description": "Measured tool pose component in base frame"
+      },
+      {
+        "name": "left_arm.pitch",
+        "shape": [
+          1
+        ],
+        "unit": "rad",
+        "description": "Measured tool pose component in base frame"
+      },
+      {
+        "name": "left_arm.yaw",
+        "shape": [
+          1
+        ],
+        "unit": "rad",
+        "description": "Measured tool pose component in base frame"
+      },
+      {
+        "name": "left_gripper.width",
+        "shape": [
+          1
+        ],
+        "unit": "cm",
+        "description": "Measured gap, not a command"
+      },
+      {
+        "name": "right_arm.x",
+        "shape": [
+          1
+        ],
+        "unit": "cm",
+        "description": "Measured tool pose component in base frame"
+      },
+      {
+        "name": "right_arm.y",
+        "shape": [
+          1
+        ],
+        "unit": "cm",
+        "description": "Measured tool pose component in base frame"
+      },
+      {
+        "name": "right_arm.z",
+        "shape": [
+          1
+        ],
+        "unit": "cm",
+        "description": "Measured tool pose component in base frame"
+      },
+      {
+        "name": "right_arm.roll",
+        "shape": [
+          1
+        ],
+        "unit": "rad",
+        "description": "Measured tool pose component in base frame"
+      },
+      {
+        "name": "right_arm.pitch",
+        "shape": [
+          1
+        ],
+        "unit": "rad",
+        "description": "Measured tool pose component in base frame"
+      },
+      {
+        "name": "right_arm.yaw",
+        "shape": [
+          1
+        ],
+        "unit": "rad",
+        "description": "Measured tool pose component in base frame"
+      },
+      {
+        "name": "right_gripper.width",
+        "shape": [
+          1
+        ],
+        "unit": "cm",
+        "description": "Measured gap, not a command"
+      }
+    ]
+  },
+  "action_spec": {
+    "coordinate_frame": "robot_base",
+    "control_mode": "delta_eef_pose",
+    "horizon_steps_per_turn": 1,
+    "fields": [
+      {
+        "name": "left_arm.x",
+        "shape": [
+          1
+        ],
+        "unit": "cm",
+        "description": "Add to the corresponding measured pose component"
+      },
+      {
+        "name": "left_arm.y",
+        "shape": [
+          1
+        ],
+        "unit": "cm",
+        "description": "Add to the corresponding measured pose component"
+      },
+      {
+        "name": "left_arm.z",
+        "shape": [
+          1
+        ],
+        "unit": "cm",
+        "description": "Add to the corresponding measured pose component"
+      },
+      {
+        "name": "left_arm.roll",
+        "shape": [
+          1
+        ],
+        "unit": "rad",
+        "description": "Add to the corresponding measured pose component"
+      },
+      {
+        "name": "left_arm.pitch",
+        "shape": [
+          1
+        ],
+        "unit": "rad",
+        "description": "Add to the corresponding measured pose component"
+      },
+      {
+        "name": "left_arm.yaw",
+        "shape": [
+          1
+        ],
+        "unit": "rad",
+        "description": "Add to the corresponding measured pose component"
+      },
+      {
+        "name": "left_gripper.opening",
+        "shape": [
+          1
+        ],
+        "unit": "normalized_0_to_1",
+        "description": "Absolute: 0 closes, 1 opens (typically 8.8 cm)"
+      },
+      {
+        "name": "right_arm.x",
+        "shape": [
+          1
+        ],
+        "unit": "cm",
+        "description": "Add to the corresponding measured pose component"
+      },
+      {
+        "name": "right_arm.y",
+        "shape": [
+          1
+        ],
+        "unit": "cm",
+        "description": "Add to the corresponding measured pose component"
+      },
+      {
+        "name": "right_arm.z",
+        "shape": [
+          1
+        ],
+        "unit": "cm",
+        "description": "Add to the corresponding measured pose component"
+      },
+      {
+        "name": "right_arm.roll",
+        "shape": [
+          1
+        ],
+        "unit": "rad",
+        "description": "Add to the corresponding measured pose component"
+      },
+      {
+        "name": "right_arm.pitch",
+        "shape": [
+          1
+        ],
+        "unit": "rad",
+        "description": "Add to the corresponding measured pose component"
+      },
+      {
+        "name": "right_arm.yaw",
+        "shape": [
+          1
+        ],
+        "unit": "rad",
+        "description": "Add to the corresponding measured pose component"
+      },
+      {
+        "name": "right_gripper.opening",
+        "shape": [
+          1
+        ],
+        "unit": "normalized_0_to_1",
+        "description": "Absolute: 0 closes, 1 opens (typically 8.8 cm)"
+      }
+    ]
+  }
+}

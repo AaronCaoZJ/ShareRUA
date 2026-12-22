@@ -1,0 +1,45 @@
+{
+  "schema_version": "sharerua.submission.v1",
+  "slug": "rua-eb-habitat",
+  "title": "EmbodiedBench HABITAT evaluation",
+  "summary": "EmbodiedBench agents navigate simulated homes and manipulate objects in Habitat. Each evaluation episode pairs a first-person view with the original descriptions, plans and executed action IDs.",
+  "benchmark_id": "custom_eb_habitat",
+  "source_track": "native_agentic",
+  "cot_source": "native",
+  "contribution_type": "public_dataset_conversion",
+  "contributors": [
+    {
+      "name": "ShareRUA Maintainers",
+      "github": "rua-index",
+      "affiliation": "StarVLA Community"
+    }
+  ],
+  "hf_dataset_id": "shareRUA/embodiedbench-habitat-rollout",
+  "license": "other",
+  "source_dataset_url": "https://huggingface.co/datasets/EmbodiedBench/EB-Habitat_trajectory_dataset",
+  "dataset_split": "eval",
+  "training_eligible": false,
+  "holdout_verified": true,
+  "holdout_statement": "All episodes in this package are held out for evaluation.",
+  "dataset_meta": {
+    "data_origin": "public_dataset_conversion",
+    "rollout_method": "eb-habitat",
+    "cot_pattern": "stepwise_visual_cot",
+    "environment": "custom_eb_habitat",
+    "language": "en",
+    "success_filter": "success_only",
+    "source_dataset_name": "EmbodiedBench/EB-Habitat_trajectory_dataset",
+    "source_revision": "d391eba8684b0de0c4f37a223e69237c91444209",
+    "source_attribution": "EmbodiedBench",
+    "notes": "We selected 1,651 successful Habitat evaluation episodes with nonempty plans from the multi-step release. Each turn uses the source image from before the action. Execution feedback from the previous plan goes in the next observation, never in the target. We retained the source descriptions, reflections and language plans. The exported actions are the original action IDs in execution order. The upstream dataset does not specify a redistribution license. Access is limited to the team.",
+    "task_families": [
+      "base",
+      "common_sense",
+      "complex_instruction",
+      "long_horizon",
+      "spatial_relationship",
+      "visual_appearance"
+    ],
+    "policy_or_agent": "EmbodiedBench source models; see meta.model"
+  }
+}

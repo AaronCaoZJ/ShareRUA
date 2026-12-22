@@ -29,6 +29,11 @@
       "type": "string",
       "description": "Matches a registry/benchmarks/<id>.json file id or custom_<name>"
     },
+    "environment_domain": {
+      "type": "string",
+      "enum": ["real_world", "simulation", "mixed"],
+      "description": "Optional explicit environment domain ('real_world', 'simulation', or 'mixed'). Recommended especially for custom_* real-robot datasets so portal telemetry and rankings count real-robot episodes accurately without relying on benchmark_id prefixes."
+    },
     "contribution_type": {
       "type": "string",
       "enum": [
@@ -120,11 +125,25 @@
       "type": "string",
       "description": "Open-source Hugging Face dataset repo ID under contributor's own user/org namespace (e.g. your-lab/robocasa-rua-v1). Maintainers record official Collection status separately in registry/verified.json upon merge."
     },
+    "hf_revision": {
+      "type": "string",
+      "pattern": "^([0-9a-f]{40}|main)$",
+      "description": "Optional (recommended) 40-char lowercase Hugging Face Git commit SHA pinning the exact audited snapshot so future upstream HF updates do not break verification. Omit or set 'main' for legacy unpinned submissions."
+    },
     "source_dataset_url": {"type": "string"},
     "license": {"type": "string"},
     "holdout_verified": {"type": "boolean"},
     "holdout_statement": {"type": "string"},
     "submitted_at": {"type": "string"},
+    "updated_at": {
+      "type": "string",
+      "description": "Optional ISO date (YYYY-MM-DD) of the latest in-place HF receipt sync; keeps original submitted_at intact."
+    },
+    "initial_episodes": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Optional original episode count auto-recorded on in-place sync so later expansions never retroactively take Scene Pioneer slots from other contributors."
+    },
     "dataset_meta": {
       "type": "object",
       "description": "Structured metadata filled by the contributor or their coding agent to power the ShareRUA Data Dashboard.",
@@ -161,6 +180,7 @@
             "keyframe_rationale",
             "error_recovery_branch",
             "code_execution_trace",
+            "tool_use_trace",
             "subtask_plan_cot",
             "other"
           ],
@@ -169,6 +189,32 @@
         "cot_pattern_note": {
           "type": "string",
           "description": "Optional short description when cot_pattern is 'other' or has custom reasoning formatting."
+        },
+        "execution_paradigm": {
+          "type": "string",
+          "enum": [
+            "direct_action",
+            "tool_calling",
+            "code_as_policy",
+            "cli_coding_agent",
+            "hierarchical_harness",
+            "hybrid"
+          ],
+          "description": "Optional RUA interaction paradigm (matches contract.json -> execution_paradigm when declared)."
+        },
+        "trace_fidelity": {
+          "type": "string",
+          "enum": [
+            "wire_exact",
+            "sanitized_native",
+            "projected_execution",
+            "offline_converted"
+          ],
+          "description": "Provenance fidelity level: wire_exact (unmodified online model-visible trace), sanitized_native (path/noise-cleaned native agent trace), projected_execution (low-level physical actions projected from a higher-level code/planner rollout), or offline_converted (converted from teleop/scripted demos)."
+        },
+        "derived_from": {
+          "type": "string",
+          "description": "Optional upstream slug or HF dataset ID when this submission is a dual-view projection derived from another dataset (e.g. EEF projection of a Code Mode dataset)."
         },
         "environment": {
           "type": "string",

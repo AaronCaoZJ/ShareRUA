@@ -16,7 +16,7 @@ if str(REPO_ROOT) not in sys.path:
 
 DEFAULT_SHARD_MB = 256
 DEFAULT_ROW_GROUP_MB = 32
-PARQUET_SCHEMA_VERSION = "sharerua.parquet.v1"
+PARQUET_SCHEMA_VERSION = "sharerua.parquet.v2"
 
 
 def pyarrow_available() -> bool:
@@ -81,6 +81,10 @@ def build_arrow_schema():
         [
             ("role", pa.string()),
             ("content", pa.list_(content_block_type)),
+            ("reasoning_content", pa.string()),
+            ("tool_calls_json", pa.string()),
+            ("tool_call_id", pa.string()),
+            ("name", pa.string()),
         ]
     )
     image_type = pa.struct(
@@ -103,6 +107,7 @@ def build_arrow_schema():
                 "num_images": {"dtype": "int32", "_type": "Value"},
                 "success": {"dtype": "bool", "_type": "Value"},
                 "outcome_tier": {"dtype": "string", "_type": "Value"},
+                "tools_json": {"dtype": "string", "_type": "Value"},
                 "messages": [
                     {
                         "role": {"dtype": "string", "_type": "Value"},
@@ -113,6 +118,10 @@ def build_arrow_schema():
                                 "image_index": {"dtype": "int32", "_type": "Value"},
                             }
                         ],
+                        "reasoning_content": {"dtype": "string", "_type": "Value"},
+                        "tool_calls_json": {"dtype": "string", "_type": "Value"},
+                        "tool_call_id": {"dtype": "string", "_type": "Value"},
+                        "name": {"dtype": "string", "_type": "Value"},
                     }
                 ],
                 "images": {"feature": {"_type": "Image"}, "_type": "Sequence"},
@@ -133,6 +142,7 @@ def build_arrow_schema():
         pa.field("num_images", pa.int32()),
         pa.field("success", pa.bool_()),
         pa.field("outcome_tier", pa.string()),
+        pa.field("tools_json", pa.string()),
         pa.field("messages", pa.list_(message_type)),
         pa.field("images", pa.list_(image_type)),
         pa.field("supervise", pa.list_(pa.int32())),
@@ -187,15 +197,27 @@ def encode_episode_row(
     raw_bytes_total = len(uid.encode("utf-8"))
     assistant_indices: list[int] = []
 
+    raw_tools = row.get("tools")
+    tools_json = (
+        json.dumps(raw_tools, ensure_ascii=False)
+        if isinstance(raw_tools, list) and raw_tools
+        else None
+    )
+    if tools_json is not None:
+        raw_bytes_total += len(tools_json.encode("utf-8"))
+
     for msg_idx, msg in enumerate(raw_messages):
         role = str(msg["role"])
         if role == "assistant":
             assistant_indices.append(msg_idx)
-        content = msg["content"]
+        content = msg.get("content")
         blocks: list[dict[str, Any]] = []
-        if isinstance(content, str):
-            blocks.append({"type": "text", "text": content, "image_index": None})
-            raw_bytes_total += len(content.encode("utf-8"))
+        if content is None:
+            pass
+        elif isinstance(content, str):
+            if content or not msg.get("tool_calls"):
+                blocks.append({"type": "text", "text": content, "image_index": None})
+                raw_bytes_total += len(content.encode("utf-8"))
         elif isinstance(content, list):
             for blk in content:
                 btype = str(blk["type"])
@@ -218,7 +240,36 @@ def encode_episode_row(
                     raise ValueError(f"Unsupported content block type {btype!r} in episode {uid}")
         else:
             raise ValueError(f"Unsupported message content type in episode {uid} msg {msg_idx}")
-        typed_messages.append({"role": role, "content": blocks})
+
+        reasoning_val = msg.get("reasoning_content")
+        reasoning_str = str(reasoning_val) if isinstance(reasoning_val, str) else None
+        if reasoning_str:
+            raw_bytes_total += len(reasoning_str.encode("utf-8"))
+
+        raw_tc = msg.get("tool_calls")
+        tool_calls_json = (
+            json.dumps(raw_tc, ensure_ascii=False)
+            if isinstance(raw_tc, list) and raw_tc
+            else None
+        )
+        if tool_calls_json:
+            raw_bytes_total += len(tool_calls_json.encode("utf-8"))
+
+        tc_id_val = msg.get("tool_call_id")
+        tc_id_str = str(tc_id_val) if tc_id_val is not None else None
+        name_val = msg.get("name")
+        name_str = str(name_val) if name_val is not None else None
+
+        typed_messages.append(
+            {
+                "role": role,
+                "content": blocks,
+                "reasoning_content": reasoning_str,
+                "tool_calls_json": tool_calls_json,
+                "tool_call_id": tc_id_str,
+                "name": name_str,
+            }
+        )
 
     supervise = row.get("supervise")
     if supervise is None:
@@ -254,6 +305,7 @@ def encode_episode_row(
         "num_images": len(images),
         "success": success_val,
         "outcome_tier": outcome_tier,
+        "tools_json": tools_json,
         "messages": typed_messages,
         "images": images,
         "supervise": supervise_list,
@@ -290,10 +342,10 @@ def decode_parquet_row(
         role = str(msg["role"])
         raw_blocks = msg.get("content") or []
         has_image = any(str(b.get("type")) == "image" for b in raw_blocks)
-        if role in {"system", "assistant"} and not has_image and len(raw_blocks) == 1 and str(raw_blocks[0].get("type")) == "text":
-            messages.append({"role": role, "content": str(raw_blocks[0].get("text") or "")})
-        elif role == "user" and not has_image and len(raw_blocks) == 1 and str(raw_blocks[0].get("type")) == "text":
-            messages.append({"role": role, "content": str(raw_blocks[0].get("text") or "")})
+        if not raw_blocks:
+            content_out: Any = ""
+        elif not has_image and len(raw_blocks) == 1 and str(raw_blocks[0].get("type")) == "text":
+            content_out = str(raw_blocks[0].get("text") or "")
         else:
             out_blocks: list[dict[str, Any]] = []
             for blk in raw_blocks:
@@ -307,14 +359,29 @@ def decode_parquet_row(
                     out_blocks.append({"type": "image", "image": image_pairs[idx][0]})
                 else:
                     raise ValueError(f"Unsupported block type {btype!r} in parquet episode {uid}")
-            messages.append({"role": role, "content": out_blocks})
+            content_out = out_blocks
+
+        out_msg: dict[str, Any] = {"role": role, "content": content_out}
+        if isinstance(msg.get("reasoning_content"), str):
+            out_msg["reasoning_content"] = msg["reasoning_content"]
+        tc_raw = msg.get("tool_calls_json")
+        if isinstance(tc_raw, str) and tc_raw.strip():
+            out_msg["tool_calls"] = json.loads(tc_raw)
+        if isinstance(msg.get("tool_call_id"), str) and msg["tool_call_id"]:
+            out_msg["tool_call_id"] = msg["tool_call_id"]
+        if isinstance(msg.get("name"), str) and msg["name"]:
+            out_msg["name"] = msg["name"]
+        messages.append(out_msg)
 
     meta_raw = row.get("meta_json")
     meta = json.loads(meta_raw) if isinstance(meta_raw, str) and meta_raw.strip() else {}
     out_row: dict[str, Any] = {
         "uid": uid,
-        "messages": messages,
     }
+    tools_raw = row.get("tools_json")
+    if isinstance(tools_raw, str) and tools_raw.strip():
+        out_row["tools"] = json.loads(tools_raw)
+    out_row["messages"] = messages
     supervise = row.get("supervise")
     if supervise is not None:
         out_row["supervise"] = [int(i) for i in supervise]
@@ -324,20 +391,33 @@ def decode_parquet_row(
 
 
 def find_parquet_shards(dataset_dir: Path) -> list[Path]:
-    """Return sorted data/*.parquet shards (train before eval) under a ShareRUA Parquet dataset directory."""
-    data_dir = dataset_dir / "data"
-    if not data_dir.is_dir():
-        return []
-
+    """Return sorted Parquet shards under data/ (recursively) or multi-config subdirectories."""
     def _shard_sort_key(p: Path) -> tuple[int, str]:
         split = p.stem.split("-")[0] if "-" in p.stem else p.stem
         rank = 0 if split == "train" else (1 if split == "eval" else 2)
-        return (rank, p.name)
+        try:
+            rel = p.relative_to(dataset_dir).as_posix()
+        except ValueError:
+            rel = p.name
+        return (rank, rel)
 
-    return sorted(
-        (p for p in data_dir.glob("*.parquet") if p.is_file() and not p.name.startswith(".")),
-        key=_shard_sort_key,
-    )
+    data_dir = dataset_dir / "data"
+    if data_dir.is_dir():
+        in_data = [
+            p for p in data_dir.rglob("*.parquet")
+            if p.is_file() and not any(part.startswith(".") for part in p.relative_to(dataset_dir).parts)
+        ]
+        if in_data:
+            return sorted(in_data, key=_shard_sort_key)
+
+    skip_roots = {"staging", "hf_dataset", "hf_parquet", "__pycache__"}
+    nested = [
+        p for p in dataset_dir.rglob("*.parquet")
+        if p.is_file()
+        and not any(part.startswith(".") for part in p.relative_to(dataset_dir).parts)
+        and (len(p.relative_to(dataset_dir).parts) == 1 or p.relative_to(dataset_dir).parts[0] not in skip_roots)
+    ]
+    return sorted(nested, key=_shard_sort_key)
 
 
 def iter_parquet_episodes(dataset_dir: Path) -> Iterator[tuple[int, dict[str, Any], list[tuple[str, bytes]]]]:

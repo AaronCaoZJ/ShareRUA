@@ -74,9 +74,77 @@ COT_PATTERN_VALUES = (
     "keyframe_rationale",
     "error_recovery_branch",
     "code_execution_trace",
+    "tool_use_trace",
     "subtask_plan_cot",
     "other",
 )
+EXECUTION_PARADIGM_VALUES = (
+    "direct_action",
+    "tool_calling",
+    "code_as_policy",
+    "cli_coding_agent",
+    "hierarchical_harness",
+    "hybrid",
+)
+TRACE_FIDELITY_VALUES = (
+    "wire_exact",
+    "sanitized_native",
+    "projected_execution",
+    "offline_converted",
+)
+ENVIRONMENT_DOMAIN_VALUES = (
+    "real_world",
+    "simulation",
+    "mixed",
+)
+HOST_PATH_LEAK_RE = re.compile(
+    r"(?:/Users/[A-Za-z0-9._-]+/|/home/[A-Za-z0-9._-]+/|/root/[A-Za-z0-9._-]+/|C:\\Users\\[A-Za-z0-9._-]+\\"
+    r"|/data/[A-Za-z0-9._-]+/(?:episodes|workspace|runs|datasets)/|/mnt/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+/"
+    r"|(?:^|[\s\"'(=/])\.(?:codex|claude|agents)/)"
+)
+INTERNAL_AGENT_PROMPT_RE = re.compile(
+    r"\bYou are (?:Codex|Claude Code|Antigravity), an agent\b",
+    re.IGNORECASE,
+)
+LOOSE_FRAMES_WARN_THRESHOLD = 20_000
+PYTHON_FENCE_RE = re.compile(r"```(?:python|py)\b", re.IGNORECASE)
+JSON_OBJ_SNIPPET_RE = re.compile(r'\{[^{}]*"[^"]+"\s*:[^{}]*\}')
+EEF_STATE_HINTS = (
+    "eef",
+    "ee_",
+    "end_effector",
+    "end-effector",
+    "tcp",
+    "pose",
+    "pos_m",
+    "pos_cm",
+    "xyz",
+    "quat",
+    "rpy",
+    "euler",
+    "rot6d",
+    "left_arm",
+    "right_arm",
+    "hand_pos",
+    "wrist_pos",
+)
+
+
+def contract_has_eef_state(contract: dict[str, Any]) -> bool:
+    """Return True if contract.json state_spec declares physically interpretable EEF state fields."""
+    state_spec = contract.get("state_spec")
+    if not isinstance(state_spec, dict):
+        return False
+    fields = state_spec.get("fields")
+    if not isinstance(fields, list):
+        return False
+    for f in fields:
+        if not isinstance(f, dict):
+            continue
+        haystack = f"{f.get('name', '')} {f.get('description', '')}".lower()
+        if any(hint in haystack for hint in EEF_STATE_HINTS):
+            return True
+    return False
 DEFAULT_MAX_EPISODES_PER_LAYOUT = 10
 TURN_HIST_BUCKETS = ("1", "2-5", "6-10", "11-20", "21-50", "51+")
 
@@ -186,6 +254,60 @@ def parse_action_json(action_body: str) -> Any | None:
         return None
 
 
+def resolve_environment_domain(
+    submission: dict[str, Any],
+    benchmark_source_suite: str | None = None,
+) -> str:
+    """Resolve canonical environment domain ('real_world', 'simulation', or 'mixed')."""
+    explicit = str(submission.get("environment_domain") or "").strip().lower()
+    if explicit in ENVIRONMENT_DOMAIN_VALUES:
+        return explicit
+    suite_norm = str(benchmark_source_suite or "").strip().lower()
+    if suite_norm == "realworld":
+        return "real_world"
+    if suite_norm == "simulation":
+        return "simulation"
+    bid = str(submission.get("benchmark_id") or "").strip().lower()
+    if bid.startswith("real_") or bid.startswith("custom_real_"):
+        return "real_world"
+    dmeta = submission.get("dataset_meta") if isinstance(submission.get("dataset_meta"), dict) else {}
+    env_txt = str(dmeta.get("environment") or "").strip().lower()
+    if env_txt in {"real", "real_world", "real-world", "realworld", "physical"} or env_txt.startswith(
+        ("real ", "real_", "real-", "physical ")
+    ):
+        return "real_world"
+    return "simulation"
+
+
+def classify_action_space_kind(contract: dict[str, Any]) -> str:
+    """Classify contract action_spec into 'tool_code', 'discrete', or 'continuous'."""
+    action_spec = contract.get("action_spec")
+    if not isinstance(action_spec, dict):
+        return "continuous"
+    control_mode = str(action_spec.get("control_mode") or "").strip().lower()
+    fields = action_spec.get("fields") if isinstance(action_spec.get("fields"), list) else []
+    tool_hints = ("tool", "code", "python", "claude", "robot_client", "command", "skill", "string")
+    discrete_hints = ("discrete", "enum", "action_id", "plan")
+
+    if any(h in control_mode for h in tool_hints):
+        return "tool_code"
+    if fields and all(
+        any(h in f"{f.get('unit', '')} {f.get('name', '')}".lower() for h in tool_hints)
+        for f in fields
+        if isinstance(f, dict)
+    ):
+        return "tool_code"
+    if any(h in control_mode for h in discrete_hints):
+        return "discrete"
+    if fields and all(
+        any(h in f"{f.get('unit', '')} {f.get('name', '')}".lower() for h in discrete_hints)
+        for f in fields
+        if isinstance(f, dict)
+    ):
+        return "discrete"
+    return "continuous"
+
+
 def compute_action_dim(contract: dict[str, Any]) -> int:
     """Compute total action DoF from contract.json action_spec.fields shapes."""
     action_spec = contract.get("action_spec")
@@ -235,6 +357,14 @@ def validate_contract(contract: dict[str, Any], errors: list[str], warnings: lis
             warnings.append(f"contract.json: {key}.fields is empty; named fields are strongly recommended")
     if isinstance(contract.get("action_spec"), dict) and not contract["action_spec"].get("control_mode"):
         errors.append("contract.json: action_spec.control_mode is required")
+    exec_paradigm = contract.get("execution_paradigm")
+    if exec_paradigm is not None and exec_paradigm not in EXECUTION_PARADIGM_VALUES:
+        errors.append(
+            f"contract.json: execution_paradigm must be one of {', '.join(EXECUTION_PARADIGM_VALUES)}"
+        )
+    runtime_spec = contract.get("runtime_spec")
+    if runtime_spec is not None and not isinstance(runtime_spec, dict):
+        errors.append("contract.json: runtime_spec must be a JSON object")
     return camera_ids
 
 
@@ -258,6 +388,20 @@ def validate_submission(submission: dict[str, Any], errors: list[str], warnings:
             errors.append(
                 f"submission.json: 'hf_dataset_id' must be a valid '<org-or-user>/<dataset-name>' repo ID (got {hf_id!r})"
             )
+    hf_rev = submission.get("hf_revision")
+    if hf_rev is not None:
+        if not isinstance(hf_rev, str) or not re.fullmatch(r"([0-9a-f]{40}|main)", hf_rev.strip()):
+            errors.append(
+                f"submission.json: 'hf_revision' must be a 40-char lowercase Hugging Face commit SHA or 'main' (got {hf_rev!r})"
+            )
+    init_eps = submission.get("initial_episodes")
+    if init_eps is not None and (isinstance(init_eps, bool) or not isinstance(init_eps, int) or init_eps < 0):
+        errors.append("submission.json: 'initial_episodes' must be a non-negative integer when provided")
+    env_domain = submission.get("environment_domain")
+    if env_domain is not None and env_domain not in ENVIRONMENT_DOMAIN_VALUES:
+        errors.append(
+            f"submission.json: environment_domain must be one of {', '.join(ENVIRONMENT_DOMAIN_VALUES)}"
+        )
     if submission.get("source_track") not in {"native_agentic", "offline_demo_converted"}:
         errors.append("submission.json: source_track must be 'native_agentic' or 'offline_demo_converted'")
     if submission.get("cot_source") not in {"native", "retrospective_synthetic", "none"}:
@@ -332,10 +476,7 @@ def validate_submission(submission: dict[str, Any], errors: list[str], warnings:
             errors.append(
                 f"submission.json: dataset_meta.outcome_tier must be one of {', '.join(OUTCOME_TIER_VALUES)}"
             )
-        elif not ot and (
-            str(submission.get("benchmark_id", "")).startswith("real_")
-            or str(dmeta.get("environment", "")).strip().lower() == "real"
-        ):
+        elif not ot and resolve_environment_domain(submission) == "real_world":
             warnings.append(
                 "submission.json: real-robot submissions should set dataset_meta.outcome_tier "
                 "('success_complete', 'goal_directed_partial', or 'split_by_episode_meta') to strictly separate outcome tiers"
@@ -348,6 +489,21 @@ def validate_submission(submission: dict[str, Any], errors: list[str], warnings:
         elif not cp:
             warnings.append(
                 "submission.json: dataset_meta.cot_pattern is recommended so distinct CoT/method lanes get independent 10/layout quotas"
+            )
+        ep_paradigm = dmeta.get("execution_paradigm")
+        if ep_paradigm is not None and ep_paradigm not in EXECUTION_PARADIGM_VALUES:
+            errors.append(
+                f"submission.json: dataset_meta.execution_paradigm must be one of {', '.join(EXECUTION_PARADIGM_VALUES)}"
+            )
+        tf = dmeta.get("trace_fidelity")
+        if tf is not None and tf not in TRACE_FIDELITY_VALUES:
+            errors.append(
+                f"submission.json: dataset_meta.trace_fidelity must be one of {', '.join(TRACE_FIDELITY_VALUES)}"
+            )
+        dec_eps = dmeta.get("declared_total_episodes")
+        if dec_eps is not None and (isinstance(dec_eps, bool) or not isinstance(dec_eps, int) or dec_eps < 1):
+            errors.append(
+                "submission.json: dataset_meta.declared_total_episodes must be a positive integer when provided"
             )
         for rec_field in ("policy_or_agent", "environment", "task_families"):
             val = dmeta.get(rec_field)
@@ -363,20 +519,37 @@ def hf_preview_filename(hf_dataset_id: str) -> str | None:
     return f"{match[1]}.html" if match else None
 
 
-def hf_preview_download_url(hf_dataset_id: str) -> str | None:
+def hf_preview_download_url(hf_dataset_id: str, hf_revision: str | None = None) -> str | None:
     filename = hf_preview_filename(hf_dataset_id)
     if filename:
-        return f"https://huggingface.co/datasets/{hf_dataset_id}/resolve/main/{filename}?download=true"
+        rev = (hf_revision or "").strip() or "main"
+        return f"https://huggingface.co/datasets/{hf_dataset_id}/resolve/{rev}/{filename}?download=true"
     return None
+
+
+def _discover_parquet_files(dataset_dir: Path) -> list[Path]:
+    """Find Parquet shards under data/ (recursively) or multi-config subdirectories."""
+    data_sub = dataset_dir / "data"
+    if data_sub.is_dir():
+        in_data = sorted(
+            p for p in data_sub.rglob("*.parquet")
+            if p.is_file() and not any(part.startswith(".") for part in p.relative_to(dataset_dir).parts)
+        )
+        if in_data:
+            return in_data
+    skip_roots = {"staging", "hf_dataset", "hf_parquet", "__pycache__"}
+    return sorted(
+        p for p in dataset_dir.rglob("*.parquet")
+        if p.is_file()
+        and not any(part.startswith(".") for part in p.relative_to(dataset_dir).parts)
+        and (len(p.relative_to(dataset_dir).parts) == 1 or p.relative_to(dataset_dir).parts[0] not in skip_roots)
+    )
 
 
 def resolve_dataset_dir(dataset_dir: Path) -> Path:
     """Resolve workspace/<slug> to staging/ or hf_dataset/ when the split workspace layout is used."""
     resolved = dataset_dir.resolve()
-    data_dir = resolved / "data"
-    has_direct_parquet = data_dir.is_dir() and any(
-        p.is_file() and not p.name.startswith(".") for p in data_dir.glob("*.parquet")
-    )
+    has_direct_parquet = bool(_discover_parquet_files(resolved))
     if (resolved / "rollouts.jsonl").exists() or has_direct_parquet:
         return resolved
     staging_sub = resolved / "staging"
@@ -425,12 +598,7 @@ def validate_dataset(
         except json.JSONDecodeError as exc:
             errors.append(f"submission.json: invalid JSON ({exc})")
 
-    parquet_files: list[Path] = []
-    data_sub = dataset_dir / "data"
-    if data_sub.is_dir():
-        parquet_files = sorted(
-            p for p in data_sub.glob("*.parquet") if p.is_file() and not p.name.startswith(".")
-        )
+    parquet_files: list[Path] = _discover_parquet_files(dataset_dir)
     use_parquet = (not rollouts_path.exists()) and bool(parquet_files)
     storage_format = "parquet" if use_parquet else "jsonl_frames"
     parquet_shards_meta: list[dict[str, Any]] = []
@@ -443,19 +611,35 @@ def validate_dataset(
     verified_images: set[str] = set()
     pending_images: dict[str, tuple[int, str]] = {}
     total_episodes = 0
+    unique_physical_episodes: set[str] = set()
     total_messages = 0
     total_assistant_turns = 0
     total_supervised_turns = 0
     total_image_refs = 0
+    tool_call_turns = 0
+    total_tool_calls = 0
+    tool_response_messages = 0
+    tool_returned_images = 0
+    episodes_with_tools = 0
+    observation_turns_with_state = 0
+    state_field_names = [
+        str(f.get("name")).strip()
+        for f in ((contract.get("state_spec") or {}).get("fields") or [])
+        if isinstance(f, dict) and str(f.get("name") or "").strip()
+    ]
+    has_eef_state = contract_has_eef_state(contract)
     rationale_turns_count = 0
     rationale_words_total = 0
     parsed_json_actions = 0
     episode_turn_counts: list[int] = []
     episode_image_counts: list[int] = []
     task_keys: set[str] = set()
-    layout_counts: dict[str, int] = {}
-    explicit_layout_counts: dict[str, int] = {}
+    layout_episode_sets: dict[str, set[str]] = {}
+    explicit_layout_episode_sets: dict[str, set[str]] = {}
+    supervised_call_ids_by_ep: dict[str, dict[str, str]] = {}
     episodes_with_layout_id = 0
+    host_path_errors = 0
+    internal_prompt_errors = 0
     success_episodes = 0
     outcome_tier_counts: dict[str, int] = {
         "success_complete": 0,
@@ -620,130 +804,334 @@ def validate_dataset(
                         episodes_with_layout_id += 1
                         break
                 t_norm = task_key.strip() if isinstance(task_key, str) and task_key.strip() else "default_task"
+                explicit_ep_id = str(row_meta.get("episode_id") or "").strip()
+                is_windowed_ep = (row_meta.get("window_index") is not None) or bool(
+                    str(row_meta.get("compacted_from_uid") or "").strip()
+                )
+                physical_ep_key = f"{t_norm}::{explicit_ep_id}" if (is_windowed_ep and explicit_ep_id) else uid
+                unique_physical_episodes.add(physical_ep_key)
                 if raw_layout is not None:
                     l_key = f"{t_norm}::layout={raw_layout}"
-                    explicit_layout_counts[l_key] = explicit_layout_counts.get(l_key, 0) + 1
-                    layout_counts[l_key] = layout_counts.get(l_key, 0) + 1
+                    explicit_layout_episode_sets.setdefault(l_key, set()).add(physical_ep_key)
+                    layout_episode_sets.setdefault(l_key, set()).add(physical_ep_key)
                 else:
                     l_key = f"{t_norm}::unlabeled"
-                    layout_counts[l_key] = layout_counts.get(l_key, 0) + 1
+                    layout_episode_sets.setdefault(l_key, set()).add(physical_ep_key)
+
+                # Optional top-level OpenAI-compatible tool declarations
+                declared_tool_names: set[str] = set()
+                raw_tools = row.get("tools")
+                if raw_tools is not None:
+                    if not isinstance(raw_tools, list):
+                        errors.append(f"rollouts.jsonl:{line_no} ({uid}): 'tools' must be a list of tool objects")
+                    else:
+                        for t_idx, tool_obj in enumerate(raw_tools):
+                            if not isinstance(tool_obj, dict):
+                                errors.append(f"rollouts.jsonl:{line_no} ({uid}): tools[{t_idx}] must be an object")
+                                continue
+                            fn_obj = tool_obj.get("function") if isinstance(tool_obj.get("function"), dict) else {}
+                            tname = fn_obj.get("name") or tool_obj.get("name")
+                            if not isinstance(tname, str) or not tname.strip():
+                                errors.append(
+                                    f"rollouts.jsonl:{line_no} ({uid}): tools[{t_idx}] missing non-empty function.name"
+                                )
+                            else:
+                                declared_tool_names.add(tname.strip())
+                        if declared_tool_names:
+                            episodes_with_tools += 1
+
                 episode_images = 0
+                episode_tool_call_ids: dict[str, str] = {}
+                targets_set = set(targets)
 
                 for msg_idx, msg in enumerate(messages):
                     if not isinstance(msg, dict):
                         errors.append(f"rollouts.jsonl:{line_no} ({uid}): message {msg_idx} is not an object")
                         continue
                     role = msg.get("role")
-                    if role not in {"system", "user", "assistant"}:
+                    if role not in {"system", "user", "assistant", "tool"}:
                         errors.append(
-                            f"rollouts.jsonl:{line_no} ({uid}): unsupported role {role!r} at message {msg_idx} (RUA trajectory format accepts system/user/assistant)"
+                            f"rollouts.jsonl:{line_no} ({uid}): unsupported role {role!r} at message {msg_idx} (RUA trajectory format accepts system/user/assistant/tool)"
                         )
                         continue
                     content = msg.get("content")
                     if role == "assistant":
-                        if not isinstance(content, str) or not content.strip():
+                        raw_reasoning = msg.get("reasoning_content")
+                        if raw_reasoning is not None and not isinstance(raw_reasoning, str):
                             errors.append(
-                                f"rollouts.jsonl:{line_no} ({uid}): assistant message {msg_idx} must be a non-empty string"
+                                f"rollouts.jsonl:{line_no} ({uid}): assistant message {msg_idx} 'reasoning_content' must be a string or null"
+                            )
+                            raw_reasoning = None
+
+                        text_parts: list[str] = []
+                        if content is None:
+                            pass
+                        elif isinstance(content, str):
+                            text_parts.append(content)
+                        elif isinstance(content, list):
+                            for blk_idx, block in enumerate(content):
+                                if not isinstance(block, dict) or "type" not in block:
+                                    errors.append(
+                                        f"rollouts.jsonl:{line_no} ({uid}): invalid content block at message {msg_idx}[{blk_idx}]"
+                                    )
+                                    continue
+                                btype = block["type"]
+                                if btype == "text":
+                                    text_val = block.get("text", "")
+                                    if not isinstance(text_val, str):
+                                        errors.append(
+                                            f"rollouts.jsonl:{line_no} ({uid}): text block must have string 'text'"
+                                        )
+                                    else:
+                                        text_parts.append(text_val)
+                                elif btype == "image":
+                                    errors.append(
+                                        f"rollouts.jsonl:{line_no} ({uid}): image blocks are only permitted in 'user' or 'tool' messages"
+                                    )
+                                else:
+                                    errors.append(
+                                        f"rollouts.jsonl:{line_no} ({uid}): unsupported block type {btype!r}"
+                                    )
+                        else:
+                            errors.append(
+                                f"rollouts.jsonl:{line_no} ({uid}): assistant message {msg_idx} content must be str, list, or null"
                             )
                             continue
-                        rationale, action_body = split_assistant_content(content)
+
+                        raw_tool_calls = msg.get("tool_calls")
+                        valid_tool_calls: list[dict[str, Any]] = []
+                        if raw_tool_calls is not None:
+                            if not isinstance(raw_tool_calls, list):
+                                errors.append(
+                                    f"rollouts.jsonl:{line_no} ({uid}): assistant message {msg_idx} 'tool_calls' must be a list"
+                                )
+                            else:
+                                for tc_idx, tc in enumerate(raw_tool_calls):
+                                    if not isinstance(tc, dict):
+                                        errors.append(
+                                            f"rollouts.jsonl:{line_no} ({uid}): assistant message {msg_idx} tool_calls[{tc_idx}] must be an object"
+                                        )
+                                        continue
+                                    tc_id = tc.get("id")
+                                    fn = tc.get("function")
+                                    if not isinstance(tc_id, str) or not tc_id.strip():
+                                        errors.append(
+                                            f"rollouts.jsonl:{line_no} ({uid}): assistant message {msg_idx} tool_calls[{tc_idx}] missing non-empty string 'id'"
+                                        )
+                                        continue
+                                    if tc_id in episode_tool_call_ids:
+                                        errors.append(
+                                            f"rollouts.jsonl:{line_no} ({uid}): duplicate tool_call_id {tc_id!r} in assistant message {msg_idx}"
+                                        )
+                                        continue
+                                    if not isinstance(fn, dict) or not isinstance(fn.get("name"), str) or not fn["name"].strip():
+                                        errors.append(
+                                            f"rollouts.jsonl:{line_no} ({uid}): assistant message {msg_idx} tool_calls[{tc_idx}] missing function.name"
+                                        )
+                                        continue
+                                    fn_name = fn["name"].strip()
+                                    fn_args = fn.get("arguments")
+                                    if not isinstance(fn_args, (str, dict)):
+                                        errors.append(
+                                            f"rollouts.jsonl:{line_no} ({uid}): assistant message {msg_idx} tool_calls[{tc_idx}] function.arguments must be a JSON string or object"
+                                        )
+                                        continue
+                                    if isinstance(fn_args, str):
+                                        if fn_args.strip():
+                                            try:
+                                                json.loads(fn_args)
+                                            except json.JSONDecodeError:
+                                                warnings.append(
+                                                    f"rollouts.jsonl:{line_no} ({uid}): assistant message {msg_idx} tool_calls[{tc_idx}] arguments is not valid JSON"
+                                                )
+                                        args_haystack = fn_args
+                                    else:
+                                        args_haystack = json.dumps(fn_args, ensure_ascii=False)
+                                    if HOST_PATH_LEAK_RE.search(args_haystack) and host_path_errors < 5:
+                                        host_path_errors += 1
+                                        errors.append(
+                                            f"rollouts.jsonl:{line_no} ({uid}): assistant message {msg_idx} tool_calls[{tc_idx}] contains a local host path; sanitize absolute paths to relative workspace paths"
+                                        )
+                                    if declared_tool_names and fn_name not in declared_tool_names:
+                                        warnings.append(
+                                            f"rollouts.jsonl:{line_no} ({uid}): assistant message {msg_idx} calls tool {fn_name!r} not declared in top-level 'tools'"
+                                        )
+                                    episode_tool_call_ids[tc_id] = fn_name
+                                    valid_tool_calls.append(tc)
+                                    if is_windowed_ep and explicit_ep_id and msg_idx in targets_set:
+                                        ep_sup_map = supervised_call_ids_by_ep.setdefault(physical_ep_key, {})
+                                        prev_uid = ep_sup_map.get(tc_id)
+                                        if prev_uid is not None and prev_uid != uid:
+                                            errors.append(
+                                                f"rollouts.jsonl:{line_no} ({uid}): duplicate supervision of tool_call_id {tc_id!r} across windows of episode_id {explicit_ep_id!r} (already supervised in {prev_uid!r}); mask repeated calls in 'supervise'"
+                                            )
+                                        else:
+                                            ep_sup_map[tc_id] = uid
+
+                        joined_text = "\n".join(text_parts)
+                        inline_rationale, action_body = split_assistant_content(joined_text)
+                        struct_rationale = raw_reasoning.strip() if isinstance(raw_reasoning, str) and raw_reasoning.strip() else None
+                        if inline_rationale and struct_rationale:
+                            warnings.append(
+                                f"rollouts.jsonl:{line_no} ({uid}): assistant message {msg_idx} provides both inline <think> and reasoning_content; use one canonical field per message"
+                            )
+                        rationale = struct_rationale or inline_rationale
                         if rationale:
                             rationale_turns_count += 1
                             rationale_words_total += len(rationale.split())
-                        if not action_body:
-                            errors.append(
-                                f"rollouts.jsonl:{line_no} ({uid}): assistant message {msg_idx} has empty action payload outside <think>"
-                            )
-                        else:
-                            for pat in ASSISTANT_ENV_LEAKAGE_PATTERNS:
-                                if pat.search(action_body):
-                                    errors.append(
-                                        f"rollouts.jsonl:{line_no} ({uid}): potential environment-receipt leakage ({pat.pattern}) in assistant message {msg_idx}; move execution feedback and post-action images to the next user turn"
-                                    )
+
+                        if not action_body and not valid_tool_calls:
+                            if inline_rationale or struct_rationale:
+                                errors.append(
+                                    f"rollouts.jsonl:{line_no} ({uid}): assistant message {msg_idx} has empty action payload outside <think>"
+                                )
+                            else:
+                                errors.append(
+                                    f"rollouts.jsonl:{line_no} ({uid}): assistant message {msg_idx} must be a non-empty string or provide tool_calls"
+                                )
+                            continue
+
+                        if valid_tool_calls:
+                            tool_call_turns += 1
+                            total_tool_calls += len(valid_tool_calls)
+
+                        if action_body:
+                            if not PYTHON_FENCE_RE.search(action_body):
+                                for pat in ASSISTANT_ENV_LEAKAGE_PATTERNS:
+                                    if pat.search(action_body):
+                                        errors.append(
+                                            f"rollouts.jsonl:{line_no} ({uid}): potential environment-receipt leakage ({pat.pattern}) in assistant message {msg_idx}; move execution feedback and post-action images to the next user/tool turn"
+                                        )
                             parsed = parse_action_json(action_body)
                             if isinstance(parsed, (dict, list)):
                                 parsed_json_actions += 1
-                    elif isinstance(content, str):
-                        if role == "user":
-                            for pat in LEAKAGE_PATTERNS:
-                                if pat.search(content):
-                                    errors.append(
-                                        f"rollouts.jsonl:{line_no} ({uid}): potential target/CoT leakage ({pat.pattern}) in user message {msg_idx}"
-                                    )
-                    elif isinstance(content, list):
-                        turn_images = 0
-                        for blk_idx, block in enumerate(content):
-                            if not isinstance(block, dict) or "type" not in block:
+                    else:
+                        if role == "tool":
+                            tool_response_messages += 1
+                            t_call_id = msg.get("tool_call_id")
+                            if not isinstance(t_call_id, str) or not t_call_id.strip():
                                 errors.append(
-                                    f"rollouts.jsonl:{line_no} ({uid}): invalid content block at message {msg_idx}[{blk_idx}]"
+                                    f"rollouts.jsonl:{line_no} ({uid}): tool message {msg_idx} missing required non-empty 'tool_call_id'"
                                 )
-                                continue
-                            btype = block["type"]
-                            if btype == "text":
-                                text_val = block.get("text", "")
-                                if not isinstance(text_val, str):
-                                    errors.append(
-                                        f"rollouts.jsonl:{line_no} ({uid}): text block must have string 'text'"
-                                    )
-                                elif role == "user":
-                                    for pat in LEAKAGE_PATTERNS:
-                                        if pat.search(text_val):
-                                            errors.append(
-                                                f"rollouts.jsonl:{line_no} ({uid}): potential target/CoT leakage ({pat.pattern}) in user message {msg_idx}"
-                                            )
-                            elif btype == "image":
-                                if role != "user":
-                                    errors.append(
-                                        f"rollouts.jsonl:{line_no} ({uid}): image blocks are only permitted in 'user' messages"
-                                    )
-                                    continue
-                                img_rel = block.get("image")
-                                if not isinstance(img_rel, str) or not img_rel.strip():
-                                    errors.append(
-                                        f"rollouts.jsonl:{line_no} ({uid}): image block missing relative path string"
-                                    )
-                                    continue
-                                rel_path = Path(img_rel)
-                                if rel_path.is_absolute() or ".." in rel_path.parts:
-                                    errors.append(
-                                        f"rollouts.jsonl:{line_no} ({uid}): image path {img_rel!r} must be clean and relative to dataset dir"
-                                    )
-                                    continue
-                                if embedded_imgs is not None:
-                                    img_bytes = embedded_imgs.get(img_rel)
-                                    if img_bytes is None:
+                            elif t_call_id not in episode_tool_call_ids:
+                                errors.append(
+                                    f"rollouts.jsonl:{line_no} ({uid}): tool message {msg_idx} references unknown or future tool_call_id {t_call_id!r}"
+                                )
+
+                        obs_texts: list[str] = []
+                        if isinstance(content, str):
+                            if HOST_PATH_LEAK_RE.search(content) and host_path_errors < 5:
+                                host_path_errors += 1
+                                errors.append(
+                                    f"rollouts.jsonl:{line_no} ({uid}): {role} message {msg_idx} contains a local host path; sanitize absolute paths to relative workspace paths"
+                                )
+                            if role == "system" and INTERNAL_AGENT_PROMPT_RE.search(content) and internal_prompt_errors < 5:
+                                internal_prompt_errors += 1
+                                errors.append(
+                                    f"rollouts.jsonl:{line_no} ({uid}): system message {msg_idx} contains an internal coding-agent identity prompt; sanitize before sharing"
+                                )
+                            if role in {"user", "tool"}:
+                                obs_texts.append(content)
+                                for pat in LEAKAGE_PATTERNS:
+                                    if pat.search(content):
                                         errors.append(
-                                            f"{source_label}:{line_no} ({uid}): missing embedded image bytes for {img_rel!r}"
+                                            f"rollouts.jsonl:{line_no} ({uid}): potential target/CoT leakage ({pat.pattern}) in {role} message {msg_idx}"
+                                        )
+                        elif isinstance(content, list):
+                            turn_images = 0
+                            for blk_idx, block in enumerate(content):
+                                if not isinstance(block, dict) or "type" not in block:
+                                    errors.append(
+                                        f"rollouts.jsonl:{line_no} ({uid}): invalid content block at message {msg_idx}[{blk_idx}]"
+                                    )
+                                    continue
+                                btype = block["type"]
+                                if btype == "text":
+                                    text_val = block.get("text", "")
+                                    if not isinstance(text_val, str):
+                                        errors.append(
+                                            f"rollouts.jsonl:{line_no} ({uid}): text block must have string 'text'"
                                         )
                                     else:
-                                        try:
-                                            inspect_image_bytes(img_bytes, img_rel)
-                                            verified_images.add(f"{uid}::{img_rel}")
-                                        except Exception as exc:
+                                        if HOST_PATH_LEAK_RE.search(text_val) and host_path_errors < 5:
+                                            host_path_errors += 1
                                             errors.append(
-                                                f"{source_label}:{line_no} ({uid}): corrupt embedded image {img_rel!r} ({exc})"
+                                                f"rollouts.jsonl:{line_no} ({uid}): {role} message {msg_idx} contains a local host path; sanitize absolute paths to relative workspace paths"
                                             )
-                                elif img_rel not in pending_images:
-                                    pending_images[img_rel] = (line_no, uid)
-                                turn_images += 1
-                                episode_images += 1
-                                total_image_refs += 1
-                            else:
-                                errors.append(
-                                    f"rollouts.jsonl:{line_no} ({uid}): unsupported block type {btype!r}"
+                                        if role == "system" and INTERNAL_AGENT_PROMPT_RE.search(text_val) and internal_prompt_errors < 5:
+                                            internal_prompt_errors += 1
+                                            errors.append(
+                                                f"rollouts.jsonl:{line_no} ({uid}): system message {msg_idx} contains an internal coding-agent identity prompt; sanitize before sharing"
+                                            )
+                                        if role in {"user", "tool"}:
+                                            obs_texts.append(text_val)
+                                            for pat in LEAKAGE_PATTERNS:
+                                                if pat.search(text_val):
+                                                    errors.append(
+                                                        f"rollouts.jsonl:{line_no} ({uid}): potential target/CoT leakage ({pat.pattern}) in {role} message {msg_idx}"
+                                                    )
+                                elif btype == "image":
+                                    if role not in {"user", "tool"}:
+                                        errors.append(
+                                            f"rollouts.jsonl:{line_no} ({uid}): image blocks are only permitted in 'user' or 'tool' messages"
+                                        )
+                                        continue
+                                    img_rel = block.get("image")
+                                    if not isinstance(img_rel, str) or not img_rel.strip():
+                                        errors.append(
+                                            f"rollouts.jsonl:{line_no} ({uid}): image block missing relative path string"
+                                        )
+                                        continue
+                                    rel_path = Path(img_rel)
+                                    if rel_path.is_absolute() or ".." in rel_path.parts:
+                                        errors.append(
+                                            f"rollouts.jsonl:{line_no} ({uid}): image path {img_rel!r} must be clean and relative to dataset dir"
+                                        )
+                                        continue
+                                    if embedded_imgs is not None:
+                                        img_bytes = embedded_imgs.get(img_rel)
+                                        if img_bytes is None:
+                                            errors.append(
+                                                f"{source_label}:{line_no} ({uid}): missing embedded image bytes for {img_rel!r}"
+                                            )
+                                        else:
+                                            try:
+                                                inspect_image_bytes(img_bytes, img_rel)
+                                                verified_images.add(f"{uid}::{img_rel}")
+                                            except Exception as exc:
+                                                errors.append(
+                                                    f"{source_label}:{line_no} ({uid}): corrupt embedded image {img_rel!r} ({exc})"
+                                                )
+                                    elif img_rel not in pending_images:
+                                        pending_images[img_rel] = (line_no, uid)
+                                    turn_images += 1
+                                    episode_images += 1
+                                    total_image_refs += 1
+                                    if role == "tool":
+                                        tool_returned_images += 1
+                                else:
+                                    errors.append(
+                                        f"rollouts.jsonl:{line_no} ({uid}): unsupported block type {btype!r}"
+                                    )
+                            if role == "user" and declared_cameras and turn_images not in {0, len(declared_cameras)}:
+                                warnings.append(
+                                    f"rollouts.jsonl:{line_no} ({uid}): user message {msg_idx} has {turn_images} images, while contract.json declares {len(declared_cameras)} cameras"
                                 )
-                        if declared_cameras and turn_images not in {0, len(declared_cameras)}:
-                            warnings.append(
-                                f"rollouts.jsonl:{line_no} ({uid}): user message {msg_idx} has {turn_images} images, while contract.json declares {len(declared_cameras)} cameras"
+                        else:
+                            errors.append(
+                                f"rollouts.jsonl:{line_no} ({uid}): message {msg_idx} content must be str or list"
                             )
-                    else:
-                        errors.append(
-                            f"rollouts.jsonl:{line_no} ({uid}): message {msg_idx} content must be str or list"
-                        )
+                        if role in {"user", "tool"} and obs_texts:
+                            obs_joined = "\n".join(obs_texts)
+                            if (
+                                (state_field_names and any(fn in obs_joined for fn in state_field_names))
+                                or JSON_OBJ_SNIPPET_RE.search(obs_joined)
+                            ):
+                                observation_turns_with_state += 1
 
                 episode_image_counts.append(episode_images)
                 if episode_images == 0:
-                    errors.append(f"rollouts.jsonl:{line_no} ({uid}): rollout contains zero visible user images")
+                    errors.append(f"rollouts.jsonl:{line_no} ({uid}): rollout contains zero visible observation images")
 
         except Exception as exc:
             errors.append(f"{source_label}: failed reading dataset ({exc})")
@@ -753,7 +1141,7 @@ def validate_dataset(
                 split_guess = pf.stem.split("-")[0] if "-" in pf.stem else "train"
                 parquet_shards_meta.append(
                     {
-                        "path": f"data/{pf.name}",
+                        "path": pf.relative_to(dataset_dir).as_posix(),
                         "split": split_guess,
                         "size_bytes": pf.stat().st_size,
                         "sha256": file_sha256(pf),
@@ -797,12 +1185,31 @@ def validate_dataset(
             high_img_eps = sum(1 for c in episode_image_counts if c > img_warn_threshold)
             horizon_steps = int((contract.get("action_spec") or {}).get("horizon_steps_per_turn") or 1)
             is_offline_demo = str(submission.get("source_track") or "") == "offline_demo_converted"
+            trace_fidelity = str((submission.get("dataset_meta") or {}).get("trace_fidelity") or "").strip()
+            is_converted_data = is_offline_demo or trace_fidelity in {"projected_execution", "offline_converted"}
             if (high_turn_eps > 0 or high_img_eps > 0) and (is_offline_demo or horizon_steps <= 1):
                 warnings.append(
                     f"rollouts.jsonl: {high_turn_eps} episode(s) exceed {HIGH_TURN_WARN_THRESHOLD} turns and "
                     f"{high_img_eps} episode(s) exceed {img_warn_threshold} images; if converting high-frequency "
                     f"teleop (20-50Hz), consider sparse manipulation keyframes or action-chunked turns (horizon_steps_per_turn)"
                 )
+            if storage_format == "jsonl_frames" and len(pending_images) > LOOSE_FRAMES_WARN_THRESHOLD:
+                warnings.append(
+                    f"rollouts.jsonl: legacy loose frames/ layout references {len(pending_images):,} image files "
+                    f"(>{LOOSE_FRAMES_WARN_THRESHOLD:,}); Hugging Face Hub truncates file listings above 100k files "
+                    "and slows cloning—repacking into Parquet shards (`pack_submission.py --format parquet`) is strongly recommended"
+                )
+            if is_converted_data and not submission.get("is_example", False):
+                if observation_turns_with_state == 0:
+                    warnings.append(
+                        "rollouts.jsonl: converted trajectories contain 0 observation turns with serialized state; "
+                        "include decision-time proprioceptive state (preferably EEF-interpretable position, orientation, and gripper) in observation turns"
+                    )
+                elif state_field_names and not has_eef_state:
+                    warnings.append(
+                        "contract.json: state_spec declares non-EEF fields only; when converting trajectories, "
+                        "prefer including physically interpretable EEF observation state (position, orientation, gripper in a named frame) whenever available"
+                    )
 
     avg_cot_words = (
         round(rationale_words_total / rationale_turns_count, 1)
@@ -824,6 +1231,8 @@ def validate_dataset(
         if episode_image_counts
         else 0.0
     )
+    explicit_layout_counts = {k: len(v) for k, v in explicit_layout_episode_sets.items()}
+    layout_counts = {k: len(v) for k, v in layout_episode_sets.items()}
     episodes_missing_layout_id = max(0, total_episodes - episodes_with_layout_id)
     unique_layouts = len(explicit_layout_counts) if explicit_layout_counts else len(layout_counts)
     max_episodes_per_layout = max(explicit_layout_counts.values()) if explicit_layout_counts else 0
@@ -856,10 +1265,12 @@ def validate_dataset(
         "'supervise'",
         "no assistant messages",
         "'messages' must be a non-empty list",
-        "content must be str or list",
+        "content must be str",
         "is not an object",
         "unsupported block type",
         "invalid content block",
+        "tool_call",
+        "duplicate supervision",
     )
     report: dict[str, Any] = {
         "schema_version": "sharerua.validation.v1",
@@ -868,12 +1279,21 @@ def validate_dataset(
         "validated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "stats": {
             "episodes": total_episodes,
+            "unique_physical_episodes": len(unique_physical_episodes),
             "messages": total_messages,
             "assistant_turns": total_assistant_turns,
             "supervised_turns": total_supervised_turns,
+            "masked_assistant_turns": max(0, total_assistant_turns - total_supervised_turns),
             "image_references": total_image_refs,
+            "tool_returned_images": tool_returned_images,
             "unique_images_decoded": len(verified_images),
             "cameras_declared": len(declared_cameras),
+            "contract_has_eef_state": has_eef_state,
+            "observation_turns_with_state": observation_turns_with_state,
+            "episodes_with_tools": episodes_with_tools,
+            "tool_call_turns": tool_call_turns,
+            "total_tool_calls": total_tool_calls,
+            "tool_response_messages": tool_response_messages,
             "turns_with_think_rationale": rationale_turns_count,
             "avg_rationale_words": avg_cot_words,
             "json_structured_action_turns": parsed_json_actions,
@@ -899,8 +1319,10 @@ def validate_dataset(
         },
         "checks": {
             "chat_roles_and_boundaries": total_episodes > 0 and not any(any(m in e for m in chat_error_markers) for e in errors),
+            "tool_call_pairing_ok": not any(("tool_call_id" in e or "tool_calls" in e or "'tools'" in e) for e in errors),
             "all_referenced_images_decoded": len(verified_images) > 0 and not any(any(m in e for m in image_error_markers) for e in errors),
             "causal_user_anti_leakage": not any("leakage" in e for e in errors),
+            "no_host_path_or_prompt_leakage": host_path_errors == 0 and internal_prompt_errors == 0,
             "holdout_split_check": not any(("held-out" in e or "eval split" in e or "dataset_split" in e or "meta.split" in e) for e in errors),
             "layout_diversity_cap_ok": len(over_cap_items) == 0,
             "outcome_tier_separation_ok": not any("outcome_tier" in e for e in errors),

@@ -1,0 +1,51 @@
+{
+  "schema_version": "sharerua.submission.v1",
+  "slug": "yuxin-libero-chunks",
+  "title": "LIBERO-Long action-chunk demonstrations with English rationales",
+  "summary": "225 LIBERO-Long demonstrations from IPEC-COMMUNITY/libero_10_no_noops_1.0.0_lerobot, with synchronized camera views, measured EEF state and 3–5 original actions per turn. Eval only.",
+  "benchmark_id": "libero",
+  "source_track": "offline_demo_converted",
+  "cot_source": "retrospective_synthetic",
+  "contribution_type": "public_dataset_conversion",
+  "contributors": [
+    {
+      "name": "Yuxin Chen",
+      "github": "yx-chen-ust",
+      "hf": "chen210210203"
+    }
+  ],
+  "hf_dataset_id": "shareRUA/libero-training-conversations-gpt62-astra-high-225ep",
+  "license": "MIT",
+  "source_dataset_url": "https://huggingface.co/datasets/IPEC-COMMUNITY/libero_10_no_noops_1.0.0_lerobot/tree/e1a223d30b896c1613f270a2bfc63d382b3de7e1",
+  "dataset_split": "eval",
+  "training_eligible": false,
+  "holdout_verified": true,
+  "holdout_statement": "All demonstrations come from LIBERO-10 (LIBERO-Long), held out by ShareRUA regardless of the upstream training split. Layout labels fingerprint initial agent-view PNGs and are not official simulator IDs.",
+  "dataset_meta": {
+    "data_origin": "public_dataset_conversion",
+    "rollout_method": "lerobot_action_aware_chunks",
+    "cot_pattern": "keyframe_rationale",
+    "cot_pattern_note": "Action-aware segmentation with a retrospective visual rationale at each chunk start.",
+    "execution_paradigm": "direct_action",
+    "trace_fidelity": "offline_converted",
+    "success_filter": "success_only",
+    "language": "en",
+    "environment": "libero",
+    "source_dataset_name": "IPEC-COMMUNITY/libero_10_no_noops_1.0.0_lerobot",
+    "source_attribution": "IPEC-COMMUNITY/libero_10_no_noops_1.0.0_lerobot; original benchmark: LIBERO, Lifelong Robot Learning. Conversion: Yuxin Chen.",
+    "notes": "Generated English explanations conditioned on current views, state and recorded actions using GPT-6.2 Astra high. Success labels are contributor declarations based on training-demonstration provenance. The source has no terminal success flag. All demonstrations come from LIBERO-10 (LIBERO-Long), held out by ShareRUA regardless of the upstream training split. Layout labels fingerprint initial agent-view PNGs and are not official simulator IDs.",
+    "policy_or_agent": "LeRobot training demonstrations",
+    "task_families": [
+      "pick up the book and place it in the back compartment of the caddy",
+      "put both moka pots on the stove",
+      "put both the alphabet soup and the cream cheese box in the basket",
+      "put both the alphabet soup and the tomato sauce in the basket",
+      "put both the cream cheese box and the butter in the basket",
+      "put the black bowl in the bottom drawer of the cabinet and close it",
+      "put the white mug on the left plate and put the yellow and white mug on the right plate",
+      "put the white mug on the plate and put the chocolate pudding to the right of the plate",
+      "put the yellow and white mug in the microwave and close it",
+      "turn on the stove and put the moka pot on it"
+    ]
+  }
+}

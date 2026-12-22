@@ -1,0 +1,80 @@
+{
+  "schema_version": "sharerua.validation.v1",
+  "status": "PASS",
+  "storage_format": "parquet",
+  "validated_at": "2026-12-13T13:18:32Z",
+  "stats": {
+    "episodes": 365,
+    "messages": 1170,
+    "assistant_turns": 585,
+    "supervised_turns": 585,
+    "image_references": 585,
+    "unique_images_decoded": 585,
+    "cameras_declared": 1,
+    "turns_with_think_rationale": 0,
+    "avg_rationale_words": 0.0,
+    "json_structured_action_turns": 585,
+    "unique_tasks": 133,
+    "unique_layouts": 161,
+    "episodes_with_layout_id": 365,
+    "episodes_missing_layout_id": 0,
+    "max_episodes_per_layout": 6,
+    "layout_cap_limit": 10,
+    "layouts_over_cap": 0,
+    "top_over_cap_layouts": [],
+    "success_episodes": 365,
+    "outcome_tier_counts": {
+      "success_complete": 0,
+      "goal_directed_partial": 0,
+      "unlabeled": 365
+    },
+    "split_counts": {
+      "train": 0,
+      "eval": 365,
+      "unlabeled": 0
+    },
+    "turns_per_episode": {
+      "min": 1,
+      "median": 1,
+      "mean": 1.6,
+      "max": 3
+    },
+    "turn_histogram": {
+      "1": 211,
+      "2-5": 154,
+      "6-10": 0,
+      "11-20": 0,
+      "21-50": 0,
+      "51+": 0
+    },
+    "avg_images_per_episode": 1.6
+  },
+  "hashes": {
+    "rollouts_jsonl_sha256": "017770f4bc41da9bfd85c8f8c2d3c141e90702621c10c7649412ded63844d752",
+    "contract_json_sha256": "e5daa11996cce3ddcebc0db8266d2ceb977dfd7e6e06b9b0d8ed672f3318a958",
+    "submission_json_sha256": "bfee760df29f8a1e0044023d85d2e556822227ed0bb9c2c1c20589c2c1463dd8"
+  },
+  "checks": {
+    "chat_roles_and_boundaries": true,
+    "all_referenced_images_decoded": true,
+    "causal_user_anti_leakage": true,
+    "holdout_split_check": true,
+    "layout_diversity_cap_ok": true,
+    "outcome_tier_separation_ok": true
+  },
+  "errors": [],
+  "error_count": 0,
+  "warnings": [],
+  "warning_count": 0,
+  "validation_scope": "full",
+  "parquet_shards": [
+    {
+      "path": "data/eval-00000-of-00001.parquet",
+      "split": "eval",
+      "episodes": 365,
+      "images": 585,
+      "size_bytes": 192408859,
+      "sha256": "fd7134a6dd0478eaaacd5edfde661bc4968aaaf059897f471610308d7dd383ba"
+    }
+  ]
+}

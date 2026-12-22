@@ -33,22 +33,23 @@ workspace/<slug>/
 
 Passing `workspace/<slug>`, `workspace/<slug>/staging`, or `workspace/<slug>/hf_dataset` to `validate.py`, `build_review.py`, or `pack_submission.py` resolves the right subfolder automatically. Once uploaded to Hugging Face, the repo contains **only one copy** (`data/*.parquet`, no loose `frames/` or duplicate `rollouts.jsonl`).
 
-### Parquet Distribution Schema (`sharerua.parquet.v1`)
+### Parquet Distribution Schema (`sharerua.parquet.v2`, backward-compatible with `v1`)
 
-Each row in `data/<split>-00000-of-000XX.parquet` represents one episode and embeds Hugging Face `Sequence(Image)` schema metadata so the HF Dataset Viewer renders thumbnails and `datasets.load_dataset(..., streaming=True)` yields decoded PIL images directly:
+Each row in `data/<split>-00000-of-000XX.parquet` represents one continuous single-policy trajectory window and embeds Hugging Face `Sequence(Image)` schema metadata so the Hugging Face Dataset Viewer renders thumbnails and `datasets.load_dataset(..., streaming=True)` yields decoded PIL images directly:
 
 | Column | Arrow Type | Description |
 | --- | --- | --- |
-| `uid` | `string` | Unique episode identifier |
+| `uid` | `string` | Unique episode or window identifier |
 | `preview_image` *(optional, auto-generated)* | `Image` (`struct<bytes, path>`) | Compact first-frame JPEG thumbnail so Hugging Face Dataset Viewer renders per-episode thumbnails even when `images` has hundreds of frames |
-| `split`, `benchmark`, `suite_or_task`, `layout_id`, `success`, `outcome_tier` | scalar columns | Fast top-level filtering in HF Viewer / DuckDB / Polars |
+| `split`, `benchmark`, `suite_or_task`, `layout_id`, `success`, `outcome_tier` | scalar columns | Fast top-level filtering in Hugging Face Viewer / DuckDB / Polars |
 | `num_turns`, `num_images` *(optional, auto-generated)* | `int32` | Per-episode assistant turn and image counts for quick filtering & Viewer histograms |
-| `messages` | `list<struct<role, content: list<struct<type, text, image_index>>>>` | Typed multi-turn chat (`image_index` points into `images[i]`) |
+| `tools_json` *(optional, nullable)* | `string` | JSON-serialized OpenAI-compatible `tools` declaration array (null for direct-action datasets) |
+| `messages` | `list<struct<role, content, reasoning_content, tool_calls_json, tool_call_id, name>>` | Unified superset chat (`role`: `system`/`user`/`assistant`/`tool`; `content` blocks carry `text` or `image_index` into `images[i]`; tool & reasoning fields are nullable) |
 | `images` | `Sequence(Image)` (`list<struct<bytes, path>>`) | Embedded JPEG/PNG bytes + original relative `frames/...` path |
-| `supervise` | `list<int32>` | Zero-based indices of supervised `assistant` messages |
+| `supervise` | `list<int32>` | Zero-based indices of supervised `assistant` messages (masks error/guard-rejected or repeated compacted-window turns) |
 | `meta_json` | `string` | Lossless JSON serialization of the full `meta` object |
 
-*(The `preview_image`, `num_turns`, and `num_images` columns are populated automatically by `pack_submission.py` with zero extra work from contributors, and remain optional so older or custom Parquet shards stay fully compatible.)*
+*(The `preview_image`, `num_turns`, `num_images`, `tools_json`, and per-message tool/reasoning columns are populated automatically when present and remain nullable/optional so existing `sharerua.parquet.v1` direct-action shards stay 100% compatible.)*
 
 To unpack a downloaded Parquet repo back into local `rollouts.jsonl` + `frames/` for legacy loaders, run:
 
@@ -155,55 +156,121 @@ Real-robot trajectories use the same direct action structure, while explicitly l
 }
 ```
 
-**Variant B: Closed-Loop Tool-Calling / Code-Execution Trace**
+**Variant B: Native Tool-Calling, Code-as-Policies, CLI Agent & Harness Traces (Unified Superset Chat-JSON)**
 
-For agentic harnesses that act via tool calls or code execution (`cot_pattern: "code_execution_trace"`), map tool outputs and returned camera frames into `user` turns and serialize the tool/code call in `assistant`:
+For Robot-Use Agents that act via structured function/MCP tools, persistent Python code sandboxes (Code-as-Policies / REPL), sanitized CLI wrappers (`Bash` + `Read`), active perception (`image_zoom_in`, `crop`, `deproject`), or hierarchical harnesses, ShareRUA natively supports the unified OpenAI/Qwen/StarRUA/verl/TRL superset envelope:
+
+- Declare callable tools in top-level `tools` (JSON Schema function list).
+- Emit structured calls in `assistant.tool_calls` (with unique `id`, `function.name`, and JSON `function.arguments`; `content` may be `""` or `null`, and reasoning may live in `reasoning_content` or inline `<think>`).
+- Return execution receipts, errors/tracebacks, and tool-returned images (cropped regions, single camera reads, or post-action multi-view frames) in `role: "tool"` with matching `tool_call_id` and `name`. Harnesses whose original API separates text tool output from subsequent `user` camera frames may also record `tool` (text) followed by `user` (images) faithfully.
+- Preserve genuine error/guard-rejected retry turns in `messages` as causal context, while omitting bad turns from `supervise` so SFT only computes loss on valid/recovery decisions.
 
 ```json
 {
-  "uid": "libero_spatial_ep0003",
+  "uid": "robodojo_cm_ep0008_w0",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "python",
+        "description": "Execute stateful Python code in the robot sandbox.",
+        "parameters": {
+          "type": "object",
+          "properties": {"input": {"type": "string"}},
+          "required": ["input"]
+        }
+      }
+    }
+  ],
   "messages": [
-    {"role": "system", "content": "Complete the manipulation task via the robot Python API in robot_base frame."},
+    {"role": "system", "content": "Complete the manipulation task via the stateful `python` tool in robot_base frame."},
     {"role": "user", "content": [
-      {"type": "image", "image": "frames/ep0003/obs_000_head.jpg"},
-      {"type": "image", "image": "frames/ep0003/obs_000_wrist.jpg"},
+      {"type": "image", "image": "frames/ep0008/obs_000_head.jpg"},
+      {"type": "image", "image": "frames/ep0008/obs_000_wrist.jpg"},
       {"type": "text", "text": "Task: pick up the black bowl next to the ramekin and place it on the plate."}
     ]},
-    {"role": "assistant", "content": "<think>The bowl is lifted; align it above the plate center and release.</think>\n```python\nrobot.move_to(pos=[0.695, 0.158, 0.08], gripper=\"open\")\n```"},
-    {"role": "user", "content": [
-      {"type": "image", "image": "frames/ep0003/obs_001_head.jpg"},
-      {"type": "image", "image": "frames/ep0003/obs_001_wrist.jpg"},
-      {"type": "text", "text": "[tool_output]\n{'success': True, 'eef_pos_m': [0.695, 0.158, 0.08]}"}
-    ]},
-    {"role": "assistant", "content": "The bowl is resting centered on the plate. Task complete."}
+    {
+      "role": "assistant",
+      "reasoning_content": "Move above the bowl with z=-0.05 m.",
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "call_01",
+          "type": "function",
+          "function": {"name": "python", "arguments": "{\"input\": \"robot.move_to(pos=[0.695, 0.158, -0.05])\"}"}
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_01",
+      "name": "python",
+      "content": "ValueError: z=-0.05 violates table safety floor (min z=0.02). Arm did not move."
+    },
+    {
+      "role": "assistant",
+      "reasoning_content": "z=-0.05 triggered the safety floor guard; move to safe height z=0.08 and open gripper.",
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "call_02",
+          "type": "function",
+          "function": {"name": "python", "arguments": "{\"input\": \"robot.move_to(pos=[0.695, 0.158, 0.08], gripper='open')\"}"}
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_02",
+      "name": "python",
+      "content": [
+        {"type": "image", "image": "frames/ep0008/obs_001_head.jpg"},
+        {"type": "image", "image": "frames/ep0008/obs_001_wrist.jpg"},
+        {"type": "text", "text": "{\"success\": true, \"eef_pos_m\": [0.695, 0.158, 0.08]}"}
+      ]
+    }
   ],
-  "supervise": [2, 4],
+  "supervise": [4],
   "meta": {
-    "episode_id": "ep0003",
+    "episode_id": "ep0008",
+    "window_index": 0,
     "benchmark": "libero",
     "suite_or_task": "libero_spatial/task_8",
     "layout_id": "libero_spatial_task8_seed1121",
     "split": "train",
     "success": true,
-    "success_evidence": "env_info.success == True after robot.finish()"
+    "success_evidence": "env_info.success == True after robot.move_to",
+    "turn_annotations": [
+      {"msg_idx": 2, "kind": "guard_rejected_retry"},
+      {"msg_idx": 4, "kind": "error_recovery"}
+    ]
   }
 }
 ```
+
+### Multi-Paradigm Recording Boundaries
+
+1. **Single-policy causal context per row**: One line in `rollouts.jsonl` represents one policy's continuous context window. Do not interleave private contexts from two different agents (e.g. a System-2 planner and a separate critic subagent) into one flat `messages` array; represent subagent calls as `tool_call -> tool` on the parent row and optionally store child scopes as linked rows using `meta.parent_uid` and `meta.parent_tool_call_id`.
+2. **Compacted / windowed long episodes**: When context compaction splits one long physical rollout into multiple windows, share `meta.episode_id`, record `meta.window_index`, and supervise each `tool_call_id` at most once across windows (`validate.py` blocks duplicate cross-window supervision and deduplicates per-layout caps by unique `meta.episode_id`).
+3. **CLI & Harness sanitation**: Strip infrastructure noise (API 429/529 retries, unrelated shell plumbing like `ls`/`pwd`/`git status`) and sanitize host-local absolute paths (`/Users/...`, `/home/...`) and secrets. If removing a substantive intermediate call breaks causal continuity, split into a fresh window rather than stitching disconnected turns.
+4. **Dual-view separation**: Keep native Agent/Code/Tool traces and projected low-level EEF/joint traces in separate datasets (linked via `dataset_meta.derived_from` and `meta.source_episode_ref`) rather than mixing incompatible action protocols inside one file.
 
 ### Top-Level Fields & Validation Constraints
 
 | Field | Requirement | Hard Constraints (`validate.py` ERROR) |
 | --- | --- | --- |
 | `uid` | **required** | Non-empty `string`, unique across `rollouts.jsonl`. |
-| `messages` | **required** | Non-empty array with at least one `assistant` turn and at least one visible `user` image across the episode. Roles must be strictly `system`, `user`, or `assistant`. |
-| `supervise` | optional | If provided, must be a non-empty array of distinct zero-based indices pointing to `assistant` messages. If omitted, trainers supervise every `assistant` message. |
+| `tools` | optional | If provided, must be a list of tool objects each declaring a non-empty `function.name` (or `name`). |
+| `messages` | **required** | Non-empty array with at least one `assistant` turn and at least one visible observation image (`user` or `tool`) across the episode. Roles must be strictly `system`, `user`, `assistant`, or `tool`. |
+| `supervise` | optional | If provided, must be a non-empty array of distinct zero-based indices pointing to `assistant` messages. If omitted, trainers supervise every `assistant` message. Across multiple windows sharing `meta.episode_id`, a `tool_call_id` may be supervised at most once. |
 | `meta` | optional (recommended) | If provided, must be a JSON object. Specific keys become required conditionally (see table below, e.g. `meta.split` when `dataset_split == "split_by_episode_meta"`). |
 
 Additional message-level rules:
-- **Images**: `{"type": "image", "image": "<relative_path>"}` blocks are only allowed in `user` messages. Paths must be clean and relative to the dataset directory (no absolute paths, no `..`), must exist on disk, and must decode as valid images.
-- **Camera order**: A `user` turn carrying images should include one image per camera in the exact order declared in `contract.json` (`validate.py` warns on count mismatch). Text-only feedback turns (0 images) are allowed.
-- **Assistant output**: Must be a non-empty string with a non-empty action payload outside `<think>...</think>` (primary: structured physical action JSON; tool calls, code, or discrete actions are also valid).
-- **Anti-leakage**: `user` turns must not contain `<think>` or ground-truth/future labels; `assistant` turns must not contain post-execution environment receipts (`env_feedback`, `action_success`, `img_path`, `observation_path`).
+- **Images**: `{"type": "image", "image": "<relative_path>"}` blocks are allowed in **`user` and `tool`** observation messages (never in `system` or `assistant`). Paths must be clean and relative to the dataset directory (no absolute paths, no `..`), must exist on disk, and must decode as valid images.
+- **Camera order**: A `user` turn carrying images should include one image per camera in the exact order declared in `contract.json` (`validate.py` warns on count mismatch). Text-only turns (0 images) and `tool` turns returning a single cropped/active-perception frame or single camera view are fully supported without camera-count warnings.
+- **Assistant output**: Must provide either a non-empty action payload outside `<think>...</think>` or non-empty structured `tool_calls` (with unique `id`, `function.name`, and JSON `function.arguments`). Reasoning may be stored in `reasoning_content` or inline `<think>...</think>` (pick one per message).
+- **Tool responses**: Every `role: "tool"` message must carry a non-empty `tool_call_id` matching an earlier `assistant.tool_calls[].id` in the same episode.
+- **Anti-leakage**: `user` and `tool` turns must not contain `<think>` or ground-truth/future labels; `assistant` turns must not contain post-execution environment receipts (`env_feedback`, `action_success`, `img_path`, `observation_path`) in action payloads.
 
 ### `meta` Field Reference
 
@@ -258,6 +325,7 @@ Raw teleoperation at 20-50 Hz often has 200-600 frames per episode. Do not turn 
 ## 7. Visual Observations, Image Storage, and Modalities
 
 - **Visual observations required**: Every episode must include visual observations from at least one declared RGB camera in `contract.json`.
+- **Decision-time observation state (strongly recommended for converted data)**: When converting demonstrations or projecting rollouts (`offline_demo_converted` / `projected_execution`), include structured decision-time `State` JSON in observation turns matching `contract.json -> state_spec`, strongly preferring physically interpretable EEF state (position, orientation, and gripper state in a named frame; see [physical-contract.md](physical-contract.md#2-observation-state--action-space-recommendation-custom-allowed)).
 - **Recommended image encoding & size**: Prefer JPEG (quality ~85-92) at sensible training resolutions (typically `256x256` to `720p`) over raw 4K/1080p uncompressed PNGs so Hugging Face repos remain practical to download and stream. PNG is fine for smaller resolutions (e.g. `<= 512x512`).
 - **Additional modalities (v1 scope)**: ShareRUA v1 focuses on multi-view RGB images, proprioceptive state, and text/tool execution feedback. Low-dimensional auxiliary sensor readings (force/torque, tactile contact flags, depth summaries) can be included as named fields in `state_spec` and `user` State JSON.
 

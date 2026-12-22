@@ -1,0 +1,155 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "dual_arm_arx_x5",
+  "execution_paradigm": "direct_action",
+  "control_frequency_hz": 25,
+  "cameras": [
+    {
+      "id": "head",
+      "role": "external_third_person",
+      "resolution": [
+        640,
+        480
+      ]
+    },
+    {
+      "id": "left_wrist",
+      "role": "eye_in_hand",
+      "resolution": [
+        640,
+        480
+      ]
+    },
+    {
+      "id": "right_wrist",
+      "role": "eye_in_hand",
+      "resolution": [
+        640,
+        480
+      ]
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "robodojo_world",
+    "fields": [
+      {
+        "name": "left_eef_pos_m",
+        "shape": [
+          3
+        ],
+        "unit": "m",
+        "description": "left grasp point (0.145 m past link6) from forward kinematics of the measured joints"
+      },
+      {
+        "name": "left_eef_quat_wxyz",
+        "shape": [
+          4
+        ],
+        "unit": "quaternion_wxyz",
+        "description": "left grasp-point orientation (link6 frame)"
+      },
+      {
+        "name": "left_gripper_open",
+        "shape": [
+          1
+        ],
+        "unit": "normalized_0_to_1",
+        "description": "measured gripper joint, 1 open"
+      },
+      {
+        "name": "left_joints_rad",
+        "shape": [
+          6
+        ],
+        "unit": "rad",
+        "description": "left measured arm joints"
+      },
+      {
+        "name": "right_eef_pos_m",
+        "shape": [
+          3
+        ],
+        "unit": "m",
+        "description": "right grasp point (0.145 m past link6) from forward kinematics of the measured joints"
+      },
+      {
+        "name": "right_eef_quat_wxyz",
+        "shape": [
+          4
+        ],
+        "unit": "quaternion_wxyz",
+        "description": "right grasp-point orientation (link6 frame)"
+      },
+      {
+        "name": "right_gripper_open",
+        "shape": [
+          1
+        ],
+        "unit": "normalized_0_to_1",
+        "description": "measured gripper joint, 1 open"
+      },
+      {
+        "name": "right_joints_rad",
+        "shape": [
+          6
+        ],
+        "unit": "rad",
+        "description": "right measured arm joints"
+      }
+    ]
+  },
+  "action_spec": {
+    "control_mode": "absolute_eef_pose_chunk",
+    "coordinate_frame": "robodojo_world",
+    "horizon_steps_per_turn": 16,
+    "fields": [
+      {
+        "name": "left_eef_target_pos_m",
+        "shape": [
+          3
+        ],
+        "unit": "m",
+        "description": "forward kinematics of the commanded joints (grasp point)"
+      },
+      {
+        "name": "left_eef_target_quat_wxyz",
+        "shape": [
+          4
+        ],
+        "unit": "quaternion_wxyz"
+      },
+      {
+        "name": "left_gripper_open_cmd",
+        "shape": [
+          1
+        ],
+        "unit": "normalized_0_to_1",
+        "description": "commanded gripper opening, 1 open"
+      },
+      {
+        "name": "right_eef_target_pos_m",
+        "shape": [
+          3
+        ],
+        "unit": "m",
+        "description": "forward kinematics of the commanded joints (grasp point)"
+      },
+      {
+        "name": "right_eef_target_quat_wxyz",
+        "shape": [
+          4
+        ],
+        "unit": "quaternion_wxyz"
+      },
+      {
+        "name": "right_gripper_open_cmd",
+        "shape": [
+          1
+        ],
+        "unit": "normalized_0_to_1",
+        "description": "commanded gripper opening, 1 open"
+      }
+    ],
+    "description": "An actions list in time order, one row per control step; the fields describe one row in this order. The chunk that ends at the fork anchor and the last chunk may be shorter. No padding."
+  }
+}

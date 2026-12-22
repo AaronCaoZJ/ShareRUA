@@ -1,0 +1,100 @@
+{
+  "schema_version": "sharerua.validation.v1",
+  "status": "PASS",
+  "storage_format": "parquet",
+  "validated_at": "2026-12-14T09:32:19Z",
+  "stats": {
+    "episodes": 12,
+    "unique_physical_episodes": 12,
+    "messages": 1024,
+    "assistant_turns": 506,
+    "supervised_turns": 506,
+    "masked_assistant_turns": 0,
+    "image_references": 506,
+    "tool_returned_images": 0,
+    "unique_images_decoded": 506,
+    "cameras_declared": 1,
+    "contract_has_eef_state": true,
+    "observation_turns_with_state": 506,
+    "episodes_with_tools": 0,
+    "tool_call_turns": 0,
+    "total_tool_calls": 0,
+    "tool_response_messages": 0,
+    "turns_with_think_rationale": 506,
+    "avg_rationale_words": 87.5,
+    "json_structured_action_turns": 506,
+    "unique_tasks": 8,
+    "unique_layouts": 12,
+    "episodes_with_layout_id": 12,
+    "episodes_missing_layout_id": 0,
+    "max_episodes_per_layout": 1,
+    "layout_cap_limit": 10,
+    "layouts_over_cap": 0,
+    "top_over_cap_layouts": [],
+    "success_episodes": 12,
+    "outcome_tier_counts": {
+      "success_complete": 0,
+      "goal_directed_partial": 0,
+      "unlabeled": 12
+    },
+    "split_counts": {
+      "train": 0,
+      "eval": 12,
+      "unlabeled": 0
+    },
+    "turns_per_episode": {
+      "min": 28,
+      "median": 45,
+      "mean": 42.2,
+      "max": 54
+    },
+    "turn_histogram": {
+      "1": 0,
+      "2-5": 0,
+      "6-10": 0,
+      "11-20": 0,
+      "21-50": 10,
+      "51+": 2
+    },
+    "avg_images_per_episode": 42.2
+  },
+  "hashes": {
+    "rollouts_jsonl_sha256": "9891e6216c4e34c6c871367540568c3beb4b02fce7c5a3b7778b18d9363dbcca",
+    "contract_json_sha256": "b181ad0ae958e836f099275ee20eb5a58836b9010297d71a80e2cf1985e8e18a",
+    "submission_json_sha256": "f94bc9fac27d8487c4616bed19e203cc06a06d8ff9da1ede5237cb350cdab444"
+  },
+  "checks": {
+    "chat_roles_and_boundaries": true,
+    "tool_call_pairing_ok": true,
+    "all_referenced_images_decoded": true,
+    "causal_user_anti_leakage": true,
+    "holdout_split_check": true,
+    "layout_diversity_cap_ok": true,
+    "outcome_tier_separation_ok": true
+  },
+  "errors": [],
+  "error_count": 0,
+  "warnings": [
+    "rollouts.jsonl: 2 episode(s) exceed 50 turns and 0 episode(s) exceed 100 images; if converting high-frequency teleop (20-50Hz), consider sparse manipulation keyframes or action-chunked turns (horizon_steps_per_turn)"
+  ],
+  "warning_count": 1,
+  "validation_scope": "full",
+  "parquet_shards": [
+    {
+      "path": "data/eval-00000-of-00002.parquet",
+      "split": "eval",
+      "episodes": 10,
+      "images": 412,
+      "size_bytes": 97987093,
+      "sha256": "34849bb3d337cb89e554d4f9fd3b90d3f3953474c9a59268f8c4ef14c9a6ba5f"
+    },
+    {
+      "path": "data/eval-00001-of-00002.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 94,
+      "size_bytes": 25705129,
+      "sha256": "d81f37a6a483344d1783bdd6ed43e12ed92bbba1adc77974b78e9ff6f5dc3e13"
+    }
+  ]
+}

@@ -31,6 +31,9 @@ No placeholders: `datakit/scripts/validate.py` rejects `TODO`, `<your-hf-org>`, 
 | `data_origin` | required | `evaluation_rollout`, `rl_rollout`, `teleop_demo`, `scripted_demo`, `public_dataset_conversion`, `other` |
 | `rollout_method` | recommended | Short method label, e.g. `zero_shot_vlm`, `grpo_rl_rollout`, `human_teleop`, `code_as_policy` |
 | `cot_pattern` | recommended | See the list below |
+| `execution_paradigm` | optional (recommended for non-direct RUA) | `direct_action`, `tool_calling`, `code_as_policy`, `cli_coding_agent`, `hierarchical_harness`, `hybrid` |
+| `trace_fidelity` | optional (recommended) | `wire_exact`, `sanitized_native`, `projected_execution`, `offline_converted` |
+| `derived_from` | optional | Upstream slug or Hugging Face repo ID when submitting a dual-view projection (e.g. EEF projection of a Code Mode dataset) |
 | `outcome_tier` | required for real robots | `success_complete`, `goal_directed_partial`, `split_by_episode_meta` ([collection-policy.md](collection-policy.md#5-real-robot-outcome-tiers)) |
 | `harness`, `policy_or_agent`, `environment`, `task_families` | recommended | e.g. `starRoboEval`, `Qwen3.5-9B SFT`, `LIBERO` or `real`, `["pick_and_place"]` |
 | `success_filter` | recommended | `success_only`, `goal_directed_partial`, `includes_failures`, `recovery_branches`, `unfiltered` |
@@ -41,7 +44,8 @@ No placeholders: `datakit/scripts/validate.py` rejects `TODO`, `<your-hf-org>`, 
 - `stepwise_visual_cot`: turn-by-turn visual reasoning from online policy or evaluation rollouts.
 - `keyframe_rationale`: grounded rationales attached to sparse demonstration keyframes.
 - `error_recovery_branch`: failure detection, recovery, or replanning traces.
-- `code_execution_trace`: programmatic control, tool use, and execution receipts.
+- `code_execution_trace`: programmatic control, Python sandbox policies, and execution receipts.
+- `tool_use_trace`: structured function/MCP tool calls, active-perception tool loops, and tool receipts.
 - `subtask_plan_cot`: long-horizon subtask decomposition and progress tracking.
 - `other`: describe it in `cot_pattern_note`.
 

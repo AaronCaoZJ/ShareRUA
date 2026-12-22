@@ -1,0 +1,531 @@
+{
+  "schema_version": "sharerua.validation.v1",
+  "status": "PASS",
+  "storage_format": "parquet",
+  "validated_at": "2026-12-13T13:23:18Z",
+  "stats": {
+    "episodes": 102,
+    "messages": 10672,
+    "assistant_turns": 5285,
+    "supervised_turns": 5285,
+    "image_references": 10959,
+    "unique_images_decoded": 9988,
+    "cameras_declared": 2,
+    "turns_with_think_rationale": 0,
+    "avg_rationale_words": 0.0,
+    "json_structured_action_turns": 5285,
+    "unique_tasks": 9,
+    "unique_layouts": 9,
+    "episodes_with_layout_id": 0,
+    "episodes_missing_layout_id": 102,
+    "max_episodes_per_layout": 0,
+    "layout_cap_limit": 10,
+    "layouts_over_cap": 0,
+    "top_over_cap_layouts": [],
+    "success_episodes": 102,
+    "outcome_tier_counts": {
+      "success_complete": 102,
+      "goal_directed_partial": 0,
+      "unlabeled": 0
+    },
+    "split_counts": {
+      "train": 102,
+      "eval": 0,
+      "unlabeled": 0
+    },
+    "turns_per_episode": {
+      "min": 12,
+      "median": 50.5,
+      "mean": 51.8,
+      "max": 137
+    },
+    "turn_histogram": {
+      "1": 0,
+      "2-5": 0,
+      "6-10": 0,
+      "11-20": 8,
+      "21-50": 43,
+      "51+": 51
+    },
+    "avg_images_per_episode": 107.4
+  },
+  "hashes": {
+    "rollouts_jsonl_sha256": "2f82976d7fecdc7267024786220b83c50a4001f29cd75a046d88742aafe9acb9",
+    "contract_json_sha256": "7d5f5ba0ad0531f528c2d205d5c67ce8922b66d149482d11f6026420af658869",
+    "submission_json_sha256": "3331a7d2d44cbfbb0b1d1f8307463f5531dd4a65d86152fd7070a74bd4fffce2"
+  },
+  "checks": {
+    "chat_roles_and_boundaries": true,
+    "all_referenced_images_decoded": true,
+    "causal_user_anti_leakage": true,
+    "holdout_split_check": true,
+    "layout_diversity_cap_ok": true,
+    "outcome_tier_separation_ok": true
+  },
+  "errors": [],
+  "error_count": 0,
+  "warnings": [
+    "rollouts.jsonl:1 (20260904_155618_paper_pyramid_tools1_01): user message 1 has 4 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:2 (20260904_161611_paper_pyramid_tools1_02): user message 1 has 4 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:3 (20260904_164513_paper_pyramid_tools1_03): user message 1 has 4 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:4 (20260904_171625_paper_pyramid_tools1_04): user message 1 has 4 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:5 (20260904_173848_paper_pyramid_tools1_05): user message 1 has 4 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:6 (20260904_181345_paper_pyramid_tools1_06): user message 1 has 4 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:7 (20260904_184812_paper_pyramid_tools1_07): user message 1 has 4 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:8 (20260904_195435_paper_pyramid_tools1_08): user message 1 has 4 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:9 (20260904_201514_paper_pyramid_tools1_09): user message 1 has 4 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:10 (20260904_204355_paper_pyramid_tools1_10): user message 1 has 4 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:11 (20260904_215438_paper_twopiles_tools1_01): user message 1 has 4 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:12 (20260904_232204_paper_twopiles_tools1_02): user message 1 has 4 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:13 (20260905_000722_paper_twopiles_tools1_03): user message 1 has 4 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:14 (20260905_004219_paper_twopiles_tools1_04): user message 1 has 4 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:15 (20260905_013322_paper_twopiles_tools1_05): user message 1 has 4 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:16 (20260905_022055_paper_twopiles_tools1_06): user message 1 has 4 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:17 (20260905_030947_paper_twopiles_tools1_07): user message 1 has 4 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:18 (20260905_034725_paper_twopiles_tools1_08): user message 1 has 4 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:19 (20260905_042628_paper_twopiles_tools1_09): user message 1 has 4 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:20 (20260905_051046_paper_twopiles_tools1_10): user message 1 has 4 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:21 (20260906_170749_paper_onebigpile_tools1_01): user message 1 has 4 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:22 (20260906_184253_paper_onebigpile_tools1_03): user message 1 has 4 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:23 (20260906_190445_paper_onebigpile_tools1_04): user message 1 has 4 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:24 (20260906_192439_paper_onebigpile_tools1_05): user message 1 has 4 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:25 (20260906_205226_paper_dice_tools1_01): user message 1 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:26 (20260907_115609_paper_dice_tools1_02): user message 1 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:27 (20260908_204543_paper_towel_full_high_yieldbatch_v2_kn_dual_01): user message 1 has 9 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:28 (20260908_220219_paper_towel_full_high_yieldbatch_v2_kn_dual_02): user message 1 has 9 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:29 (20260909_110329_paper_towel_full_high_yieldbatch_v2_kn_dual_03): user message 1 has 9 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:30 (20260909_115607_paper_towel_full_high_yieldbatch_v2_kn_dual_04): user message 1 has 9 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:31 (20260909_132848_paper_towel_full_high_yieldbatch_v2_kn_dual_05): user message 1 has 9 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:32 (20260909_144354_paper_towel2_full_high_yieldbatch_v2_kn_dual_02): user message 1 has 9 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:33 (20260909_154653_paper_towel2_full_high_yieldbatch_v2_kn_dual_04): user message 1 has 9 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:34 (20260909_162537_paper_towel2_full_high_yieldbatch_v2_kn_dual_05): user message 1 has 9 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:35 (20260909_173937_paper_dice_tools1_03): user message 1 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:36 (20260909_173954_paper_assembly_full_high_right_01): user message 1 has 7 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:37 (20260909_181930_paper_assembly_full_high_right_02): user message 1 has 7 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:38 (20260909_184200_paper_dice_tools1_04): user message 1 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:39 (20260909_194245_paper_dice_tools1_05): user message 1 has 3 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:40 (20260909_204906_paper_assembly_full_high_right_04): user message 1 has 7 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:41 (20260910_121811_paper_twopairs_full_high_56sol_01): user message 1 has 9 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:42 (20260910_124138_paper_twopairs_full_high_56sol_02): user message 1 has 9 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:43 (20260910_130635_paper_twopairs_full_high_56sol_03): user message 1 has 9 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:44 (20260910_134009_paper_twopairs_full_high_56sol_04): user message 1 has 9 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:45 (20260910_135325_paper_twopairs_full_high_56sol_05): user message 1 has 9 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:46 (20260910_153132_paper_twopairs_full_high_56terra_04): user message 1 has 9 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:47 (20260910_162434_paper_twopairs_full_low_6astra_01): user message 1 has 9 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:48 (20260910_162606_paper_twopairs_full_low_6astra_right_02): user message 1 has 9 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:49 (20260910_163300_paper_twopairs_full_low_6astra_03): user message 1 has 9 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:50 (20260910_164107_paper_twopairs_full_low_6astra_04): user message 1 has 9 images, while contract.json declares 2 cameras"
+  ],
+  "warning_count": 136,
+  "validation_scope": "full",
+  "parquet_shards": [
+    {
+      "path": "data/train-00000-of-00051.parquet",
+      "split": "train",
+      "episodes": 2,
+      "images": 262,
+      "size_bytes": 243083285,
+      "sha256": "7fa38601fc2a2ae56cc721d60c2ebe86f3ca7ff9e233913767c398a5eee52be0"
+    },
+    {
+      "path": "data/train-00001-of-00051.parquet",
+      "split": "train",
+      "episodes": 2,
+      "images": 260,
+      "size_bytes": 240169145,
+      "sha256": "26bf8df05f0fc8c036cd07da0cbb0352b30f01d291918fdcb8978d3200a34557"
+    },
+    {
+      "path": "data/train-00002-of-00051.parquet",
+      "split": "train",
+      "episodes": 2,
+      "images": 288,
+      "size_bytes": 260179837,
+      "sha256": "abc3c2544d7412650224ac0485d87ea077101c600829a85cfdc9192bb6f32b5c"
+    },
+    {
+      "path": "data/train-00003-of-00051.parquet",
+      "split": "train",
+      "episodes": 2,
+      "images": 224,
+      "size_bytes": 202764581,
+      "sha256": "daef7ce299c6d1892f661006a8c1c77e6e199285abfda676a8fbb5931f0c4c6b"
+    },
+    {
+      "path": "data/train-00004-of-00051.parquet",
+      "split": "train",
+      "episodes": 1,
+      "images": 150,
+      "size_bytes": 136743612,
+      "sha256": "ca4f29956af99674984d1be108172ad40c653bee51d0374e4de2d24adf07c254"
+    },
+    {
+      "path": "data/train-00005-of-00051.parquet",
+      "split": "train",
+      "episodes": 2,
+      "images": 284,
+      "size_bytes": 265495658,
+      "sha256": "ee19619e3e72ad2cbf0c1cfcdbdaf8afdbbb1a135194003bc2e2fa6c943b3757"
+    },
+    {
+      "path": "data/train-00006-of-00051.parquet",
+      "split": "train",
+      "episodes": 2,
+      "images": 190,
+      "size_bytes": 179295252,
+      "sha256": "c7b512d778bc2edbd9460ff47e0fcedad559df0a1da799d52f79e2cc35ca28c8"
+    },
+    {
+      "path": "data/train-00007-of-00051.parquet",
+      "split": "train",
+      "episodes": 1,
+      "images": 126,
+      "size_bytes": 117002786,
+      "sha256": "992a8a7d46fad900a1353360cdc98343b1f5d911f7ebb818e2dfdbb5a95d9695"
+    },
+    {
+      "path": "data/train-00008-of-00051.parquet",
+      "split": "train",
+      "episodes": 2,
+      "images": 290,
+      "size_bytes": 267654730,
+      "sha256": "950a38e86ee6b4d84b6d98226b4342b1b2115446e82da9bd6e881abc49dd9336"
+    },
+    {
+      "path": "data/train-00009-of-00051.parquet",
+      "split": "train",
+      "episodes": 2,
+      "images": 226,
+      "size_bytes": 211977447,
+      "sha256": "05d2a2f54b16b51a8f7f5cf0c9d3bc29cce5b5432f1833e4fd8bdee442033c9c"
+    },
+    {
+      "path": "data/train-00010-of-00051.parquet",
+      "split": "train",
+      "episodes": 2,
+      "images": 216,
+      "size_bytes": 201986620,
+      "sha256": "48eba8b2122e7023b6e0c0c49ddb6fd2e7cd93400ca95f923264ca32fe007ad9"
+    },
+    {
+      "path": "data/train-00011-of-00051.parquet",
+      "split": "train",
+      "episodes": 1,
+      "images": 226,
+      "size_bytes": 210704269,
+      "sha256": "69ace4403482fc98b90137128ce952314a7e70edf35d23828ff9ceb754753a6b"
+    },
+    {
+      "path": "data/train-00012-of-00051.parquet",
+      "split": "train",
+      "episodes": 2,
+      "images": 206,
+      "size_bytes": 196154963,
+      "sha256": "2934744935178e057c008d4034d184d1138895c751ad3c610bd1785a0300ef2d"
+    },
+    {
+      "path": "data/train-00013-of-00051.parquet",
+      "split": "train",
+      "episodes": 1,
+      "images": 276,
+      "size_bytes": 258702367,
+      "sha256": "c248da4d21ccd31f9ca2e9c9484388be4b1b603dffb9d9d774fca228d922f49a"
+    },
+    {
+      "path": "data/train-00014-of-00051.parquet",
+      "split": "train",
+      "episodes": 1,
+      "images": 137,
+      "size_bytes": 128615860,
+      "sha256": "a92a3cfad4c6ca3cdd5858af662401c93ddc248a829741664fccaac7a27e4749"
+    },
+    {
+      "path": "data/train-00015-of-00051.parquet",
+      "split": "train",
+      "episodes": 1,
+      "images": 211,
+      "size_bytes": 195829603,
+      "sha256": "baf352223381a3e2bf61877e13dc113828fd416150f9295314e9637169d111e8"
+    },
+    {
+      "path": "data/train-00016-of-00051.parquet",
+      "split": "train",
+      "episodes": 1,
+      "images": 141,
+      "size_bytes": 152480593,
+      "sha256": "d50e40457c2a2a9126a26db7ea1ff2a1d197a9c601140cfb7bf034bf82e1d144"
+    },
+    {
+      "path": "data/train-00017-of-00051.parquet",
+      "split": "train",
+      "episodes": 1,
+      "images": 131,
+      "size_bytes": 123657725,
+      "sha256": "312ada68e93904e16c5c51ea534640a64106e627a242e5ea80639518676c7b35"
+    },
+    {
+      "path": "data/train-00018-of-00051.parquet",
+      "split": "train",
+      "episodes": 1,
+      "images": 153,
+      "size_bytes": 143802278,
+      "sha256": "9af76cd7d634f72515bf21f5036a1423ccf14a9a5a0c8a2f9036ca2dc9514a44"
+    },
+    {
+      "path": "data/train-00019-of-00051.parquet",
+      "split": "train",
+      "episodes": 1,
+      "images": 123,
+      "size_bytes": 54584019,
+      "sha256": "a135179224f62b6cac9e5ca1af42dd9088619abfbd948c3abf597cdf00e8d21c"
+    },
+    {
+      "path": "data/train-00020-of-00051.parquet",
+      "split": "train",
+      "episodes": 2,
+      "images": 182,
+      "size_bytes": 66210717,
+      "sha256": "9065e84e0ca190b36b135f7d473326f4eaa4a19bff966871ba7aacbc6b2225de"
+    },
+    {
+      "path": "data/train-00021-of-00051.parquet",
+      "split": "train",
+      "episodes": 2,
+      "images": 132,
+      "size_bytes": 145928808,
+      "sha256": "489726e828661cab4626e1b4d92472aa3e55d6fe75d2e32fc963d42ff310c5e6"
+    },
+    {
+      "path": "data/train-00022-of-00051.parquet",
+      "split": "train",
+      "episodes": 1,
+      "images": 215,
+      "size_bytes": 200360909,
+      "sha256": "cab9e514ef5060520071333b0ca98fc737291d76ea7fb239bf4a662e31b061f3"
+    },
+    {
+      "path": "data/train-00023-of-00051.parquet",
+      "split": "train",
+      "episodes": 1,
+      "images": 191,
+      "size_bytes": 150643040,
+      "sha256": "c7b59f596be11664dc4c921aaa6b825b08565fe63203cc04f7e3d710457b6c87"
+    },
+    {
+      "path": "data/train-00024-of-00051.parquet",
+      "split": "train",
+      "episodes": 1,
+      "images": 253,
+      "size_bytes": 198502614,
+      "sha256": "5196946fabd9b46e467c558f472faafe7de17838f30e350b5f2e85c67fc248b5"
+    },
+    {
+      "path": "data/train-00025-of-00051.parquet",
+      "split": "train",
+      "episodes": 1,
+      "images": 229,
+      "size_bytes": 216094201,
+      "sha256": "dfcee13a489b8d1f5ccf2568643fd873f25fb77fa08b2144dfc31ac70f936c75"
+    },
+    {
+      "path": "data/train-00026-of-00051.parquet",
+      "split": "train",
+      "episodes": 1,
+      "images": 151,
+      "size_bytes": 144622126,
+      "sha256": "67a8bca9748b2386fe391ad871f240776b3d2644260b196c854d031155f4c2f4"
+    },
+    {
+      "path": "data/train-00027-of-00051.parquet",
+      "split": "train",
+      "episodes": 2,
+      "images": 290,
+      "size_bytes": 236689601,
+      "sha256": "94bcf842e8a9e059d276b6515c6eaf551f6185233bbbd1e4e3e023b86c191120"
+    },
+    {
+      "path": "data/train-00028-of-00051.parquet",
+      "split": "train",
+      "episodes": 4,
+      "images": 228,
+      "size_bytes": 210808166,
+      "sha256": "972f2a2f45c36c41477d8275cb4ab548b658389db6098dfc280a0c90a8e89edc"
+    },
+    {
+      "path": "data/train-00029-of-00051.parquet",
+      "split": "train",
+      "episodes": 3,
+      "images": 247,
+      "size_bytes": 223635339,
+      "sha256": "064c64f196a98d6be9b3f1c11f0202cd7ccf9edadb6098d281292c2094878527"
+    },
+    {
+      "path": "data/train-00030-of-00051.parquet",
+      "split": "train",
+      "episodes": 4,
+      "images": 226,
+      "size_bytes": 208934607,
+      "sha256": "43b03ed28b1b9216250bfb7cfa71e14115224d811eb719bf702e2cc6e15e0c8e"
+    },
+    {
+      "path": "data/train-00031-of-00051.parquet",
+      "split": "train",
+      "episodes": 4,
+      "images": 270,
+      "size_bytes": 240660299,
+      "sha256": "95002b84a3c3eb2e58e62188e98b729cce12e3f4bf8ebca4aec6f064a4736a2c"
+    },
+    {
+      "path": "data/train-00032-of-00051.parquet",
+      "split": "train",
+      "episodes": 5,
+      "images": 275,
+      "size_bytes": 251899235,
+      "sha256": "ca0bbd14d26bf7921024180b7521de0830551239c3c0d94c85feb4b5b62e3138"
+    },
+    {
+      "path": "data/train-00033-of-00051.parquet",
+      "split": "train",
+      "episodes": 4,
+      "images": 317,
+      "size_bytes": 158902370,
+      "sha256": "636fd4c2ae5688981c43460d0b0774913fe0045f04202042a8b1a37921b5bcfe"
+    },
+    {
+      "path": "data/train-00034-of-00051.parquet",
+      "split": "train",
+      "episodes": 2,
+      "images": 198,
+      "size_bytes": 106731801,
+      "sha256": "203e049d1c0a8d9ea0f50cedac56b71205c26427ab94a7c7032b694643fb6f24"
+    },
+    {
+      "path": "data/train-00035-of-00051.parquet",
+      "split": "train",
+      "episodes": 3,
+      "images": 265,
+      "size_bytes": 129918567,
+      "sha256": "fa2e4ebf3b9c2199bb16dc7b94779ade4c3d4ffa87bfd64ae9c199c0fad816c0"
+    },
+    {
+      "path": "data/train-00036-of-00051.parquet",
+      "split": "train",
+      "episodes": 4,
+      "images": 212,
+      "size_bytes": 204507816,
+      "sha256": "101fd885a978a0854da92c2c461975b66b7a838e8505526cf628baf5ce8b4b5e"
+    },
+    {
+      "path": "data/train-00037-of-00051.parquet",
+      "split": "train",
+      "episodes": 4,
+      "images": 236,
+      "size_bytes": 224291196,
+      "sha256": "b7ef2d47144f5628baa51044defb76ab11cd55c0e4cafd874b35709de919cb67"
+    },
+    {
+      "path": "data/train-00038-of-00051.parquet",
+      "split": "train",
+      "episodes": 1,
+      "images": 154,
+      "size_bytes": 142607437,
+      "sha256": "f9e1964f9a6713c03214678143dd4326ff4b3503d7b3e396255a7241defc6505"
+    },
+    {
+      "path": "data/train-00039-of-00051.parquet",
+      "split": "train",
+      "episodes": 1,
+      "images": 156,
+      "size_bytes": 143543058,
+      "sha256": "5ea4fe2c6ec2cce3d22d262b9f62b6ec4c3b51d9c29ba9ee9a6d3dd9b7495e2b"
+    },
+    {
+      "path": "data/train-00040-of-00051.parquet",
+      "split": "train",
+      "episodes": 1,
+      "images": 186,
+      "size_bytes": 173990902,
+      "sha256": "8a1e7a47e7f5a1e259992f58c9f3bc4c7db9747fd260196729a6b9298473663f"
+    },
+    {
+      "path": "data/train-00041-of-00051.parquet",
+      "split": "train",
+      "episodes": 2,
+      "images": 237,
+      "size_bytes": 208996668,
+      "sha256": "425f642dcca66ff1432a31ac3fcf411ee7a7b2481993fd2ca0ecb76875c0984a"
+    },
+    {
+      "path": "data/train-00042-of-00051.parquet",
+      "split": "train",
+      "episodes": 2,
+      "images": 259,
+      "size_bytes": 221104596,
+      "sha256": "111f6b2caa8ad0281bf0c0f7b780923048807832b7c3af0d0e4ae25cdf48f96e"
+    },
+    {
+      "path": "data/train-00043-of-00051.parquet",
+      "split": "train",
+      "episodes": 2,
+      "images": 278,
+      "size_bytes": 244576260,
+      "sha256": "451d5925ed9c538ac556dfa5f165927c3cbf391b6402e43541b24c3ac8a61725"
+    },
+    {
+      "path": "data/train-00044-of-00051.parquet",
+      "split": "train",
+      "episodes": 1,
+      "images": 179,
+      "size_bytes": 164839665,
+      "sha256": "91b31ffa5cd2b7597c8d6fbfd195a28127be77db105dfab4cd805b6aaff437e5"
+    },
+    {
+      "path": "data/train-00045-of-00051.parquet",
+      "split": "train",
+      "episodes": 1,
+      "images": 153,
+      "size_bytes": 140285899,
+      "sha256": "730dd1659185dc994067cc77d032fb0e978b48c776c9ca1d7dc81a89917340ba"
+    },
+    {
+      "path": "data/train-00046-of-00051.parquet",
+      "split": "train",
+      "episodes": 1,
+      "images": 147,
+      "size_bytes": 134490873,
+      "sha256": "a14d8d17655d6c34d5314e2a9c44521ec47b4554d837b5d6053947d3eeeae007"
+    },
+    {
+      "path": "data/train-00047-of-00051.parquet",
+      "split": "train",
+      "episodes": 1,
+      "images": 169,
+      "size_bytes": 136650298,
+      "sha256": "5e3cc49864844f3376db3977cc63f4c4a47dfc997b48e92f1ad6a517f4c7d09e"
+    },
+    {
+      "path": "data/train-00048-of-00051.parquet",
+      "split": "train",
+      "episodes": 1,
+      "images": 181,
+      "size_bytes": 167793294,
+      "sha256": "0a69d7c310ff97e71ffde8069af71508e901d8bd6282d71d9e233976355bcda9"
+    },
+    {
+      "path": "data/train-00049-of-00051.parquet",
+      "split": "train",
+      "episodes": 3,
+      "images": 319,
+      "size_bytes": 262391460,
+      "sha256": "5488e8a57deb4707547b59801a169aca63692c7864d6efa8673ed42c50e8c86d"
+    },
+    {
+      "path": "data/train-00050-of-00051.parquet",
+      "split": "train",
+      "episodes": 7,
+      "images": 304,
+      "size_bytes": 248814176,
+      "sha256": "b3c20ebcf1e4c0b4d09199518713414a65c93b006934fb2b78c281c34c25f4a3"
+    }
+  ]
+}

@@ -19,6 +19,54 @@
       "minLength": 2,
       "description": "Robot platform identifier, e.g. franka_panda, panda_omron, aloha_bimanual, unitree_g1, so101"
     },
+    "execution_paradigm": {
+      "type": "string",
+      "enum": [
+        "direct_action",
+        "tool_calling",
+        "code_as_policy",
+        "cli_coding_agent",
+        "hierarchical_harness",
+        "hybrid"
+      ],
+      "description": "Optional RUA interaction paradigm describing how assistant turns control or query the robot."
+    },
+    "runtime_spec": {
+      "type": "object",
+      "description": "Optional execution interface contract for tool-calling, code-as-policy, CLI coding agent, or harness-mediated datasets.",
+      "properties": {
+        "sandbox_type": {
+          "type": "string",
+          "description": "e.g. python_repl_stateful, stateless_tool_api, mcp_ros2, cli_wrapper, system2_vla_harness"
+        },
+        "helper_symbols": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "Named helper functions or allowed CLI subcommands exposed in the runtime."
+        },
+        "helper_api_doc": {
+          "type": "string",
+          "description": "Brief summary or URL documenting the exposed helper library or MCP server contract."
+        },
+        "tool_namespace": {
+          "type": "string",
+          "description": "Optional MCP server or toolset identifier/version."
+        },
+        "harness_guards": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "Safety or validation guards active in the harness (e.g. workspace_bounds, schema_retry, collision_check)."
+        },
+        "action_granularity": {
+          "type": "string",
+          "enum": ["stepwise", "action_chunk", "skill_macro", "program_block", "mixed"]
+        },
+        "active_vision_tools": {
+          "type": "boolean",
+          "description": "True when perception tools (e.g. zoom/crop/read-frame/deproject) return images directly in tool messages."
+        }
+      }
+    },
     "control_frequency_hz": {
       "type": "number",
       "exclusiveMinimum": 0
