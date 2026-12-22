@@ -36,7 +36,7 @@
     "success_filter": "goal_directed_partial",
     "declared_total_episodes": 71,
     "environment": "real",
-    "source_attribution": "PEAR team (MIT HAN Lab) collected and labeled the trials. Open Agentic Robotics indexed the recordings. ShareRUA Maintainers (StarVLA Community) selected trials, added progress labels, converted and validated the subset.",
+    "source_attribution": "PEAR team (MIT HAN Lab) collected and labeled the trials. ShareRUA Maintainers (StarVLA Community) selected trials, added progress labels, converted and validated the subset.",
     "source_dataset_name": "zhuoyang20/pear-real-robot-evals-oar",
     "source_revision": "38ca7dbcca6d5eee63cbfc51b6e9c3acf80db9cf",
     "source_project": "https://github.com/mit-han-lab/pear",
@@ -47,9 +47,9 @@
       "Block alignment",
       "Object pickup"
     ],
-    "upstream_hf_dataset_id": "open-agentic-robotics/OpenAgenticRobotics",
-    "upstream_hf_revision": "c67e353cae63b98cc642586cab3c7742476f38ae",
-    "upstream_source_url": "https://huggingface.co/datasets/open-agentic-robotics/OpenAgenticRobotics/tree/c67e353cae63b98cc642586cab3c7742476f38ae/sources/pear-real"
+    "upstream_hf_dataset_id": "zhuoyang20/pear-real-robot-evals-oar",
+    "upstream_hf_revision": "38ca7dbcca6d5eee63cbfc51b6e9c3acf80db9cf",
+    "upstream_source_url": "https://huggingface.co/datasets/zhuoyang20/pear-real-robot-evals-oar/tree/38ca7dbcca6d5eee63cbfc51b6e9c3acf80db9cf"
   },
-  "hf_revision": "fc92d8332512411a56378952cd5ce75b34c564ea"
+  "hf_revision": "c608a99397198709fca4ffa1efff0ad1aac5ffcc"
 }
