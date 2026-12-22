@@ -9,9 +9,14 @@
   "contribution_type": "public_dataset_conversion",
   "contributors": [
     {
+      "name": "Embodied Analysis (RoboDojo SFT)",
+      "role": "Original data"
+    },
+    {
       "name": "ShareRUA Maintainers",
       "github": "rua-index",
-      "affiliation": "StarVLA Community"
+      "affiliation": "StarVLA Community",
+      "role": "Curation, conversion, partial retrospective annotation and validation"
     }
   ],
   "hf_dataset_id": "shareRUA/robodojo-demos-cotfilling",
@@ -27,7 +32,7 @@
     "cot_pattern": "stepwise_visual_cot",
     "success_filter": "success_only",
     "source_dataset_name": "embodied-analysis/robodojo-sft",
-    "source_attribution": "Embodied Analysis.",
+    "source_attribution": "Embodied Analysis published the RoboDojo SFT demonstrations and their accompanying explanations. ShareRUA Maintainers (StarVLA Community) converted all 3,500 demonstrations, preserved the original commands, revised 18 short explanations with GPT-6.1 Terra, and validated the result.",
     "policy_or_agent": "RoboDojo move demonstrations",
     "task_families": [
       "RoboDojo dual-arm manipulation"
@@ -35,5 +40,6 @@
     "environment": "robodojo",
     "language": "en",
     "notes": "Retained all 3,500 demonstrations and their local fingertip commands. Replaced 18 short waiting explanations with GPT-6.1 Terra annotations. [Previous layout and original files](https://huggingface.co/datasets/shareRUA/robodojo-demos-cotfilling/tree/973003286086927803ba77a0e33f9b6ad0bdb640). [Original JSONL and camera frames](https://huggingface.co/datasets/shareRUA/robodojo-demos-cotfilling/tree/860ef6cfdd554d79191b0682231e2254a75a6dca)."
-  }
+  },
+  "hf_revision": "e2e85dec2d4356eb1af4c52772d34896567f4dde"
 }
