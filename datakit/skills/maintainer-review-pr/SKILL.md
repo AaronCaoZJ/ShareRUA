@@ -17,12 +17,12 @@ Run `git diff --name-status origin/main...HEAD` (or read the PR file list).
 ## 2. Run the Automated Audit
 
 ```bash
-python3 portal/scripts/audit_pr.py contributions/<slug> --verify-hf --markdown
+python3 portal/scripts/audit_pr.py contributions/<slug> --verify-hf --verify-content --markdown
 # To audit a locally downloaded or reproduced HTML preview:
-python3 portal/scripts/audit_pr.py contributions/<slug> --verify-hf --review-html "/tmp/<dataset-name>.html" --markdown
+python3 portal/scripts/audit_pr.py contributions/<slug> --verify-hf --verify-content --review-html "/tmp/<dataset-name>.html" --markdown
 ```
 
-Read the format tier (`Parquet Standard`, `JSONL Compatible`, or `Custom + Adapter` with required `converter.py`), lane status (`PARALLEL_NON_CONFLICTING` or `POTENTIAL_OVERLAP`), Wave-1 cap projections, HF visibility and SHA256 match (or public repo check for `Custom + Adapter`), and any errors or warnings.
+Read the format tier (`Parquet Standard`, `JSONL Compatible`, or `Custom + Adapter` with required `converter.py`), lane status (`PARALLEL_NON_CONFLICTING` or `POTENTIAL_OVERLAP`), Wave-1 cap projections, HF visibility and SHA256 match (or public repo check for `Custom + Adapter`), the hosted data check (episodes and supervised turns counted on Hugging Face, plus a re-validated random sample), and any errors or warnings.
 
 ## 3. Spot-Check by Eye
 

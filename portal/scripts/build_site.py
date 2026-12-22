@@ -21,7 +21,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from portal.scripts.registry import load_registry, load_verified_registry
-from datakit.scripts.build_review import REVIEW_HTML_TEMPLATE, _sample_turn_indices
+from datakit.scripts.build_review import REVIEW_PAYLOAD_RE, _sample_turn_indices, render_review_html, rerender_review_html
 from datakit.scripts.validate import (
     TURN_HIST_BUCKETS,
     classify_action_space_kind,
@@ -31,7 +31,6 @@ from datakit.scripts.validate import (
     resolve_environment_domain,
 )
 
-_REVIEW_PAYLOAD_RE = re.compile(r"const\s+PAYLOAD\s*=\s*(\{.*?\});\s*\n\s*const\s+\$", re.DOTALL)
 FEATURED_SHOWCASE_SLUGS: tuple[tuple[str, str], ...] = (
     ("b3-teleop-cotfilling", "SmartMore B3 · Real Bimanual"),
     ("robodojo-fable5-code-agent-rollouts", "RoboDojo · Code Agent"),
@@ -141,7 +140,7 @@ def _build_featured_showcase(
             continue
         try:
             html_txt = rev_file.read_text(encoding="utf-8", errors="ignore")
-            m = _REVIEW_PAYLOAD_RE.search(html_txt)
+            m = REVIEW_PAYLOAD_RE.search(html_txt)
             if not m:
                 continue
             pl = json.loads(m.group(1).replace("<\\/", "</"))
@@ -191,13 +190,20 @@ def _build_featured_showcase(
         "contract": picked_eps[0].get("contract") or {},
         "episodes": picked_eps,
     }
-    safe_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
     out_file = reviews_dir / "_featured_showcase.html"
     out_file.write_text(
-        REVIEW_HTML_TEMPLATE.replace("__PAGE_TITLE__", "ShareRUA Featured Trajectories").replace("__PAYLOAD_JSON__", safe_json),
+        render_review_html("ShareRUA Featured Trajectories", payload),
         encoding="utf-8",
     )
     return "reviews/_featured_showcase.html"
+
+
+def _publish_review(untrusted_html: str, dest: Path) -> None:
+    """Write a preview onto the portal origin, keeping only its data and never its own markup or scripts."""
+    safe_html = rerender_review_html(untrusted_html)
+    if safe_html is None:
+        raise ValueError("no usable ShareRUA PAYLOAD block; the page is not published as-is")
+    dest.write_text(safe_html, encoding="utf-8")
 
 
 def _hf_fetch_headers() -> dict[str, str]:
@@ -612,7 +618,7 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
             if is_example and submission.get("review_html_path"):
                 example_rev = (repo_root / str(submission["review_html_path"])).resolve()
                 if example_rev.exists():
-                    shutil.copy2(example_rev, dest_rev)
+                    _publish_review(example_rev.read_text(encoding="utf-8"), dest_rev)
                     review_rel = f"reviews/{slug}.html"
             elif fetch_reviews and preview_name and not is_example:
                 candidate_revs = [hf_rev] if hf_rev == "main" else [hf_rev, "main"]
@@ -625,7 +631,8 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                         try:
                             req = urllib.request.Request(resolve_url, headers=fetch_headers)
                             with urllib.request.urlopen(req, timeout=30) as resp:
-                                dest_rev.write_bytes(resp.read())
+                                raw_html = resp.read().decode("utf-8", errors="replace")
+                            _publish_review(raw_html, dest_rev)
                             review_rel = f"reviews/{slug}.html"
                             last_exc = None
                             break
@@ -655,8 +662,11 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
                     None,
                 )
                 if ws_rev is not None:
-                    shutil.copy2(ws_rev, dest_rev)
-                    review_rel = f"reviews/{slug}.html"
+                    try:
+                        _publish_review(ws_rev.read_text(encoding="utf-8", errors="replace"), dest_rev)
+                        review_rel = f"reviews/{slug}.html"
+                    except ValueError as exc:
+                        print(f"WARNING: skipped local preview for {slug} ({ws_rev}): {exc}", file=sys.stderr)
 
             hf_review_url = (
                 hf_preview_download_url(hf_id, hf_rev)

@@ -95,8 +95,8 @@ jobs:
             if [[ -n "$touched_dirs" ]]; then
               while IFS= read -r dir; do
                 if [[ -d "$dir" ]]; then
-                  echo "Auditing PR-changed contribution $dir (with --verify-hf) ..."
-                  if ! python3 portal/scripts/audit_pr.py "$dir" --verify-hf --markdown | tee -a "$GITHUB_STEP_SUMMARY" >> /tmp/sharerua_pr_audit.md; then
+                  echo "Auditing PR-changed contribution $dir (with --verify-hf --verify-content) ..."
+                  if ! python3 portal/scripts/audit_pr.py "$dir" --verify-hf --verify-content --markdown | tee -a "$GITHUB_STEP_SUMMARY" >> /tmp/sharerua_pr_audit.md; then
                     audit_exit=1
                   fi
                   echo "" | tee -a "$GITHUB_STEP_SUMMARY" >> /tmp/sharerua_pr_audit.md
