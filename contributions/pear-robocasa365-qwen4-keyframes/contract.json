@@ -1,0 +1,125 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "panda_omron_mobile_manipulator",
+  "execution_paradigm": "direct_action",
+  "cameras": [
+    {
+      "id": "robot0_agentview_left",
+      "role": "external_left",
+      "resolution": [
+        256,
+        256
+      ]
+    },
+    {
+      "id": "robot0_agentview_right",
+      "role": "external_right",
+      "resolution": [
+        256,
+        256
+      ]
+    },
+    {
+      "id": "robot0_eye_in_hand",
+      "role": "eye_in_hand",
+      "resolution": [
+        256,
+        256
+      ]
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "world_and_base_relative",
+    "fields": [
+      {
+        "name": "base_pos_m",
+        "shape": [
+          3
+        ],
+        "unit": "m",
+        "description": "Mobile base XYZ position in world frame"
+      },
+      {
+        "name": "base_quat_xyzw",
+        "shape": [
+          4
+        ],
+        "unit": "unit_quaternion",
+        "description": "Mobile base orientation quaternion in world frame"
+      },
+      {
+        "name": "eef_pos_rel_m",
+        "shape": [
+          3
+        ],
+        "unit": "m",
+        "description": "End-effector XYZ position relative to mobile base"
+      },
+      {
+        "name": "eef_quat_rel_xyzw",
+        "shape": [
+          4
+        ],
+        "unit": "unit_quaternion",
+        "description": "End-effector orientation quaternion relative to mobile base"
+      },
+      {
+        "name": "gripper_qpos_m",
+        "shape": [
+          2
+        ],
+        "unit": "m",
+        "description": "Left and right parallel-jaw finger joint positions"
+      }
+    ]
+  },
+  "action_spec": {
+    "coordinate_frame": "robot_base",
+    "control_mode": "hybrid_mobile_eef_delta_12d",
+    "horizon_steps_per_turn": 40,
+    "fields": [
+      {
+        "name": "eef_delta_pos",
+        "shape": [
+          3
+        ],
+        "unit": "normalized",
+        "description": "Normalized end-effector XYZ delta command"
+      },
+      {
+        "name": "eef_delta_rot",
+        "shape": [
+          3
+        ],
+        "unit": "normalized",
+        "description": "Normalized end-effector rotation delta command"
+      },
+      {
+        "name": "gripper_close",
+        "shape": [
+          1
+        ],
+        "unit": "normalized",
+        "description": "Normalized gripper closure command (+1 close, -1 open)"
+      },
+      {
+        "name": "base_motion",
+        "shape": [
+          4
+        ],
+        "unit": "normalized",
+        "description": "Mobile base forward, lateral, yaw, and vertical torso velocity commands"
+      },
+      {
+        "name": "base_mode",
+        "shape": [
+          1
+        ],
+        "unit": "discrete_sign",
+        "description": "Arm vs mobile-base actuation mode selector"
+      }
+    ],
+    "notes": "Sparse physical-event keyframes (approach, grasp, transport, place) extracted at causal transition points from 20Hz RoboCasa365 v1.0 pretrain human demonstrations."
+  },
+  "control_frequency_hz": 20
+}

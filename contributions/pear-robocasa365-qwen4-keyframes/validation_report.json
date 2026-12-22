@@ -1,0 +1,91 @@
+{
+  "schema_version": "sharerua.validation.v1",
+  "status": "PASS",
+  "storage_format": "parquet",
+  "validated_at": "2026-12-22T11:53:43Z",
+  "stats": {
+    "episodes": 30,
+    "unique_physical_episodes": 30,
+    "messages": 270,
+    "assistant_turns": 120,
+    "supervised_turns": 120,
+    "masked_assistant_turns": 0,
+    "image_references": 360,
+    "tool_returned_images": 0,
+    "unique_images_decoded": 360,
+    "cameras_declared": 3,
+    "contract_has_eef_state": true,
+    "observation_turns_with_state": 120,
+    "episodes_with_tools": 0,
+    "tool_call_turns": 0,
+    "total_tool_calls": 0,
+    "tool_response_messages": 0,
+    "turns_with_think_rationale": 120,
+    "avg_rationale_words": 66.5,
+    "json_structured_action_turns": 120,
+    "unique_tasks": 10,
+    "unique_layouts": 30,
+    "episodes_with_layout_id": 30,
+    "episodes_missing_layout_id": 0,
+    "max_episodes_per_layout": 1,
+    "layout_cap_limit": 10,
+    "layouts_over_cap": 0,
+    "top_over_cap_layouts": [],
+    "success_episodes": 30,
+    "outcome_tier_counts": {
+      "success_complete": 0,
+      "goal_directed_partial": 0,
+      "unlabeled": 30
+    },
+    "split_counts": {
+      "train": 30,
+      "eval": 0,
+      "unlabeled": 0
+    },
+    "turns_per_episode": {
+      "min": 4,
+      "median": 4,
+      "mean": 4.0,
+      "max": 4
+    },
+    "turn_histogram": {
+      "1": 0,
+      "2-5": 30,
+      "6-10": 0,
+      "11-20": 0,
+      "21-50": 0,
+      "51+": 0
+    },
+    "avg_images_per_episode": 12.0
+  },
+  "hashes": {
+    "rollouts_jsonl_sha256": "4565731a8fbf5cca34513bf1b098cd6969a7f184c6f254c569815a4202a3ae20",
+    "contract_json_sha256": "0e365cad615a6a499f7b45a8084713356e2e47649d4fbbf5a09275cfb47deae1",
+    "submission_json_sha256": "6a104545e714c8faec7ff47a27f8cf1ce077e13b64287aad842a3c05263d5ccc"
+  },
+  "checks": {
+    "chat_roles_and_boundaries": true,
+    "tool_call_pairing_ok": true,
+    "all_referenced_images_decoded": true,
+    "causal_user_anti_leakage": true,
+    "no_host_path_or_prompt_leakage": true,
+    "holdout_split_check": true,
+    "layout_diversity_cap_ok": true,
+    "outcome_tier_separation_ok": true
+  },
+  "errors": [],
+  "error_count": 0,
+  "warnings": [],
+  "warning_count": 0,
+  "validation_scope": "full",
+  "parquet_shards": [
+    {
+      "path": "data/train-00000-of-00001.parquet",
+      "split": "train",
+      "episodes": 30,
+      "images": 360,
+      "size_bytes": 22285097,
+      "sha256": "4a5392e7727f5d9abd8ba8c2137e14bd571c6ff2aa7698d0736a9157cb94bf25"
+    }
+  ]
+}
