@@ -6,6 +6,7 @@ import hashlib
 import io
 import json
 from pathlib import Path
+import re
 import shutil
 import sys
 from typing import Any, Iterator
@@ -17,6 +18,9 @@ if str(REPO_ROOT) not in sys.path:
 DEFAULT_SHARD_MB = 256
 DEFAULT_ROW_GROUP_MB = 32
 PARQUET_SCHEMA_VERSION = "sharerua.parquet.v2"
+# File names written by pack_dataset_to_parquet(); nothing else under data/ is ever deleted.
+_PACKED_SHARD_RE = re.compile(r"(?:train|eval)-\d{5}-of-\d{5}\.parquet")
+_TMP_SHARD_RE = re.compile(r"\.tmp_(?:train|eval)_\d{5}\.parquet")
 
 
 def pyarrow_available() -> bool:
@@ -436,6 +440,37 @@ def iter_parquet_episodes(dataset_dir: Path) -> Iterator[tuple[int, dict[str, An
                 yield ep_no, row, img_pairs
 
 
+def read_output_slug(out_dir: Path) -> str | None:
+    """Return the dataset slug recorded in out_dir/submission.json, if there is one."""
+    try:
+        submission = json.loads((out_dir / "submission.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    slug = submission.get("slug") if isinstance(submission, dict) else None
+    return slug if isinstance(slug, str) and slug else None
+
+
+def _clear_previous_shards(out_dir: Path, slug: str | None) -> None:
+    """Delete shards left by an earlier pack of the same dataset; refuse if data/ holds anything else."""
+    data_dir = out_dir / "data"
+    if not data_dir.exists():
+        return
+    entries = [p for p in sorted(data_dir.iterdir()) if p.name != ".DS_Store"] if data_dir.is_dir() else [data_dir]
+    tmp_shards = [p for p in entries if p.is_file() and _TMP_SHARD_RE.fullmatch(p.name)]
+    old_shards = [p for p in entries if p.is_file() and _PACKED_SHARD_RE.fullmatch(p.name)]
+    foreign = [p for p in entries if p not in tmp_shards and p not in old_shards]
+    if old_shards and (not slug or read_output_slug(out_dir) != slug):
+        foreign = old_shards + foreign
+    if foreign:
+        names = ", ".join(p.name for p in foreign[:5]) + (", ..." if len(foreign) > 5 else "")
+        raise FileExistsError(
+            f"Refusing to overwrite {data_dir}: it contains files that are not from an earlier pack of "
+            f"{slug or 'this dataset'} ({names}). Nothing was deleted; choose another output directory or move them first."
+        )
+    for path in tmp_shards + old_shards:
+        path.unlink()
+
+
 def pack_dataset_to_parquet(
     staging_dir: Path,
     out_dir: Path,
@@ -465,8 +500,7 @@ def pack_dataset_to_parquet(
 
     schema = build_arrow_schema()
     data_dir = out_dir / "data"
-    if data_dir.exists():
-        shutil.rmtree(data_dir)
+    _clear_previous_shards(out_dir, submission.get("slug"))
     data_dir.mkdir(parents=True, exist_ok=True)
 
     target_shard_bytes = max(1, int(shard_mb)) * 1024 * 1024

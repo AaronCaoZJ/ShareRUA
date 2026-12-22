@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -17,9 +18,10 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from portal.scripts.registry import load_registry, load_verified_registry, registry_exists
+from portal.scripts.verify_content import verify_hf_content
+from datakit.scripts.build_review import REVIEW_PAYLOAD_RE
 from datakit.scripts.validate import LEAKAGE_PATTERNS, hf_preview_download_url, hf_preview_filename, validate_contract, validate_submission
 
-PAYLOAD_RE = re.compile(r"const\s+PAYLOAD\s*=\s*(\{.*?\});\s*\n\s*const\s+\$", re.DOTALL)
 MAX_CONTRIB_DIR_BYTES = 1 * 1024 * 1024  # 1 MiB guardrail for Git repo health
 PREVIEW_HTML_WARN_BYTES = 8 * 1024 * 1024  # 8 MiB soft warning for offline preview HTML
 PREVIEW_HTML_WARN_MAX_EPISODES = 5
@@ -35,7 +37,7 @@ def inspect_review_html(
     """Parse and inspect the embedded ShareRUA payload."""
     html_bytes = len(html_text.encode("utf-8", errors="ignore"))
     html_mib = round(html_bytes / (1024 * 1024), 2)
-    m = PAYLOAD_RE.search(html_text)
+    m = REVIEW_PAYLOAD_RE.search(html_text)
     if not m:
         errors.append(f"{source_label}: could not locate valid ShareRUA PAYLOAD JSON block")
         return {"source": source_label, "size_mib": html_mib}
@@ -168,6 +170,7 @@ def verify_hf_remote(
         "parquet_shards_found": 0,
         "parquet_sha256_match": None,
         "review_html_found": None,
+        "tree_inspected": False,
     }
     meta_url = f"https://huggingface.co/api/datasets/{hf_dataset_id}"
     tree_url = f"https://huggingface.co/api/datasets/{hf_dataset_id}/tree/{resolved_rev}"
@@ -298,10 +301,33 @@ def verify_hf_remote(
                 errors.append(f"HF repo '{hf_dataset_id}' must contain root '{preview_name}'")
             if "contract.json" not in files_by_path:
                 warnings.append(f"HF repo '{hf_dataset_id}' is missing contract.json (recommended at repo root)")
+        result["tree_inspected"] = True
     except Exception as exc:
         warnings.append(f"Could not inspect HF file tree for '{hf_dataset_id}': {exc}")
 
     return result
+
+
+def _check_receipt_consistency(
+    contrib_dir: Path, report: dict[str, Any], errors: list[str], warnings: list[str]
+) -> None:
+    """Check that validation_report.json belongs to the committed files and is not self-contradictory."""
+    hashes = report.get("hashes") if isinstance(report.get("hashes"), dict) else {}
+    for fname, key, problems in (
+        ("contract.json", "contract_json_sha256", errors),
+        ("submission.json", "submission_json_sha256", warnings),
+    ):
+        path = contrib_dir / fname
+        if not path.exists():
+            continue
+        recorded = hashes.get(key)
+        if not recorded:
+            warnings.append(f"validation_report.json does not record the SHA256 of {fname}; regenerate it with pack-submission")
+        elif recorded != hashlib.sha256(path.read_bytes()).hexdigest():
+            problems.append(f"{fname} was changed after validation_report.json was generated; rerun pack-submission")
+    stats = report.get("stats") if isinstance(report.get("stats"), dict) else {}
+    if int(stats.get("unique_layouts") or 0) > int(stats.get("episodes") or 0):
+        errors.append("validation_report.json reports more unique layouts than episodes")
 
 
 def audit_contribution(
@@ -311,8 +337,12 @@ def audit_contribution(
     review_html_path: Path | None = None,
     hf_token: str | None = None,
     allow_private_hf: bool | None = None,
+    verify_content: bool = False,
 ) -> dict[str, Any]:
-    """Audit a contributions/<slug>/ directory for PR review."""
+    """Audit a contributions/<slug>/ directory for PR review.
+
+    verify_content (needs verify_hf) also checks the reported counts against the data files hosted on Hugging Face.
+    """
     contrib_dir = contrib_dir.resolve()
     repo_root = repo_root.resolve()
     errors: list[str] = []
@@ -392,6 +422,7 @@ def audit_contribution(
                 errors.append(f"validation_report.json status is {report.get('status')!r}, expected 'PASS'")
             if int(report.get("stats", {}).get("episodes", 0)) <= 0:
                 errors.append("validation_report.json reports 0 episodes")
+            _check_receipt_consistency(contrib_dir, report, errors, warnings)
         except json.JSONDecodeError as exc:
             errors.append(f"validation_report.json: invalid JSON ({exc})")
 
@@ -577,6 +608,27 @@ def audit_contribution(
             hf_revision=hf_rev,
         )
 
+    content_check: dict[str, Any] = {"checked": False}
+    if hf_check.get("checked"):
+        if not verify_content:
+            warnings.append(
+                "Reported volume is the contributor's own count; rerun with --verify-content to check it against the hosted data"
+            )
+        elif not hf_check.get("reachable") or not hf_check.get("tree_inspected"):
+            errors.append("Hugging Face could not be fully checked, so the reported volume is unverified; rerun the audit")
+        else:
+            content_check = verify_hf_content(
+                hf_id,
+                hf_rev,
+                report,
+                contract,
+                submission,
+                errors,
+                warnings,
+                storage_format=storage_format,
+                hf_token=resolved_token,
+            )
+
     review_summary: dict[str, Any] = {}
     if review_html_path is not None:
         rpath = review_html_path.resolve()
@@ -648,6 +700,7 @@ def audit_contribution(
         "coexistence_and_quota": coexistence_check,
         "review_html": review_summary,
         "hf_remote_verification": hf_check,
+        "content_verification": content_check,
         "errors": errors,
         "warnings": warnings,
     }
@@ -740,6 +793,13 @@ def format_audit_markdown(audit: dict[str, Any]) -> str:
                 f"- **HF Remote Check**: reachable=`{hf.get('reachable')}`, public=`{hf.get('is_public')}`{rev_suffix}, "
                 f"rollouts.jsonl=`{hf.get('rollouts_jsonl_found')}` ({sha_note}), `{preview_name}`=`{hf.get('review_html_found')}`"
             )
+    content = audit.get("content_verification") or {}
+    if content.get("checked"):
+        lines.append(
+            f"- **Hosted Data Check**: {'verified ✓' if content.get('ok') else 'FAILED ✕'} "
+            f"`{content.get('rows', '-')}` episode rows · `{content.get('supervised_turns', '-')}` supervised turns counted on Hugging Face"
+            + (f"; `{content['sampled_rows']}` randomly sampled row(s) re-validated" if "sampled_rows" in content else "")
+        )
     if audit["errors"]:
         lines.append("\n#### Blocking Errors")
         lines.extend(f"- ❌ {e}" for e in audit["errors"])
@@ -769,6 +829,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--verify-hf", action="store_true", help="Verify contributor HF dataset is public and matches LFS SHA256")
     parser.add_argument(
+        "--verify-content",
+        action="store_true",
+        help="With --verify-hf, also count episodes and supervised turns in the hosted data and re-validate a random sample (needs pyarrow and Pillow for Parquet)",
+    )
+    parser.add_argument(
         "--allow-private-hf",
         action="store_true",
         help="Downgrade private HF repo check from error to warning for internal pre-launch staging (also enabled by SHARERUA_ALLOW_PRIVATE_HF=true; reads HF_TOKEN from env)",
@@ -781,6 +846,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--markdown", action="store_true", help="Output GitHub PR review summary in Markdown")
     args = parser.parse_args(argv)
+    if args.verify_content and not args.verify_hf:
+        parser.error("--verify-content requires --verify-hf")
 
     target_path = Path(args.target)
     if not target_path.exists():
@@ -792,6 +859,7 @@ def main(argv: list[str] | None = None) -> int:
         target_path,
         repo_root=args.repo_root,
         verify_hf=args.verify_hf,
+        verify_content=args.verify_content,
         review_html_path=args.review_html,
         allow_private_hf=True if args.allow_private_hf else None,
     )

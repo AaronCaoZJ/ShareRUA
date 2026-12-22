@@ -17,7 +17,7 @@ from portal.scripts.audit_pr import audit_contribution, format_audit_markdown
 from portal.scripts.build_site import build_site_catalog
 from portal.scripts.registry import registry_exists
 from datakit.scripts.build_review import DEFAULT_MAX_REVIEW_TURNS, build_review_html
-from datakit.scripts.parquet_io import DEFAULT_SHARD_MB, pack_dataset_to_parquet, pyarrow_available
+from datakit.scripts.parquet_io import DEFAULT_SHARD_MB, pack_dataset_to_parquet, pyarrow_available, read_output_slug
 from datakit.scripts.validate import compute_action_dim, hf_preview_download_url, hf_preview_filename, resolve_dataset_dir, validate_dataset
 
 
@@ -491,6 +491,28 @@ def resolve_hf_output_dir(
     return source_dir
 
 
+def _check_explicit_out_dir(out_dir: Path, source_dir: Path, slug: str, target_format: str) -> None:
+    """Refuse a user-supplied --out-dir unless it is empty or holds an earlier pack of this dataset."""
+    if not out_dir.exists() or out_dir == source_dir:
+        return
+    if not out_dir.is_dir():
+        raise NotADirectoryError(f"--out-dir {out_dir} is not a directory.")
+    if not any(p.name != ".DS_Store" for p in out_dir.iterdir()):
+        return
+    if read_output_slug(out_dir) != slug:
+        raise FileExistsError(
+            f"--out-dir {out_dir} is not empty and does not hold an earlier pack of '{slug}'. "
+            "Nothing was changed; choose an empty or new directory."
+        )
+    # Packing to Parquet removes a stale JSONL layout, so never point it at another raw copy of the dataset.
+    raw = [name for name in ("rollouts.jsonl", "frames") if (out_dir / name).exists()]
+    if target_format == "parquet" and raw:
+        raise FileExistsError(
+            f"--out-dir {out_dir} contains raw data ({', '.join(raw)}) that Parquet packing would delete. "
+            "Nothing was changed; choose an empty or new directory."
+        )
+
+
 def pack_submission(
     dataset_dir: Path,
     repo_root: Path,
@@ -551,6 +573,8 @@ def pack_submission(
 
     target_format = "custom_adapter" if is_custom_adapter else ("parquet" if use_parquet else "jsonl_frames")
     hf_dir = resolve_hf_output_dir(source_dir, slug, target_format, explicit_out_dir=hf_out_dir)
+    if hf_out_dir is not None:
+        _check_explicit_out_dir(hf_dir, source_dir, slug, target_format)
     hf_dir.mkdir(parents=True, exist_ok=True)
 
     if use_parquet:
@@ -683,7 +707,7 @@ def main(argv: list[str] | None = None) -> int:
         "--out-dir",
         type=Path,
         default=None,
-        help="Optional explicit output directory for the pure Hugging Face upload folder",
+        help="Optional output directory for the pure Hugging Face upload folder; must be new, empty, or an earlier pack of the same dataset",
     )
     parser.add_argument("--max-episodes", type=int, default=5, help="Episodes to embed in the preview")
     parser.add_argument(

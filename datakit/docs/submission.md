@@ -107,8 +107,8 @@ hf auth login
 hf repo create <your-org>/<dataset-name> --repo-type dataset --exist-ok
 hf upload <your-org>/<dataset-name> workspace/<slug>/hf_dataset --repo-type dataset
 
-# Optional: check that the public HF repo matches your validation receipt
-python3 portal/scripts/audit_pr.py contributions/<slug> --verify-hf --markdown
+# Optional: run the same check as CI against the public HF repo
+python3 portal/scripts/audit_pr.py contributions/<slug> --verify-hf --verify-content --markdown
 ```
 
 Then commit only `contributions/<slug>/` and open a PR with the contents of `workspace/<slug>/pr_attachments/PR_DESCRIPTION.md`.
@@ -119,15 +119,18 @@ Then commit only `contributions/<slug>/` and open a PR with the contents of `wor
 
 To inspect the full portal with an open PR applied, download its `portal-preview` artifact from the Actions run in `rua-index/ShareRUA`. The [local preview instructions](../../README.md#preview-the-portal-in-the-contribution-repository) cover your working copy, an open PR and the merged branch.
 
-On every PR, CI runs `portal/scripts/audit_pr.py --verify-hf`, which checks:
+On every PR, CI runs `portal/scripts/audit_pr.py --verify-hf --verify-content`, which checks:
 1. Required JSON files exist, the folder is `<= 1 MiB`, and no `.html` / `.zip` / media was committed.
-2. `validation_report.json` reports `PASS`.
+2. `validation_report.json` reports `PASS` and was generated from the committed `contract.json`.
 3. Lane coexistence and Wave-1 caps against the registry and existing contributions ([collection-policy.md](collection-policy.md#2-lanes-and-parallel-coexistence)).
 4. The HF repo is public and matches the declared format tier:
    - `Parquet Standard`: declared `data/*.parquet` shards and `<dataset-name>.html` exist and every shard's LFS SHA256 matches `validation_report.json`.
    - `JSONL Compatible`: root `rollouts.jsonl` and `<dataset-name>.html` exist and LFS SHA256 matches `validation_report.json`.
    - `Custom + Adapter`: the existing HF repo is public and non-empty, and `contributions/<slug>/converter.py` is committed in the PR (zero re-upload required).
-5. `<dataset-name>.html` (hosted on HF or reproduced locally for Tier 3) embeds real images, matches the declared cameras, and has no leakage in user text.
+5. The reported volume matches the hosted data. Episodes and supervised turns are counted from the footers of every declared Parquet shard (or from `rollouts.jsonl`), and up to two random Parquet row groups are re-validated. For windowed datasets, `stats.windows` must match the hosted rows and `stats.episodes` must not exceed them. If the data cannot be read, the audit fails. `Custom + Adapter` counts cannot be checked this way and are reported as a warning.
+6. `<dataset-name>.html` (hosted on HF or reproduced locally for Tier 3) embeds real images, matches the declared cameras, and has no leakage in user text.
+
+The portal never serves a contributor's HTML file itself. It extracts the embedded data and renders it again with the official template, so custom markup or scripts in `<dataset-name>.html` do not appear on the portal.
 
 Maintainers then spot-check physical plausibility and visual grounding in `<dataset-name>.html` and give one of three verdicts:
 

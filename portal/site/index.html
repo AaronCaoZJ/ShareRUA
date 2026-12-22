@@ -1981,6 +1981,8 @@ hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; workspace/&lt;slug&gt;/hf_dat
 };
 
 const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+// Previews carry contributor data: no allow-same-origin, so they cannot reach this page or its localStorage.
+const PREVIEW_SANDBOX = 'allow-scripts allow-popups allow-popups-to-escape-sandbox';
 const fmtK = n => {
   const v = Number(n) || 0;
   if(v >= 1000){
@@ -4631,7 +4633,7 @@ function renderBoundaryGuide(){
   let actionBtn = '';
   if(guideSlide === 'sample' && showcaseUrl){
     const iframeSrc = `${showcaseUrl}${showcaseUrl.includes('?') ? '&' : '?'}embed=1`;
-    mediaHtml = `<iframe src="${esc(iframeSrc)}" style="width:100%;height:100%;border:0;display:block;background:#f6f8fc"></iframe>`;
+    mediaHtml = `<iframe sandbox="${PREVIEW_SANDBOX}" src="${esc(iframeSrc)}" style="width:100%;height:100%;border:0;display:block;background:#f6f8fc"></iframe>`;
     captionTxt = lang==='zh'
       ? '精选 5 条不同机器人与场景的真实轨迹：左侧切换 #1–#5，右侧逐帧核验多视角图像、状态、推理与动作输出。'
       : '5 curated real trajectories across diverse robots and benchmarks: pick #1–#5 on the left to inspect frames, state, reasoning, and actions.';
@@ -4674,7 +4676,7 @@ function openReviewModal(url, title){
   nt.style.display = 'inline-flex';
   document.getElementById('modalBody').style.padding = '0';
   const iframeSrc = /^https?:\/\//i.test(url) ? url : `${url}${url.includes('?') ? '&' : '?'}embed=1&v=${bust}`;
-  document.getElementById('modalBody').innerHTML = `<iframe class="modal-iframe" src="${esc(iframeSrc)}"></iframe>`;
+  document.getElementById('modalBody').innerHTML = `<iframe class="modal-iframe" sandbox="${PREVIEW_SANDBOX}" src="${esc(iframeSrc)}"></iframe>`;
   document.getElementById('modal').classList.add('open');
 }
 
@@ -4721,7 +4723,7 @@ function renderSampleReviewModal(){
     nt.textContent = lang==='zh' ? '↗ 新窗口打开样例' : '↗ Open Sample in New Tab';
     nt.style.display = 'inline-flex';
     const iframeSrc = /^https?:\/\//i.test(showcaseUrl) ? showcaseUrl : `${showcaseUrl}${showcaseUrl.includes('?') ? '&' : '?'}embed=1&v=${bust}`;
-    body.innerHTML = `${switchBar}<iframe class="modal-iframe" style="height:74vh" src="${esc(iframeSrc)}"></iframe>`;
+    body.innerHTML = `${switchBar}<iframe class="modal-iframe" sandbox="${PREVIEW_SANDBOX}" style="height:74vh" src="${esc(iframeSrc)}"></iframe>`;
   } else if(sampleModalMode === 'diagrams'){
     const cur = GUIDE_ITEMS.overview[lang];
     nt.href = cur.src;
