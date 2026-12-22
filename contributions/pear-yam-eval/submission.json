@@ -1,0 +1,52 @@
+{
+  "schema_version": "sharerua.submission.v1",
+  "slug": "pear-yam-eval",
+  "title": "PEAR bimanual YAM evaluations",
+  "summary": "Two real YAM arms align blocks and pick up objects. The selection contains 53 operator-confirmed successes with camera views, measured state, original reasoning and relative actions. Evaluation only. ShareRUA Maintainers curated the selection and verified three sample episodes.",
+  "benchmark_id": "real_bimanual",
+  "contribution_type": "public_dataset_conversion",
+  "source_track": "native_agentic",
+  "cot_source": "native",
+  "dataset_split": "eval",
+  "training_eligible": false,
+  "contributors": [
+    {
+      "name": "PEAR team",
+      "affiliation": "MIT HAN Lab",
+      "role": "Original data"
+    },
+    {
+      "name": "ShareRUA Maintainers",
+      "github": "rua-index",
+      "affiliation": "StarVLA Community",
+      "role": "Curation, conversion and validation"
+    }
+  ],
+  "hf_dataset_id": "open-agentic-robotics/OpenAgenticRobotics",
+  "hf_revision": "c67e353cae63b98cc642586cab3c7742476f38ae",
+  "source_dataset_url": "https://huggingface.co/datasets/zhuoyang20/pear-real-robot-evals-oar/tree/38ca7dbcca6d5eee63cbfc51b6e9c3acf80db9cf",
+  "license": "CC-BY-4.0",
+  "holdout_verified": true,
+  "holdout_statement": "All selected trials and their context windows remain in eval. No training rows are exported. Success filtering precludes estimating benchmark success rates.",
+  "dataset_meta": {
+    "data_origin": "public_dataset_conversion",
+    "rollout_method": "pear-yam-eval",
+    "cot_pattern": "stepwise_visual_cot",
+    "execution_paradigm": "direct_action",
+    "trace_fidelity": "offline_converted",
+    "success_filter": "success_only",
+    "declared_total_episodes": 53,
+    "environment": "real",
+    "source_attribution": "PEAR team (MIT HAN Lab) published the original data. Open Agentic Robotics packaged the source. ShareRUA Maintainers (StarVLA Community) curated the subset, implemented the adapter and validated the sample.",
+    "source_dataset_name": "zhuoyang20/pear-real-robot-evals-oar",
+    "source_revision": "38ca7dbcca6d5eee63cbfc51b6e9c3acf80db9cf",
+    "source_project": "https://github.com/mit-han-lab/pear",
+    "notes": "Three alignment trials form the sample. Keep the original action text once. Omit duplicate parsed calls and status events that the model did not see. The declared count is the eligible source pool before per-layout limits. The contract describes the review sample. See each episode for its own task, sensors and control interface. The adapter fetches third-party records from the pinned OAR distribution. Original assets retain their terms.",
+    "outcome_tier": "success_complete",
+    "policy_or_agent": "Qwen3.8-27B, PEAR and PEAR-LIBERO_only",
+    "task_families": [
+      "Block alignment",
+      "Object pickup"
+    ]
+  }
+}
