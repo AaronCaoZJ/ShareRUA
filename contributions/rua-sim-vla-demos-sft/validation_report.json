@@ -3,45 +3,45 @@
   "status": "PASS",
   "storage_format": "parquet",
   "validation_scope": "per_source_full",
-  "scope": "Aggregate of full source-level validation results, not a combined submission audit. Shards matched to HF by SHA-256. unique_tasks counts normalized groups within sources. Camera order and action widths are source-specific.",
-  "validator_revision": "dc9d9b0ecfa6715f150a0455b119646e769bcfd5",
-  "hf_revision": "a3eab2e70c1525e74960a75765ac7da66ae2f4a3",
+  "scope": "Full validation of each source against its own physical contract, aggregated by benchmark. Tasks are normalized groups within sources, not physical layouts.",
+  "validator_revision": "3e4cf00873935378cd2d2bacb2a261429cad8124",
+  "validated_at": "2026-12-22T12:42:24Z",
   "source_validation": {
     "gr1": {
       "status": "PASS",
       "episodes": 2398,
       "supervised_turns": 31045,
-      "turns_with_think_rationale": 31045,
       "image_references": 31045,
+      "turns_with_think_rationale": 31045,
       "contract_json_sha256": "38e94bacc7ad0a1d6968b1699e2a0d0bbe09c7b469ea372e5e047620f7c79fcd",
-      "source_validation_time": "2026-12-17T11:15:46Z"
+      "validated_at": "2026-12-22T12:42:08Z"
     },
     "arena": {
       "status": "PASS",
       "episodes": 300,
       "supervised_turns": 3701,
-      "turns_with_think_rationale": 3701,
       "image_references": 7402,
+      "turns_with_think_rationale": 3701,
       "contract_json_sha256": "ea49cb84665b1cbd85c91aa84fa930afeeef53ba55cf236d77204720b1e87831",
-      "source_validation_time": "2026-12-17T11:15:55Z"
+      "validated_at": "2026-12-22T12:42:12Z"
     },
     "libero": {
       "status": "PASS",
       "episodes": 39,
       "supervised_turns": 1147,
-      "turns_with_think_rationale": 1147,
       "image_references": 2294,
+      "turns_with_think_rationale": 1147,
       "contract_json_sha256": "065c08bac96ddea0cf0b6c896a61e70190c1e61b4e0cd28317fd3b8a2044f997",
-      "source_validation_time": "2026-12-17T11:15:49Z"
+      "validated_at": "2026-12-22T12:42:13Z"
     },
     "robotwin": {
       "status": "PASS",
       "episodes": 250,
       "supervised_turns": 5004,
-      "turns_with_think_rationale": 5004,
       "image_references": 15012,
+      "turns_with_think_rationale": 5004,
       "contract_json_sha256": "16af66bb133e17d795650e976f572f326fef72b4a1263ddbe0447550390928c9",
-      "source_validation_time": "2026-12-17T11:16:10Z"
+      "validated_at": "2026-12-22T12:42:24Z"
     }
   },
   "stats": {
@@ -55,13 +55,9 @@
     "json_structured_action_turns": 40897,
     "episodes_with_layout_id": 0,
     "episodes_missing_layout_id": 2987,
-    "success_episodes": 0,
-    "unique_tasks": 268,
-    "split_counts": {
-      "train": 2987,
-      "eval": 0,
-      "unlabeled": 0
-    },
+    "success_episodes": 2987,
+    "observation_turns_with_state": 40897,
+    "unique_physical_episodes": 2987,
     "turn_histogram": {
       "1": 0,
       "2-5": 0,
@@ -70,180 +66,219 @@
       "21-50": 351,
       "51+": 4
     },
-    "outcome_tier_counts": {
-      "success_complete": 0,
-      "goal_directed_partial": 0,
-      "unlabeled": 2987
+    "split_counts": {
+      "train": 2987,
+      "eval": 0,
+      "unlabeled": 0
     },
+    "outcome_tier_counts": {
+      "success_complete": 2987,
+      "goal_directed_partial": 0,
+      "unlabeled": 0
+    },
+    "unique_tasks": 268,
     "avg_rationale_words": 299.6
+  },
+  "checks": {
+    "chat_roles_and_boundaries": true,
+    "tool_call_pairing_ok": true,
+    "all_referenced_images_decoded": true,
+    "causal_user_anti_leakage": true,
+    "no_host_path_or_prompt_leakage": true,
+    "holdout_split_check": true,
+    "layout_diversity_cap_ok": true,
+    "outcome_tier_separation_ok": true
+  },
+  "split_audit": {
+    "checked": 2987,
+    "held_out": {
+      "bridge-eval": 5147,
+      "fuse-eval": 2076,
+      "libero-eval": 391,
+      "moma-eval": 600
+    },
+    "uid_overlap": 0,
+    "source_episode_overlap": 0,
+    "action_sequence_overlap": 0
   },
   "errors": [],
   "error_count": 0,
   "warnings": [
-    "Per-source validation predates the combined submission. Submission approval and holdout isolation are pending.",
-    "No stable layout IDs. Task group counts are not layout counts."
+    "gr1: contract.json: state_spec declares non-EEF fields only; when converting trajectories, prefer including physically interpretable EEF observation state (position, orientation, gripper in a named frame) whenever available",
+    "gr1: rollouts.jsonl: 2398/2398 episode(s) lack meta.layout_id (or initial_state_id/scene_id/instance_id/seed); record layout_id so per-layout diversity (<= 10/layout) can be verified",
+    "arena: rollouts.jsonl: 300/300 episode(s) lack meta.layout_id (or initial_state_id/scene_id/instance_id/seed); record layout_id so per-layout diversity (<= 10/layout) can be verified",
+    "libero: rollouts.jsonl: 1 episode(s) exceed 50 turns and 1 episode(s) exceed 100 images; if converting high-frequency teleop (20-50Hz), consider sparse manipulation keyframes or action-chunked turns (horizon_steps_per_turn)",
+    "libero: rollouts.jsonl: 39/39 episode(s) lack meta.layout_id (or initial_state_id/scene_id/instance_id/seed); record layout_id so per-layout diversity (<= 10/layout) can be verified",
+    "robotwin: rollouts.jsonl: 3 episode(s) exceed 50 turns and 3 episode(s) exceed 150 images; if converting high-frequency teleop (20-50Hz), consider sparse manipulation keyframes or action-chunked turns (horizon_steps_per_turn)",
+    "robotwin: contract.json: state_spec declares non-EEF fields only; when converting trajectories, prefer including physically interpretable EEF observation state (position, orientation, gripper in a named frame) whenever available",
+    "robotwin: rollouts.jsonl: 250/250 episode(s) lack meta.layout_id (or initial_state_id/scene_id/instance_id/seed); record layout_id so per-layout diversity (<= 10/layout) can be verified"
   ],
-  "warning_count": 2,
+  "warning_count": 8,
   "parquet_shards": [
     {
       "path": "data/train-00000-of-00020.parquet",
       "split": "train",
-      "size_bytes": 34314288,
-      "sha256": "84de9e3ae5cd054c00150da04a92aee0a4674f8c5c4a2bc448974267b90ebc7d",
+      "size_bytes": 34327132,
+      "sha256": "0af713de34bda07bf8fb670ff14a759c0bf7ee061b91c68278f12b72f2c40062",
       "benchmark": "gr1",
       "config": "gr1"
     },
     {
       "path": "data/train-00001-of-00020.parquet",
       "split": "train",
-      "size_bytes": 40414266,
-      "sha256": "5c44d5d73ae7c9f2bacbecc903f87bd479da9e3cda94cc687ba2b7352ab2b597",
+      "size_bytes": 40427243,
+      "sha256": "9bb5fa78ef7409f26aea03dbf931a0859c4ead5eff2b49bba284e0c7a3603c94",
       "benchmark": "gr1",
       "config": "gr1"
     },
     {
       "path": "data/train-00002-of-00020.parquet",
       "split": "train",
-      "size_bytes": 33223243,
-      "sha256": "f425104886849c55fecf60006346a10a503684cffa3cb2de45e94237e2aadcfe",
+      "size_bytes": 33236013,
+      "sha256": "d374d226f44cf0a724b9d7739a67aa93b4fde7ceb4b19d21fa33b385ea41d108",
       "benchmark": "gr1",
       "config": "gr1"
     },
     {
       "path": "data/train-00003-of-00020.parquet",
       "split": "train",
-      "size_bytes": 37745996,
-      "sha256": "a561e773c0c185915b05b756cf5c76f246356828f9e2ddeafdf5d041da2ef3df",
+      "size_bytes": 37758790,
+      "sha256": "f927758a8be01bb534b3c49f8bb70d320e6ac3b8a9b1b20692117b8cab5f474e",
       "benchmark": "gr1",
       "config": "gr1"
     },
     {
       "path": "data/train-00004-of-00020.parquet",
       "split": "train",
-      "size_bytes": 38304634,
-      "sha256": "662c1835137889a88995a6d826d7d5be898e4728d2c49b95a34904033f4ac92f",
+      "size_bytes": 38317422,
+      "sha256": "d97be877901415685b02a070769a6d3dae2928ebe376b7e9048d0278bb5c7ffe",
       "benchmark": "gr1",
       "config": "gr1"
     },
     {
       "path": "data/train-00005-of-00020.parquet",
       "split": "train",
-      "size_bytes": 32060172,
-      "sha256": "99d9449b97046cf8ece2a5d77c5b74585384e1e4dad59a0ca95c4e88f4869b3e",
+      "size_bytes": 32073128,
+      "sha256": "235b4479959cd280799ec979af8bfdf471a8d31eac7847eb2c72f9817db26299",
       "benchmark": "gr1",
       "config": "gr1"
     },
     {
       "path": "data/train-00006-of-00020.parquet",
       "split": "train",
-      "size_bytes": 32784409,
-      "sha256": "789a80a82093a0adc16451f1ce30a4981a4b28f4f94f09de3ca422faa9476090",
+      "size_bytes": 32797163,
+      "sha256": "0a35e02edf93d402fa0b1ccaec678bdc2c45de572b262d6dccd453fee50742bc",
       "benchmark": "gr1",
       "config": "gr1"
     },
     {
       "path": "data/train-00007-of-00020.parquet",
       "split": "train",
-      "size_bytes": 29131072,
-      "sha256": "9b2d5ee226effd1f014f7d42d38bc23550b573a38095a3639e3271ae1b2da836",
+      "size_bytes": 29143877,
+      "sha256": "ae31c3e759cf1b2c17b7f8d8d32f31e4ca22d894a237df961431056e42938717",
       "benchmark": "gr1",
       "config": "gr1"
     },
     {
       "path": "data/train-00008-of-00020.parquet",
       "split": "train",
-      "size_bytes": 33895732,
-      "sha256": "84343b5dd643a8ffcdd3550e671a92d6edc24b0b2af6d66013aed1e5477577f3",
+      "size_bytes": 33908571,
+      "sha256": "e365a7d0314d9f0a84d8737cdb6f7fe468c172d8b7c340d39e745083b17d191a",
       "benchmark": "gr1",
       "config": "gr1"
     },
     {
       "path": "data/train-00009-of-00020.parquet",
       "split": "train",
-      "size_bytes": 39790155,
-      "sha256": "d05ae49507aaefe8481a2eda494e09fb6cdd322f5b4129c3b49104b67e36a1e6",
+      "size_bytes": 39802983,
+      "sha256": "83ce68be1bad8f946473af46a880941eba28480f92404420d9d9fafb57c95024",
       "benchmark": "gr1",
       "config": "gr1"
     },
     {
       "path": "data/train-00010-of-00020.parquet",
       "split": "train",
-      "size_bytes": 32612466,
-      "sha256": "93e4e5bff3fd97675c10618a696849706c43aea19926f94fa4121ce6c7bdcfc6",
+      "size_bytes": 32625475,
+      "sha256": "6e34ae9ca3836eae79daffbaf8c698fda774c4a3d7590df4b41fcdb32b029744",
       "benchmark": "gr1",
       "config": "gr1"
     },
     {
       "path": "data/train-00011-of-00020.parquet",
       "split": "train",
-      "size_bytes": 38487866,
-      "sha256": "d9a7cc42cdb11b5de4f22f3984f290bf4fdb964d4713e088cf5a079aa1d9f8fc",
+      "size_bytes": 38500695,
+      "sha256": "3ce251383c1253b406bcee6af1870d4c025b97aa2fee22ab03fe919034abf36c",
       "benchmark": "gr1",
       "config": "gr1"
     },
     {
       "path": "data/train-00012-of-00020.parquet",
       "split": "train",
-      "size_bytes": 31657919,
-      "sha256": "0d7f09e07fb63d25971070f5ee86922eebac55c85895b5726deae56615ebd1a7",
+      "size_bytes": 31670668,
+      "sha256": "c6462b34d136030e04124c9c2c2f65df4b012bf89ef508348066e9bc52edeb67",
       "benchmark": "gr1",
       "config": "gr1"
     },
     {
       "path": "data/train-00013-of-00020.parquet",
       "split": "train",
-      "size_bytes": 38991786,
-      "sha256": "8edbbae280462bf4b98dacc04738a510ab2e865e0f493e52c58c3c6a77174445",
+      "size_bytes": 39004587,
+      "sha256": "789224706f9b69cb7e944b663554abd4147c2c5d9947854e1a795da761410ea3",
       "benchmark": "gr1",
       "config": "gr1"
     },
     {
       "path": "data/train-00014-of-00020.parquet",
       "split": "train",
-      "size_bytes": 36301385,
-      "sha256": "b2a38fa54abfbdec710c41096446741d81c45ca667e7a942a79c48dc338d3db0",
+      "size_bytes": 36314227,
+      "sha256": "a48f14500a1f8e2369704528eb175db2a2a6e7eacd0384e730d5c77891a4c74a",
       "benchmark": "gr1",
       "config": "gr1"
     },
     {
       "path": "data/train-00015-of-00020.parquet",
       "split": "train",
-      "size_bytes": 38558303,
-      "sha256": "7e60e7101dfefdf993c80d2e8d8d0075e4390cf62734ae6bbb4f63664ea8af32",
+      "size_bytes": 38571719,
+      "sha256": "dd1b280acaf2310e16014d76874156d4619ff79148d647a12c6381647a279697",
       "benchmark": "arena",
       "config": "franka"
     },
     {
       "path": "data/train-00016-of-00020.parquet",
       "split": "train",
-      "size_bytes": 34577098,
-      "sha256": "20b36d67f568f83bb01e83d82006291cd3016f3c6127d164e80ba6694b590da0",
+      "size_bytes": 34588846,
+      "sha256": "38235f80159d4f26185ba6939717a5068cc9aa22424cefca3e1fc6aed035b9bc",
       "benchmark": "arena",
       "config": "franka"
     },
     {
       "path": "data/train-00017-of-00020.parquet",
       "split": "train",
-      "size_bytes": 21379525,
-      "sha256": "03d4cc5802f75a767ea6df1f4d9a446367329dec63680669a496536238ce27ab",
+      "size_bytes": 21382801,
+      "sha256": "f4f2d5d3d780f80142f377fcdd0d70b7fe40768b52b14cdda54aec6d7e559bef",
       "benchmark": "libero",
       "config": "franka"
     },
     {
       "path": "data/train-00018-of-00020.parquet",
       "split": "train",
-      "size_bytes": 97243450,
-      "sha256": "8e36d200d4e4d1719eaa4d275f8148b2bba2b25ee2e26b301f744fa6fa887b7a",
+      "size_bytes": 97255003,
+      "sha256": "e5fc7c6096398dd329fefada84510b6606fcc1eff9d503be31c2ac3243168307",
       "benchmark": "robotwin",
       "config": "robotwin"
     },
     {
       "path": "data/train-00019-of-00020.parquet",
       "split": "train",
-      "size_bytes": 81524695,
-      "sha256": "8d11e40fcc93eb3861bbc28ff0e50f4bd6d76cdef37dc20e5f4e1ce805f8996c",
+      "size_bytes": 81533813,
+      "sha256": "9078f60b10de23edc36944e97780775fbaf92d28c23d9408b792537688e30f07",
       "benchmark": "robotwin",
       "config": "robotwin"
     }
-  ]
+  ],
+  "hashes": {
+    "contract_json_sha256": "18c6702ddb4b73eb733ea44fd4ccb0a96d7ec4ccbcde05534630926125966fd7",
+    "submission_json_sha256": "6d7f24f0681eabb46e7c5c8833de973c2b69851b483181c1a847985f28cdabfb"
+  },
+  "hf_revision": "36612a62ff1d1efd4eadec040b3474d30a4c2ce1"
 }

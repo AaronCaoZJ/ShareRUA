@@ -20,13 +20,12 @@
     }
   ],
   "hf_dataset_id": "shareRUA/sim-vla-demos-sft",
-  "hf_revision": "a3eab2e70c1525e74960a75765ac7da66ae2f4a3",
   "license": "other",
-  "source_dataset_url": "https://huggingface.co/datasets/shareRUA/sim-vla-demos-sft/blob/a3eab2e70c1525e74960a75765ac7da66ae2f4a3/sources.json",
+  "source_dataset_url": "https://huggingface.co/datasets/shareRUA/sim-vla-demos-sft/blob/36612a62ff1d1efd4eadec040b3474d30a4c2ce1/sources.json",
   "dataset_split": "train",
-  "training_eligible": false,
-  "holdout_verified": false,
-  "holdout_statement": "Known held-out episodes and matching motions were excluded. LIBERO includes only Goal, Spatial and Object. Official evaluation seeds and scene overlap have not been fully verified.",
+  "training_eligible": true,
+  "holdout_verified": true,
+  "holdout_statement": "Training demonstrations only. GR1, VLA-Arena L0 and RoboTwin Clean episode indices fall inside the published train ranges. LIBERO is restricted to Goal, Spatial and Object demonstration files; LIBERO-10, LIBERO-90 and evaluation rollouts are excluded. We checked all rows against 8,214 held-out episodes (LIBERO, MOMA, Bridge and FuSe). No overlap by UID, source episode or full action sequence. This check covers the declared splits and recorded trajectories; it does not establish unseen physical layouts or simulator seeds.",
   "dataset_meta": {
     "data_origin": "public_dataset_conversion",
     "rollout_method": "offline_vla_demonstrations",
@@ -94,6 +93,9 @@
       "handover",
       "packing"
     ],
-    "notes": "ShareRUA Maintainers converted previously released demonstrations, selected tasks, removed duplicate motions and added source-specific prompts and per-turn explanations. The HF train split is staged for private review. RoboTwin Clean redistribution terms require confirmation. For the franka configuration, select the camera order and chunk size using the episode benchmark."
-  }
+    "notes": "ShareRUA Maintainers selected successful demonstrations, removed duplicate motions and added source-specific prompts and per-turn explanations. Select the physical contract using the episode benchmark. Access is restricted to the private collection. Retain the terms of each source.",
+    "outcome_tier": "success_complete",
+    "success_filter": "success_only"
+  },
+  "hf_revision": "36612a62ff1d1efd4eadec040b3474d30a4c2ce1"
 }
