@@ -1,0 +1,129 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "Bimanual YAM with parallel grippers",
+  "execution_paradigm": "direct_action",
+  "scope": "Bimanual block alignment and pickup attempts. Preserve native observations, rationales and text actions once. Operator judgments and execution metadata are outside the policy dialogue.",
+  "cameras": [
+    {
+      "id": "head",
+      "role": "observation"
+    },
+    {
+      "id": "left_wrist",
+      "role": "eye_in_hand"
+    },
+    {
+      "id": "right_wrist",
+      "role": "eye_in_hand"
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "shared base midpoint",
+    "notes": "Position in cm, fixed-axis XYZ Euler angles in rad, finger opening in cm. X forward, Y left, Z up.",
+    "fields": [
+      {
+        "name": "left_arm.xyz",
+        "shape": [
+          3
+        ],
+        "unit": "cm",
+        "description": "Measured EEF position"
+      },
+      {
+        "name": "left_arm.roll_pitch_yaw",
+        "shape": [
+          3
+        ],
+        "unit": "rad",
+        "description": "Fixed-axis XYZ angles"
+      },
+      {
+        "name": "left_gripper.width",
+        "shape": [
+          1
+        ],
+        "unit": "cm",
+        "description": "Measured jaw opening"
+      },
+      {
+        "name": "right_arm.xyz",
+        "shape": [
+          3
+        ],
+        "unit": "cm",
+        "description": "Measured EEF position"
+      },
+      {
+        "name": "right_arm.roll_pitch_yaw",
+        "shape": [
+          3
+        ],
+        "unit": "rad",
+        "description": "Fixed-axis XYZ angles"
+      },
+      {
+        "name": "right_gripper.width",
+        "shape": [
+          1
+        ],
+        "unit": "cm",
+        "description": "Measured jaw opening"
+      }
+    ]
+  },
+  "action_spec": {
+    "coordinate_frame": "shared base midpoint",
+    "control_mode": "bimanual_delta",
+    "fields": [
+      {
+        "name": "left_arm.xyz",
+        "shape": [
+          3
+        ],
+        "unit": "cm",
+        "description": "Delta from measured EEF position"
+      },
+      {
+        "name": "left_arm.roll_pitch_yaw",
+        "shape": [
+          3
+        ],
+        "unit": "rad",
+        "description": "Additive Euler changes"
+      },
+      {
+        "name": "left_gripper.width",
+        "shape": [
+          1
+        ],
+        "unit": "sign",
+        "description": "Positive opens, negative closes, zero holds"
+      },
+      {
+        "name": "right_arm.xyz",
+        "shape": [
+          3
+        ],
+        "unit": "cm",
+        "description": "Delta from measured EEF position"
+      },
+      {
+        "name": "right_arm.roll_pitch_yaw",
+        "shape": [
+          3
+        ],
+        "unit": "rad",
+        "description": "Additive Euler changes"
+      },
+      {
+        "name": "right_gripper.width",
+        "shape": [
+          1
+        ],
+        "unit": "sign",
+        "description": "Positive opens, negative closes, zero holds"
+      }
+    ],
+    "notes": "Add the commanded deltas to the observed pose. Positive width opens fully, negative closes, zero holds. Each camera is 640 x 480."
+  }
+}
