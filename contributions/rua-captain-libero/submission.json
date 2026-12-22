@@ -9,9 +9,15 @@
   "contribution_type": "public_dataset_conversion",
   "contributors": [
     {
+      "name": "Yijia Fan and the CaPtain team",
+      "affiliation": "MMLab, The Chinese University of Hong Kong and NovaXBot",
+      "role": "Original data"
+    },
+    {
       "name": "ShareRUA Maintainers",
       "github": "rua-index",
-      "affiliation": "StarVLA Community"
+      "affiliation": "StarVLA Community",
+      "role": "Curation, conversion and validation"
     }
   ],
   "hf_dataset_id": "shareRUA/libero-captain-sft",
@@ -30,7 +36,7 @@
     "success_filter": "success_only",
     "source_dataset_name": "YijiaFan/CaPtain-SFT-Data",
     "source_revision": "7cd5e783b9d53e2f5083b3557be852c11882c1dd",
-    "source_attribution": "YijiaFan",
+    "source_attribution": "Yijia Fan and the CaPtain team released the CaPtain SFT data, including the native reasoning and Python calls. ShareRUA Maintainers (StarVLA Community) selected successful LIBERO trajectories, removed non-trajectory QA and host context, paired recorded calls with their results, and validated the conversion.",
     "notes": "We removed 8,519 visual QA rows from `data/sft.jsonl` and selected the last request context per successful episode. The training split contains 380 Goal, 234 Spatial, 202 Object and 632 LIBERO-90 episodes. We removed host context and general coding-agent instructions, retaining the robot task and API. Python calls and returned observations are paired by the recorded call ID. A last call without a recorded response remains the end of the trace. Original camera order, images, train/eval assignment and supervision indices are preserved.",
     "task_families": [
       "libero_90",
@@ -41,5 +47,6 @@
     "policy_or_agent": "CaPtain source agents",
     "execution_paradigm": "code_as_policy",
     "trace_fidelity": "sanitized_native"
-  }
+  },
+  "hf_revision": "b6814b5ee760e13330384b86cf5bc031af216b29"
 }
