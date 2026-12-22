@@ -2,7 +2,7 @@
   "schema_version": "sharerua.contract.v1",
   "embodiment": "Dual AgileX Piper arms in the review subset",
   "execution_paradigm": "hierarchical_harness",
-  "scope": "Review covers two Direct trials and one ACAP trial on dual Piper arms. Completions require a matching source index, a native completed outcome and a recorded summary. No independent human grading is claimed. Actor windows share the source episode ID and timestamps. The original Hub is gated. This converter uses the public CC BY 4.0 OAR distribution and retains source attribution. Respect applicable access conditions and privacy.",
+  "scope": "Three historical review trials cover two Direct runs and one ACAP run on dual Piper arms. The direct reader checks the recorded outcome, summary and actor-specific SDK conversations. Approval from the source authors is required. Direct verification against the gated archive is pending.",
   "cameras": [
     {
       "id": "front",

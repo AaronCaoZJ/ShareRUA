@@ -42,15 +42,15 @@
       "Parallel-Sequential",
       "Collaborative"
     ],
-    "source_attribution": "Zexin He and the ACAP team (S-Lab, Nanyang Technological University, University of Oxford and ACE Robotics) published the source data. Open Agentic Robotics packaged the distribution. ShareRUA Maintainers (StarVLA Community) selected records, implemented the adapter and validated a sample.",
+    "source_attribution": "Zexin He and the ACAP team (S-Lab, Nanyang Technological University, University of Oxford and ACE Robotics) published the source data. ShareRUA Maintainers (StarVLA Community) selected the evaluation subset and implemented the reader.",
     "source_dataset_name": "zxhezexin/acap-rollout-dataset",
     "source_revision": "d8062d5c1873ebdabab7626c105b1a4493f587db",
     "source_project": "https://projects.zxhezexin.com/acap/",
-    "upstream_hf_dataset_id": "open-agentic-robotics/OpenAgenticRobotics",
-    "upstream_hf_revision": "c67e353cae63b98cc642586cab3c7742476f38ae",
-    "upstream_source_url": "https://huggingface.co/datasets/open-agentic-robotics/OpenAgenticRobotics/tree/c67e353cae63b98cc642586cab3c7742476f38ae/sources/acap",
-    "notes": "The real-robot cap is 20 per platform and task. The previous converter used 10 and omitted 13 successes. The 135 trials span 30 setups with at most 17 trials per setup. Their 295 actor windows retain separate observations and feedback. Source outcomes are policy reports. Two failures and 25 unknown outcomes are excluded. Review covers two Direct trials and one ACAP trial on dual Piper arms. Completions require a matching source index, a native completed outcome and a recorded summary. No independent human grading is claimed. Actor windows share the source episode ID and timestamps. The original Hub is gated. This converter uses the public CC BY 4.0 OAR distribution and retains source attribution. Respect applicable access conditions and privacy. The contract describes the review sample. The Hub hosts only the adapter, documentation and metadata.",
+    "upstream_hf_dataset_id": "zxhezexin/acap-rollout-dataset",
+    "upstream_hf_revision": "d8062d5c1873ebdabab7626c105b1a4493f587db",
+    "upstream_source_url": "https://huggingface.co/datasets/zxhezexin/acap-rollout-dataset/tree/d8062d5c1873ebdabab7626c105b1a4493f587db",
+    "notes": "The historical source index listed 135 policy-reported completions across 30 platform/task groups. The largest group had 17 trials. Exclude failed and unknown outcomes. Three historical review trials cover two Direct runs and one ACAP run on dual Piper arms. The direct reader checks the recorded outcome, summary and actor-specific SDK conversations. Approval from the source authors is required. Direct verification against the gated archive is pending.",
     "outcome_tier": "success_complete"
   },
-  "hf_revision": "7a8b3ced0d87c0c2fb3bef5f19583e1741c84efe"
+  "hf_revision": "543d0d578a326828a251eda7cfa8342edb185a6d"
 }
