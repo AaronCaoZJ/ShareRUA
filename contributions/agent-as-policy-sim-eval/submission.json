@@ -51,7 +51,7 @@
     "upstream_hf_dataset_id": "Agent-as-Policy/agent-as-policy-sim",
     "upstream_hf_revision": "0286d531c69037c3a23f25784cc010a58eb20375",
     "upstream_source_url": "https://huggingface.co/datasets/Agent-as-Policy/agent-as-policy-sim/tree/0286d531c69037c3a23f25784cc010a58eb20375",
-    "notes": "Review covers LIBERO-Plus. Original collect, eval and evaluated records remain isolated from training. The authors apply CC BY 4.0 to their annotations and tables. Rendered images, crops and recordings remain subject to the individual environment and asset terms. Model output terms also apply. Use --benchmark to restrict downloads to an environment you can use. All 10,480 successful episodes fit the cap across 7,641 layouts. The physical contract covers the sample. The shareRUA repository hosts scripts and metadata only."
+    "notes": "Review covers LIBERO-Plus. Original collect, eval and evaluated records remain isolated from training. The authors apply CC BY 4.0 to their annotations and tables. Rendered images, crops and recordings remain subject to the individual environment and asset terms. Model output terms also apply. Use --benchmark to restrict downloads to an environment you can use. All 10,480 successful episodes fit the cap across 7,641 layouts. The physical contract covers the sample. The Hub includes a three-episode HTML review with compressed images and sampled dialogue."
   },
-  "hf_revision": "304d7451f1fc7dddfd4593b009901519aab0d368"
+  "hf_revision": "bde465b8ecfc920faff5b81c59630fff93744ba5"
 }

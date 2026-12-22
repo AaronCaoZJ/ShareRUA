@@ -6,15 +6,23 @@ Run converter.py --out review for three samples, --all --out data for the capped
 Use --source-dir PATH to reuse a local author snapshot. --offline prohibits network access.
 Keep original terms and attribution. Never execute recorded commands or actions."""
 
-import argparse, csv, hashlib, io, json, os, re, tarfile, shutil
-from pathlib import Path
+import argparse
+import csv
+import hashlib
+import io
+import json
+import re
+import shutil
+import tarfile
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from urllib.parse import quote
+
 import requests
+from PIL import Image
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
-from PIL import Image
 
 session = requests.Session()
 session.mount(
@@ -41,12 +49,7 @@ def checked(cache, name, expected=None, root=None):
     if not path.is_file():
         if OFFLINE:
             raise FileNotFoundError(path)
-        headers = {}
-        if SOURCE == "acap" and os.getenv("HF_TOKEN") and root == ROOT:
-            headers["Authorization"] = "Bearer " + os.environ["HF_TOKEN"]
-        with session.get(
-            root + quote(name, safe="/"), headers=headers, stream=True, timeout=180
-        ) as r:
+        with session.get(root + quote(name, safe="/"), stream=True, timeout=180) as r:
             r.raise_for_status()
             with tmp.open("wb") as g:
                 for b in r.iter_content(1 << 20):
@@ -87,7 +90,6 @@ def main():
         help="Local author dataset snapshot, rooted at its repository directory",
     )
     ap.add_argument("--offline", action="store_true")
-    ap.add_argument("--annotations", type=Path)
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--limit", type=int, default=3)
     mode.add_argument("--all", action="store_true")
@@ -110,7 +112,7 @@ def main():
     here = Path(__file__).parent
     subpath = here / "submission.json"
     sub = json.loads(subpath.read_bytes()) if subpath.is_file() else SUBMISSION
-    annotations = labels(CACHE, args.annotations, sub) if ANNOTATED else {}
+    annotations = {}
     selected = {}
     counts = Counter()
     capped = 0
@@ -249,7 +251,7 @@ SUBMISSION = {
         "upstream_hf_dataset_id": "Agent-as-Policy/agent-as-policy-sim",
         "upstream_hf_revision": "0286d531c69037c3a23f25784cc010a58eb20375",
         "upstream_source_url": "https://huggingface.co/datasets/Agent-as-Policy/agent-as-policy-sim/tree/0286d531c69037c3a23f25784cc010a58eb20375",
-        "notes": "Review covers LIBERO-Plus. Original collect, eval and evaluated records remain isolated from training. The authors apply CC BY 4.0 to their annotations and tables. Rendered images, crops and recordings remain subject to the individual environment and asset terms. Model output terms also apply. Use --benchmark to restrict downloads to an environment you can use. All 10,480 successful episodes fit the cap across 7,641 layouts. The physical contract covers the sample. The shareRUA repository hosts scripts and metadata only.",
+        "notes": "Review covers LIBERO-Plus. Original collect, eval and evaluated records remain isolated from training. The authors apply CC BY 4.0 to their annotations and tables. Rendered images, crops and recordings remain subject to the individual environment and asset terms. Model output terms also apply. Use --benchmark to restrict downloads to an environment you can use. All 10,480 successful episodes fit the cap across 7,641 layouts. The physical contract covers the sample. The Hub includes a three-episode HTML review with compressed images and sampled dialogue.",
     },
 }
 CONTRACT = {
