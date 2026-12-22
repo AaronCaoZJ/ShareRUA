@@ -22,8 +22,7 @@
       "role": "Curation, conversion and validation"
     }
   ],
-  "hf_dataset_id": "open-agentic-robotics/OpenAgenticRobotics",
-  "hf_revision": "c67e353cae63b98cc642586cab3c7742476f38ae",
+  "hf_dataset_id": "shareRUA/robocurve-real-eval",
   "source_dataset_url": "https://robocurve.org/all-runs/",
   "license": "MIT",
   "holdout_verified": true,
@@ -41,7 +40,7 @@
     "source_dataset_name": "https://robocurve.org/all-runs/",
     "source_revision": "records.2fbc2bff4bce",
     "source_project": "https://robocurve.org/all-runs/",
-    "notes": "Review covers three DataCenterBench YAM trials. The rig and task define a conservative setup group. Preserve inline motion notes and execution receipts. Excludes separate monitoring videos. The declared count is the eligible source pool before per-layout limits. The contract describes the review sample. See each episode for its own task, sensors and control interface. The adapter fetches third-party records from the pinned OAR distribution. Original assets retain their terms.",
+    "notes": "Review covers three DataCenterBench YAM trials. The rig and task define a conservative setup group. Preserve inline motion notes and execution receipts. Excludes separate monitoring videos. The declared count is the eligible source pool before per-layout limits. The contract describes the review sample. See each episode for its own task, sensors and control interface. The adapter fetches third-party records from the pinned OAR distribution. Original assets retain their terms. The shareRUA Hub repository contains the adapter and its configuration only.",
     "outcome_tier": "success_complete",
     "policy_or_agent": "Robocurve robot and coding agents",
     "task_families": [
@@ -49,6 +48,10 @@
       "RoboDojo RC",
       "Simple Tasks",
       "Six Easy Tasks"
-    ]
-  }
+    ],
+    "upstream_hf_dataset_id": "open-agentic-robotics/OpenAgenticRobotics",
+    "upstream_hf_revision": "c67e353cae63b98cc642586cab3c7742476f38ae",
+    "upstream_source_url": "https://huggingface.co/datasets/open-agentic-robotics/OpenAgenticRobotics/tree/c67e353cae63b98cc642586cab3c7742476f38ae/sources/robocurve"
+  },
+  "hf_revision": "fd502dca7ba7dccd59925d8d26a61a30cc8d71f8"
 }
