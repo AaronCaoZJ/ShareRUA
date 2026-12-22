@@ -1,0 +1,59 @@
+{
+  "schema_version": "sharerua.submission.v1",
+  "slug": "pear-vla-arena-closedloop-realigned",
+  "title": "VLA-Arena Closed-Loop BDDL-Verified Realigned Trajectories",
+  "summary": "875 second-pass closed-loop BDDL-verified (100% reward=1.0) multi-turn VLA-Arena trajectories across 99 L0 and L1 tasks, featuring live-rendered 384x384 dual-camera views (agentview + wrist), robot_base cm/rad EEF states, state-aligned spatial rationales, and incremental EEF actions.",
+  "benchmark_id": "vla_arena",
+  "source_track": "offline_demo_converted",
+  "cot_source": "retrospective_synthetic",
+  "contribution_type": "new_dataset",
+  "contributors": [
+    {
+      "name": "jiehuihuang",
+      "github": "JackAILab",
+      "hf": "JackAILab"
+    }
+  ],
+  "hf_dataset_id": "JackAILab/pear-vla-arena-closedloop-realigned",
+  "license": "Apache-2.0",
+  "dataset_split": "split_by_episode_meta",
+  "training_eligible": true,
+  "holdout_verified": true,
+  "holdout_statement": "Official VLA-Arena initial states 0-4 (demo_id < 5) and held-out zero-shot evaluation tasks are strictly isolated in meta.split='eval' (packed into data/eval-*.parquet); only non-holdout tasks with demo_id >= 5 are placed in meta.split='train' (data/train-*.parquet).",
+  "dataset_meta": {
+    "data_origin": "public_dataset_conversion",
+    "rollout_method": "post_contact_closed_loop_realigned",
+    "cot_pattern": "keyframe_rationale",
+    "cot_pattern_note": "Post-contact closed-loop realigned waypoint segmentation where every turn delta is computed from the actual post-contact physical pose in robosuite 1.5.1 and verified end-to-end by a second from-reset JSON replay achieving BDDL reward=1.0.",
+    "execution_paradigm": "direct_action",
+    "trace_fidelity": "projected_execution",
+    "success_filter": "success_only",
+    "policy_or_agent": "PEAR MotionController post-contact closed-loop realigned conversion",
+    "environment": "VLA-Arena",
+    "task_families": [
+      "distractor_dynamic_distractors/level_0",
+      "distractor_dynamic_distractors/level_1",
+      "distractor_static_distractors/level_0",
+      "distractor_static_distractors/level_1",
+      "extrapolation_preposition_combinations/level_0",
+      "extrapolation_preposition_combinations/level_1",
+      "extrapolation_task_workflows/level_0",
+      "extrapolation_task_workflows/level_1",
+      "extrapolation_unseen_objects/level_0",
+      "extrapolation_unseen_objects/level_1",
+      "long_horizon/level_0",
+      "long_horizon/level_1",
+      "safety_cautious_grasp/level_0",
+      "safety_cautious_grasp/level_1",
+      "safety_dynamic_obstacles/level_0",
+      "safety_dynamic_obstacles/level_1",
+      "safety_hazard_avoidance/level_0",
+      "safety_hazard_avoidance/level_1",
+      "safety_state_preservation/level_0",
+      "safety_static_obstacles/level_0",
+      "safety_static_obstacles/level_1"
+    ],
+    "collection_period": "2026-12",
+    "language": "en"
+  }
+}

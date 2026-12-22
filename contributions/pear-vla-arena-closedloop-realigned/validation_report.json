@@ -1,0 +1,285 @@
+{
+  "schema_version": "sharerua.validation.v1",
+  "status": "PASS",
+  "storage_format": "parquet",
+  "validated_at": "2026-12-22T13:24:40Z",
+  "stats": {
+    "episodes": 875,
+    "unique_physical_episodes": 875,
+    "messages": 23537,
+    "assistant_turns": 11331,
+    "supervised_turns": 11331,
+    "masked_assistant_turns": 0,
+    "image_references": 22662,
+    "tool_returned_images": 0,
+    "unique_images_decoded": 22662,
+    "cameras_declared": 2,
+    "contract_has_eef_state": true,
+    "observation_turns_with_state": 11331,
+    "episodes_with_tools": 0,
+    "tool_call_turns": 0,
+    "total_tool_calls": 0,
+    "tool_response_messages": 0,
+    "turns_with_think_rationale": 11331,
+    "avg_rationale_words": 68.7,
+    "json_structured_action_turns": 11331,
+    "unique_tasks": 99,
+    "unique_layouts": 875,
+    "episodes_with_layout_id": 875,
+    "episodes_missing_layout_id": 0,
+    "max_episodes_per_layout": 1,
+    "layout_cap_limit": 10,
+    "layouts_over_cap": 0,
+    "top_over_cap_layouts": [],
+    "success_episodes": 875,
+    "outcome_tier_counts": {
+      "success_complete": 0,
+      "goal_directed_partial": 0,
+      "unlabeled": 875
+    },
+    "split_counts": {
+      "train": 468,
+      "eval": 407,
+      "unlabeled": 0
+    },
+    "turns_per_episode": {
+      "min": 7,
+      "median": 12,
+      "mean": 12.9,
+      "max": 25
+    },
+    "turn_histogram": {
+      "1": 0,
+      "2-5": 0,
+      "6-10": 178,
+      "11-20": 660,
+      "21-50": 37,
+      "51+": 0
+    },
+    "avg_images_per_episode": 25.9
+  },
+  "hashes": {
+    "rollouts_jsonl_sha256": "5c63460a125b480867a4efff18aedee9237b890cfe44a714669d56c970808677",
+    "contract_json_sha256": "333329d9f087aa4998cdb837a6b4f9090c41701c674d3c0093b298fb15ebaa42",
+    "submission_json_sha256": "1d1a066bf92e5af75d6d8f14b72c3d0ccdf0363b7528b36f1a5ebdda70aa7d7b"
+  },
+  "checks": {
+    "chat_roles_and_boundaries": true,
+    "tool_call_pairing_ok": true,
+    "all_referenced_images_decoded": true,
+    "causal_user_anti_leakage": true,
+    "no_host_path_or_prompt_leakage": true,
+    "holdout_split_check": true,
+    "layout_diversity_cap_ok": true,
+    "outcome_tier_separation_ok": true
+  },
+  "errors": [],
+  "error_count": 0,
+  "warnings": [
+    "rollouts.jsonl: legacy loose frames/ layout references 22,662 image files (>20,000); Hugging Face Hub truncates file listings above 100k files and slows cloning—repacking into Parquet shards (`pack_submission.py --format parquet`) is strongly recommended"
+  ],
+  "warning_count": 1,
+  "validation_scope": "full",
+  "parquet_shards": [
+    {
+      "path": "data/train-00000-of-00013.parquet",
+      "split": "train",
+      "episodes": 52,
+      "images": 1080,
+      "size_bytes": 11679706,
+      "sha256": "c67171e1555252ee16c86341d8169e3717cf7221bad47bd01e6885c7e111cf22"
+    },
+    {
+      "path": "data/train-00001-of-00013.parquet",
+      "split": "train",
+      "episodes": 34,
+      "images": 876,
+      "size_bytes": 14855661,
+      "sha256": "8596c0f1972288ccfd88aa175a790b7fc434a507b1d414fceabacb7a5ece6a2c"
+    },
+    {
+      "path": "data/train-00002-of-00013.parquet",
+      "split": "train",
+      "episodes": 33,
+      "images": 916,
+      "size_bytes": 14159133,
+      "sha256": "1b46cb5fe7ff81e39b37061b0307535e90ee6f581fbb065c3a0253971b1ba21c"
+    },
+    {
+      "path": "data/train-00003-of-00013.parquet",
+      "split": "train",
+      "episodes": 44,
+      "images": 1068,
+      "size_bytes": 13194248,
+      "sha256": "1e85995bbb9604c933e8231482b9299df295c2a9c3be3fb380a82b47e667dfc8"
+    },
+    {
+      "path": "data/train-00004-of-00013.parquet",
+      "split": "train",
+      "episodes": 45,
+      "images": 1012,
+      "size_bytes": 11541752,
+      "sha256": "67384d93137c4dbb08fff3ed73d177925cfe8bfc4ae73df41bc354dfb273efcf"
+    },
+    {
+      "path": "data/train-00005-of-00013.parquet",
+      "split": "train",
+      "episodes": 44,
+      "images": 922,
+      "size_bytes": 10419489,
+      "sha256": "088c8c90b411b7348fdd6f289dc75eb659dcab4382ab60decc59247e17a24533"
+    },
+    {
+      "path": "data/train-00006-of-00013.parquet",
+      "split": "train",
+      "episodes": 40,
+      "images": 970,
+      "size_bytes": 13093920,
+      "sha256": "5611a0c197fe79e2664aad79142116cfb83187819a2d6e98c634d473770d05ec"
+    },
+    {
+      "path": "data/train-00007-of-00013.parquet",
+      "split": "train",
+      "episodes": 34,
+      "images": 886,
+      "size_bytes": 13651120,
+      "sha256": "9b1bc55ecf5d83c2bf22533500b7abda3d468b78a5d6e2b2ab5921870ff54226"
+    },
+    {
+      "path": "data/train-00008-of-00013.parquet",
+      "split": "train",
+      "episodes": 28,
+      "images": 834,
+      "size_bytes": 12683603,
+      "sha256": "c02d75cc0a63b9a996ba14c1dd47f89b2689f863dca151e60f45a617fb0fe7ad"
+    },
+    {
+      "path": "data/train-00009-of-00013.parquet",
+      "split": "train",
+      "episodes": 28,
+      "images": 858,
+      "size_bytes": 15817229,
+      "sha256": "ad94488a7eaea99b7597252889252bd89382a360e9475470f40d527ee73c81a5"
+    },
+    {
+      "path": "data/train-00010-of-00013.parquet",
+      "split": "train",
+      "episodes": 38,
+      "images": 1002,
+      "size_bytes": 14796945,
+      "sha256": "44ded53cd6533b3da5342638642404b45bae4c8247eb30ec1b7d8953c304e793"
+    },
+    {
+      "path": "data/train-00011-of-00013.parquet",
+      "split": "train",
+      "episodes": 29,
+      "images": 858,
+      "size_bytes": 13483591,
+      "sha256": "f6df2361542c0dda24365629cce43aa1161de3803ebafb5bafc6afd36a794630"
+    },
+    {
+      "path": "data/train-00012-of-00013.parquet",
+      "split": "train",
+      "episodes": 19,
+      "images": 674,
+      "size_bytes": 10696476,
+      "sha256": "2cd1161353a5137ddcf2b9e179ba87da3726aaac5eb6b95b36e2b2e326752b69"
+    },
+    {
+      "path": "data/eval-00000-of-00012.parquet",
+      "split": "eval",
+      "episodes": 53,
+      "images": 1086,
+      "size_bytes": 11040987,
+      "sha256": "aedd9762b534c2e909cc429f2dc8f7fd2a2d50f382462892f84db79b3847af01"
+    },
+    {
+      "path": "data/eval-00001-of-00012.parquet",
+      "split": "eval",
+      "episodes": 35,
+      "images": 896,
+      "size_bytes": 13796101,
+      "sha256": "e08d14511883b5cf86980c60e9bd8f7192a0c40c666b35024fa8772361930e3b"
+    },
+    {
+      "path": "data/eval-00002-of-00012.parquet",
+      "split": "eval",
+      "episodes": 31,
+      "images": 912,
+      "size_bytes": 16227069,
+      "sha256": "cd4203299bbfb2b78e1916e0b20e6e2de56681c76f5c819fa8bb70b155d90711"
+    },
+    {
+      "path": "data/eval-00003-of-00012.parquet",
+      "split": "eval",
+      "episodes": 33,
+      "images": 946,
+      "size_bytes": 13930237,
+      "sha256": "c92bf130f0fa19e0b2ebc5d407776f8ce52bc353499f3f7148c699362d4012df"
+    },
+    {
+      "path": "data/eval-00004-of-00012.parquet",
+      "split": "eval",
+      "episodes": 44,
+      "images": 1022,
+      "size_bytes": 13860398,
+      "sha256": "ce6197ecaf63b9fe8bdb6dc30a10307d3a20b2053f54fb833b1688e2d6bfb76c"
+    },
+    {
+      "path": "data/eval-00005-of-00012.parquet",
+      "split": "eval",
+      "episodes": 37,
+      "images": 886,
+      "size_bytes": 9306995,
+      "sha256": "acdeb99c6dc2dea0531e88daecb4561baae1ae217ce401527dbfb4ddd224e161"
+    },
+    {
+      "path": "data/eval-00006-of-00012.parquet",
+      "split": "eval",
+      "episodes": 42,
+      "images": 968,
+      "size_bytes": 12261549,
+      "sha256": "3a7960977b7b9bb82b65bfebcbd94814536253427c0925ae29e9c5e6125899da"
+    },
+    {
+      "path": "data/eval-00007-of-00012.parquet",
+      "split": "eval",
+      "episodes": 34,
+      "images": 882,
+      "size_bytes": 13008835,
+      "sha256": "e60d7e3d3e6bd272e92912cb8c5bf4a2ebdbe34d0993937e4701aa4c4aded652"
+    },
+    {
+      "path": "data/eval-00008-of-00012.parquet",
+      "split": "eval",
+      "episodes": 23,
+      "images": 796,
+      "size_bytes": 13934077,
+      "sha256": "07af5223318ad987b0e856db74385e9615fa5f3215961c18c660911e5f90a071"
+    },
+    {
+      "path": "data/eval-00009-of-00012.parquet",
+      "split": "eval",
+      "episodes": 34,
+      "images": 946,
+      "size_bytes": 14290615,
+      "sha256": "5fb31dd19f799a7bf18ff1feb407b2ff42df3999fcd684dba8ddcf8ca0fd4965"
+    },
+    {
+      "path": "data/eval-00010-of-00012.parquet",
+      "split": "eval",
+      "episodes": 29,
+      "images": 902,
+      "size_bytes": 10968579,
+      "sha256": "6b67687e2972ec189fd9fc356f64fd537255c1880adaf8f2576ac13d5f7a3a1e"
+    },
+    {
+      "path": "data/eval-00011-of-00012.parquet",
+      "split": "eval",
+      "episodes": 12,
+      "images": 464,
+      "size_bytes": 5925211,
+      "sha256": "9a7d3a88ca2fedbede33252fd640ea0ec63be890dd0bb4cbed0a2ee38c1c9e5c"
+    }
+  ]
+}

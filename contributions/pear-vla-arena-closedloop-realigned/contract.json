@@ -1,0 +1,149 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "franka_panda",
+  "execution_paradigm": "direct_action",
+  "cameras": [
+    {
+      "id": "agentview",
+      "role": "external_third_person",
+      "resolution": [
+        384,
+        384
+      ]
+    },
+    {
+      "id": "wrist",
+      "role": "eye_in_hand",
+      "resolution": [
+        384,
+        384
+      ]
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "robot_base",
+    "fields": [
+      {
+        "name": "arm.x",
+        "shape": [
+          1
+        ],
+        "unit": "cm",
+        "description": "Measured end-effector X position in robot_base frame"
+      },
+      {
+        "name": "arm.y",
+        "shape": [
+          1
+        ],
+        "unit": "cm",
+        "description": "Measured end-effector Y position in robot_base frame"
+      },
+      {
+        "name": "arm.z",
+        "shape": [
+          1
+        ],
+        "unit": "cm",
+        "description": "Measured end-effector Z position in robot_base frame"
+      },
+      {
+        "name": "arm.roll",
+        "shape": [
+          1
+        ],
+        "unit": "rad",
+        "description": "Measured fixed-axis REP-103 end-effector roll in robot_base frame"
+      },
+      {
+        "name": "arm.pitch",
+        "shape": [
+          1
+        ],
+        "unit": "rad",
+        "description": "Measured fixed-axis REP-103 end-effector pitch in robot_base frame"
+      },
+      {
+        "name": "arm.yaw",
+        "shape": [
+          1
+        ],
+        "unit": "rad",
+        "description": "Measured fixed-axis REP-103 end-effector yaw in robot_base frame"
+      },
+      {
+        "name": "gripper.width",
+        "shape": [
+          1
+        ],
+        "unit": "cm",
+        "description": "Measured parallel-jaw finger aperture width in cm (0.0 closed to ~8.0 open)"
+      }
+    ]
+  },
+  "action_spec": {
+    "coordinate_frame": "robot_base",
+    "control_mode": "delta_eef_pose",
+    "horizon_steps_per_turn": 10,
+    "fields": [
+      {
+        "name": "arm.x",
+        "shape": [
+          1
+        ],
+        "unit": "cm",
+        "description": "Incremental robot_base X translation command in cm"
+      },
+      {
+        "name": "arm.y",
+        "shape": [
+          1
+        ],
+        "unit": "cm",
+        "description": "Incremental robot_base Y translation command in cm"
+      },
+      {
+        "name": "arm.z",
+        "shape": [
+          1
+        ],
+        "unit": "cm",
+        "description": "Incremental robot_base Z translation command in cm"
+      },
+      {
+        "name": "arm.roll",
+        "shape": [
+          1
+        ],
+        "unit": "rad",
+        "description": "Incremental robot_base roll command in rad"
+      },
+      {
+        "name": "arm.pitch",
+        "shape": [
+          1
+        ],
+        "unit": "rad",
+        "description": "Incremental robot_base pitch command in rad"
+      },
+      {
+        "name": "arm.yaw",
+        "shape": [
+          1
+        ],
+        "unit": "rad",
+        "description": "Incremental robot_base yaw command in rad"
+      },
+      {
+        "name": "gripper.width",
+        "shape": [
+          1
+        ],
+        "unit": "signed_cm_delta",
+        "description": "Positive opens fully, negative closes fully, zero holds current gripper state"
+      }
+    ],
+    "notes": "Each conversational decision turn executes a closed-loop MotionController macro-segment (~6-15 20Hz physics steps) until reaching target pose or contact rest."
+  },
+  "control_frequency_hz": 20
+}
