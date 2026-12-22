@@ -6,14 +6,20 @@ Run converter.py --out review for three samples, --all --out data for the capped
 Use --source-dir PATH to reuse a local author snapshot. --offline prohibits network access.
 Keep original terms and attribution. Never execute recorded commands or actions."""
 
-import argparse, hashlib, io, json, os, re, shutil
-from pathlib import Path
+import argparse
+import hashlib
+import io
+import json
+import re
+import shutil
 from collections import Counter, defaultdict
+from pathlib import Path
 from urllib.parse import quote
+
 import requests
+from PIL import Image
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
-from PIL import Image
 
 session = requests.Session()
 session.mount(
@@ -40,12 +46,7 @@ def checked(cache, name, expected=None, root=None):
     if not path.is_file():
         if OFFLINE:
             raise FileNotFoundError(path)
-        headers = {}
-        if SOURCE == "acap" and os.getenv("HF_TOKEN") and root == ROOT:
-            headers["Authorization"] = "Bearer " + os.environ["HF_TOKEN"]
-        with session.get(
-            root + quote(name, safe="/"), headers=headers, stream=True, timeout=180
-        ) as r:
+        with session.get(root + quote(name, safe="/"), stream=True, timeout=180) as r:
             r.raise_for_status()
             with tmp.open("wb") as g:
                 for b in r.iter_content(1 << 20):
@@ -86,7 +87,6 @@ def main():
         help="Local author dataset snapshot, rooted at its repository directory",
     )
     ap.add_argument("--offline", action="store_true")
-    ap.add_argument("--annotations", type=Path)
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--limit", type=int, default=3)
     mode.add_argument("--all", action="store_true")
@@ -105,7 +105,7 @@ def main():
     here = Path(__file__).parent
     subpath = here / "submission.json"
     sub = json.loads(subpath.read_bytes()) if subpath.is_file() else SUBMISSION
-    annotations = labels(CACHE, args.annotations, sub) if ANNOTATED else {}
+    annotations = {}
     selected = {}
     counts = Counter()
     capped = 0
@@ -135,7 +135,9 @@ def main():
     if args.count_only:
         return
     if not args.all:
-        keys = SAMPLE if args.limit <= len(SAMPLE) else list(selected)
+        keys = list(
+            selected
+        )  # Review the first eligible episodes in the pinned author index.
         selected = {k: selected[k] for k in keys[: args.limit]}
     (OUT / "frames").mkdir(parents=True, exist_ok=True)
     for name in ("submission.json", "contract.json"):
@@ -180,11 +182,6 @@ def main():
 SOURCE = "captain-so101"
 REV = "3467b65704986e9e8510e4414940ef19637c76dc"
 ROOT = "https://huggingface.co/datasets/YijiaFan/CaPtain-SO101-SFT-Data/resolve/3467b65704986e9e8510e4414940ef19637c76dc/"
-SAMPLE = [
-    "soarmV1_s61sol0__soarm_sim_105_seed-1300001",
-    "soarmV1_s61sol0__soarm_sim_11000_seed-1300001",
-    "soarmV1_s61sol0__soarm_sim_11001_seed-1300001",
-]
 CAP = 10
 EXPECTED_COUNT = 555
 ANNOTATED = False
@@ -235,7 +232,7 @@ SUBMISSION = {
         "upstream_hf_dataset_id": "YijiaFan/CaPtain-SO101-SFT-Data",
         "upstream_hf_revision": "3467b65704986e9e8510e4414940ef19637c76dc",
         "upstream_source_url": "https://huggingface.co/datasets/YijiaFan/CaPtain-SO101-SFT-Data/tree/3467b65704986e9e8510e4414940ef19637c76dc",
-        "notes": "The original split is SFT. This adapter assigns it to review only. Historical training exposure rules out independent benchmark claims. Preserve native rationales and calls without inferring missing feedback. The upstream card declares MIT and identifies separate model output terms and third-party simulator assets. Check those terms before any other use. Counts refer to candidate source episodes before layout limits. The physical contract covers the sample. The shareRUA repository hosts scripts and metadata only.",
+        "notes": "The original split is SFT. This adapter assigns it to review only. Historical training exposure rules out independent benchmark claims. Preserve native rationales and calls without inferring missing feedback. The upstream card declares MIT and identifies separate model output terms and third-party simulator assets. Check those terms before any other use. Counts refer to candidate source episodes before layout limits. The physical contract covers the sample. The Hub includes a three-episode HTML review with compressed images and sampled dialogue.",
     },
 }
 CONTRACT = {

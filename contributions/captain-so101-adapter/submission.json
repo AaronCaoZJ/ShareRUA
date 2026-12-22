@@ -47,7 +47,7 @@
     "upstream_hf_dataset_id": "YijiaFan/CaPtain-SO101-SFT-Data",
     "upstream_hf_revision": "3467b65704986e9e8510e4414940ef19637c76dc",
     "upstream_source_url": "https://huggingface.co/datasets/YijiaFan/CaPtain-SO101-SFT-Data/tree/3467b65704986e9e8510e4414940ef19637c76dc",
-    "notes": "The original split is SFT. This adapter assigns it to review only. Historical training exposure rules out independent benchmark claims. Preserve native rationales and calls without inferring missing feedback. The upstream card declares MIT and identifies separate model output terms and third-party simulator assets. Check those terms before any other use. Counts refer to candidate source episodes before layout limits. The physical contract covers the sample. The shareRUA repository hosts scripts and metadata only."
+    "notes": "The original split is SFT. This adapter assigns it to review only. Historical training exposure rules out independent benchmark claims. Preserve native rationales and calls without inferring missing feedback. The upstream card declares MIT and identifies separate model output terms and third-party simulator assets. Check those terms before any other use. Counts refer to candidate source episodes before layout limits. The physical contract covers the sample. The Hub includes a three-episode HTML review with compressed images and sampled dialogue."
   },
-  "hf_revision": "8592963776eebaa575682e77fe0c940042b5132e"
+  "hf_revision": "9ac0c6bc7cb855e17652047c734667311cb6bab2"
 }
