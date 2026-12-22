@@ -47,14 +47,14 @@ SOURCE = "robocurve"
 REV = "c67e353cae63b98cc642586cab3c7742476f38ae"
 MANIFEST = "447572fe42c66994fedd44bd7f25768f8ffecfab93e34e1c72692d40ef17de39"
 ROOT = f"https://huggingface.co/datasets/open-agentic-robotics/OpenAgenticRobotics/resolve/{REV}/sources/{SOURCE}/"
-ANNOTATIONS_SHA256 = "aa9e61bea758a337542cb8727007b5863733c041e117d7654784d5d5c19cb536"
-EXPECTED_COUNT = 145
+ANNOTATIONS_SHA256 = "f480f980e94b5199dfb8242e8093e04f7c4539dc3a84ff5abeddbb7c28852a7d"
+EXPECTED_COUNT = 444
 # Defaults allow stand-alone use with the two files on Hugging Face.
 SUBMISSION = {
     "schema_version": "sharerua.submission.v1",
     "slug": "robocurve-real-partial",
     "title": "Robocurve real robot partial progress",
-    "summary": "Dual YAM arms make verified progress on six tabletop tasks without meeting the full goal. ShareRUA Maintainers selected 145 evaluation trials and added progress labels and visual evidence references.",
+    "summary": "Dual YAM arms make verified progress across nine tasks without meeting the full goal. ShareRUA Maintainers selected 444 evaluation trials and added progress labels and visual evidence references.",
     "benchmark_id": "custom_robocurve",
     "contribution_type": "public_dataset_conversion",
     "source_track": "native_agentic",
@@ -86,22 +86,25 @@ SUBMISSION = {
         "execution_paradigm": "hybrid",
         "trace_fidelity": "offline_converted",
         "success_filter": "goal_directed_partial",
-        "declared_total_episodes": 145,
+        "declared_total_episodes": 444,
         "environment": "real",
         "source_attribution": "Robocurve (Robocurve, Inc.) provided the original observations, trials and grades. Open Agentic Robotics indexed the source. ShareRUA Maintainers (StarVLA Community) selected trials, annotated progress, implemented the converter and validated the export.",
         "source_dataset_name": "https://robocurve.org/all-runs/",
         "source_revision": "records.2fbc2bff4bce",
         "source_project": "https://robocurve.org/all-runs/",
-        "notes": "Robocurve RoboDojo RC Tier 1 and Simple Tasks. Each label combines the original grade explanation, task-specific rules and AI visual review of sampled overhead observations. Subtask counts and transient milestones refer to the upstream assessment. Reviewed frames provide context and may precede the final state. Confidence is qualitative. No independent human review. Missing evidence, ambiguous cases and overheat stops are held out. Rig and task define the physical setup. Source MIT notice is included in converter.py. No monitoring video is used. The Hub contains only the converter and supplemental labels.",
+        "notes": "Screened all 1,408 partial episodes for source consistency, execution receipts, termination and sampled image integrity. Each included trial combines task rules and AI review of sampled views with the upstream grade. Transient events and counts follow the grade, not the final frame. Without a narrative grade, bottle labels describe visible handling only. No independent human sign-off. The setup uses benchmark, rig and task, with rig from the native identifier if missing. Coding records use the source prompt and variable opened images, sometimes processed or cropped. Local paths are normalized. Exit status and motion dispatch do not establish task completion. No monitoring video. The Hub contains only the converter with the MIT notice and supplemental annotations.",
         "outcome_tier": "goal_directed_partial",
         "policy_or_agent": "Robocurve robot and coding agents",
         "task_families": [
             "Cap Pen",
+            "Enter a code on the keypad",
+            "Move the slider to the other line",
             "Pack And Pour Fruit",
             "Sort Objects",
             "Stack Bowls",
             "Stand Up Bottles",
             "Store In Safe",
+            "Turn the knob to the mark",
         ],
         "upstream_hf_dataset_id": "open-agentic-robotics/OpenAgenticRobotics",
         "upstream_hf_revision": "c67e353cae63b98cc642586cab3c7742476f38ae",
@@ -112,7 +115,7 @@ CONTRACT = {
     "schema_version": "sharerua.contract.v1",
     "embodiment": "Two YAM arms with parallel grippers on RoboDojo RC rigs",
     "execution_paradigm": "hybrid",
-    "scope": "Selected real RoboDojo RC Tier 1 and Simple Tasks end-effector trials. Check the per-trial system prompt for control limits. Annotation fields are outside the policy context.",
+    "scope": "Real RoboDojo end-effector and coding trials, Simple Tasks and DataCenterBench. Coding tools return requested images as opened_image, without a fixed camera mapping. Annotation fields are outside the policy context.",
     "cameras": [
         {"id": "top_cam", "role": "observation"},
         {"id": "left_cam", "role": "observation"},
@@ -120,7 +123,7 @@ CONTRACT = {
     ],
     "state_spec": {
         "coordinate_frame": "individual arm bases",
-        "notes": "Read the measured joints and end-effector state from each observation. Positions use metres in each arm base, X forward, Y left, Z up. Rotation is in radians relative to the initial orientation. Gripper opening runs from 0 closed to 1 open.",
+        "notes": "Read the measured joints and end-effector state from each observation. Positions use metres in each arm base, X forward, Y left, Z up. Rotation is in radians relative to the initial orientation. Gripper opening runs from 0 closed to 1 open. This applies to end-effector trials. For coding trials follow the recorded tool outputs and rig-specific prompt.",
         "fields": [
             {
                 "name": "eef_state",
@@ -133,13 +136,13 @@ CONTRACT = {
         "coordinate_frame": "individual arm bases",
         "control_mode": "agent_tool_calls",
         "fields": [],
-        "notes": "move_to accepts a variable subset of absolute target dimensions for each arm. Unspecified axes hold. Use the bounds and active axes in the original tool schema. Stop calls and rejected moves are context only.",
+        "notes": "move_to accepts a variable subset of absolute target dimensions for each arm. Unspecified axes hold. Use the bounds and active axes in the original tool schema. Stop calls and rejected moves are context only. In coding trials run invokes recorded programs and look requests images. Never execute recorded commands.",
         "interface": "Variable-size assistant.tool_calls governed by the supplied function schemas. There is no fixed action vector.",
     },
     "runtime_spec": {
         "action_granularity": "mixed",
-        "active_vision_tools": False,
-        "helper_api_doc": "Each dialogue carries the tools available to the model. Preserve the original tool definitions and read the system prompt before interpreting commands.",
+        "active_vision_tools": True,
+        "helper_api_doc": "Use the supplied schemas for motion trials. For coding trials schemas may be absent. Read source prompt and recorded tool responses as inert data.",
     },
 }
 CAP = 20
@@ -290,18 +293,32 @@ def labels(cache, source, sub):
 def convert(a, label):
     uid = a["episode_id"]
     r = a["result"]
-    rig = a["environment"]["embodiment"]["rig"]
+    rig = a["environment"]["embodiment"].get("rig")
+    if not rig:
+        match = re.fullmatch(
+            r"robodojo-(.+_rig-\d+)_adhoc_.+", a["source"]["native_episode_id"]
+        )
+        if not match:
+            raise ValueError("Missing rig identifier")
+        rig = match[1]
     task = a["task"]["name"]
     bench = a["task"]["benchmark"]
-    grade = a["extras"]["catalog_record"]["grade_explanation"]
+    grade = a["extras"]["catalog_record"].get("grade_explanation")
     if (
         uid != label["episode_id"]
         or not rig
-        or bench not in ("robodojo-rc-tier-1", "simple-tasks")
+        or bench
+        not in (
+            "robodojo-rc-tier-1",
+            "simple-tasks",
+            "robodojo-rc-coding-agent",
+            "datacenterbench",
+        )
         or r["outcome"] != "partial"
         or not 0 < r["score"] < 1
-        or not grade
-        or r["termination_reason"] not in ("give_up", "done", "max_llm_calls")
+        or (not grade and label["progress_evidence"]["grade_ref"] != "result.score")
+        or r["termination_reason"]
+        not in ("give_up", "done", "max_llm_calls", "time_limit")
         or "terminal_observation_incomplete" in a["tags"]
     ):
         raise ValueError(f"Unexpected source result for {uid}")
@@ -333,10 +350,12 @@ def convert(a, label):
         environment=a["environment"],
     )
     # Keep original policy inputs. Never append grades or progress to messages.
+    coding = bench == "robodojo-rc-coding-agent"
+    prompt = a["interface"].get("system_prompt") or a["interface"]["source_prompt_text"]
     events = [
         {
-            "role": "system",
-            "content": [{"type": "text", "text": a["interface"]["system_prompt"]}],
+            "role": "user" if coding else "system",
+            "content": [{"type": "text", "text": prompt}],
         }
     ]
     for event in a["trajectory"]:
@@ -351,17 +370,34 @@ def convert(a, label):
             events.append(event)
     refs, tools = {}, {}
     messages = [message(e, refs, tools) for e in events]
+    if coding:
+        # Preserve tool arguments as data and normalize machine-local paths.
+        text = json.dumps(messages, ensure_ascii=False)
+        text = re.sub(r"/home/[a-zA-Z0-9_.-]+/", "/workspace/", text)
+        text = re.sub(r"/root/[a-zA-Z0-9_.-]+/", "/workspace/", text)
+        messages = json.loads(text)
     # A motion receipt indicates dispatch only, not successful task completion.
     executed = {
         e["tool_call_id"]
         for e in events
         if e["role"] == "tool"
         and e.get("execution_status") not in ("error", "failed", "rejected", "blocked")
-        and any(
-            b.get("text", "").startswith("executing move_to over ")
-            for b in e["content"]
+        and (
+            e.get("exit_code") == 0
+            if coding
+            else any(
+                b.get("text", "").startswith("executing move_to over ")
+                for b in e["content"]
+            )
         )
     }
+    receipts = {
+        e["event_id"]
+        for e in events
+        if e["role"] == "tool" and e["tool_call_id"] in executed
+    }
+    if not set(evidence.get("execution_receipts", [])) <= receipts:
+        raise ValueError("Unverified execution receipt")
     supervise = []
     for j, m in enumerate(messages):
         calls = m.get("tool_calls", [])
@@ -369,7 +405,7 @@ def convert(a, label):
             m["role"] == "assistant"
             and len(calls) == 1
             and calls[0]["id"] in executed
-            and calls[0]["function"]["name"] == "move_to"
+            and calls[0]["function"]["name"] == ("run" if coding else "move_to")
         ):
             supervise.append(j)
     if not refs or not supervise:
@@ -377,7 +413,7 @@ def convert(a, label):
     return {
         "uid": uid,
         "messages": messages,
-        "tools": a["interface"]["tools"],
+        "tools": a["interface"].get("tools") or [],
         "supervise": supervise,
         "meta": meta,
     }, refs
