@@ -2,7 +2,7 @@
   "schema_version": "sharerua.submission.v1",
   "slug": "robocurve-real-eval",
   "title": "Robocurve real robot evaluations",
-  "summary": "Real robots follow tool calls and coding-agent instructions. The index selects 489 completed trials with camera observations and excludes partial scores, failures and unknown outcomes. Evaluation only. ShareRUA Maintainers curated the selection and verified three sample episodes.",
+  "summary": "Real robots follow tool calls and coding-agent instructions. The converter selects 360 successful trials across 49 physical setups for evaluation. ShareRUA Maintainers curated this evaluation-only adapter.",
   "benchmark_id": "custom_robocurve",
   "contribution_type": "public_dataset_conversion",
   "source_track": "native_agentic",
@@ -34,13 +34,13 @@
     "execution_paradigm": "hybrid",
     "trace_fidelity": "offline_converted",
     "success_filter": "success_only",
-    "declared_total_episodes": 489,
+    "declared_total_episodes": 360,
     "environment": "real",
     "source_attribution": "Robocurve (Robocurve, Inc.) published the original data. Open Agentic Robotics packaged the source. ShareRUA Maintainers (StarVLA Community) curated the subset, implemented the adapter and validated the sample.",
     "source_dataset_name": "https://robocurve.org/all-runs/",
     "source_revision": "records.2fbc2bff4bce",
     "source_project": "https://robocurve.org/all-runs/",
-    "notes": "Review covers three DataCenterBench YAM trials. The rig and task define a conservative setup group. Preserve inline motion notes and execution receipts. Excludes separate monitoring videos. The declared count is the eligible source pool before per-layout limits. The contract describes the review sample. See each episode for its own task, sensors and control interface. The adapter fetches third-party records from the pinned OAR distribution. Original assets retain their terms. The shareRUA Hub repository contains the adapter and its configuration only.",
+    "notes": "Of 489 successes, 129 exceed the limit of 20 per benchmark, rig and task. For 63 records without a rig field the adapter recovers the explicit hardware identifier from the native RoboDojo ID. It ignores the run suffix. Coding traces retain the source prompt with local paths normalized. No separate monitoring video is used. Partial trials are handled separately. The review sample covers three DataCenterBench YAM trials. The contract describes the review sample. The Hub hosts only the adapter, documentation and metadata.",
     "outcome_tier": "success_complete",
     "policy_or_agent": "Robocurve robot and coding agents",
     "task_families": [
@@ -53,5 +53,5 @@
     "upstream_hf_revision": "c67e353cae63b98cc642586cab3c7742476f38ae",
     "upstream_source_url": "https://huggingface.co/datasets/open-agentic-robotics/OpenAgenticRobotics/tree/c67e353cae63b98cc642586cab3c7742476f38ae/sources/robocurve"
   },
-  "hf_revision": "fd502dca7ba7dccd59925d8d26a61a30cc8d71f8"
+  "hf_revision": "d6fed929f48cce32b0bc8db9695d1e048dfc3cf7"
 }
