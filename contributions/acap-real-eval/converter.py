@@ -1,5 +1,6 @@
 """Rebuild acap success traces locally. Python 3.10+, pip install requests Pillow.
 Run converter.py --out sample --limit 3 for review or --all for the capped set.
+Use --count-only for selection counts without media downloads.
 Full conversion may download tens of GB. Never execute recorded code or actions.
 Source license: CC-BY-4.0. See submission.json for attribution and selection.
 """
@@ -11,6 +12,7 @@ import json
 import re
 import shutil
 from collections import Counter
+from contextlib import nullcontext
 from pathlib import Path
 
 import requests
@@ -26,7 +28,7 @@ SAMPLE = [
     "oar_acap_e41dc2ded7df282d772f",
     "oar_acap_dcab319a68bfad3ee208",
 ]
-CAP = 10
+CAP = 20
 session = requests.Session()
 session.mount(
     "https://",
@@ -289,7 +291,7 @@ def convert(a):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--out", type=Path)
     ap.add_argument("--cache", type=Path, default=Path(".oar-cache"))
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument(
@@ -303,17 +305,27 @@ def main():
         action="store_true",
         help="Scan all shards in catalog order, subject to layout caps",
     )
+    mode.add_argument(
+        "--count-only",
+        action="store_true",
+        help="Check selection across all episode shards without writing rollouts or fetching media",
+    )
     args = ap.parse_args()
+    if not args.count_only and args.out is None:
+        ap.error("--out is required for conversion")
+    if args.count_only:
+        args.all = True
     if args.limit < 1:
         ap.error("Use --all or a positive --limit")
     cache = args.cache / SOURCE
     cache.mkdir(parents=True, exist_ok=True)
     out = args.out
-    (out / "frames").mkdir(parents=True, exist_ok=True)
-    for name in ["submission.json", "contract.json"]:
-        f = Path(__file__).with_name(name)
-        if f.is_file() and f.resolve() != (out / name).resolve():
-            shutil.copyfile(f, out / name)
+    if not args.count_only:
+        (out / "frames").mkdir(parents=True, exist_ok=True)
+        for name in ["submission.json", "contract.json"]:
+            f = Path(__file__).with_name(name)
+            if f.is_file() and f.resolve() != (out / name).resolve():
+                shutil.copyfile(f, out / name)
     manifest = json.loads(checked(cache, "manifest.json", MANIFEST).read_bytes())
     with gzip.open(checked(cache, "catalog.jsonl.gz", manifest["catalog_sha256"])) as f:
         candidates = {
@@ -328,8 +340,10 @@ def main():
     wanted = {r["episode_file"] for r in candidates.values()}
     counts = Counter()
     total = 0
-    temp = out / "rollouts.jsonl.partial"
-    with temp.open("w", encoding="utf8") as dest:
+    temp = None if args.count_only else out / "rollouts.jsonl.partial"
+    seen = set()
+    windows_written = capped = 0
+    with nullcontext() if temp is None else temp.open("w", encoding="utf8") as dest:
         for pair in manifest["pairs"]:
             if pair["episodes"] not in wanted:
                 continue
@@ -339,14 +353,27 @@ def main():
                     a = json.loads(line)
                     if a["episode_id"] not in candidates:
                         continue
+                    uid = a["episode_id"]
+                    if (
+                        uid in seen
+                        or candidates[uid]["episode_file"] != pair["episodes"]
+                    ):
+                        raise ValueError(f"Duplicate or misplaced episode {uid}")
+                    seen.add(uid)
                     if a["result"]["outcome"] != "success":
                         raise ValueError("Catalog mismatch")
                     rows, refs, layout = convert(a)
-                    if not rows or counts[layout] >= CAP:
+                    if not rows or not refs:
+                        raise ValueError(f"Missing visual interaction in {uid}")
+                    # Count source episodes once, even when multiple windows are emitted.
+                    if counts[layout] >= CAP:
+                        capped += 1
                         continue
-                    frames(cache, out, pair["media"], refs)
-                    for row in rows:
-                        dest.write(json.dumps(row, ensure_ascii=False) + "\n")
+                    if dest is not None:
+                        frames(cache, out, pair["media"], refs)
+                        for row in rows:
+                            dest.write(json.dumps(row, ensure_ascii=False) + "\n")
+                    windows_written += len(rows)
                     total += 1
                     counts[layout] += 1
                     if not args.all and total >= args.limit:
@@ -355,8 +382,25 @@ def main():
                 break
     if not total or (not args.all and total < args.limit):
         raise RuntimeError(f"Only {total} eligible episodes")
-    temp.replace(out / "rollouts.jsonl")
-    print(f"Converted {total} episodes across {len(counts)} layout groups in {out}")
+    if args.all and seen != candidates.keys():
+        raise ValueError(
+            f"Missing {len(candidates.keys() - seen)} selected source episodes"
+        )
+    if temp is not None:
+        temp.replace(out / "rollouts.jsonl")
+    print(
+        json.dumps(
+            dict(
+                selected=total,
+                windows=windows_written,
+                over_cap=capped,
+                layouts=len(counts),
+                max_per_layout=max(counts.values()),
+                cap=CAP,
+                count_only=args.count_only,
+            )
+        )
+    )
 
 
 if __name__ == "__main__":

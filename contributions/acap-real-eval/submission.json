@@ -2,7 +2,7 @@
   "schema_version": "sharerua.submission.v1",
   "slug": "acap-real-eval",
   "title": "ACAP real robot coordination traces",
-  "summary": "ACAP compares asynchronous coordination, fixed delegation and direct control on physical Piper and Galaxea robots. The catalog reports 135 completions among 162 trials. Outcomes are policy reports. Actor-specific windows retain separate observations and tool feedback. ShareRUA Maintainers curated this evaluation-only adapter.",
+  "summary": "ACAP compares asynchronous coordination, fixed delegation and direct control on physical Piper and Galaxea robots. All 135 source-reported completions fit the physical setup limit. Each trial counts once across actor windows. ShareRUA Maintainers curated this evaluation-only adapter.",
   "benchmark_id": "custom_acap_real",
   "contribution_type": "public_dataset_conversion",
   "source_track": "native_agentic",
@@ -49,8 +49,8 @@
     "upstream_hf_dataset_id": "open-agentic-robotics/OpenAgenticRobotics",
     "upstream_hf_revision": "c67e353cae63b98cc642586cab3c7742476f38ae",
     "upstream_source_url": "https://huggingface.co/datasets/open-agentic-robotics/OpenAgenticRobotics/tree/c67e353cae63b98cc642586cab3c7742476f38ae/sources/acap",
-    "notes": "Review covers two Direct trials and one ACAP trial on dual Piper arms. Completions require a matching source index, a native completed outcome and a recorded summary. No independent human grading is claimed. Actor windows share the source episode ID and timestamps. The original Hub is gated. This converter uses the public CC BY 4.0 OAR distribution and retains source attribution. Respect applicable access conditions and privacy. Counts refer to candidate source episodes before layout limits. The physical contract covers the sample. The shareRUA repository hosts scripts and metadata only.",
+    "notes": "The real-robot cap is 20 per platform and task. The previous converter used 10 and omitted 13 successes. The 135 trials span 30 setups with at most 17 trials per setup. Their 295 actor windows retain separate observations and feedback. Source outcomes are policy reports. Two failures and 25 unknown outcomes are excluded. Review covers two Direct trials and one ACAP trial on dual Piper arms. Completions require a matching source index, a native completed outcome and a recorded summary. No independent human grading is claimed. Actor windows share the source episode ID and timestamps. The original Hub is gated. This converter uses the public CC BY 4.0 OAR distribution and retains source attribution. Respect applicable access conditions and privacy. The contract describes the review sample. The Hub hosts only the adapter, documentation and metadata.",
     "outcome_tier": "success_complete"
   },
-  "hf_revision": "d8b5b671c9a4c5e585b9b155cf3fae18f26d27dd"
+  "hf_revision": "7a8b3ced0d87c0c2fb3bef5f19583e1741c84efe"
 }
