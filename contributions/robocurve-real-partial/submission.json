@@ -36,9 +36,9 @@
     "success_filter": "goal_directed_partial",
     "declared_total_episodes": 444,
     "environment": "real",
-    "source_attribution": "Robocurve (Robocurve, Inc.) provided the original observations, trials and grades. Open Agentic Robotics indexed the source. ShareRUA Maintainers (StarVLA Community) selected trials, annotated progress, implemented the converter and validated the export.",
+    "source_attribution": "Robocurve (Robocurve, Inc.) provided the original observations, trials and grades. ShareRUA Maintainers (StarVLA Community) selected trials, annotated progress, implemented the converter and validated the export.",
     "source_dataset_name": "https://robocurve.org/all-runs/",
-    "source_revision": "records.2fbc2bff4bce",
+    "source_revision": "runs.13c99d48cc26",
     "source_project": "https://robocurve.org/all-runs/",
     "notes": "Screened all 1,408 partial episodes for source consistency, execution receipts, termination and sampled image integrity. Each included trial combines task rules and AI review of sampled views with the upstream grade. Transient events and counts follow the grade, not the final frame. Without a narrative grade, bottle labels describe visible handling only. No independent human sign-off. The setup uses benchmark, rig and task, with rig from the native identifier if missing. Coding records use the source prompt and variable opened images, sometimes processed or cropped. Local paths are normalized. Exit status and motion dispatch do not establish task completion. No monitoring video. The Hub contains only the converter with the MIT notice and supplemental annotations.",
     "outcome_tier": "goal_directed_partial",
@@ -54,9 +54,7 @@
       "Store In Safe",
       "Turn the knob to the mark"
     ],
-    "upstream_hf_dataset_id": "open-agentic-robotics/OpenAgenticRobotics",
-    "upstream_hf_revision": "c67e353cae63b98cc642586cab3c7742476f38ae",
-    "upstream_source_url": "https://huggingface.co/datasets/open-agentic-robotics/OpenAgenticRobotics/tree/c67e353cae63b98cc642586cab3c7742476f38ae/sources/robocurve"
+    "upstream_source_url": "https://robocurve.org/all-runs/runs.13c99d48cc26.json"
   },
-  "hf_revision": "0923b5a10900e401b5b8101d369f5a48dc2c54f6"
+  "hf_revision": "975627e572418c308eca3f1c2da2c0238f25b2a9"
 }
