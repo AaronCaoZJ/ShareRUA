@@ -9,9 +9,9 @@
   "contribution_type": "new_dataset",
   "contributors": [
     {
-      "name": "Yuxin Chen",
-      "github": "yx-chen-ust",
-      "hf": "chen210210203"
+      "name": "ShareRUA Maintainer",
+      "github": "rua-index",
+      "affiliation": "StarVLA Community"
     }
   ],
   "hf_dataset_id": "shareRUA/simplerenv-google-robot-success-rollouts-terra-high",
@@ -41,7 +41,7 @@
       "google_robot_pick_standing_coke_can",
       "google_robot_pick_vertical_coke_can"
     ],
-    "source_attribution": "Yuxin Chen, SimplerEnv Google Robot simulator rollouts",
-    "notes": "Yuxin Chen collected these SimplerEnv Google Robot evaluation rollouts using GPT Astra-only. GPT-6.1 Terra (high) generated English rationales after execution from the current camera observations, task, EEF state and executed action chunk. These explanations are retrospective annotations, not decision-time model reasoning. The original decision notes and full-precision action values are retained separately in the archive. EEF poses were recovered by replay. All camera frames matched the original RGB pixels and the final native success was reproduced. Actions use four decimal places in the dialogue."
+    "source_attribution": "ShareRUA Maintainer, SimplerEnv Google Robot simulator rollouts",
+    "notes": "ShareRUA Maintainer collected these SimplerEnv Google Robot evaluation rollouts using GPT Astra-only. GPT-6.1 Terra (high) generated English rationales after execution from the current camera observations, task, EEF state and executed action chunk. These explanations are retrospective annotations, not decision-time model reasoning. The original decision notes and full-precision action values are retained separately in the archive. EEF poses were recovered by replay. All camera frames matched the original RGB pixels and the final native success was reproduced. Actions use four decimal places in the dialogue."
   }
 }
