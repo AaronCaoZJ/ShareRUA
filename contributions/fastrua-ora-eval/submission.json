@@ -22,8 +22,7 @@
       "role": "Curation, conversion and validation"
     }
   ],
-  "hf_dataset_id": "open-agentic-robotics/OpenAgenticRobotics",
-  "hf_revision": "c67e353cae63b98cc642586cab3c7742476f38ae",
+  "hf_dataset_id": "shareRUA/fastrua-ora-eval",
   "source_dataset_url": "https://huggingface.co/datasets/FastRUA/ora-traces/tree/0d12b1adc2db66960bc1971df62ff66283163b4f",
   "license": "Apache-2.0",
   "holdout_verified": true,
@@ -41,7 +40,7 @@
     "source_dataset_name": "FastRUA/ora-traces",
     "source_revision": "0d12b1adc2db66960bc1971df62ff66283163b4f",
     "source_project": "https://github.com/fast-rua",
-    "notes": "Review uses three single-segment LIBERO-Pro code episodes. The adapter handles repeated context and rolling observations by supervising new calls only. Excludes 371 late completions and 429 unsolved trials. The declared count is the eligible source pool before per-layout limits. The contract describes the review sample. See each episode for its own task, sensors and control interface. The adapter fetches third-party records from the pinned OAR distribution. Original assets retain their terms.",
+    "notes": "Review uses three single-segment LIBERO-Pro code episodes. The adapter handles repeated context and rolling observations by supervising new calls only. Excludes 371 late completions and 429 unsolved trials. The declared count is the eligible source pool before per-layout limits. The contract describes the review sample. See each episode for its own task, sensors and control interface. The adapter fetches third-party records from the pinned OAR distribution. Original assets retain their terms. The shareRUA Hub repository contains the adapter and its configuration only.",
     "policy_or_agent": "FastRUA ORA with seven open models",
     "task_families": [
       "LIBERO-Pro",
@@ -49,6 +48,10 @@
       "RoboDojo",
       "RoboCasa365",
       "RoboLab"
-    ]
-  }
+    ],
+    "upstream_hf_dataset_id": "open-agentic-robotics/OpenAgenticRobotics",
+    "upstream_hf_revision": "c67e353cae63b98cc642586cab3c7742476f38ae",
+    "upstream_source_url": "https://huggingface.co/datasets/open-agentic-robotics/OpenAgenticRobotics/tree/c67e353cae63b98cc642586cab3c7742476f38ae/sources/ora"
+  },
+  "hf_revision": "4a6f210ac1b2d17d087bdbcb0864cf8f01dcd9b7"
 }
