@@ -1,0 +1,54 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "Franka FR3 with parallel gripper",
+  "execution_paradigm": "cli_coding_agent",
+  "scope": "One physical execution window per selected Franka session. Only the requested camera views appear at a given observation.",
+  "cameras": [
+    {
+      "id": "left",
+      "role": "external"
+    },
+    {
+      "id": "right",
+      "role": "external"
+    },
+    {
+      "id": "wrist",
+      "role": "eye_in_hand"
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "robot_base",
+    "notes": "Franka base frame. TCP positions in metres, quaternion xyzw in native calls, joint angles in radians. Use per-frame calibration. Wrist depth has limits at short range.",
+    "fields": [
+      {
+        "name": "tcp_position",
+        "unit": "m",
+        "shape": [
+          3
+        ],
+        "description": "Measured TCP position"
+      },
+      {
+        "name": "tcp_quaternion",
+        "unit": "xyzw",
+        "shape": [
+          4
+        ],
+        "description": "Measured tool orientation"
+      }
+    ]
+  },
+  "action_spec": {
+    "coordinate_frame": "robot_base",
+    "control_mode": "agent_tool_calls",
+    "fields": [],
+    "notes": "Follow native absolute or relative pose calls, joint presets, gripper and observation requests, and recorded controller programs. Preserve widths in metres and forces in newtons. Do not execute these programs.",
+    "interface": "Variable tool arguments including pose, gripper and observation commands."
+  },
+  "runtime_spec": {
+    "action_granularity": "mixed",
+    "active_vision_tools": true,
+    "helper_api_doc": "franka_observe returns selected cameras and state. Movement commands return state or errors. Controller calls are logged as data only."
+  }
+}
