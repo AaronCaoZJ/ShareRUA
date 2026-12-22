@@ -40,7 +40,7 @@
     "source_dataset_name": "Winniechen2002/Embodied_Playground",
     "source_revision": "338113834808255139363b58b3e24d73c6e6338b",
     "source_project": "https://winniechen2002.github.io/Agent-bench-website/",
-    "notes": "Of 1,349 successes, 26 have no observation images. The remaining 1,323 yield 553 selected attempts and 770 over the limit. Each native task name identifies a layout group with at most 10 trials. Run, trial and attempt numbers do not establish a different initial state. The adapter preserves the original evaluation context. Review covers three Hanoi Panda attempts. Keep privileged observations in their original evaluation context. Use the SDK action spec for each task. The contract describes the review sample. The Hub hosts only the adapter, documentation and metadata.",
+    "notes": "Of 1,349 successes, 26 have no observation images. The remaining 1,323 yield 553 selected attempts and 770 over the limit. Each native task name identifies a layout group with at most 10 trials. Run, trial and attempt numbers do not establish a different initial state. The adapter preserves the original evaluation context. Review covers three Hanoi Panda attempts. Keep privileged observations in their original evaluation context. Use the SDK action spec for each task. The contract describes the review sample. The Hub includes a three-episode HTML review with compressed images and sampled dialogue.",
     "policy_or_agent": "Embodied Playground evaluation agents",
     "task_families": [
       "EP-100"
@@ -49,5 +49,5 @@
     "upstream_hf_revision": "338113834808255139363b58b3e24d73c6e6338b",
     "upstream_source_url": "https://huggingface.co/datasets/Winniechen2002/Embodied_Playground/tree/338113834808255139363b58b3e24d73c6e6338b"
   },
-  "hf_revision": "cb1d073aa43aece71852071f0852b1e7bb2b0e15"
+  "hf_revision": "86008a2b35ffdce62dc7caa988c440badc81477a"
 }
