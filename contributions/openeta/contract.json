@@ -1,0 +1,40 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "Simulated Franka Panda with a parallel gripper (LIBERO review sample)",
+  "execution_paradigm": "hybrid",
+  "scope": "Four complete LIBERO-Long and LIBERO-Pro rollouts. The wider archive includes other embodiments and protocols. Consult the system prompt, source_config and protocol in each window before interpreting its actions.",
+  "control_frequency_hz": 20,
+  "camera_order": "Two physical cameras produce up to five ordered image streams. ETA0, PEAR and Qwen use all five. Kimi uses external RGB followed by the wrist overlay. Single-image query results use the camera named in the query. Each display is 512 x 512.",
+  "cameras": [
+    {"id": "external_rgb_or_query", "role": "external_third_person", "notes": "External RGB on new observations. A single-image response instead shows the queried camera, which can be either external or wrist."},
+    {"id": "external_log_depth_or_kimi_wrist_overlay", "role": "protocol_dependent", "notes": "External log-depth display on five-image observations. Wrist RGB with measured TCP overlay on two-image Kimi observations."},
+    {"id": "wrist_rgb", "role": "eye_in_hand", "notes": "Raw wrist RGB."},
+    {"id": "wrist_log_depth", "role": "eye_in_hand", "notes": "Neither log-depth display is a metric depth array."},
+    {"id": "wrist_tcp_overlay", "role": "eye_in_hand", "notes": "Wrist RGB with measured TCP overlay."}
+  ],
+  "state_spec": {
+    "coordinate_frame": "robot0_base",
+    "notes": "Measurements are under measured_state or directly in the observation. RGB axes on the overlay indicate base X, Y and Z at the measured TCP with 10 mm ticks.",
+    "fields": [
+      {"name": "eef_pose_base.position_mm", "shape": [3], "unit": "mm", "description": "Measured end-effector XYZ position."},
+      {"name": "rotation_vector_deg", "shape": [3], "unit": "deg", "description": "Axis-angle vector whose norm is the rotation angle."},
+      {"name": "gripper_open_width_mm", "shape": [1], "unit": "mm", "description": "Larger values denote wider opening."}
+    ]
+  },
+  "action_spec": {
+    "control_mode": "Cartesian move_to and motion_traj with visual queries",
+    "coordinate_frame": "robot0_base",
+    "fields": [
+      {"name": "delta_position_mm", "shape": [3], "unit": "mm", "description": "Total move_to displacement from the measured pose along base axes."},
+      {"name": "delta_rotation_vector_deg", "shape": [3], "unit": "deg", "description": "Base-frame rotation increment applied by left multiplication."},
+      {"name": "gripper_command", "shape": [1], "unit": "categorical", "description": "open, close or hold throughout a segment."}
+    ],
+    "notes": "For motion_traj, knots specify absolute base positions in mm and axis-angle orientations in degrees. The controller interpolates positions linearly and orientations by quaternion SLERP."
+  },
+  "runtime_spec": {
+    "action_granularity": "mixed",
+    "active_vision_tools": true,
+    "helper_symbols": ["move_to", "motion_traj", "bbox", "mark_point", "finish"],
+    "helper_api_doc": "The JSON system prompt defines the available commands. Segments use horizon_ticks at 20 Hz. Queries use camera pixels, advance zero physical ticks and return observations in user messages. Rejected actions are masked from supervision."
+  }
+}
