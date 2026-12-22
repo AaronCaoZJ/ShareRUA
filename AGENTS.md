@@ -13,9 +13,11 @@ All data rules live in [`datakit/docs/`](datakit/docs/README.md). Read the relev
 1. **Guided Share Concierge (default)**
    - When: the user greets you, asks how to use the repo, or wants to share trajectories.
    - Do: follow [`datakit/skills/share-concierge/SKILL.md`](datakit/skills/share-concierge/SKILL.md).
-2. **Maintainer PR review**
+2. **Maintainer PR review & HF patrol**
    - When: asked to review or audit a PR or a `contributions/<slug>/` folder.
    - Do: follow [`datakit/skills/maintainer-review-pr/SKILL.md`](datakit/skills/maintainer-review-pr/SKILL.md).
+   - When: asked to patrol merged datasets against live Hugging Face repos or sync upstream HF updates (`hf_revision` / shard SHA256 drift).
+   - Do: follow [`datakit/skills/maintainer-hf-patrol/SKILL.md`](datakit/skills/maintainer-hf-patrol/SKILL.md).
 3. **Repo / portal development**
    - When: explicitly asked to change `portal/`, `datakit/`, or `.github/`.
    - Do: make targeted changes, run `python3 portal/tests/test_datakit.py -v`, and preview the portal with `python3 portal/scripts/build_site.py` followed by `python3 -m http.server -d portal/site`.
@@ -49,6 +51,7 @@ All data rules live in [`datakit/docs/`](datakit/docs/README.md). Read the relev
 - [`datakit/skills/2-convert-rollouts`](datakit/skills/2-convert-rollouts/SKILL.md): write the converter, avoid pitfalls
 - [`datakit/skills/3-keyframe-rationale`](datakit/skills/3-keyframe-rationale/SKILL.md): optional grounded `<think>`
 - [`datakit/skills/maintainer-review-pr`](datakit/skills/maintainer-review-pr/SKILL.md): maintainer PR audit
+- [`datakit/skills/maintainer-hf-patrol`](datakit/skills/maintainer-hf-patrol/SKILL.md): manual HF remote health patrol & `hf_revision` sync
 
 ## Scripts (Python 3.9+ stdlib; optional `pip install Pillow pyarrow` for image downscaling & HF Parquet sharding)
 
@@ -58,5 +61,6 @@ python3 datakit/scripts/build_review.py workspace/<slug> --max-episodes 5
 python3 datakit/scripts/pack_submission.py workspace/<slug>
 python3 datakit/scripts/unpack_parquet.py /path/to/hf_repo --out /path/to/unpacked
 python3 portal/scripts/audit_pr.py contributions/<slug> --verify-hf --markdown
+python3 portal/scripts/hf_health_patrol.py --markdown
 python3 portal/scripts/build_site.py
 ```

@@ -92,9 +92,21 @@ TRACE_FIDELITY_VALUES = (
     "projected_execution",
     "offline_converted",
 )
-HOST_PATH_LEAK_RE = re.compile(
-    r"(?:/Users/[A-Za-z0-9._-]+/|/home/[A-Za-z0-9._-]+/|C:\\Users\\[A-Za-z0-9._-]+\\)"
+ENVIRONMENT_DOMAIN_VALUES = (
+    "real_world",
+    "simulation",
+    "mixed",
 )
+HOST_PATH_LEAK_RE = re.compile(
+    r"(?:/Users/[A-Za-z0-9._-]+/|/home/[A-Za-z0-9._-]+/|/root/[A-Za-z0-9._-]+/|C:\\Users\\[A-Za-z0-9._-]+\\"
+    r"|/data/[A-Za-z0-9._-]+/(?:episodes|workspace|runs|datasets)/|/mnt/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+/"
+    r"|(?:^|[\s\"'(=/])\.(?:codex|claude|agents)/)"
+)
+INTERNAL_AGENT_PROMPT_RE = re.compile(
+    r"\bYou are (?:Codex|Claude Code|Antigravity), an agent\b",
+    re.IGNORECASE,
+)
+LOOSE_FRAMES_WARN_THRESHOLD = 20_000
 PYTHON_FENCE_RE = re.compile(r"```(?:python|py)\b", re.IGNORECASE)
 JSON_OBJ_SNIPPET_RE = re.compile(r'\{[^{}]*"[^"]+"\s*:[^{}]*\}')
 EEF_STATE_HINTS = (
@@ -242,6 +254,60 @@ def parse_action_json(action_body: str) -> Any | None:
         return None
 
 
+def resolve_environment_domain(
+    submission: dict[str, Any],
+    benchmark_source_suite: str | None = None,
+) -> str:
+    """Resolve canonical environment domain ('real_world', 'simulation', or 'mixed')."""
+    explicit = str(submission.get("environment_domain") or "").strip().lower()
+    if explicit in ENVIRONMENT_DOMAIN_VALUES:
+        return explicit
+    suite_norm = str(benchmark_source_suite or "").strip().lower()
+    if suite_norm == "realworld":
+        return "real_world"
+    if suite_norm == "simulation":
+        return "simulation"
+    bid = str(submission.get("benchmark_id") or "").strip().lower()
+    if bid.startswith("real_") or bid.startswith("custom_real_"):
+        return "real_world"
+    dmeta = submission.get("dataset_meta") if isinstance(submission.get("dataset_meta"), dict) else {}
+    env_txt = str(dmeta.get("environment") or "").strip().lower()
+    if env_txt in {"real", "real_world", "real-world", "realworld", "physical"} or env_txt.startswith(
+        ("real ", "real_", "real-", "physical ")
+    ):
+        return "real_world"
+    return "simulation"
+
+
+def classify_action_space_kind(contract: dict[str, Any]) -> str:
+    """Classify contract action_spec into 'tool_code', 'discrete', or 'continuous'."""
+    action_spec = contract.get("action_spec")
+    if not isinstance(action_spec, dict):
+        return "continuous"
+    control_mode = str(action_spec.get("control_mode") or "").strip().lower()
+    fields = action_spec.get("fields") if isinstance(action_spec.get("fields"), list) else []
+    tool_hints = ("tool", "code", "python", "claude", "robot_client", "command", "skill", "string")
+    discrete_hints = ("discrete", "enum", "action_id", "plan")
+
+    if any(h in control_mode for h in tool_hints):
+        return "tool_code"
+    if fields and all(
+        any(h in f"{f.get('unit', '')} {f.get('name', '')}".lower() for h in tool_hints)
+        for f in fields
+        if isinstance(f, dict)
+    ):
+        return "tool_code"
+    if any(h in control_mode for h in discrete_hints):
+        return "discrete"
+    if fields and all(
+        any(h in f"{f.get('unit', '')} {f.get('name', '')}".lower() for h in discrete_hints)
+        for f in fields
+        if isinstance(f, dict)
+    ):
+        return "discrete"
+    return "continuous"
+
+
 def compute_action_dim(contract: dict[str, Any]) -> int:
     """Compute total action DoF from contract.json action_spec.fields shapes."""
     action_spec = contract.get("action_spec")
@@ -322,6 +388,20 @@ def validate_submission(submission: dict[str, Any], errors: list[str], warnings:
             errors.append(
                 f"submission.json: 'hf_dataset_id' must be a valid '<org-or-user>/<dataset-name>' repo ID (got {hf_id!r})"
             )
+    hf_rev = submission.get("hf_revision")
+    if hf_rev is not None:
+        if not isinstance(hf_rev, str) or not re.fullmatch(r"([0-9a-f]{40}|main)", hf_rev.strip()):
+            errors.append(
+                f"submission.json: 'hf_revision' must be a 40-char lowercase Hugging Face commit SHA or 'main' (got {hf_rev!r})"
+            )
+    init_eps = submission.get("initial_episodes")
+    if init_eps is not None and (isinstance(init_eps, bool) or not isinstance(init_eps, int) or init_eps < 0):
+        errors.append("submission.json: 'initial_episodes' must be a non-negative integer when provided")
+    env_domain = submission.get("environment_domain")
+    if env_domain is not None and env_domain not in ENVIRONMENT_DOMAIN_VALUES:
+        errors.append(
+            f"submission.json: environment_domain must be one of {', '.join(ENVIRONMENT_DOMAIN_VALUES)}"
+        )
     if submission.get("source_track") not in {"native_agentic", "offline_demo_converted"}:
         errors.append("submission.json: source_track must be 'native_agentic' or 'offline_demo_converted'")
     if submission.get("cot_source") not in {"native", "retrospective_synthetic", "none"}:
@@ -396,10 +476,7 @@ def validate_submission(submission: dict[str, Any], errors: list[str], warnings:
             errors.append(
                 f"submission.json: dataset_meta.outcome_tier must be one of {', '.join(OUTCOME_TIER_VALUES)}"
             )
-        elif not ot and (
-            str(submission.get("benchmark_id", "")).startswith("real_")
-            or str(dmeta.get("environment", "")).strip().lower() == "real"
-        ):
+        elif not ot and resolve_environment_domain(submission) == "real_world":
             warnings.append(
                 "submission.json: real-robot submissions should set dataset_meta.outcome_tier "
                 "('success_complete', 'goal_directed_partial', or 'split_by_episode_meta') to strictly separate outcome tiers"
@@ -423,6 +500,11 @@ def validate_submission(submission: dict[str, Any], errors: list[str], warnings:
             errors.append(
                 f"submission.json: dataset_meta.trace_fidelity must be one of {', '.join(TRACE_FIDELITY_VALUES)}"
             )
+        dec_eps = dmeta.get("declared_total_episodes")
+        if dec_eps is not None and (isinstance(dec_eps, bool) or not isinstance(dec_eps, int) or dec_eps < 1):
+            errors.append(
+                "submission.json: dataset_meta.declared_total_episodes must be a positive integer when provided"
+            )
         for rec_field in ("policy_or_agent", "environment", "task_families"):
             val = dmeta.get(rec_field)
             if not val or (isinstance(val, str) and not val.strip()):
@@ -437,20 +519,37 @@ def hf_preview_filename(hf_dataset_id: str) -> str | None:
     return f"{match[1]}.html" if match else None
 
 
-def hf_preview_download_url(hf_dataset_id: str) -> str | None:
+def hf_preview_download_url(hf_dataset_id: str, hf_revision: str | None = None) -> str | None:
     filename = hf_preview_filename(hf_dataset_id)
     if filename:
-        return f"https://huggingface.co/datasets/{hf_dataset_id}/resolve/main/{filename}?download=true"
+        rev = (hf_revision or "").strip() or "main"
+        return f"https://huggingface.co/datasets/{hf_dataset_id}/resolve/{rev}/{filename}?download=true"
     return None
+
+
+def _discover_parquet_files(dataset_dir: Path) -> list[Path]:
+    """Find Parquet shards under data/ (recursively) or multi-config subdirectories."""
+    data_sub = dataset_dir / "data"
+    if data_sub.is_dir():
+        in_data = sorted(
+            p for p in data_sub.rglob("*.parquet")
+            if p.is_file() and not any(part.startswith(".") for part in p.relative_to(dataset_dir).parts)
+        )
+        if in_data:
+            return in_data
+    skip_roots = {"staging", "hf_dataset", "hf_parquet", "__pycache__"}
+    return sorted(
+        p for p in dataset_dir.rglob("*.parquet")
+        if p.is_file()
+        and not any(part.startswith(".") for part in p.relative_to(dataset_dir).parts)
+        and (len(p.relative_to(dataset_dir).parts) == 1 or p.relative_to(dataset_dir).parts[0] not in skip_roots)
+    )
 
 
 def resolve_dataset_dir(dataset_dir: Path) -> Path:
     """Resolve workspace/<slug> to staging/ or hf_dataset/ when the split workspace layout is used."""
     resolved = dataset_dir.resolve()
-    data_dir = resolved / "data"
-    has_direct_parquet = data_dir.is_dir() and any(
-        p.is_file() and not p.name.startswith(".") for p in data_dir.glob("*.parquet")
-    )
+    has_direct_parquet = bool(_discover_parquet_files(resolved))
     if (resolved / "rollouts.jsonl").exists() or has_direct_parquet:
         return resolved
     staging_sub = resolved / "staging"
@@ -499,12 +598,7 @@ def validate_dataset(
         except json.JSONDecodeError as exc:
             errors.append(f"submission.json: invalid JSON ({exc})")
 
-    parquet_files: list[Path] = []
-    data_sub = dataset_dir / "data"
-    if data_sub.is_dir():
-        parquet_files = sorted(
-            p for p in data_sub.glob("*.parquet") if p.is_file() and not p.name.startswith(".")
-        )
+    parquet_files: list[Path] = _discover_parquet_files(dataset_dir)
     use_parquet = (not rollouts_path.exists()) and bool(parquet_files)
     storage_format = "parquet" if use_parquet else "jsonl_frames"
     parquet_shards_meta: list[dict[str, Any]] = []
@@ -544,7 +638,8 @@ def validate_dataset(
     explicit_layout_episode_sets: dict[str, set[str]] = {}
     supervised_call_ids_by_ep: dict[str, dict[str, str]] = {}
     episodes_with_layout_id = 0
-    host_path_warnings = 0
+    host_path_errors = 0
+    internal_prompt_errors = 0
     success_episodes = 0
     outcome_tier_counts: dict[str, int] = {
         "success_complete": 0,
@@ -852,10 +947,10 @@ def validate_dataset(
                                         args_haystack = fn_args
                                     else:
                                         args_haystack = json.dumps(fn_args, ensure_ascii=False)
-                                    if HOST_PATH_LEAK_RE.search(args_haystack) and host_path_warnings < 5:
-                                        host_path_warnings += 1
-                                        warnings.append(
-                                            f"rollouts.jsonl:{line_no} ({uid}): assistant message {msg_idx} tool_calls[{tc_idx}] appears to contain a local host path; sanitize absolute paths to relative paths"
+                                    if HOST_PATH_LEAK_RE.search(args_haystack) and host_path_errors < 5:
+                                        host_path_errors += 1
+                                        errors.append(
+                                            f"rollouts.jsonl:{line_no} ({uid}): assistant message {msg_idx} tool_calls[{tc_idx}] contains a local host path; sanitize absolute paths to relative workspace paths"
                                         )
                                     if declared_tool_names and fn_name not in declared_tool_names:
                                         warnings.append(
@@ -925,6 +1020,16 @@ def validate_dataset(
 
                         obs_texts: list[str] = []
                         if isinstance(content, str):
+                            if HOST_PATH_LEAK_RE.search(content) and host_path_errors < 5:
+                                host_path_errors += 1
+                                errors.append(
+                                    f"rollouts.jsonl:{line_no} ({uid}): {role} message {msg_idx} contains a local host path; sanitize absolute paths to relative workspace paths"
+                                )
+                            if role == "system" and INTERNAL_AGENT_PROMPT_RE.search(content) and internal_prompt_errors < 5:
+                                internal_prompt_errors += 1
+                                errors.append(
+                                    f"rollouts.jsonl:{line_no} ({uid}): system message {msg_idx} contains an internal coding-agent identity prompt; sanitize before sharing"
+                                )
                             if role in {"user", "tool"}:
                                 obs_texts.append(content)
                                 for pat in LEAKAGE_PATTERNS:
@@ -947,13 +1052,24 @@ def validate_dataset(
                                         errors.append(
                                             f"rollouts.jsonl:{line_no} ({uid}): text block must have string 'text'"
                                         )
-                                    elif role in {"user", "tool"}:
-                                        obs_texts.append(text_val)
-                                        for pat in LEAKAGE_PATTERNS:
-                                            if pat.search(text_val):
-                                                errors.append(
-                                                    f"rollouts.jsonl:{line_no} ({uid}): potential target/CoT leakage ({pat.pattern}) in {role} message {msg_idx}"
-                                                )
+                                    else:
+                                        if HOST_PATH_LEAK_RE.search(text_val) and host_path_errors < 5:
+                                            host_path_errors += 1
+                                            errors.append(
+                                                f"rollouts.jsonl:{line_no} ({uid}): {role} message {msg_idx} contains a local host path; sanitize absolute paths to relative workspace paths"
+                                            )
+                                        if role == "system" and INTERNAL_AGENT_PROMPT_RE.search(text_val) and internal_prompt_errors < 5:
+                                            internal_prompt_errors += 1
+                                            errors.append(
+                                                f"rollouts.jsonl:{line_no} ({uid}): system message {msg_idx} contains an internal coding-agent identity prompt; sanitize before sharing"
+                                            )
+                                        if role in {"user", "tool"}:
+                                            obs_texts.append(text_val)
+                                            for pat in LEAKAGE_PATTERNS:
+                                                if pat.search(text_val):
+                                                    errors.append(
+                                                        f"rollouts.jsonl:{line_no} ({uid}): potential target/CoT leakage ({pat.pattern}) in {role} message {msg_idx}"
+                                                    )
                                 elif btype == "image":
                                     if role not in {"user", "tool"}:
                                         errors.append(
@@ -1025,7 +1141,7 @@ def validate_dataset(
                 split_guess = pf.stem.split("-")[0] if "-" in pf.stem else "train"
                 parquet_shards_meta.append(
                     {
-                        "path": f"data/{pf.name}",
+                        "path": pf.relative_to(dataset_dir).as_posix(),
                         "split": split_guess,
                         "size_bytes": pf.stat().st_size,
                         "sha256": file_sha256(pf),
@@ -1076,6 +1192,12 @@ def validate_dataset(
                     f"rollouts.jsonl: {high_turn_eps} episode(s) exceed {HIGH_TURN_WARN_THRESHOLD} turns and "
                     f"{high_img_eps} episode(s) exceed {img_warn_threshold} images; if converting high-frequency "
                     f"teleop (20-50Hz), consider sparse manipulation keyframes or action-chunked turns (horizon_steps_per_turn)"
+                )
+            if storage_format == "jsonl_frames" and len(pending_images) > LOOSE_FRAMES_WARN_THRESHOLD:
+                warnings.append(
+                    f"rollouts.jsonl: legacy loose frames/ layout references {len(pending_images):,} image files "
+                    f"(>{LOOSE_FRAMES_WARN_THRESHOLD:,}); Hugging Face Hub truncates file listings above 100k files "
+                    "and slows cloning—repacking into Parquet shards (`pack_submission.py --format parquet`) is strongly recommended"
                 )
             if is_converted_data and not submission.get("is_example", False):
                 if observation_turns_with_state == 0:
@@ -1200,6 +1322,7 @@ def validate_dataset(
             "tool_call_pairing_ok": not any(("tool_call_id" in e or "tool_calls" in e or "'tools'" in e) for e in errors),
             "all_referenced_images_decoded": len(verified_images) > 0 and not any(any(m in e for m in image_error_markers) for e in errors),
             "causal_user_anti_leakage": not any("leakage" in e for e in errors),
+            "no_host_path_or_prompt_leakage": host_path_errors == 0 and internal_prompt_errors == 0,
             "holdout_split_check": not any(("held-out" in e or "eval split" in e or "dataset_split" in e or "meta.split" in e) for e in errors),
             "layout_diversity_cap_ok": len(over_cap_items) == 0,
             "outcome_tier_separation_ok": not any("outcome_tier" in e for e in errors),

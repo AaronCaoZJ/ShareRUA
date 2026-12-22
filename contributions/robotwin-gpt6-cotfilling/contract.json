@@ -1,0 +1,108 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "RoboTwin ALOHA dual arm",
+  "execution_paradigm": "direct_action",
+  "cameras": [
+    {
+      "id": "left_camera",
+      "role": "eye_in_hand",
+      "resolution": [
+        320,
+        240
+      ]
+    },
+    {
+      "id": "right_camera",
+      "role": "eye_in_hand",
+      "resolution": [
+        320,
+        240
+      ]
+    },
+    {
+      "id": "head_camera",
+      "role": "head_camera",
+      "resolution": [
+        320,
+        240
+      ]
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "native_aloha_joint_space",
+    "fields": [
+      {
+        "name": "left_joint_rad",
+        "shape": [
+          6
+        ],
+        "unit": "rad",
+        "description": "Left arm joints 1 to 6 in native ALOHA order, measured angles."
+      },
+      {
+        "name": "left_gripper_command",
+        "shape": [
+          1
+        ],
+        "unit": "normalized_0_to_1",
+        "description": "Left gripper previous command, 0 closed and 1 open. The recorded value represents a command."
+      },
+      {
+        "name": "right_joint_rad",
+        "shape": [
+          6
+        ],
+        "unit": "rad",
+        "description": "Right arm joints 1 to 6 in native ALOHA order, measured angles."
+      },
+      {
+        "name": "right_gripper_command",
+        "shape": [
+          1
+        ],
+        "unit": "normalized_0_to_1",
+        "description": "Right gripper previous command, 0 closed and 1 open. The recorded value represents a command."
+      }
+    ]
+  },
+  "action_spec": {
+    "control_mode": "robotwin_aloha_absolute_joint_targets",
+    "coordinate_frame": "native_aloha_joint_space",
+    "horizon_steps_per_turn": 1,
+    "fields": [
+      {
+        "name": "left_joint_target_rad",
+        "shape": [
+          6
+        ],
+        "unit": "rad",
+        "description": "Left arm joints 1 to 6 in native ALOHA order, absolute targets."
+      },
+      {
+        "name": "left_gripper_target",
+        "shape": [
+          1
+        ],
+        "unit": "normalized_0_to_1",
+        "description": "Left gripper absolute target, 0 closed and 1 open. The recorded value represents a command."
+      },
+      {
+        "name": "right_joint_target_rad",
+        "shape": [
+          6
+        ],
+        "unit": "rad",
+        "description": "Right arm joints 1 to 6 in native ALOHA order, absolute targets."
+      },
+      {
+        "name": "right_gripper_target",
+        "shape": [
+          1
+        ],
+        "unit": "normalized_0_to_1",
+        "description": "Right gripper absolute target, 0 closed and 1 open. The recorded value represents a command."
+      }
+    ]
+  },
+  "notes": "The simulation uses variable elapsed times. Video playback is 10 fps. No fixed control rate or end-effector pose was recorded."
+}

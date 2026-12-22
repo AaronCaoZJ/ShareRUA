@@ -1,0 +1,85 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "single_arm_franka_panda",
+  "execution_paradigm": "direct_action",
+  "control_frequency_hz": 25,
+  "cameras": [
+    {
+      "id": "head",
+      "role": "external_third_person",
+      "resolution": [
+        640,
+        480
+      ]
+    },
+    {
+      "id": "wrist",
+      "role": "eye_in_hand",
+      "resolution": [
+        640,
+        480
+      ]
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "robodojo_world",
+    "fields": [
+      {
+        "name": "arm_eef_pos_m",
+        "shape": [
+          3
+        ],
+        "unit": "m",
+        "description": "simulator end-effector position"
+      },
+      {
+        "name": "arm_eef_quat_wxyz",
+        "shape": [
+          4
+        ],
+        "unit": "quaternion_wxyz",
+        "description": "simulator end-effector orientation (Isaac Lab wxyz)"
+      },
+      {
+        "name": "arm_gripper_open",
+        "shape": [
+          1
+        ],
+        "unit": "normalized_0_to_1",
+        "description": "measured, 1 open"
+      },
+      {
+        "name": "arm_joints_rad",
+        "shape": [
+          7
+        ],
+        "unit": "rad",
+        "description": "measured arm joints"
+      }
+    ]
+  },
+  "action_spec": {
+    "control_mode": "absolute_joint_position_chunk",
+    "coordinate_frame": "joint_space",
+    "horizon_steps_per_turn": 16,
+    "fields": [
+      {
+        "name": "arm_joint_targets",
+        "shape": [
+          7
+        ],
+        "unit": "rad",
+        "description": "commanded arm joint positions"
+      },
+      {
+        "name": "arm_gripper_cmd",
+        "shape": [
+          1
+        ],
+        "unit": "normalized_0_to_1",
+        "description": "0 closed, 1 open"
+      }
+    ],
+    "description": "An actions list in time order, one row per control step; the fields describe one row in this order. The last chunk may be shorter. No padding."
+  }
+}

@@ -1,0 +1,49 @@
+name: Manual HF Remote Health Patrol
+
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "Optional single contribution slug to patrol (leave empty to patrol all)"
+        required: false
+        default: ""
+      fail_on_broken:
+        description: "Fail job if any dataset is UNREACHABLE or has LOCAL_ERROR (drift/updates never fail)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  hf-health-patrol:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run ShareRUA HF remote health patrol
+        shell: bash
+        env:
+          HF_TOKEN: ${{ secrets.HF_READ_TOKEN }}
+          SHARERUA_ALLOW_PRIVATE_HF: ${{ vars.ALLOW_PRIVATE_HF_REPOS }}
+          INPUT_SLUG: ${{ inputs.slug }}
+          INPUT_FAIL_BROKEN: ${{ inputs.fail_on_broken }}
+        run: |
+          args=(--markdown --json-out hf_health_report.json)
+          if [[ -n "$INPUT_SLUG" ]]; then
+            args+=(--slug "$INPUT_SLUG")
+          fi
+          if [[ "$INPUT_FAIL_BROKEN" == "true" ]]; then
+            args+=(--fail-on-broken)
+          fi
+          python3 portal/scripts/hf_health_patrol.py "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload HF health report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hf-health-patrol-report
+          path: hf_health_report.json
+          retention-days: 14

@@ -1,0 +1,144 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "dual_arm_arx_x5",
+  "execution_paradigm": "direct_action",
+  "control_frequency_hz": 25,
+  "cameras": [
+    {
+      "id": "cam_high",
+      "role": "external_third_person",
+      "resolution": [
+        640,
+        480
+      ]
+    },
+    {
+      "id": "cam_left_wrist",
+      "role": "eye_in_hand",
+      "resolution": [
+        640,
+        480
+      ]
+    },
+    {
+      "id": "cam_right_wrist",
+      "role": "eye_in_hand",
+      "resolution": [
+        640,
+        480
+      ]
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "world",
+    "fields": [
+      {
+        "name": "left.eef.position_xyz",
+        "shape": [
+          3
+        ],
+        "unit": "m",
+        "description": "Measured EEF position"
+      },
+      {
+        "name": "left.eef.orientation_quaternion_wxyz",
+        "shape": [
+          4
+        ],
+        "unit": "unit quaternion",
+        "description": "EEF orientation, scalar first"
+      },
+      {
+        "name": "left.eef.gripper_native_opening",
+        "shape": [
+          1
+        ],
+        "unit": "fraction",
+        "description": "Measured opening, 1 open and 0 closed"
+      },
+      {
+        "name": "left.joint_positions_rad",
+        "shape": [
+          6
+        ],
+        "unit": "rad",
+        "description": "Measured arm joint positions in native order"
+      },
+      {
+        "name": "right.eef.position_xyz",
+        "shape": [
+          3
+        ],
+        "unit": "m",
+        "description": "Measured EEF position"
+      },
+      {
+        "name": "right.eef.orientation_quaternion_wxyz",
+        "shape": [
+          4
+        ],
+        "unit": "unit quaternion",
+        "description": "EEF orientation, scalar first"
+      },
+      {
+        "name": "right.eef.gripper_native_opening",
+        "shape": [
+          1
+        ],
+        "unit": "fraction",
+        "description": "Measured opening, 1 open and 0 closed"
+      },
+      {
+        "name": "right.joint_positions_rad",
+        "shape": [
+          6
+        ],
+        "unit": "rad",
+        "description": "Measured arm joint positions in native order"
+      }
+    ]
+  },
+  "action_spec": {
+    "control_mode": "absolute_joint_position",
+    "coordinate_frame": "joint_space",
+    "fields": [
+      {
+        "name": "left.arm.joint_position_targets_rad",
+        "shape": [
+          6
+        ],
+        "unit": "rad",
+        "description": "Absolute arm joint position targets in native order"
+      },
+      {
+        "name": "left.gripper.native_opening_target",
+        "shape": [
+          1
+        ],
+        "unit": "fraction",
+        "description": "Continuous opening target, 1 open and 0 closed"
+      },
+      {
+        "name": "right.arm.joint_position_targets_rad",
+        "shape": [
+          6
+        ],
+        "unit": "rad",
+        "description": "Absolute arm joint position targets in native order"
+      },
+      {
+        "name": "right.gripper.native_opening_target",
+        "shape": [
+          1
+        ],
+        "unit": "fraction",
+        "description": "Continuous opening target, 1 open and 0 closed"
+      }
+    ],
+    "horizon_steps_range": [
+      3,
+      5
+    ],
+    "notes": "Variable horizon. Execute actions in array order, one controller command per source row. The array length is the actual horizon. No interpolation across removed idle steps."
+  }
+}

@@ -391,20 +391,33 @@ def decode_parquet_row(
 
 
 def find_parquet_shards(dataset_dir: Path) -> list[Path]:
-    """Return sorted data/*.parquet shards (train before eval) under a ShareRUA Parquet dataset directory."""
-    data_dir = dataset_dir / "data"
-    if not data_dir.is_dir():
-        return []
-
+    """Return sorted Parquet shards under data/ (recursively) or multi-config subdirectories."""
     def _shard_sort_key(p: Path) -> tuple[int, str]:
         split = p.stem.split("-")[0] if "-" in p.stem else p.stem
         rank = 0 if split == "train" else (1 if split == "eval" else 2)
-        return (rank, p.name)
+        try:
+            rel = p.relative_to(dataset_dir).as_posix()
+        except ValueError:
+            rel = p.name
+        return (rank, rel)
 
-    return sorted(
-        (p for p in data_dir.glob("*.parquet") if p.is_file() and not p.name.startswith(".")),
-        key=_shard_sort_key,
-    )
+    data_dir = dataset_dir / "data"
+    if data_dir.is_dir():
+        in_data = [
+            p for p in data_dir.rglob("*.parquet")
+            if p.is_file() and not any(part.startswith(".") for part in p.relative_to(dataset_dir).parts)
+        ]
+        if in_data:
+            return sorted(in_data, key=_shard_sort_key)
+
+    skip_roots = {"staging", "hf_dataset", "hf_parquet", "__pycache__"}
+    nested = [
+        p for p in dataset_dir.rglob("*.parquet")
+        if p.is_file()
+        and not any(part.startswith(".") for part in p.relative_to(dataset_dir).parts)
+        and (len(p.relative_to(dataset_dir).parts) == 1 or p.relative_to(dataset_dir).parts[0] not in skip_roots)
+    ]
+    return sorted(nested, key=_shard_sort_key)
 
 
 def iter_parquet_episodes(dataset_dir: Path) -> Iterator[tuple[int, dict[str, Any], list[tuple[str, bytes]]]]:

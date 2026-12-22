@@ -1,0 +1,150 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "SmartMore B3",
+  "execution_paradigm": "direct_action",
+  "control_frequency_hz": 50,
+  "cameras": [
+    {
+      "id": "left_wrist_camera",
+      "role": "eye_in_hand",
+      "resolution": [
+        640,
+        480
+      ]
+    },
+    {
+      "id": "right_wrist_camera",
+      "role": "eye_in_hand",
+      "resolution": [
+        640,
+        480
+      ]
+    },
+    {
+      "id": "front_camera",
+      "role": "external_third_person",
+      "resolution_by_task": {
+        "stack_blocks": [
+          640,
+          480
+        ],
+        "pour_tea": [
+          1280,
+          720
+        ],
+        "thread_zip_tie": [
+          1280,
+          720
+        ]
+      }
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "robot_base",
+    "fields": [
+      {
+        "name": "left_eef_pos_m",
+        "shape": [
+          3
+        ],
+        "unit": "m",
+        "description": "Left measured end-effector XYZ in the base frame."
+      },
+      {
+        "name": "left_eef_quat_xyzw",
+        "shape": [
+          4
+        ],
+        "unit": "quaternion_xyzw",
+        "description": "Left measured end-effector orientation in x, y, z, w order."
+      },
+      {
+        "name": "left_gripper_open",
+        "shape": [
+          1
+        ],
+        "unit": "normalized_0_to_1",
+        "description": "Left measured gripper opening fraction, 0 closed and 1 fully open."
+      },
+      {
+        "name": "right_eef_pos_m",
+        "shape": [
+          3
+        ],
+        "unit": "m",
+        "description": "Right measured end-effector XYZ in the base frame."
+      },
+      {
+        "name": "right_eef_quat_xyzw",
+        "shape": [
+          4
+        ],
+        "unit": "quaternion_xyzw",
+        "description": "Right measured end-effector orientation in x, y, z, w order."
+      },
+      {
+        "name": "right_gripper_open",
+        "shape": [
+          1
+        ],
+        "unit": "normalized_0_to_1",
+        "description": "Right measured gripper opening fraction, 0 closed and 1 fully open."
+      }
+    ]
+  },
+  "action_spec": {
+    "coordinate_frame": "robot_base",
+    "control_mode": "absolute_eef_pose",
+    "horizon_steps_per_turn": 1,
+    "fields": [
+      {
+        "name": "target_left_eef_pos_m",
+        "shape": [
+          3
+        ],
+        "unit": "m",
+        "description": "Left target end-effector XYZ in the base frame."
+      },
+      {
+        "name": "target_left_eef_quat_xyzw",
+        "shape": [
+          4
+        ],
+        "unit": "quaternion_xyzw",
+        "description": "Left target end-effector orientation in x, y, z, w order."
+      },
+      {
+        "name": "target_left_gripper_open",
+        "shape": [
+          1
+        ],
+        "unit": "normalized_0_to_1",
+        "description": "Left target gripper opening fraction, 0 closed and 1 fully open."
+      },
+      {
+        "name": "target_right_eef_pos_m",
+        "shape": [
+          3
+        ],
+        "unit": "m",
+        "description": "Right target end-effector XYZ in the base frame."
+      },
+      {
+        "name": "target_right_eef_quat_xyzw",
+        "shape": [
+          4
+        ],
+        "unit": "quaternion_xyzw",
+        "description": "Right target end-effector orientation in x, y, z, w order."
+      },
+      {
+        "name": "target_right_gripper_open",
+        "shape": [
+          1
+        ],
+        "unit": "normalized_0_to_1",
+        "description": "Right target gripper opening fraction, 0 closed and 1 fully open."
+      }
+    ]
+  }
+}
