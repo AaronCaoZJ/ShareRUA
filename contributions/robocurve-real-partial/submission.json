@@ -40,7 +40,7 @@
     "source_dataset_name": "https://robocurve.org/all-runs/",
     "source_revision": "runs.13c99d48cc26",
     "source_project": "https://robocurve.org/all-runs/",
-    "notes": "Screened all 1,408 partial episodes for source consistency, execution receipts, termination and sampled image integrity. Each included trial combines task rules and AI review of sampled views with the upstream grade. Transient events and counts follow the grade, not the final frame. Without a narrative grade, bottle labels describe visible handling only. No independent human sign-off. The setup uses benchmark, rig and task, with rig from the native identifier if missing. Coding records use the source prompt and variable opened images, sometimes processed or cropped. Local paths are normalized. Exit status and motion dispatch do not establish task completion. No monitoring video. The Hub contains only the converter with the MIT notice and supplemental annotations.",
+    "notes": "Screened all 1,408 partial episodes for source consistency, execution receipts, termination and sampled image integrity. Each included trial combines task rules and AI review of sampled views with the upstream grade. Transient events and counts follow the grade, not the final frame. Without a narrative grade, bottle labels describe visible handling only. No independent human sign-off. The setup uses benchmark, rig and task, with rig from the native identifier if missing. Coding records use the source prompt and variable opened images, sometimes processed or cropped. Local paths are normalized. Exit status and motion dispatch do not establish task completion. No monitoring video. The Hub includes a three-episode HTML review with compressed images and sampled dialogue.",
     "outcome_tier": "goal_directed_partial",
     "policy_or_agent": "Robocurve robot and coding agents",
     "task_families": [
@@ -56,5 +56,5 @@
     ],
     "upstream_source_url": "https://robocurve.org/all-runs/runs.13c99d48cc26.json"
   },
-  "hf_revision": "f12986953d9aac3a703663022001c3666a658fd9"
+  "hf_revision": "b24e961a04fb948b0c92b901b7cc7219ab09d443"
 }

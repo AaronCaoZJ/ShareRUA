@@ -28,14 +28,21 @@ Run converter.py --out review for three samples, --all --out data for the capped
 Use --source-dir PATH to reuse a local author snapshot. --offline prohibits network access.
 Keep original terms and attribution. Never execute recorded commands or actions."""
 
-import argparse, base64, hashlib, io, json, os, re, shutil
-from pathlib import Path
+import argparse
+import base64
+import hashlib
+import io
+import json
+import re
+import shutil
 from collections import Counter, defaultdict
+from pathlib import Path
 from urllib.parse import quote, urljoin, urlparse
+
 import requests
+from PIL import Image
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
-from PIL import Image
 
 session = requests.Session()
 session.mount(
@@ -62,12 +69,7 @@ def checked(cache, name, expected=None, root=None):
     if not path.is_file():
         if OFFLINE:
             raise FileNotFoundError(path)
-        headers = {}
-        if SOURCE == "acap" and os.getenv("HF_TOKEN") and root == ROOT:
-            headers["Authorization"] = "Bearer " + os.environ["HF_TOKEN"]
-        with session.get(
-            root + quote(name, safe="/"), headers=headers, stream=True, timeout=180
-        ) as r:
+        with session.get(root + quote(name, safe="/"), stream=True, timeout=180) as r:
             r.raise_for_status()
             with tmp.open("wb") as g:
                 for b in r.iter_content(1 << 20):
@@ -252,7 +254,7 @@ SUBMISSION = {
         "source_dataset_name": "https://robocurve.org/all-runs/",
         "source_revision": "runs.13c99d48cc26",
         "source_project": "https://robocurve.org/all-runs/",
-        "notes": "Screened all 1,408 partial episodes for source consistency, execution receipts, termination and sampled image integrity. Each included trial combines task rules and AI review of sampled views with the upstream grade. Transient events and counts follow the grade, not the final frame. Without a narrative grade, bottle labels describe visible handling only. No independent human sign-off. The setup uses benchmark, rig and task, with rig from the native identifier if missing. Coding records use the source prompt and variable opened images, sometimes processed or cropped. Local paths are normalized. Exit status and motion dispatch do not establish task completion. No monitoring video. The Hub contains only the converter with the MIT notice and supplemental annotations.",
+        "notes": "Screened all 1,408 partial episodes for source consistency, execution receipts, termination and sampled image integrity. Each included trial combines task rules and AI review of sampled views with the upstream grade. Transient events and counts follow the grade, not the final frame. Without a narrative grade, bottle labels describe visible handling only. No independent human sign-off. The setup uses benchmark, rig and task, with rig from the native identifier if missing. Coding records use the source prompt and variable opened images, sometimes processed or cropped. Local paths are normalized. Exit status and motion dispatch do not establish task completion. No monitoring video. The Hub includes a three-episode HTML review with compressed images and sampled dialogue.",
         "outcome_tier": "goal_directed_partial",
         "policy_or_agent": "Robocurve robot and coding agents",
         "task_families": [
@@ -303,12 +305,12 @@ CONTRACT = {
         "helper_api_doc": "Use the supplied schemas for motion trials. For coding trials schemas may be absent. Read source prompt and recorded tool responses as inert data.",
     },
 }
-ANNOTATIONS_SHA256 = "f480f980e94b5199dfb8242e8093e04f7c4539dc3a84ff5abeddbb7c28852a7d"
+ANNOTATIONS_SHA256 = "5237b08ac111e4d73db56acbdbabae0eef4f05036fe1d627d3feba2fe6bad33b"
 COHORT = {
     "rdc-claude-code-0704f05e": [
         "rig-3",
         0.9,
-        "oar_robocurve_c60459f4b90dbfea3680",
+        "rdc-claude-code-0704f05e",
         [
             [0, "8208fd92856bf2fc5f15"],
             [20, "dc2b669e992cab3eafc1"],
@@ -319,7 +321,7 @@ COHORT = {
     "rdc-claude-code-2cf0ca0e": [
         "rig-5",
         0.9,
-        "oar_robocurve_7aa2840f502a317160b5",
+        "rdc-claude-code-2cf0ca0e",
         [
             [0, "98ef6c5462b57c4c0ca9"],
             [21, "1f4fb4a5ca8543cbe587"],
@@ -330,7 +332,7 @@ COHORT = {
     "rdc-claude-code-3a8ee241": [
         "rig-5",
         0.83,
-        "oar_robocurve_0f3b276fa723b07c9724",
+        "rdc-claude-code-3a8ee241",
         [
             [0, "dec642941ec9f9b8232f"],
             [14, "6414b52eee98533d3f57"],
@@ -341,7 +343,7 @@ COHORT = {
     "rdc-claude-code-3f1ab9f9": [
         "rig-1",
         0.75,
-        "oar_robocurve_bcebfecd9903cd1ba9fd",
+        "rdc-claude-code-3f1ab9f9",
         [
             [0, "d59fe417cb2573ed9d34"],
             [28, "e22093e05c3f97c1babc"],
@@ -352,7 +354,7 @@ COHORT = {
     "rdc-claude-code-4b7aa84e": [
         "rig-1",
         0.75,
-        "oar_robocurve_f99aa2ec38c8ae8e26ef",
+        "rdc-claude-code-4b7aa84e",
         [
             [0, "d5dd7b7fe4b9197f42de"],
             [41, "eec90c9fde9f63afbccb"],
@@ -363,7 +365,7 @@ COHORT = {
     "rdc-claude-code-4be62f85": [
         "rig-3",
         0.83,
-        "oar_robocurve_51b69612fbc9d0a2dfbb",
+        "rdc-claude-code-4be62f85",
         [
             [0, "51520ddb4dd74391ee54"],
             [10, "e7225ec5c565fcab3c8b"],
@@ -374,7 +376,7 @@ COHORT = {
     "rdc-claude-code-5658cb9c": [
         "rig-3",
         0.83,
-        "oar_robocurve_45a4bd65c707dea950c0",
+        "rdc-claude-code-5658cb9c",
         [
             [0, "10074bd70bf994a81196"],
             [19, "d62fe25192af47dac498"],
@@ -385,7 +387,7 @@ COHORT = {
     "rdc-claude-code-70a6f37c": [
         "rig-1",
         0.75,
-        "oar_robocurve_14ab913d92f0cc40d967",
+        "rdc-claude-code-70a6f37c",
         [
             [0, "bf3d48418ada6fc7e2ae"],
             [46, "e60ca1edaee7347b1b6e"],
@@ -396,7 +398,7 @@ COHORT = {
     "rdc-claude-code-81134ad6": [
         "rig-1",
         0.75,
-        "oar_robocurve_176084a8faacc3a15fec",
+        "rdc-claude-code-81134ad6",
         [
             [0, "962bb0e5a0aa2c86f480"],
             [24, "ea5942bfda902294c3b9"],
@@ -407,7 +409,7 @@ COHORT = {
     "rdc-claude-code-877ec85d": [
         "rig-3",
         0.67,
-        "oar_robocurve_a75689cc738ea3fba24c",
+        "rdc-claude-code-877ec85d",
         [
             [0, "3d0388d82f48e8de3be7"],
             [18, "4b35008bb687f3d145c8"],
@@ -418,7 +420,7 @@ COHORT = {
     "rdc-claude-code-97874b05": [
         "rig-5",
         0.1,
-        "oar_robocurve_9b88ac74cd91580808f4",
+        "rdc-claude-code-97874b05",
         [
             [0, "fc4e2a88f0b522ad8b4e"],
             [18, "f8ffdf5edffc99634bc7"],
@@ -429,7 +431,7 @@ COHORT = {
     "rdc-claude-code-b7ee6dd9": [
         "rig-5",
         0.3,
-        "oar_robocurve_61729b4444c77019b197",
+        "rdc-claude-code-b7ee6dd9",
         [
             [0, "b0e8326b7161cac0d0d1"],
             [23, "ca9a6e283b08960c1e8e"],
@@ -440,7 +442,7 @@ COHORT = {
     "rdc-claude-code-d301a713": [
         "rig-5",
         0.3,
-        "oar_robocurve_28b6ef51ca37e46f639a",
+        "rdc-claude-code-d301a713",
         [
             [0, "33d0282a0dde4e69ff9d"],
             [18, "580ee2bfbfd5876f58cd"],
@@ -451,7 +453,7 @@ COHORT = {
     "rdc-claude-code-fdddba70": [
         "rig-2",
         0.7,
-        "oar_robocurve_7f59a9dddd00921e48bc",
+        "rdc-claude-code-fdddba70",
         [
             [0, "ec9bb570e93ba9c4c9c1"],
             [21, "8a53fc1b3f583e3e2b32"],
@@ -462,7 +464,7 @@ COHORT = {
     "rdc-codex-30cbe42e": [
         "rig-3",
         0.75,
-        "oar_robocurve_79780151b1f92e09e9bf",
+        "rdc-codex-30cbe42e",
         [
             [0, "0124376d2cabbd155ba2"],
             [76, "8784ff3596c52ad07685"],
@@ -473,7 +475,7 @@ COHORT = {
     "robodojo-omen-2_rig-1_adhoc_0ba9c6e0": [
         "omen-2_rig-1",
         0.2,
-        "oar_robocurve_93d617f668217fc0e66f",
+        "robodojo-omen-2_rig-1_adhoc_0ba9c6e0",
         [
             [0, "b293c66595dd77ff06cb"],
             [9, "6075bde1a167072c88cc"],
@@ -484,13 +486,13 @@ COHORT = {
     "robodojo-omen-2_rig-1_adhoc_f6b57be5": [
         "omen-2_rig-1",
         0.1,
-        "oar_robocurve_374d46074879078798df",
+        "robodojo-omen-2_rig-1_adhoc_f6b57be5",
         [[0, "8f7a71740136655f79b8"], [19, "6eaea172188cf00e90ba"]],
     ],
     "robodojo-omen-2_rig-2_adhoc_d9f4d932": [
         "omen-2_rig-2",
         0.75,
-        "oar_robocurve_83b831352114007bfe44",
+        "robodojo-omen-2_rig-2_adhoc_d9f4d932",
         [
             [0, "db6edb759812aaea281f"],
             [12, "3ddaf26f2a6ae8b191ae"],
@@ -501,7 +503,7 @@ COHORT = {
     "robodojo-omen-2_rig-4_adhoc_87c313a7": [
         "omen-2_rig-4",
         0.5,
-        "oar_robocurve_f839c21b4971a6fef64c",
+        "robodojo-omen-2_rig-4_adhoc_87c313a7",
         [
             [0, "206e5716701030bf67e2"],
             [4, "e96cf49c5a36dc7f0c95"],
@@ -512,7 +514,7 @@ COHORT = {
     "robodojo-omen-2_rig-4_adhoc_f5c50667": [
         "omen-2_rig-4",
         0.5,
-        "oar_robocurve_14e6deceb1dbe7e57a54",
+        "robodojo-omen-2_rig-4_adhoc_f5c50667",
         [
             [0, "c0ba3ce509bb65b83e67"],
             [9, "57c9e1f7db95324fccc9"],
@@ -523,7 +525,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_3519b20f": [
         "omen-2_rig-5",
         0.1,
-        "oar_robocurve_ae847dd527ccca03841e",
+        "robodojo-omen-2_rig-5_adhoc_3519b20f",
         [
             [0, "b93454445bcfd52f9cef"],
             [6, "e5f9556b7a217c211532"],
@@ -534,7 +536,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_5084688e": [
         "omen-2_rig-5",
         0.1,
-        "oar_robocurve_ce30aa99194e97c2f790",
+        "robodojo-omen-2_rig-5_adhoc_5084688e",
         [
             [0, "1197768ea924e40e86cc"],
             [4, "ecd76ca88ba65adaa430"],
@@ -545,7 +547,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_bec49898": [
         "omen-2_rig-5",
         0.25,
-        "oar_robocurve_c808650251f5fc92da31",
+        "robodojo-omen-2_rig-5_adhoc_bec49898",
         [
             [0, "293b8646b1ab197d23b6"],
             [5, "3b7a2549046bb026d4ad"],
@@ -556,7 +558,7 @@ COHORT = {
     "robodojo-omen_rig-1_adhoc_4d167dcd": [
         "omen_rig-1",
         0.2,
-        "oar_robocurve_c483cdb7970444f9fe54",
+        "robodojo-omen_rig-1_adhoc_4d167dcd",
         [
             [0, "c7e4d2cbc882cbfcba4b"],
             [10, "54e982c7acca42fcf439"],
@@ -567,7 +569,7 @@ COHORT = {
     "robodojo-omen_rig-2_adhoc_ab6d74fe": [
         "omen_rig-2",
         0.1,
-        "oar_robocurve_44882fbaf4cb66e00d9f",
+        "robodojo-omen_rig-2_adhoc_ab6d74fe",
         [
             [0, "783030c841d24e6f7f1d"],
             [7, "e3cfa46baa3facf161d5"],
@@ -578,7 +580,7 @@ COHORT = {
     "robodojo-omen_rig-6_adhoc_abf3adc4": [
         "omen_rig-6",
         0.1,
-        "oar_robocurve_3572909065b7d2436ae9",
+        "robodojo-omen_rig-6_adhoc_abf3adc4",
         [
             [0, "6c612375e8147404545d"],
             [5, "e60828731416006706d9"],
@@ -589,7 +591,7 @@ COHORT = {
     "robodojo-omen_rig-1_adhoc_6a616c31": [
         "omen_rig-1",
         0.5,
-        "oar_robocurve_078aa69aa33357408c91",
+        "robodojo-omen_rig-1_adhoc_6a616c31",
         [
             [0, "0b12ee89c969a784b6d3"],
             [20, "723487ed9c51ccf3a460"],
@@ -599,7 +601,7 @@ COHORT = {
     "datacenterbench-omen_rig-1_adhoc_db8d86b5": [
         "omen_rig-1",
         0.5,
-        "oar_robocurve_f63cdd3960ea518df7d1",
+        "datacenterbench-omen_rig-1_adhoc_db8d86b5",
         [
             [0, "70ded8366d8cbdaa5b3f"],
             [20, "cacc0beaaf7ece514ce2"],
@@ -609,7 +611,7 @@ COHORT = {
     "robodojo-omen-2_rig-4_adhoc_9b15503d": [
         "omen-2_rig-4",
         0.5,
-        "oar_robocurve_b05ee57047858ad19982",
+        "robodojo-omen-2_rig-4_adhoc_9b15503d",
         [
             [0, "5985d29c635ab66fa7a4"],
             [13, "d9688213ddf4d2234b7e"],
@@ -620,7 +622,7 @@ COHORT = {
     "robodojo-a5_rig-1_adhoc_9a5f2550": [
         "a5_rig-1",
         0.5,
-        "oar_robocurve_06e274dcbe49f94f8e66",
+        "robodojo-a5_rig-1_adhoc_9a5f2550",
         [
             [0, "706fd7b8e539730dd447"],
             [20, "de22773e4c8301cb1eb2"],
@@ -630,7 +632,7 @@ COHORT = {
     "robodojo-omen-2_rig-2_adhoc_979b9201": [
         "omen-2_rig-2",
         0.25,
-        "oar_robocurve_71201b0cd15b51f20f15",
+        "robodojo-omen-2_rig-2_adhoc_979b9201",
         [
             [0, "ebee57281ed68d8842e2"],
             [13, "6ec5a7fc9aadfb98eb32"],
@@ -641,7 +643,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_8971bca5": [
         "omen-2_rig-5",
         0.25,
-        "oar_robocurve_cf781a91cc96dfc4692a",
+        "robodojo-omen-2_rig-5_adhoc_8971bca5",
         [
             [0, "37a3204ed9880b04654f"],
             [12, "7d314cfeb1c25ee5e899"],
@@ -652,7 +654,7 @@ COHORT = {
     "robodojo-a5_rig-1_adhoc_58947f52": [
         "a5_rig-1",
         0.5,
-        "oar_robocurve_5c32dc291162cd38f9f1",
+        "robodojo-a5_rig-1_adhoc_58947f52",
         [
             [0, "1d358da80041d91ef625"],
             [18, "668a45d8ca64a2c22f81"],
@@ -662,7 +664,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_da3709d6": [
         "omen-2_rig-5",
         0.25,
-        "oar_robocurve_eb123f14d7890c4a1d4a",
+        "robodojo-omen-2_rig-5_adhoc_da3709d6",
         [
             [0, "5046018035e552873195"],
             [13, "56fc5b1f376de5e2f10b"],
@@ -673,7 +675,7 @@ COHORT = {
     "robodojo-omen_rig-1_adhoc_a461085f": [
         "omen_rig-1",
         0.7,
-        "oar_robocurve_8f41bb2bca5cc12c30d2",
+        "robodojo-omen_rig-1_adhoc_a461085f",
         [
             [0, "1bd0fc144d10cbea9182"],
             [20, "6b6da26bf7dced20f8d3"],
@@ -683,7 +685,7 @@ COHORT = {
     "robodojo-a5_rig-5_adhoc_8eecfada": [
         "a5_rig-5",
         0.7,
-        "oar_robocurve_4ada050b9c55860e9516",
+        "robodojo-a5_rig-5_adhoc_8eecfada",
         [
             [0, "b324033602d7bb85b996"],
             [12, "56125a01c6418e709afe"],
@@ -694,7 +696,7 @@ COHORT = {
     "robodojo-omen_rig-1_adhoc_85912be8": [
         "omen_rig-1",
         0.4,
-        "oar_robocurve_37a20bdd5de53c2a25b7",
+        "robodojo-omen_rig-1_adhoc_85912be8",
         [
             [0, "763cfbcc7f84cf004d3a"],
             [10, "aea07864929441e33aea"],
@@ -705,7 +707,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_01f52d9b": [
         "omen-2_rig-5",
         0.5,
-        "oar_robocurve_2e4c4870bd696f2d18be",
+        "robodojo-omen-2_rig-5_adhoc_01f52d9b",
         [
             [0, "1ac2e0419bdf960f9c08"],
             [11, "85e72087d44f9ccd7be8"],
@@ -716,13 +718,13 @@ COHORT = {
     "robodojo-omen-2_rig-3_adhoc_8308df6c": [
         "omen-2_rig-3",
         0.75,
-        "oar_robocurve_3e549f5dd89d96670b2a",
+        "robodojo-omen-2_rig-3_adhoc_8308df6c",
         [[0, "a3a434579359b831d61d"], [40, "8e7896ef23918939c363"]],
     ],
     "robodojo-a5_rig-6_adhoc_fbfdf6c7": [
         "a5_rig-6",
         0.83,
-        "oar_robocurve_5d2689f592cb8610718e",
+        "robodojo-a5_rig-6_adhoc_fbfdf6c7",
         [
             [0, "b6e1f60b9b50b91c23fc"],
             [20, "8b5140f284151e65d30d"],
@@ -732,7 +734,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_69715f2f": [
         "omen-2_rig-5",
         0.5,
-        "oar_robocurve_a67487afc290a5b6ad61",
+        "robodojo-omen-2_rig-5_adhoc_69715f2f",
         [
             [0, "559caa3bc223042bc68f"],
             [11, "41d688bb324fec4876b3"],
@@ -743,7 +745,7 @@ COHORT = {
     "robodojo-a5_rig-5_adhoc_fa5782d5": [
         "a5_rig-5",
         0.5,
-        "oar_robocurve_581cf8eecef1ac775b37",
+        "robodojo-a5_rig-5_adhoc_fa5782d5",
         [
             [0, "d3afd68ea263fc7f5fe4"],
             [13, "265c527e0ca53196cd89"],
@@ -754,7 +756,7 @@ COHORT = {
     "robodojo-a5_rig-5_adhoc_2c849717": [
         "a5_rig-5",
         0.75,
-        "oar_robocurve_e4b1da3edcb4e5c12d12",
+        "robodojo-a5_rig-5_adhoc_2c849717",
         [
             [0, "3db51b41dcdf39ca511b"],
             [12, "86849cdc7c6c16d27981"],
@@ -765,13 +767,13 @@ COHORT = {
     "robodojo-omen_rig-2_adhoc_f706a862": [
         "omen_rig-2",
         0.5,
-        "oar_robocurve_2a620219cb6e23e07127",
+        "robodojo-omen_rig-2_adhoc_f706a862",
         [[0, "1df829fae82e8fe5a469"], [33, "50342e494e91c9db6e8c"]],
     ],
     "robodojo-a5_rig-6_adhoc_cee3b5fe": [
         "a5_rig-6",
         0.83,
-        "oar_robocurve_356ffc98b64998e7ff7f",
+        "robodojo-a5_rig-6_adhoc_cee3b5fe",
         [
             [0, "848a4bc88f9d5898bb82"],
             [15, "f0827d906748cd42e3ca"],
@@ -781,7 +783,7 @@ COHORT = {
     "robodojo-a5_rig-5_adhoc_a7e143a6": [
         "a5_rig-5",
         0.75,
-        "oar_robocurve_9b7f666b39e25520d630",
+        "robodojo-a5_rig-5_adhoc_a7e143a6",
         [
             [0, "1e86707ae763f33cbfb0"],
             [13, "fe5b05c7dcb0b34ded57"],
@@ -792,19 +794,19 @@ COHORT = {
     "robodojo-omen_rig-1_adhoc_c49b6f25": [
         "omen_rig-1",
         0.3,
-        "oar_robocurve_23eea7d9646449274407",
+        "robodojo-omen_rig-1_adhoc_c49b6f25",
         [[0, "1e7d76c72d663a6abfda"], [38, "49963fd9c0c01a2ea6c9"]],
     ],
     "robodojo-omen-2_rig-1_adhoc_46dec165": [
         "omen-2_rig-1",
         0.9,
-        "oar_robocurve_0708befbb418177d8582",
+        "robodojo-omen-2_rig-1_adhoc_46dec165",
         [[0, "af6627f1c572c9baa5a9"], [39, "496cc3fac19a6ddf53ec"]],
     ],
     "robodojo-omen_rig-2_adhoc_a1618503": [
         "omen_rig-2",
         0.1,
-        "oar_robocurve_49a8c0ca08f20eb45ec0",
+        "robodojo-omen_rig-2_adhoc_a1618503",
         [
             [0, "4db1a28bb4a0e0a8d27e"],
             [10, "f5b1e54d1932ac7267cf"],
@@ -815,19 +817,19 @@ COHORT = {
     "robodojo-omen_rig-6_adhoc_a9482447": [
         "omen_rig-6",
         0.5,
-        "oar_robocurve_f1bee9352d945753aab6",
+        "robodojo-omen_rig-6_adhoc_a9482447",
         [[0, "3c545d4fd52dffc2a71e"], [35, "327ddf9a606e94aa9b16"]],
     ],
     "robodojo-omen_rig-6_adhoc_cfbd22e9": [
         "omen_rig-6",
         0.5,
-        "oar_robocurve_5bf9f4ef8561e08d4c57",
+        "robodojo-omen_rig-6_adhoc_cfbd22e9",
         [[0, "c536aa3156448049ea1f"], [39, "eef1d66d563a93a706b1"]],
     ],
     "robodojo-omen-2_rig-5_adhoc_65138b75": [
         "omen-2_rig-5",
         0.5,
-        "oar_robocurve_0128d94dbae24ec79232",
+        "robodojo-omen-2_rig-5_adhoc_65138b75",
         [
             [0, "1b5abcb78eb69f8b97eb"],
             [13, "2ec0847802eee0bcd396"],
@@ -838,7 +840,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_22990689": [
         "omen-2_rig-5",
         0.5,
-        "oar_robocurve_ebaeb5bff31225135d9a",
+        "robodojo-omen-2_rig-5_adhoc_22990689",
         [
             [0, "e9ec12a10c9dbc49d550"],
             [12, "c417d3d9de764b2067ac"],
@@ -849,7 +851,7 @@ COHORT = {
     "robodojo-omen_rig-6_adhoc_ec9799a3": [
         "omen_rig-6",
         0.1,
-        "oar_robocurve_d931ca3d10ba8d8e787b",
+        "robodojo-omen_rig-6_adhoc_ec9799a3",
         [
             [0, "b1a28aaf76cba76225c7"],
             [13, "8e3bee9b0de67de33957"],
@@ -860,13 +862,13 @@ COHORT = {
     "robodojo-omen-2_rig-1_adhoc_d1de7366": [
         "omen-2_rig-1",
         0.3,
-        "oar_robocurve_f6a1afc19a6595cf85ba",
+        "robodojo-omen-2_rig-1_adhoc_d1de7366",
         [[0, "d329db435cd1cf3f373e"], [39, "a09cbfb11b15caaef345"]],
     ],
     "robodojo-omen-2_rig-4_adhoc_8359187b": [
         "omen-2_rig-4",
         0.5,
-        "oar_robocurve_15e71a4538bb55fba717",
+        "robodojo-omen-2_rig-4_adhoc_8359187b",
         [
             [0, "290de9286f8ee1f7c277"],
             [11, "720c8894534a44fdee9e"],
@@ -877,13 +879,13 @@ COHORT = {
     "robodojo-omen-2_rig-3_adhoc_e5d53500": [
         "omen-2_rig-3",
         0.75,
-        "oar_robocurve_53f2d20a951063549a21",
+        "robodojo-omen-2_rig-3_adhoc_e5d53500",
         [[0, "22cde2a99ac10ee0c3e2"], [40, "78b8012ce2f48049114e"]],
     ],
     "robodojo-omen_rig-1_adhoc_c5d5cadf": [
         "omen_rig-1",
         0.1,
-        "oar_robocurve_c4d9f03ed8ac229375da",
+        "robodojo-omen_rig-1_adhoc_c5d5cadf",
         [
             [0, "d7b67dc5a1ca37584b2b"],
             [10, "23b68dc2170072aee2ec"],
@@ -894,7 +896,7 @@ COHORT = {
     "robodojo-omen_rig-6_adhoc_dfcb0038": [
         "omen_rig-6",
         0.1,
-        "oar_robocurve_26cab938e661621fbf52",
+        "robodojo-omen_rig-6_adhoc_dfcb0038",
         [
             [0, "b0b6766807ba8e3a4d18"],
             [9, "be3a358cd383d63bce8a"],
@@ -905,7 +907,7 @@ COHORT = {
     "robodojo-omen_rig-1_adhoc_8b774bf8": [
         "omen_rig-1",
         0.5,
-        "oar_robocurve_f2b31a203ecf13829537",
+        "robodojo-omen_rig-1_adhoc_8b774bf8",
         [
             [0, "d52451950e70d24131a8"],
             [19, "bcb0a93f147a41ebf983"],
@@ -915,7 +917,7 @@ COHORT = {
     "robodojo-omen_rig-6_adhoc_204ed4be": [
         "omen_rig-6",
         0.1,
-        "oar_robocurve_dd53ee185aaadf259b34",
+        "robodojo-omen_rig-6_adhoc_204ed4be",
         [
             [0, "08234646c276ee5eaacf"],
             [12, "87f726285c42ab6275a9"],
@@ -926,13 +928,13 @@ COHORT = {
     "robodojo-omen_rig-1_adhoc_af73c5af": [
         "omen_rig-1",
         0.3,
-        "oar_robocurve_712d750f20a277aba79f",
+        "robodojo-omen_rig-1_adhoc_af73c5af",
         [[0, "9087e5f5f4848709ae58"], [35, "dd3576a8a88c0a7fe83f"]],
     ],
     "robodojo-a5_rig-1_adhoc_2c88a182": [
         "a5_rig-1",
         0.3,
-        "oar_robocurve_01e386d0449a7c821f91",
+        "robodojo-a5_rig-1_adhoc_2c88a182",
         [
             [0, "2f12269ce8d8c9270bb5"],
             [20, "08a64774eee1a05c7ff7"],
@@ -942,7 +944,7 @@ COHORT = {
     "datacenterbench-omen_rig-1_adhoc_066c4ea5": [
         "omen_rig-1",
         0.5,
-        "oar_robocurve_95b1e4bf0e14089b3805",
+        "datacenterbench-omen_rig-1_adhoc_066c4ea5",
         [
             [0, "b449a0032b88468c4894"],
             [20, "0074b98b06f49d70fd61"],
@@ -952,7 +954,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_426e3569": [
         "omen-2_rig-5",
         0.2,
-        "oar_robocurve_df3af551e7bfdd8f35d7",
+        "robodojo-omen-2_rig-5_adhoc_426e3569",
         [
             [0, "4ff2568a72ca8272925b"],
             [11, "952f7bd064fd01e3a543"],
@@ -963,19 +965,19 @@ COHORT = {
     "robodojo-omen_rig-1_adhoc_2864007a": [
         "omen_rig-1",
         0.5,
-        "oar_robocurve_7486f4b54ce1aafef64b",
+        "robodojo-omen_rig-1_adhoc_2864007a",
         [[0, "1cc96d99de1fe785e10d"], [37, "c5ceac97916cecfc646d"]],
     ],
     "simple-omen-2_rig-3_adhoc_f6d893b5": [
         "omen-2_rig-3",
         0.5,
-        "oar_robocurve_d0bb6a4c186fd2d7d93d",
+        "simple-omen-2_rig-3_adhoc_f6d893b5",
         [[0, "6f8715068ead1e81a167"], [40, "ab95fa17b61b90f51a62"]],
     ],
     "robodojo-omen_rig-1_adhoc_71760a27": [
         "omen_rig-1",
         0.1,
-        "oar_robocurve_15ceaa845b5dfca251e6",
+        "robodojo-omen_rig-1_adhoc_71760a27",
         [
             [0, "bd793bd5841a10256dda"],
             [12, "8644b8425058a426c73c"],
@@ -986,7 +988,7 @@ COHORT = {
     "robodojo-a5_rig-6_adhoc_82335306": [
         "a5_rig-6",
         0.85,
-        "oar_robocurve_ab6ebee567ec8b295cbc",
+        "robodojo-a5_rig-6_adhoc_82335306",
         [
             [0, "77ebbb6e21d080b34b7e"],
             [13, "bf1f5847fd73dd4692c3"],
@@ -997,7 +999,7 @@ COHORT = {
     "robodojo-a5_rig-4_adhoc_fc1d7043": [
         "a5_rig-4",
         0.66,
-        "oar_robocurve_92f8fd60d98f98891606",
+        "robodojo-a5_rig-4_adhoc_fc1d7043",
         [
             [0, "5f1b30382173528cf386"],
             [20, "afd15f0591fae6458671"],
@@ -1007,7 +1009,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_c060cf8d": [
         "omen-2_rig-5",
         0.5,
-        "oar_robocurve_dc954c1b1f45d57ac9ff",
+        "robodojo-omen-2_rig-5_adhoc_c060cf8d",
         [
             [0, "f4027785bb8a374e849f"],
             [13, "8bb54d84f8db5cfb792c"],
@@ -1018,7 +1020,7 @@ COHORT = {
     "robodojo-omen-2_rig-4_adhoc_484556ed": [
         "omen-2_rig-4",
         0.75,
-        "oar_robocurve_9631156d8d0886e02fff",
+        "robodojo-omen-2_rig-4_adhoc_484556ed",
         [
             [0, "66c1133d9720da1a21fd"],
             [13, "21cb9f144d1e889893f6"],
@@ -1029,7 +1031,7 @@ COHORT = {
     "robodojo-a5_rig-6_adhoc_4990fbb2": [
         "a5_rig-6",
         0.85,
-        "oar_robocurve_f5ad0d409c2b535f6ffb",
+        "robodojo-a5_rig-6_adhoc_4990fbb2",
         [
             [0, "e91e8b57425ed876eec4"],
             [13, "6acd746ab1351232b615"],
@@ -1040,7 +1042,7 @@ COHORT = {
     "robodojo-a5_rig-6_adhoc_8059d55a": [
         "a5_rig-6",
         0.25,
-        "oar_robocurve_a025f38cb31a4b524869",
+        "robodojo-a5_rig-6_adhoc_8059d55a",
         [
             [0, "0c41731cfc71a0849b35"],
             [12, "15a297797ca99a97e51d"],
@@ -1051,7 +1053,7 @@ COHORT = {
     "robodojo-a5_rig-2_adhoc_fe8405eb": [
         "a5_rig-2",
         0.25,
-        "oar_robocurve_01572cef661f9272afc1",
+        "robodojo-a5_rig-2_adhoc_fe8405eb",
         [
             [0, "33f7e056593d7d7ea7b4"],
             [13, "8c672ce297aed21a87e4"],
@@ -1062,7 +1064,7 @@ COHORT = {
     "robodojo-a5_rig-5_adhoc_f12ac0df": [
         "a5_rig-5",
         0.5,
-        "oar_robocurve_8ad6789c7a8bf30a81d1",
+        "robodojo-a5_rig-5_adhoc_f12ac0df",
         [
             [0, "5eeee3191d202d20f49a"],
             [13, "924f22f589fd9218c184"],
@@ -1073,13 +1075,13 @@ COHORT = {
     "robodojo-omen-2_rig-3_adhoc_76080a15": [
         "omen-2_rig-3",
         0.75,
-        "oar_robocurve_5cc2cef9864c23c76e4d",
+        "robodojo-omen-2_rig-3_adhoc_76080a15",
         [[0, "14b11042c7dc69b05952"], [39, "8c31f0e2ecd90ed533da"]],
     ],
     "robodojo-a5_rig-5_adhoc_f0dcaa9a": [
         "a5_rig-5",
         0.1,
-        "oar_robocurve_dd9eb1e18ec3979ff2f7",
+        "robodojo-a5_rig-5_adhoc_f0dcaa9a",
         [
             [0, "5a43e2a3b201d7cceb49"],
             [13, "39bf0fb859ce2effb5f5"],
@@ -1090,7 +1092,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_45080c1a": [
         "omen-2_rig-5",
         0.25,
-        "oar_robocurve_20c813a90b36d4501c3d",
+        "robodojo-omen-2_rig-5_adhoc_45080c1a",
         [
             [0, "ce068027a53cbe10d654"],
             [13, "988ab08dac30f57371bf"],
@@ -1101,13 +1103,13 @@ COHORT = {
     "robodojo-omen_rig-2_adhoc_c5ce9bf8": [
         "omen_rig-2",
         0.5,
-        "oar_robocurve_9fbffbb51144bb49cb17",
+        "robodojo-omen_rig-2_adhoc_c5ce9bf8",
         [[0, "82ff23c37be22217f9ab"], [39, "1d264054d1e6a13fefd7"]],
     ],
     "robodojo-omen_rig-1_adhoc_ab6577ee": [
         "omen_rig-1",
         0.1,
-        "oar_robocurve_56a18fc96658379460a2",
+        "robodojo-omen_rig-1_adhoc_ab6577ee",
         [
             [0, "15dcb9302e596360460b"],
             [13, "b9a7df4a206ec6dae0da"],
@@ -1118,7 +1120,7 @@ COHORT = {
     "robodojo-omen_rig-2_adhoc_b5c872bb": [
         "omen_rig-2",
         0.1,
-        "oar_robocurve_67d9577596f8167b03de",
+        "robodojo-omen_rig-2_adhoc_b5c872bb",
         [
             [0, "8f83607c2c04584773db"],
             [11, "da9f633e3e2629b48b2b"],
@@ -1129,13 +1131,13 @@ COHORT = {
     "robodojo-omen-2_rig-1_adhoc_8b222ec3": [
         "omen-2_rig-1",
         0.5,
-        "oar_robocurve_7e98d9479b47ad0c1372",
+        "robodojo-omen-2_rig-1_adhoc_8b222ec3",
         [[0, "3683aae13be40a2e30b7"], [40, "eef2034d40a471fe81d5"]],
     ],
     "robodojo-omen-2_rig-5_adhoc_232d5b76": [
         "omen-2_rig-5",
         0.75,
-        "oar_robocurve_c98dd38bf0686b8edc63",
+        "robodojo-omen-2_rig-5_adhoc_232d5b76",
         [
             [0, "b47145eb3de635a85e58"],
             [13, "5273a6ddabf6523087ae"],
@@ -1146,7 +1148,7 @@ COHORT = {
     "robodojo-a5_rig-2_adhoc_fa9a90e6": [
         "a5_rig-2",
         0.5,
-        "oar_robocurve_4fdb44dfdb665ec6cdb0",
+        "robodojo-a5_rig-2_adhoc_fa9a90e6",
         [
             [0, "4c7a1884affcb6203690"],
             [12, "de03cda6cb13300b55da"],
@@ -1157,13 +1159,13 @@ COHORT = {
     "simple-omen-2_rig-3_adhoc_536b0b62": [
         "omen-2_rig-3",
         0.5,
-        "oar_robocurve_50cb7d39b93fc22c9cf0",
+        "simple-omen-2_rig-3_adhoc_536b0b62",
         [[0, "e619aaaab85c82a7bc95"], [12, "ce86ba9f833da32f3d72"]],
     ],
     "robodojo-a5_rig-4_adhoc_a913e1fa": [
         "a5_rig-4",
         0.83,
-        "oar_robocurve_053748a2340087f61b58",
+        "robodojo-a5_rig-4_adhoc_a913e1fa",
         [
             [0, "9377a4ee11abe9f198bb"],
             [20, "a2b1590ac270d402222c"],
@@ -1173,25 +1175,25 @@ COHORT = {
     "robodojo-omen_rig-6_adhoc_977b5382": [
         "omen_rig-6",
         0.67,
-        "oar_robocurve_948cc4e5b22eff67b299",
+        "robodojo-omen_rig-6_adhoc_977b5382",
         [[0, "7f47f2e9abe21f943fe5"], [38, "d93eedddc74c73dd7bb4"]],
     ],
     "robodojo-omen-2_rig-3_adhoc_861904ad": [
         "omen-2_rig-3",
         0.5,
-        "oar_robocurve_92f050730fddafa80fef",
+        "robodojo-omen-2_rig-3_adhoc_861904ad",
         [[0, "4940481ca4c83b429be7"], [34, "74f6892eba53d8d3bf06"]],
     ],
     "robodojo-omen-2_rig-1_adhoc_d33baf67": [
         "omen-2_rig-1",
         0.3,
-        "oar_robocurve_327a5624676cbed54552",
+        "robodojo-omen-2_rig-1_adhoc_d33baf67",
         [[0, "385af74d81f21b691911"], [37, "f014c93b0caba301f6d2"]],
     ],
     "robodojo-a5_rig-6_adhoc_6f013c29": [
         "a5_rig-6",
         0.66,
-        "oar_robocurve_e97163de0597eabc8282",
+        "robodojo-a5_rig-6_adhoc_6f013c29",
         [
             [0, "6782a0a435b4f8c8c9b8"],
             [17, "79ca4e5d56e53fe98237"],
@@ -1201,7 +1203,7 @@ COHORT = {
     "robodojo-omen_rig-1_adhoc_c763f7a7": [
         "omen_rig-1",
         0.2,
-        "oar_robocurve_589ae077affa762a9e3c",
+        "robodojo-omen_rig-1_adhoc_c763f7a7",
         [
             [0, "ec91bae34b16b8d0853c"],
             [13, "be3ff0159fe71a7b1f5f"],
@@ -1212,7 +1214,7 @@ COHORT = {
     "robodojo-a5_rig-6_adhoc_88caf85e": [
         "a5_rig-6",
         0.25,
-        "oar_robocurve_4c57922340c13be2c3a5",
+        "robodojo-a5_rig-6_adhoc_88caf85e",
         [
             [0, "6917f250b7c43f502082"],
             [12, "babfca7bb7218df12ad9"],
@@ -1223,7 +1225,7 @@ COHORT = {
     "robodojo-omen_rig-1_adhoc_df06a2c1": [
         "omen_rig-1",
         0.5,
-        "oar_robocurve_66b36ab1de2fa1f1a503",
+        "robodojo-omen_rig-1_adhoc_df06a2c1",
         [
             [0, "6dbfe3a50959b750c2c7"],
             [20, "a486988082fc9155256f"],
@@ -1233,7 +1235,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_ef995d6e": [
         "omen-2_rig-5",
         0.25,
-        "oar_robocurve_4e91644471a8764e469a",
+        "robodojo-omen-2_rig-5_adhoc_ef995d6e",
         [
             [0, "864eb5f64256cdca6548"],
             [13, "73ef3ad87266c2b47ffc"],
@@ -1244,7 +1246,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_0aa16df0": [
         "omen-2_rig-5",
         0.1,
-        "oar_robocurve_79db36f6682dc5059934",
+        "robodojo-omen-2_rig-5_adhoc_0aa16df0",
         [
             [0, "39027809a3d95bdc92f6"],
             [6, "618b54801e0089c52183"],
@@ -1255,7 +1257,7 @@ COHORT = {
     "robodojo-a5_rig-5_adhoc_e0d7547e": [
         "a5_rig-5",
         0.75,
-        "oar_robocurve_22c2daedd12d534ea44c",
+        "robodojo-a5_rig-5_adhoc_e0d7547e",
         [
             [0, "779c86db382d7093f49d"],
             [18, "1d2598d670907954c1ad"],
@@ -1265,7 +1267,7 @@ COHORT = {
     "robodojo-omen-2_rig-3_adhoc_67c3a0f9": [
         "omen-2_rig-3",
         0.2,
-        "oar_robocurve_694b27a7fc0bda885bef",
+        "robodojo-omen-2_rig-3_adhoc_67c3a0f9",
         [
             [0, "a7efbe5ec46aa4e1dbbd"],
             [13, "458bed47bed90d4f3b0f"],
@@ -1276,13 +1278,13 @@ COHORT = {
     "robodojo-omen_rig-2_adhoc_1f7f9794": [
         "omen_rig-2",
         0.5,
-        "oar_robocurve_5240eb7b2edc99145f08",
+        "robodojo-omen_rig-2_adhoc_1f7f9794",
         [[0, "0bac67512b509f7fb27e"], [40, "fc97c08e6a99dd83ca0b"]],
     ],
     "robodojo-a5_rig-6_adhoc_ac4976ca": [
         "a5_rig-6",
         0.55,
-        "oar_robocurve_a421465066563c5e3717",
+        "robodojo-a5_rig-6_adhoc_ac4976ca",
         [
             [0, "eb123ddcd73d2896c9a1"],
             [13, "decdc24a8495a01e8a43"],
@@ -1293,7 +1295,7 @@ COHORT = {
     "robodojo-a5_rig-5_adhoc_4e605a39": [
         "a5_rig-5",
         0.75,
-        "oar_robocurve_4c6639b3dd8a54ada30f",
+        "robodojo-a5_rig-5_adhoc_4e605a39",
         [
             [0, "e587f0c8d762195ca42e"],
             [20, "1ecb7cfb552acdcdf0ff"],
@@ -1303,7 +1305,7 @@ COHORT = {
     "robodojo-a5_rig-6_adhoc_e463cd33": [
         "a5_rig-6",
         0.83,
-        "oar_robocurve_fb390bec20904a75a96c",
+        "robodojo-a5_rig-6_adhoc_e463cd33",
         [
             [0, "c0d73f98509582f56ebd"],
             [17, "d9787b2f9b46041db627"],
@@ -1313,13 +1315,13 @@ COHORT = {
     "robodojo-omen_rig-6_adhoc_3c8e8585": [
         "omen_rig-6",
         0.83,
-        "oar_robocurve_5d70e3ef9619624d77de",
+        "robodojo-omen_rig-6_adhoc_3c8e8585",
         [[0, "c0e61f08ab34cc56d978"], [39, "ee0d9c8935c005362780"]],
     ],
     "robodojo-omen-2_rig-4_adhoc_235427a0": [
         "omen-2_rig-4",
         0.75,
-        "oar_robocurve_62710d8a6ba7fae9e6c8",
+        "robodojo-omen-2_rig-4_adhoc_235427a0",
         [
             [0, "744e4f199d37ba9adccd"],
             [13, "4340444744855608ff8a"],
@@ -1330,7 +1332,7 @@ COHORT = {
     "robodojo-a5_rig-5_adhoc_ef06d49e": [
         "a5_rig-5",
         0.5,
-        "oar_robocurve_e100a6da1ea240035d51",
+        "robodojo-a5_rig-5_adhoc_ef06d49e",
         [
             [0, "d2ba2ff7250d04fdea1d"],
             [11, "0099223fa5302f866667"],
@@ -1341,7 +1343,7 @@ COHORT = {
     "robodojo-a5_rig-6_adhoc_b64bbf2e": [
         "a5_rig-6",
         0.83,
-        "oar_robocurve_827a7368fcb0e283e639",
+        "robodojo-a5_rig-6_adhoc_b64bbf2e",
         [
             [0, "5cb43e924422996a4858"],
             [20, "9a34f64b351ea68b718f"],
@@ -1351,7 +1353,7 @@ COHORT = {
     "robodojo-a5_rig-2_adhoc_a5629ace": [
         "a5_rig-2",
         0.5,
-        "oar_robocurve_77351391d680a175f3e3",
+        "robodojo-a5_rig-2_adhoc_a5629ace",
         [
             [0, "0ac9c703e5f07b9c7c41"],
             [18, "48613340f370a58bac48"],
@@ -1361,7 +1363,7 @@ COHORT = {
     "robodojo-omen_rig-6_adhoc_dec7ad96": [
         "omen_rig-6",
         0.2,
-        "oar_robocurve_bd07c5a74d023b8bf853",
+        "robodojo-omen_rig-6_adhoc_dec7ad96",
         [
             [0, "34dc2286cc36819dc27f"],
             [13, "f48d473863d347774acf"],
@@ -1372,7 +1374,7 @@ COHORT = {
     "robodojo-omen-2_rig-4_adhoc_dfca3f9f": [
         "omen-2_rig-4",
         0.75,
-        "oar_robocurve_3df1ba92625e7c07dbfa",
+        "robodojo-omen-2_rig-4_adhoc_dfca3f9f",
         [
             [0, "9a03b6d2195b12e972f0"],
             [13, "bfca297641ca89f63c45"],
@@ -1383,7 +1385,7 @@ COHORT = {
     "robodojo-a5_rig-5_adhoc_80e142b1": [
         "a5_rig-5",
         0.75,
-        "oar_robocurve_7f61f4f833145b7d8103",
+        "robodojo-a5_rig-5_adhoc_80e142b1",
         [
             [0, "dd4c917360f214140b0d"],
             [13, "721d80e831009a7408d0"],
@@ -1394,19 +1396,19 @@ COHORT = {
     "robodojo-omen-2_rig-1_adhoc_97e22f69": [
         "omen-2_rig-1",
         0.9,
-        "oar_robocurve_39f384058a27a7bb9886",
+        "robodojo-omen-2_rig-1_adhoc_97e22f69",
         [[0, "6adb03061995b37b5167"], [40, "79b2e7919712a62eae9f"]],
     ],
     "robodojo-omen_rig-6_adhoc_762b0ebf": [
         "omen_rig-6",
         0.83,
-        "oar_robocurve_bf9ad436d16373e98649",
+        "robodojo-omen_rig-6_adhoc_762b0ebf",
         [[0, "4040ddc3a5ec221068cd"], [38, "8281b4423222cf5b95ad"]],
     ],
     "robodojo-a5_rig-4_adhoc_1db6c0cb": [
         "a5_rig-4",
         0.83,
-        "oar_robocurve_3012d4d1fd6a7704d11f",
+        "robodojo-a5_rig-4_adhoc_1db6c0cb",
         [
             [0, "72c255d926bf9f33dd61"],
             [20, "f7e3ca3a8061e6b51532"],
@@ -1416,13 +1418,13 @@ COHORT = {
     "robodojo-omen_rig-2_adhoc_1cacd0d0": [
         "omen_rig-2",
         0.5,
-        "oar_robocurve_23be75a7112f5a2dd87a",
+        "robodojo-omen_rig-2_adhoc_1cacd0d0",
         [[0, "365f278a2d6f505cc57e"], [33, "8deb4499f1c6a1b96e9f"]],
     ],
     "robodojo-omen-2_rig-2_adhoc_e85755c1": [
         "omen-2_rig-2",
         0.1,
-        "oar_robocurve_4ed6d52882ceed3f5275",
+        "robodojo-omen-2_rig-2_adhoc_e85755c1",
         [
             [0, "d71cf1f64468ff943cda"],
             [12, "49ec78419b1b59c97d7a"],
@@ -1433,7 +1435,7 @@ COHORT = {
     "robodojo-a5_rig-5_adhoc_2240db75": [
         "a5_rig-5",
         0.2,
-        "oar_robocurve_61ff38312920f4a9d5ad",
+        "robodojo-a5_rig-5_adhoc_2240db75",
         [
             [0, "818c5773c0767d30518e"],
             [9, "0101b2eef87d84875d66"],
@@ -1444,7 +1446,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_22823f91": [
         "omen-2_rig-5",
         0.2,
-        "oar_robocurve_b28ebc84a9c6406fadb3",
+        "robodojo-omen-2_rig-5_adhoc_22823f91",
         [
             [0, "72871266cdd0f31e5341"],
             [10, "9abff9ea63e1fb817856"],
@@ -1455,7 +1457,7 @@ COHORT = {
     "robodojo-a5_rig-1_adhoc_bf900d10": [
         "a5_rig-1",
         0.1,
-        "oar_robocurve_ec59445bba6fb8c11f29",
+        "robodojo-a5_rig-1_adhoc_bf900d10",
         [
             [0, "ec44ee7f665064e310b1"],
             [12, "6ee6f9a112e8e7ef8c96"],
@@ -1466,7 +1468,7 @@ COHORT = {
     "robodojo-a5_rig-4_adhoc_7729c7dc": [
         "a5_rig-4",
         0.66,
-        "oar_robocurve_0a79948e83d95af6eb76",
+        "robodojo-a5_rig-4_adhoc_7729c7dc",
         [
             [0, "39449cc38deb6687419e"],
             [19, "ff0d1fbf7ca1f8c6e0f8"],
@@ -1476,7 +1478,7 @@ COHORT = {
     "robodojo-omen_rig-2_adhoc_812309e4": [
         "omen_rig-2",
         0.1,
-        "oar_robocurve_7973666a0f8ed3f853f5",
+        "robodojo-omen_rig-2_adhoc_812309e4",
         [
             [0, "482180e6cea79b7ea6b4"],
             [12, "0e87d109adb296281a07"],
@@ -1487,7 +1489,7 @@ COHORT = {
     "robodojo-a5_rig-1_adhoc_a30071a4": [
         "a5_rig-1",
         0.3,
-        "oar_robocurve_771acfeabea877a4098d",
+        "robodojo-a5_rig-1_adhoc_a30071a4",
         [
             [0, "e24da1c87203c452aa10"],
             [20, "36bb30f2f0de216ba88f"],
@@ -1497,7 +1499,7 @@ COHORT = {
     "robodojo-omen-2_rig-1_adhoc_8557046a": [
         "omen-2_rig-1",
         0.3,
-        "oar_robocurve_775f2a69c2311e12d49a",
+        "robodojo-omen-2_rig-1_adhoc_8557046a",
         [
             [0, "99c229b52415edf7539c"],
             [20, "eed214489561b3a4fd58"],
@@ -1507,13 +1509,13 @@ COHORT = {
     "robodojo-omen_rig-6_adhoc_d1963204": [
         "omen_rig-6",
         0.67,
-        "oar_robocurve_acb8ab44e411ab57adcb",
+        "robodojo-omen_rig-6_adhoc_d1963204",
         [[0, "e48c12012a0ffbed701e"], [39, "6dbc6b7309cc03442a0e"]],
     ],
     "robodojo-omen-2_rig-1_adhoc_e38729e4": [
         "omen-2_rig-1",
         0.5,
-        "oar_robocurve_b423908d6f73e47123b7",
+        "robodojo-omen-2_rig-1_adhoc_e38729e4",
         [
             [0, "471e5c820eaaeba4eb10"],
             [13, "49ec63b991df73468e19"],
@@ -1524,7 +1526,7 @@ COHORT = {
     "rdc-agy-helium-a98b5db0": [
         "rig-24",
         0.25,
-        "oar_robocurve_4244705216e924fdc588",
+        "rdc-agy-helium-a98b5db0",
         [
             [0, "1ed1875e14be4919d256"],
             [13, "dc2a3e4a73f7394a2c41"],
@@ -1535,7 +1537,7 @@ COHORT = {
     "rdc-agy-helium-b930a8d9": [
         "rig-10",
         0.33,
-        "oar_robocurve_e37aa7aaafd1b1fc376c",
+        "rdc-agy-helium-b930a8d9",
         [
             [0, "163f818d16b2aeda32e0"],
             [18, "d6e1bf6fc8d3807cebad"],
@@ -1546,7 +1548,7 @@ COHORT = {
     "rdc-agy-helium-08cecafa": [
         "rig-9",
         0.2,
-        "oar_robocurve_b1afdcb2fb04b3480694",
+        "rdc-agy-helium-08cecafa",
         [
             [0, "1e797ea3413ec29d4a33"],
             [13, "66f110e93369e493da90"],
@@ -1557,7 +1559,7 @@ COHORT = {
     "rdc-agy-helium-8cb80064": [
         "rig-8",
         0.5,
-        "oar_robocurve_1564f744bcc83fe833cd",
+        "rdc-agy-helium-8cb80064",
         [
             [0, "4c9eb27973ff034ae26e"],
             [11, "22860d01f7556e4863a2"],
@@ -1568,7 +1570,7 @@ COHORT = {
     "rdc-agy-helium-3a17f4c3": [
         "rig-7",
         0.1,
-        "oar_robocurve_fc4473d42365259710dc",
+        "rdc-agy-helium-3a17f4c3",
         [
             [0, "b4454518e49d8f6c6571"],
             [9, "00e474c98e1966ee78c8"],
@@ -1579,7 +1581,7 @@ COHORT = {
     "rdc-agy-helium-8fb19368": [
         "rig-7",
         0.1,
-        "oar_robocurve_5c07b981dc825fc84079",
+        "rdc-agy-helium-8fb19368",
         [
             [0, "f03e45b9d51bf9685d05"],
             [12, "9449360d490c25dd57ee"],
@@ -1590,7 +1592,7 @@ COHORT = {
     "rdc-agy-helium-9450147b": [
         "rig-20",
         0.2,
-        "oar_robocurve_2029129bf282f1d46649",
+        "rdc-agy-helium-9450147b",
         [
             [0, "b2fd4f5e8fc0965f1acb"],
             [7, "4c9b6ea25d66dbcef399"],
@@ -1601,7 +1603,7 @@ COHORT = {
     "rdc-agy-helium-6f43b572": [
         "rig-10",
         0.17,
-        "oar_robocurve_1e9604c95f9faae414a9",
+        "rdc-agy-helium-6f43b572",
         [
             [0, "66c65517387b0c2feba2"],
             [8, "da35adafb97d3fa01751"],
@@ -1612,7 +1614,7 @@ COHORT = {
     "rdc-agy-helium-501e24ee": [
         "rig-8",
         0.5,
-        "oar_robocurve_f58b1b7d139c4f64eadb",
+        "rdc-agy-helium-501e24ee",
         [
             [0, "1e5c12f48843948f290e"],
             [9, "aeff825af68fa025dde2"],
@@ -1623,7 +1625,7 @@ COHORT = {
     "rdc-agy-helium-a70ef1e1": [
         "rig-9",
         0.5,
-        "oar_robocurve_6881b980a6b8085df0a4",
+        "rdc-agy-helium-a70ef1e1",
         [
             [0, "088a0b2d13d705e9f52b"],
             [15, "cae0f79b49f1edca126d"],
@@ -1634,7 +1636,7 @@ COHORT = {
     "rdc-agy-helium-6b212cd8": [
         "rig-19",
         0.5,
-        "oar_robocurve_6d6c8dde249c60eaa782",
+        "rdc-agy-helium-6b212cd8",
         [
             [0, "a735ea0b0f800f3e2a24"],
             [10, "7311a3b99d44558aa97c"],
@@ -1645,7 +1647,7 @@ COHORT = {
     "rdc-agy-helium-a183e002": [
         "rig-7",
         0.1,
-        "oar_robocurve_042e5cbeae8964e94455",
+        "rdc-agy-helium-a183e002",
         [
             [0, "d84721d01f17b9e45fcf"],
             [17, "3980d7fbf57d70cc6f4c"],
@@ -1656,7 +1658,7 @@ COHORT = {
     "rdc-agy-helium-7bab7fe8": [
         "rig-20",
         0.5,
-        "oar_robocurve_62f3f9f57e9af9813c9a",
+        "rdc-agy-helium-7bab7fe8",
         [
             [0, "10c2726b65c0fee20ebc"],
             [13, "3197424d1f3438cdd531"],
@@ -1667,7 +1669,7 @@ COHORT = {
     "rdc-agy-helium-0be35769": [
         "rig-10",
         0.33,
-        "oar_robocurve_59fdcfab1ac9f6a990db",
+        "rdc-agy-helium-0be35769",
         [
             [0, "ee6d5919f7fb906df9dc"],
             [10, "1fe371209a64ae6e6100"],
@@ -1678,7 +1680,7 @@ COHORT = {
     "rdc-agy-helium-0eb6281c": [
         "rig-11",
         0.55,
-        "oar_robocurve_f172f5d78738c2c87c74",
+        "rdc-agy-helium-0eb6281c",
         [
             [0, "d88a5f68f0df3a2e46f1"],
             [16, "2c0f6a6a5509fa8e1451"],
@@ -1689,7 +1691,7 @@ COHORT = {
     "rdc-agy-helium-6751eaa6": [
         "rig-20",
         0.2,
-        "oar_robocurve_f09ecaa0121f69984f22",
+        "rdc-agy-helium-6751eaa6",
         [
             [0, "3876f39ee71fd551aff2"],
             [18, "683b57eae0232d234c21"],
@@ -1700,7 +1702,7 @@ COHORT = {
     "rdc-agy-helium-ab482502": [
         "rig-7",
         0.7,
-        "oar_robocurve_b10b5f3da011183361c0",
+        "rdc-agy-helium-ab482502",
         [
             [0, "2b3a7283f160a0b868fa"],
             [6, "622405c09ee37f558207"],
@@ -1711,7 +1713,7 @@ COHORT = {
     "rdc-agy-helium-d017ad5a": [
         "rig-7",
         0.1,
-        "oar_robocurve_e0cf71f3c819f9e2c796",
+        "rdc-agy-helium-d017ad5a",
         [
             [0, "2e7ee606bc04da1aa0bc"],
             [11, "211527228f4aff3e7a0a"],
@@ -1722,7 +1724,7 @@ COHORT = {
     "rdc-agy-helium-bc76982d": [
         "rig-11",
         0.4,
-        "oar_robocurve_4e8fcac377c07eb3ace0",
+        "rdc-agy-helium-bc76982d",
         [
             [0, "e83d0045bdcb3b3519bb"],
             [7, "d651f3514e56cc660212"],
@@ -1733,7 +1735,7 @@ COHORT = {
     "rdc-agy-helium-c4aa64b2": [
         "rig-7",
         0.5,
-        "oar_robocurve_3af3550945c3f34264d5",
+        "rdc-agy-helium-c4aa64b2",
         [
             [0, "fb887ba4eca14b026239"],
             [9, "7ff0ece546e37dfc7ab9"],
@@ -1744,7 +1746,7 @@ COHORT = {
     "rdc-agy-helium-14bb322b": [
         "rig-8",
         0.75,
-        "oar_robocurve_a9f24ef7df928a2587fe",
+        "rdc-agy-helium-14bb322b",
         [
             [0, "3657d3bc78a87c761563"],
             [12, "1a72d5e53de4097d1e84"],
@@ -1755,7 +1757,7 @@ COHORT = {
     "rdc-agy-helium-9b172c5a": [
         "rig-12",
         0.5,
-        "oar_robocurve_7adfd66c056c6ce9c9de",
+        "rdc-agy-helium-9b172c5a",
         [
             [0, "fc13035aef6f4b363fa9"],
             [10, "2316c3ec6a6a2765a67b"],
@@ -1766,7 +1768,7 @@ COHORT = {
     "rdc-agy-helium-dc49c0c0": [
         "rig-12",
         0.5,
-        "oar_robocurve_7a73cf627a8136a3f972",
+        "rdc-agy-helium-dc49c0c0",
         [
             [0, "fd47384b743d0daf0013"],
             [9, "76aecc02b8166092879d"],
@@ -1777,7 +1779,7 @@ COHORT = {
     "rdc-agy-helium-516b88bf": [
         "rig-10",
         0.17,
-        "oar_robocurve_c07c1235c8cdc8530861",
+        "rdc-agy-helium-516b88bf",
         [
             [0, "af63a382467543b5b8c0"],
             [11, "3d2d1e29e60f60d58ef0"],
@@ -1788,7 +1790,7 @@ COHORT = {
     "rdc-agy-helium-9ab0eca9": [
         "rig-12",
         0.5,
-        "oar_robocurve_619b07250a9c01b153e0",
+        "rdc-agy-helium-9ab0eca9",
         [
             [0, "c3319f9642ad6cff76b8"],
             [13, "8d546af61cbca81208de"],
@@ -1799,7 +1801,7 @@ COHORT = {
     "rdc-agy-helium-8404c3a7": [
         "rig-12",
         0.5,
-        "oar_robocurve_0d7969f0fc7f9907107b",
+        "rdc-agy-helium-8404c3a7",
         [
             [0, "0bd5242869cef304912b"],
             [9, "52105f6d8f84c60f4765"],
@@ -1810,7 +1812,7 @@ COHORT = {
     "rdc-agy-helium-3b2de54a": [
         "rig-8",
         0.25,
-        "oar_robocurve_537fefcb7b01b1049ab7",
+        "rdc-agy-helium-3b2de54a",
         [
             [0, "e616b83fd13b67e0355c"],
             [12, "e75b083f7732b6a18392"],
@@ -1821,7 +1823,7 @@ COHORT = {
     "rdc-agy-helium-465be52f": [
         "rig-10",
         0.5,
-        "oar_robocurve_1dbd56e9f1450d1f70f2",
+        "rdc-agy-helium-465be52f",
         [
             [0, "174c4b7ab1dcb4ed88dd"],
             [13, "69d3e1967164579bb88a"],
@@ -1832,7 +1834,7 @@ COHORT = {
     "rdc-agy-helium-797f1df2": [
         "rig-8",
         0.25,
-        "oar_robocurve_6a91a60ba59a21a48fba",
+        "rdc-agy-helium-797f1df2",
         [
             [0, "b9105eaed0d9624b4424"],
             [12, "46507e72bf8e177cb78f"],
@@ -1843,7 +1845,7 @@ COHORT = {
     "rdc-agy-helium-1a115218": [
         "rig-11",
         0.25,
-        "oar_robocurve_5f48fe0d286f3edb3640",
+        "rdc-agy-helium-1a115218",
         [
             [0, "0814426ee98c16bd36de"],
             [12, "ee17f8d362e88260c462"],
@@ -1854,7 +1856,7 @@ COHORT = {
     "rdc-agy-helium-5db88738": [
         "rig-10",
         0.33,
-        "oar_robocurve_a744fd29c12c40ea31a6",
+        "rdc-agy-helium-5db88738",
         [
             [0, "8cfd22152cfda8efe6f7"],
             [6, "07e3333c256de4963fe4"],
@@ -1865,7 +1867,7 @@ COHORT = {
     "rdc-agy-helium-39d3baf9": [
         "rig-12",
         0.5,
-        "oar_robocurve_7ddec85f4a937202202f",
+        "rdc-agy-helium-39d3baf9",
         [
             [0, "8c0f0ea9baf4aadfaf16"],
             [11, "8dddcf52bf2f2e2c142a"],
@@ -1876,7 +1878,7 @@ COHORT = {
     "rdc-agy-helium-f5568e96": [
         "rig-24",
         0.4,
-        "oar_robocurve_c65de7ec995116def8b5",
+        "rdc-agy-helium-f5568e96",
         [
             [0, "fbb2aea036b477d6cbfd"],
             [8, "482a78a3cefe99c0b6fc"],
@@ -1887,7 +1889,7 @@ COHORT = {
     "rdc-agy-helium-0a51806a": [
         "rig-7",
         0.3,
-        "oar_robocurve_09c2155c2bead27784ef",
+        "rdc-agy-helium-0a51806a",
         [
             [0, "e41255cc2e728a497a84"],
             [11, "5852e6b819ac4c01db71"],
@@ -1898,7 +1900,7 @@ COHORT = {
     "rdc-agy-helium-564e8a51": [
         "rig-8",
         0.5,
-        "oar_robocurve_dfedfda7b440b78497f1",
+        "rdc-agy-helium-564e8a51",
         [
             [0, "60028149ff2ce783c264"],
             [7, "ef793f2f72690333a479"],
@@ -1909,7 +1911,7 @@ COHORT = {
     "rdc-agy-helium-3d85009b": [
         "rig-7",
         0.5,
-        "oar_robocurve_5daaa10e5cffa4a70422",
+        "rdc-agy-helium-3d85009b",
         [
             [0, "ee43d3089700f928154c"],
             [8, "b8804920ade27454eb4f"],
@@ -1920,7 +1922,7 @@ COHORT = {
     "rdc-agy-helium-39b812ec": [
         "rig-9",
         0.2,
-        "oar_robocurve_ebf9c1026bb966055e76",
+        "rdc-agy-helium-39b812ec",
         [
             [0, "8b922ba202be8dfe82c5"],
             [10, "306bced3bc1713e1409c"],
@@ -1931,7 +1933,7 @@ COHORT = {
     "rdc-agy-helium-517e77c0": [
         "rig-20",
         0.5,
-        "oar_robocurve_6f36a3889a81af2bcb0f",
+        "rdc-agy-helium-517e77c0",
         [
             [0, "a15906af3c65c5056053"],
             [15, "d50f84bd5e2d593c5a94"],
@@ -1942,7 +1944,7 @@ COHORT = {
     "rdc-agy-helium-3bd4ef35": [
         "rig-10",
         0.34,
-        "oar_robocurve_fbdbec8b3c854ea8ce37",
+        "rdc-agy-helium-3bd4ef35",
         [
             [0, "7af0082f865ad9b4ef64"],
             [13, "3e25c706593cb54bab4d"],
@@ -1953,7 +1955,7 @@ COHORT = {
     "rdc-agy-helium-49d0ced6": [
         "rig-7",
         0.5,
-        "oar_robocurve_8f19b015412789d7aca9",
+        "rdc-agy-helium-49d0ced6",
         [
             [0, "ca2acda09fb2ca92affc"],
             [9, "e595c5d828f5974630a6"],
@@ -1964,7 +1966,7 @@ COHORT = {
     "rdc-agy-helium-c0946cd1": [
         "rig-8",
         0.5,
-        "oar_robocurve_f7ea71b03647775e7544",
+        "rdc-agy-helium-c0946cd1",
         [
             [0, "99e5b58e78c96aba06f5"],
             [10, "dbf85e03ebdd19dc07aa"],
@@ -1975,7 +1977,7 @@ COHORT = {
     "rdc-agy-helium-d90bce02": [
         "rig-7",
         0.1,
-        "oar_robocurve_72af7c17e0f2b16c40a9",
+        "rdc-agy-helium-d90bce02",
         [
             [0, "4b3988a193e18c85e946"],
             [10, "d6415b15d82c4b2204ab"],
@@ -1986,7 +1988,7 @@ COHORT = {
     "rdc-agy-helium-38e7a017": [
         "rig-10",
         0.17,
-        "oar_robocurve_cd4cce6acf865d6735df",
+        "rdc-agy-helium-38e7a017",
         [
             [0, "09d4c749885a25cc2fa2"],
             [10, "d2566e481ab442435469"],
@@ -1997,7 +1999,7 @@ COHORT = {
     "rdc-agy-helium-31521d73": [
         "rig-24",
         0.4,
-        "oar_robocurve_ce858991ed11f094ecf5",
+        "rdc-agy-helium-31521d73",
         [
             [0, "ae7f6c6c8ead8e35e182"],
             [7, "1e5020bd4efec11bbcd5"],
@@ -2008,7 +2010,7 @@ COHORT = {
     "rdc-agy-helium-712062af": [
         "rig-10",
         0.17,
-        "oar_robocurve_883c677afeffa9e75c48",
+        "rdc-agy-helium-712062af",
         [
             [0, "a1f432a4ced22c6f0852"],
             [10, "e7c4424306a68b1301a8"],
@@ -2019,7 +2021,7 @@ COHORT = {
     "rdc-agy-helium-8a8658e6": [
         "rig-7",
         0.1,
-        "oar_robocurve_2464cb504f04760cda59",
+        "rdc-agy-helium-8a8658e6",
         [
             [0, "e3e70b3e26ed4d6c34a9"],
             [12, "a51a6b4f4022bf7666cc"],
@@ -2030,7 +2032,7 @@ COHORT = {
     "rdc-agy-helium-4db6af75": [
         "rig-10",
         0.17,
-        "oar_robocurve_2a466cfe015b918fbc6f",
+        "rdc-agy-helium-4db6af75",
         [
             [0, "02085bbf9f10fd52455a"],
             [13, "9bd7053f588d95eb72fd"],
@@ -2041,7 +2043,7 @@ COHORT = {
     "rdc-agy-helium-ee61f7a1": [
         "rig-8",
         0.25,
-        "oar_robocurve_3a5e10e10981a257dbec",
+        "rdc-agy-helium-ee61f7a1",
         [
             [0, "a779101d4ec4b71447e6"],
             [9, "a04ea14cbbd4ad7135cf"],
@@ -2052,7 +2054,7 @@ COHORT = {
     "rdc-agy-helium-e208976e": [
         "rig-10",
         0.33,
-        "oar_robocurve_692162b9c0f5f6b846a0",
+        "rdc-agy-helium-e208976e",
         [
             [0, "68e0cadd86c9d9154748"],
             [16, "60cb2aa325f2c79f28e8"],
@@ -2063,7 +2065,7 @@ COHORT = {
     "rdc-agy-helium-d2149738": [
         "rig-8",
         0.25,
-        "oar_robocurve_b40e1f5b7d2dcb4eb9f7",
+        "rdc-agy-helium-d2149738",
         [
             [0, "bfe88c118d0a17557177"],
             [11, "eadf5920b243aec1deac"],
@@ -2074,7 +2076,7 @@ COHORT = {
     "rdc-agy-helium-86e7f74c": [
         "rig-11",
         0.25,
-        "oar_robocurve_4ad347608a7c355e4881",
+        "rdc-agy-helium-86e7f74c",
         [
             [0, "8001bcdabcf6e62078ea"],
             [12, "174cd6fbd393efbebf7d"],
@@ -2085,7 +2087,7 @@ COHORT = {
     "rdc-agy-helium-ca8d9960": [
         "rig-7",
         0.5,
-        "oar_robocurve_301e7f344526f73c244c",
+        "rdc-agy-helium-ca8d9960",
         [
             [0, "f0f249eae5095d4bc3e9"],
             [13, "02e3dc4c4a45b4f77c77"],
@@ -2096,7 +2098,7 @@ COHORT = {
     "rdc-agy-helium-e36488db": [
         "rig-10",
         0.17,
-        "oar_robocurve_ca6abeab443c40d691ef",
+        "rdc-agy-helium-e36488db",
         [
             [0, "638e8375f5ee9bcd52f4"],
             [12, "64b894fcefe32111b1df"],
@@ -2107,7 +2109,7 @@ COHORT = {
     "rdc-agy-helium-5c2847d9": [
         "rig-22",
         0.5,
-        "oar_robocurve_fe1adf694ebc50f74d13",
+        "rdc-agy-helium-5c2847d9",
         [
             [0, "89e768e75d8d26d16e03"],
             [15, "ae624d755846c78f504f"],
@@ -2118,7 +2120,7 @@ COHORT = {
     "rdc-agy-helium-21ae24d0": [
         "rig-8",
         0.5,
-        "oar_robocurve_cdbbec641925f4a2e4b8",
+        "rdc-agy-helium-21ae24d0",
         [
             [0, "a90c85ad5c9dacf027a4"],
             [11, "ef194901d7a2017ee7ba"],
@@ -2129,7 +2131,7 @@ COHORT = {
     "rdc-agy-helium-674142fd": [
         "rig-10",
         0.66,
-        "oar_robocurve_b0f2fefc08f9f9f938cb",
+        "rdc-agy-helium-674142fd",
         [
             [0, "acbea25805bc0f1ae25f"],
             [13, "c234cc2365c5122d93e6"],
@@ -2140,7 +2142,7 @@ COHORT = {
     "rdc-agy-helium-5111157d": [
         "rig-10",
         0.5,
-        "oar_robocurve_05474a9541770d3addb5",
+        "rdc-agy-helium-5111157d",
         [
             [0, "974a4af4db3aa0764c32"],
             [13, "83471e8114cb4598a549"],
@@ -2151,7 +2153,7 @@ COHORT = {
     "rdc-agy-helium-2c9a4cfc": [
         "rig-10",
         0.33,
-        "oar_robocurve_89ac35b780bc717526fa",
+        "rdc-agy-helium-2c9a4cfc",
         [
             [0, "84f86055856e28dd7594"],
             [12, "f6a26b518da3ddcbb5ee"],
@@ -2162,7 +2164,7 @@ COHORT = {
     "rdc-agy-helium-2efc3547": [
         "rig-19",
         0.5,
-        "oar_robocurve_1390de531719f5492513",
+        "rdc-agy-helium-2efc3547",
         [
             [0, "e2bc3e8fc88505bc7a33"],
             [17, "b21e759fce4d3be5b373"],
@@ -2173,7 +2175,7 @@ COHORT = {
     "rdc-agy-helium-69956a42": [
         "rig-9",
         0.2,
-        "oar_robocurve_099189b90641643859df",
+        "rdc-agy-helium-69956a42",
         [
             [0, "c3f944d2d3ce99a6a047"],
             [16, "5b0bc5ec8b33424be184"],
@@ -2184,7 +2186,7 @@ COHORT = {
     "rdc-agy-helium-0585b871": [
         "rig-19",
         0.5,
-        "oar_robocurve_fce80e087f323e2f5c4f",
+        "rdc-agy-helium-0585b871",
         [
             [0, "2ee4b74e4b852fecc852"],
             [11, "951b847b59019ddcc5f6"],
@@ -2195,7 +2197,7 @@ COHORT = {
     "rdc-agy-helium-987ca764": [
         "rig-8",
         0.25,
-        "oar_robocurve_63a8eddbac333a40fd57",
+        "rdc-agy-helium-987ca764",
         [
             [0, "c6d0da977f7574e38d58"],
             [9, "44014e235113dc603b1a"],
@@ -2206,7 +2208,7 @@ COHORT = {
     "rdc-agy-helium-c3a3af19": [
         "rig-8",
         0.75,
-        "oar_robocurve_2231ae510aa910a260da",
+        "rdc-agy-helium-c3a3af19",
         [
             [0, "cb778a663b36029c6465"],
             [19, "4a571f87a9ae9bf2f33c"],
@@ -2217,7 +2219,7 @@ COHORT = {
     "rdc-agy-helium-aa703d2d": [
         "rig-19",
         0.5,
-        "oar_robocurve_7a9e89bf303fffd922f4",
+        "rdc-agy-helium-aa703d2d",
         [
             [0, "d7f23ab46fe24bcf92a8"],
             [14, "b9de702c2d5d72cce1a8"],
@@ -2228,7 +2230,7 @@ COHORT = {
     "rdc-agy-helium-b91a8136": [
         "rig-21",
         0.25,
-        "oar_robocurve_e5634a54ee030afe8bdb",
+        "rdc-agy-helium-b91a8136",
         [
             [0, "31b439c7b770f8daa28d"],
             [7, "c64d6c5ff510354597d6"],
@@ -2239,7 +2241,7 @@ COHORT = {
     "rdc-agy-helium-2cb175fa": [
         "rig-9",
         0.5,
-        "oar_robocurve_64ad952d376f330764a8",
+        "rdc-agy-helium-2cb175fa",
         [
             [0, "f825024ecb6cf7677b2f"],
             [12, "24f896d559e66346f93f"],
@@ -2250,7 +2252,7 @@ COHORT = {
     "rdc-agy-helium-e9247abc": [
         "rig-8",
         0.5,
-        "oar_robocurve_b833c52ab8336a3639c5",
+        "rdc-agy-helium-e9247abc",
         [
             [0, "45c19311a74cddd675b5"],
             [12, "48cc41a143df013f234c"],
@@ -2261,7 +2263,7 @@ COHORT = {
     "rdc-agy-helium-1d18b512": [
         "rig-8",
         0.75,
-        "oar_robocurve_5bc7a5e011abbf82ef66",
+        "rdc-agy-helium-1d18b512",
         [
             [0, "7e39806547a4ef0b9938"],
             [12, "1d257047194c03469d69"],
@@ -2272,7 +2274,7 @@ COHORT = {
     "rdc-agy-helium-5367435f": [
         "rig-24",
         0.25,
-        "oar_robocurve_89c3fc0eae928be4ede1",
+        "rdc-agy-helium-5367435f",
         [
             [0, "f7d515e81551bbd69b26"],
             [13, "d595f35e7a04528ce961"],
@@ -2283,7 +2285,7 @@ COHORT = {
     "rdc-agy-helium-5846ea09": [
         "rig-10",
         0.17,
-        "oar_robocurve_dde7b85532253034c05f",
+        "rdc-agy-helium-5846ea09",
         [
             [0, "56ef4aae2bde34ac04ce"],
             [13, "7212920d09071a7ae2b2"],
@@ -2294,7 +2296,7 @@ COHORT = {
     "rdc-agy-helium-6ade9c81": [
         "rig-12",
         0.5,
-        "oar_robocurve_e6e9f2f85cfbfd5228e1",
+        "rdc-agy-helium-6ade9c81",
         [
             [0, "fa50e7d28d51c8dd18e7"],
             [11, "326678f0898bb5a26066"],
@@ -2305,7 +2307,7 @@ COHORT = {
     "rdc-agy-helium-5f09a02c": [
         "rig-19",
         0.5,
-        "oar_robocurve_8b149fc5d1325c44ac74",
+        "rdc-agy-helium-5f09a02c",
         [
             [0, "0ce9fbd7763eb65d0e29"],
             [8, "2bfbadac74b74cd9154e"],
@@ -2316,7 +2318,7 @@ COHORT = {
     "rdc-agy-helium-0a2e8be0": [
         "rig-20",
         0.2,
-        "oar_robocurve_78b1caecfdbed461c921",
+        "rdc-agy-helium-0a2e8be0",
         [
             [0, "94f541acf2683c49a7d9"],
             [11, "156874843c9546bc1d5b"],
@@ -2327,7 +2329,7 @@ COHORT = {
     "rdc-agy-helium-1fbdcad9": [
         "rig-10",
         0.17,
-        "oar_robocurve_b4e1c75d048c008e18eb",
+        "rdc-agy-helium-1fbdcad9",
         [
             [0, "0fa2c5a19cc3e889e763"],
             [13, "c56106fffdd8df32e7af"],
@@ -2338,7 +2340,7 @@ COHORT = {
     "rdc-agy-helium-a552ffeb": [
         "rig-9",
         0.5,
-        "oar_robocurve_3397c5235bf969324ad5",
+        "rdc-agy-helium-a552ffeb",
         [
             [0, "b1aa656f7bb3b666d22a"],
             [15, "a2d9f814c128c96cb0a4"],
@@ -2349,7 +2351,7 @@ COHORT = {
     "rdc-agy-helium-96c7889b": [
         "rig-21",
         0.25,
-        "oar_robocurve_69659ff6e2dc26e0953b",
+        "rdc-agy-helium-96c7889b",
         [
             [0, "4e31e8977f62f369b5c3"],
             [13, "dc3b00e561adc74a8e48"],
@@ -2360,7 +2362,7 @@ COHORT = {
     "rdc-agy-helium-43336b89": [
         "rig-11",
         0.4,
-        "oar_robocurve_3f050e2058d4a5583b90",
+        "rdc-agy-helium-43336b89",
         [
             [0, "7627d4754e3524998701"],
             [12, "64ea5b7d9e3b95f7e3bd"],
@@ -2371,7 +2373,7 @@ COHORT = {
     "rdc-agy-helium-157c6baf": [
         "rig-8",
         0.25,
-        "oar_robocurve_22e7ed6dc36ea1922948",
+        "rdc-agy-helium-157c6baf",
         [
             [0, "c8204b3e64897b667cce"],
             [14, "a05fbfbaa6b40079f528"],
@@ -2382,7 +2384,7 @@ COHORT = {
     "rdc-agy-helium-c13b6191": [
         "rig-21",
         0.4,
-        "oar_robocurve_39462d87e0607a3e1554",
+        "rdc-agy-helium-c13b6191",
         [
             [0, "d850f4502869fe8325f2"],
             [12, "842937d258c9d7375270"],
@@ -2393,7 +2395,7 @@ COHORT = {
     "rdc-agy-helium-cb899ece": [
         "rig-10",
         0.5,
-        "oar_robocurve_fce6cfb309c85bcb9f6a",
+        "rdc-agy-helium-cb899ece",
         [
             [0, "5c5434bf7a480ede3b25"],
             [9, "6a4aa69bdf3eaa4dba45"],
@@ -2404,7 +2406,7 @@ COHORT = {
     "rdc-agy-helium-fba8106e": [
         "rig-10",
         0.5,
-        "oar_robocurve_d540fdc2005662b4be52",
+        "rdc-agy-helium-fba8106e",
         [
             [0, "0d090fd0d2508378f2cb"],
             [13, "6838f091a004b31bfb40"],
@@ -2415,7 +2417,7 @@ COHORT = {
     "rdc-agy-helium-9595e34e": [
         "rig-11",
         0.25,
-        "oar_robocurve_9c842c2945d101a72b00",
+        "rdc-agy-helium-9595e34e",
         [
             [0, "f4292db92e49c01c8fb5"],
             [9, "dce6b6855632dfc06639"],
@@ -2426,7 +2428,7 @@ COHORT = {
     "rdc-agy-helium-f7aecfa5": [
         "rig-23",
         0.5,
-        "oar_robocurve_71b8ae22ba6ec7ec7a02",
+        "rdc-agy-helium-f7aecfa5",
         [
             [0, "636124ccb585c5a331b7"],
             [11, "f9ea46ddf004fe2f7b67"],
@@ -2437,7 +2439,7 @@ COHORT = {
     "rdc-agy-helium-20b63779": [
         "rig-7",
         0.3,
-        "oar_robocurve_38742378920ef0023dee",
+        "rdc-agy-helium-20b63779",
         [
             [0, "6cee1b12471148ce73f4"],
             [7, "70c3bc01bd644db7b217"],
@@ -2448,7 +2450,7 @@ COHORT = {
     "rdc-agy-helium-709c4fe9": [
         "rig-10",
         0.33,
-        "oar_robocurve_ae513cf3c2409b904171",
+        "rdc-agy-helium-709c4fe9",
         [
             [0, "26c26db3c9a742db2e89"],
             [6, "07883cf6c90412efde1f"],
@@ -2459,7 +2461,7 @@ COHORT = {
     "rdc-agy-helium-021e2724": [
         "rig-11",
         0.25,
-        "oar_robocurve_b9db9148148223b1d933",
+        "rdc-agy-helium-021e2724",
         [
             [0, "034acce59b42fc4805fe"],
             [15, "236f0eab78fd2458a030"],
@@ -2470,7 +2472,7 @@ COHORT = {
     "rdc-agy-helium-50e0b309": [
         "rig-11",
         0.25,
-        "oar_robocurve_d2d7ec98a3e1bf3b8ce6",
+        "rdc-agy-helium-50e0b309",
         [
             [0, "6937e177ecfc03b12ec7"],
             [11, "f2423b98b32a39a0cded"],
@@ -2481,7 +2483,7 @@ COHORT = {
     "rdc-agy-helium-7ccdfa96": [
         "rig-11",
         0.4,
-        "oar_robocurve_a5b9ab3caab8989180b8",
+        "rdc-agy-helium-7ccdfa96",
         [
             [0, "d1d313b3f3bfb0f762e9"],
             [19, "33465f99342c5ea799e7"],
@@ -2492,7 +2494,7 @@ COHORT = {
     "robodojo-omen_rig-6_adhoc_7a3328c1": [
         "omen_rig-6",
         0.1,
-        "oar_robocurve_fb1528797d687452458c",
+        "robodojo-omen_rig-6_adhoc_7a3328c1",
         [
             [0, "8e2c94ae958a2de9db1a"],
             [12, "15901b6b5aa6a74e9bed"],
@@ -2503,7 +2505,7 @@ COHORT = {
     "robodojo-a5_rig-5_adhoc_fe0af816": [
         "a5_rig-5",
         0.5,
-        "oar_robocurve_70c0d302a2f6dd7b4b46",
+        "robodojo-a5_rig-5_adhoc_fe0af816",
         [
             [0, "43c9d076e20d3e455187"],
             [12, "ebe095e53cbf5b5f8f65"],
@@ -2514,25 +2516,25 @@ COHORT = {
     "robodojo-omen_rig-6_adhoc_f5a7dbe9": [
         "omen_rig-6",
         0.83,
-        "oar_robocurve_4e39b4a89bcd1131d77f",
+        "robodojo-omen_rig-6_adhoc_f5a7dbe9",
         [[0, "dd7796ed4787bccc294c"], [38, "7439c31a399b08e9ecbf"]],
     ],
     "robodojo-omen_rig-6_adhoc_dadb6e94": [
         "omen_rig-6",
         0.66,
-        "oar_robocurve_97e9019bcf2df9cd8851",
+        "robodojo-omen_rig-6_adhoc_dadb6e94",
         [[0, "538b01a52bc86197465b"], [34, "50e981a546839d33790e"]],
     ],
     "robodojo-omen_rig-6_adhoc_393277d5": [
         "omen_rig-6",
         0.5,
-        "oar_robocurve_aeb9e0ec4ae3d38ccc8b",
+        "robodojo-omen_rig-6_adhoc_393277d5",
         [[0, "d59342240112c2b7d685"], [39, "456530fbb3cc2811e008"]],
     ],
     "robodojo-omen_rig-6_adhoc_a404fc2c": [
         "omen_rig-6",
         0.1,
-        "oar_robocurve_ba2ab024519f399529e4",
+        "robodojo-omen_rig-6_adhoc_a404fc2c",
         [
             [0, "b74b7760c7797c786d67"],
             [10, "c1b5103dbf78c36ee1c3"],
@@ -2543,7 +2545,7 @@ COHORT = {
     "robodojo-a5_rig-1_adhoc_4f063929": [
         "a5_rig-1",
         0.9,
-        "oar_robocurve_0aa77191818ec527958b",
+        "robodojo-a5_rig-1_adhoc_4f063929",
         [
             [0, "de87972c745374133097"],
             [19, "789eb654d7f1b449fb64"],
@@ -2553,7 +2555,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_66c18d06": [
         "omen-2_rig-5",
         0.7,
-        "oar_robocurve_092ac1a7fe54cb00e9e3",
+        "robodojo-omen-2_rig-5_adhoc_66c18d06",
         [
             [0, "b4ec358710908c4521eb"],
             [13, "8029b910e5fed30f0a9a"],
@@ -2564,7 +2566,7 @@ COHORT = {
     "robodojo-omen_rig-1_adhoc_08b78072": [
         "omen_rig-1",
         0.5,
-        "oar_robocurve_3e06f069ede1e3ad8566",
+        "robodojo-omen_rig-1_adhoc_08b78072",
         [
             [0, "67ced31a168444f6728a"],
             [20, "80cb5217c78b61c24540"],
@@ -2574,7 +2576,7 @@ COHORT = {
     "robodojo-omen_rig-6_adhoc_49323dfd": [
         "omen_rig-6",
         0.1,
-        "oar_robocurve_d5109cbb79c8ac666992",
+        "robodojo-omen_rig-6_adhoc_49323dfd",
         [
             [0, "56999db1d325b1bc930b"],
             [11, "871274f6319c27e489c2"],
@@ -2585,7 +2587,7 @@ COHORT = {
     "robodojo-omen_rig-1_adhoc_afebb837": [
         "omen_rig-1",
         0.5,
-        "oar_robocurve_7e822e9e439ef091df6c",
+        "robodojo-omen_rig-1_adhoc_afebb837",
         [
             [0, "388a2f50371541d90528"],
             [13, "ae482b004e43e4eb1bef"],
@@ -2596,7 +2598,7 @@ COHORT = {
     "robodojo-omen_rig-1_adhoc_70426825": [
         "omen_rig-1",
         0.5,
-        "oar_robocurve_dc6cae4bf7e2091688fb",
+        "robodojo-omen_rig-1_adhoc_70426825",
         [
             [0, "c19b86c2b96cd2bb6ebd"],
             [17, "ffb30a415dec3c530dbb"],
@@ -2606,7 +2608,7 @@ COHORT = {
     "robodojo-omen-2_rig-4_adhoc_ab8a30f8": [
         "omen-2_rig-4",
         0.1,
-        "oar_robocurve_cbf490d73d44cbe900cb",
+        "robodojo-omen-2_rig-4_adhoc_ab8a30f8",
         [
             [0, "5ec2a8edbeedcde03ada"],
             [13, "bd523d38f77f56fdfe11"],
@@ -2617,7 +2619,7 @@ COHORT = {
     "robodojo-a5_rig-6_adhoc_fcb18a67": [
         "a5_rig-6",
         0.25,
-        "oar_robocurve_ad6c56f925eedd8e6b88",
+        "robodojo-a5_rig-6_adhoc_fcb18a67",
         [
             [0, "3abe55b4e30d483a34a0"],
             [13, "2f55eda0b88e8b8c2635"],
@@ -2628,7 +2630,7 @@ COHORT = {
     "robodojo-a5_rig-6_adhoc_4b852687": [
         "a5_rig-6",
         0.5,
-        "oar_robocurve_d2b715c4d7763d3e1941",
+        "robodojo-a5_rig-6_adhoc_4b852687",
         [
             [0, "7bdffee529ad9b3fb25d"],
             [20, "1afc8bde59e15602b7ed"],
@@ -2638,7 +2640,7 @@ COHORT = {
     "robodojo-a5_rig-4_adhoc_0b0eb1b4": [
         "a5_rig-4",
         0.83,
-        "oar_robocurve_f24b9d8224941e237d40",
+        "robodojo-a5_rig-4_adhoc_0b0eb1b4",
         [
             [0, "b13a6f0476ebd1db6ce8"],
             [20, "f28e68f08d8010624407"],
@@ -2648,7 +2650,7 @@ COHORT = {
     "robodojo-omen_rig-6_adhoc_8660e5e0": [
         "omen_rig-6",
         0.1,
-        "oar_robocurve_4a0d2341fbffa8ab210c",
+        "robodojo-omen_rig-6_adhoc_8660e5e0",
         [
             [0, "c91242ebbdd1bb86d8d5"],
             [9, "65533b57f4f2566496fb"],
@@ -2659,13 +2661,13 @@ COHORT = {
     "robodojo-omen_rig-2_adhoc_485539b5": [
         "omen_rig-2",
         0.5,
-        "oar_robocurve_0f79554083f28a794c22",
+        "robodojo-omen_rig-2_adhoc_485539b5",
         [[0, "f29f7b30d9ec5335010c"], [30, "c763d5ee93b77ff448ad"]],
     ],
     "datacenterbench-omen-2_rig-5_adhoc_ddba9cb4": [
         "omen-2_rig-5",
         0.5,
-        "oar_robocurve_b6e8a1b07f319190ec1e",
+        "datacenterbench-omen-2_rig-5_adhoc_ddba9cb4",
         [
             [0, "27a12904d8b043e1a13c"],
             [20, "e674e7ef9e509cf4f81c"],
@@ -2675,7 +2677,7 @@ COHORT = {
     "robodojo-omen-2_rig-4_adhoc_a814cf62": [
         "omen-2_rig-4",
         0.75,
-        "oar_robocurve_4c5bebcc3e5aad80043c",
+        "robodojo-omen-2_rig-4_adhoc_a814cf62",
         [
             [0, "f51e32b787cf568f99f5"],
             [13, "c29df39f390ae968dd10"],
@@ -2686,7 +2688,7 @@ COHORT = {
     "robodojo-a5_rig-5_adhoc_c182b30f": [
         "a5_rig-5",
         0.5,
-        "oar_robocurve_c70987360d2199b0a0db",
+        "robodojo-a5_rig-5_adhoc_c182b30f",
         [
             [0, "7163b693e094e76adac4"],
             [18, "5326b84cf0b4c1c31003"],
@@ -2696,7 +2698,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_87ef4fc0": [
         "omen-2_rig-5",
         0.1,
-        "oar_robocurve_15a428b5a7e458f289fe",
+        "robodojo-omen-2_rig-5_adhoc_87ef4fc0",
         [
             [0, "0355753302735eae9866"],
             [8, "8d8a1f677a0ab70db3a4"],
@@ -2707,7 +2709,7 @@ COHORT = {
     "robodojo-a5_rig-6_adhoc_6ff83667": [
         "a5_rig-6",
         0.25,
-        "oar_robocurve_3508fe735986de8dcf34",
+        "robodojo-a5_rig-6_adhoc_6ff83667",
         [
             [0, "16d6cc70a54c1d69a46b"],
             [9, "06ddbb920027c1630dfc"],
@@ -2718,13 +2720,13 @@ COHORT = {
     "robodojo-omen_rig-2_adhoc_1cf6e333": [
         "omen_rig-2",
         0.5,
-        "oar_robocurve_be1465feb7b17c819cbc",
+        "robodojo-omen_rig-2_adhoc_1cf6e333",
         [[0, "dcd9f5dbe3f6747f2b36"], [34, "50021fcc7636161712c5"]],
     ],
     "robodojo-a5_rig-1_adhoc_3d7d02e0": [
         "a5_rig-1",
         0.3,
-        "oar_robocurve_d75631b0034785208c34",
+        "robodojo-a5_rig-1_adhoc_3d7d02e0",
         [
             [0, "5889ad9f0672c5527ebf"],
             [20, "a307d19753e0fe93d179"],
@@ -2734,7 +2736,7 @@ COHORT = {
     "robodojo-a5_rig-1_adhoc_4ab83ae2": [
         "a5_rig-1",
         0.3,
-        "oar_robocurve_a7af248130157afd1221",
+        "robodojo-a5_rig-1_adhoc_4ab83ae2",
         [
             [0, "c276eff6426256aac682"],
             [19, "3371c62fe124bd32fd6d"],
@@ -2744,7 +2746,7 @@ COHORT = {
     "robodojo-a5_rig-5_adhoc_df069a40": [
         "a5_rig-5",
         0.5,
-        "oar_robocurve_7e31febf56e28a35327f",
+        "robodojo-a5_rig-5_adhoc_df069a40",
         [
             [0, "2d0e39702b73987f8176"],
             [13, "1fd9449601bab502d2ca"],
@@ -2755,7 +2757,7 @@ COHORT = {
     "robodojo-a5_rig-2_adhoc_dd679382": [
         "a5_rig-2",
         0.5,
-        "oar_robocurve_6f701c0d60eff65dfd04",
+        "robodojo-a5_rig-2_adhoc_dd679382",
         [
             [0, "30b8bea2764d0cab6ff3"],
             [12, "fe922e097e3e5be0f791"],
@@ -2766,7 +2768,7 @@ COHORT = {
     "robodojo-a5_rig-5_adhoc_4bf1dcad": [
         "a5_rig-5",
         0.75,
-        "oar_robocurve_8af28df5bfc4e6fb280d",
+        "robodojo-a5_rig-5_adhoc_4bf1dcad",
         [
             [0, "d66922e0429d6a439697"],
             [18, "263020625ffa335f0fab"],
@@ -2776,7 +2778,7 @@ COHORT = {
     "robodojo-omen_rig-2_adhoc_801ac8c9": [
         "omen_rig-2",
         0.1,
-        "oar_robocurve_667dfc0a57688631907b",
+        "robodojo-omen_rig-2_adhoc_801ac8c9",
         [
             [0, "08348251bab25d8cce97"],
             [11, "bfa45f8aa7f3683f3bdb"],
@@ -2787,13 +2789,13 @@ COHORT = {
     "robodojo-omen_rig-1_adhoc_bf37d0df": [
         "omen_rig-1",
         0.3,
-        "oar_robocurve_aed0c020a8b2aabedd4a",
+        "robodojo-omen_rig-1_adhoc_bf37d0df",
         [[0, "3e0c274d8d089d123293"], [30, "913bed0dada028431901"]],
     ],
     "robodojo-a5_rig-1_adhoc_359542b7": [
         "a5_rig-1",
         0.3,
-        "oar_robocurve_b23491b7c0ab38aaa650",
+        "robodojo-a5_rig-1_adhoc_359542b7",
         [
             [0, "ba1a46bff98a4ace97d4"],
             [16, "93b84c7d638eb7200e73"],
@@ -2803,7 +2805,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_5d50576f": [
         "omen-2_rig-5",
         0.2,
-        "oar_robocurve_601fa020d1c6934f7c44",
+        "robodojo-omen-2_rig-5_adhoc_5d50576f",
         [
             [0, "4bcf761883b80818777d"],
             [6, "e965ccf5a68192033b28"],
@@ -2814,13 +2816,13 @@ COHORT = {
     "robodojo-omen-2_rig-1_adhoc_9a228bbf": [
         "omen-2_rig-1",
         0.3,
-        "oar_robocurve_8237b90db48bbbc8f234",
+        "robodojo-omen-2_rig-1_adhoc_9a228bbf",
         [[0, "15175bdce1053993b9a3"], [39, "7e1c8cac0c3fe9df7577"]],
     ],
     "robodojo-a5_rig-4_adhoc_4371cd2e": [
         "a5_rig-4",
         0.67,
-        "oar_robocurve_ac540b9123696106f970",
+        "robodojo-a5_rig-4_adhoc_4371cd2e",
         [
             [0, "6fbdad8151f6f94a7598"],
             [20, "0ccb4282e48688b7f0df"],
@@ -2830,7 +2832,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_01fb0153": [
         "omen-2_rig-5",
         0.75,
-        "oar_robocurve_ff0ffef169aa7261de95",
+        "robodojo-omen-2_rig-5_adhoc_01fb0153",
         [
             [0, "55383c99d44166b0a88d"],
             [13, "a1f89d2401f5777e37f3"],
@@ -2841,7 +2843,7 @@ COHORT = {
     "robodojo-omen_rig-2_adhoc_6aaaee5b": [
         "omen_rig-2",
         0.2,
-        "oar_robocurve_f0a163fa67f7611f4c6c",
+        "robodojo-omen_rig-2_adhoc_6aaaee5b",
         [
             [0, "090707aaff55088a49ab"],
             [13, "9abf017c1622eddba61e"],
@@ -2852,7 +2854,7 @@ COHORT = {
     "robodojo-a5_rig-6_adhoc_dbbc187e": [
         "a5_rig-6",
         0.25,
-        "oar_robocurve_4d6a6867c24a42bc39cf",
+        "robodojo-a5_rig-6_adhoc_dbbc187e",
         [
             [0, "6c53abab537a91f71f9c"],
             [13, "d5f42bb535eea39ff9a9"],
@@ -2863,7 +2865,7 @@ COHORT = {
     "datacenterbench-omen_rig-1_adhoc_4777b885": [
         "omen_rig-1",
         0.5,
-        "oar_robocurve_1af18ec0c590b4481eae",
+        "datacenterbench-omen_rig-1_adhoc_4777b885",
         [
             [0, "f9e5989d3e6aae5004fc"],
             [9, "a937d0795cb6632165e8"],
@@ -2873,7 +2875,7 @@ COHORT = {
     "robodojo-omen-2_rig-3_adhoc_f5e1eafc": [
         "omen-2_rig-3",
         0.5,
-        "oar_robocurve_1d657152dd0837c164e8",
+        "robodojo-omen-2_rig-3_adhoc_f5e1eafc",
         [
             [0, "de38ce02c23203efb9fc"],
             [13, "56b96f233febada1196f"],
@@ -2884,19 +2886,19 @@ COHORT = {
     "robodojo-omen_rig-6_adhoc_12b2a64b": [
         "omen_rig-6",
         0.5,
-        "oar_robocurve_84ed3b3b21de0d57fae3",
+        "robodojo-omen_rig-6_adhoc_12b2a64b",
         [[0, "37d8d6d143bd374a8c8d"], [37, "434bdfcb9c7f907e1c08"]],
     ],
     "robodojo-omen_rig-2_adhoc_f17cfa1e": [
         "omen_rig-2",
         0.5,
-        "oar_robocurve_6400201708455912b7e2",
+        "robodojo-omen_rig-2_adhoc_f17cfa1e",
         [[0, "7c3f7aae6703a98fbba5"], [36, "b3a0746131df404237b6"]],
     ],
     "robodojo-a5_rig-6_adhoc_e90a4377": [
         "a5_rig-6",
         0.25,
-        "oar_robocurve_7720a9dffdf856584274",
+        "robodojo-a5_rig-6_adhoc_e90a4377",
         [
             [0, "3aff7152660bcbcc9d71"],
             [13, "3e406203ade6bdc7d223"],
@@ -2907,7 +2909,7 @@ COHORT = {
     "robodojo-omen-2_rig-4_adhoc_67c5acfb": [
         "omen-2_rig-4",
         0.5,
-        "oar_robocurve_3c9a8d78315134f4e4b5",
+        "robodojo-omen-2_rig-4_adhoc_67c5acfb",
         [
             [0, "24b581c575f9d356d0f2"],
             [6, "feb4daa88fd5d8a83a75"],
@@ -2918,7 +2920,7 @@ COHORT = {
     "robodojo-omen_rig-6_adhoc_b370ce94": [
         "omen_rig-6",
         0.1,
-        "oar_robocurve_83a59fb37bed0b1bf6a4",
+        "robodojo-omen_rig-6_adhoc_b370ce94",
         [
             [0, "0ab465a468f2a6a227f5"],
             [12, "fb26cd2d3aaef5d11ee1"],
@@ -2929,13 +2931,13 @@ COHORT = {
     "robodojo-omen_rig-6_adhoc_da4a0973": [
         "omen_rig-6",
         0.83,
-        "oar_robocurve_6e5c5408b5c09e62c7fd",
+        "robodojo-omen_rig-6_adhoc_da4a0973",
         [[0, "f06e18c8cbecfa5e8547"], [39, "217730aa036a398a3987"]],
     ],
     "robodojo-a5_rig-2_adhoc_9faf7e15": [
         "a5_rig-2",
         0.75,
-        "oar_robocurve_80855195c3383d849525",
+        "robodojo-a5_rig-2_adhoc_9faf7e15",
         [
             [0, "6975579afe2d156427d2"],
             [13, "d19cdb5f39bc5b40b106"],
@@ -2946,19 +2948,19 @@ COHORT = {
     "robodojo-omen_rig-2_adhoc_7cbd0b01": [
         "omen_rig-2",
         0.5,
-        "oar_robocurve_f14a58060672cdd8ce67",
+        "robodojo-omen_rig-2_adhoc_7cbd0b01",
         [[0, "d6f732e6be0ad484a3cd"], [39, "af25b4d5aee52e0db374"]],
     ],
     "robodojo-omen_rig-6_adhoc_5cb8cc2d": [
         "omen_rig-6",
         0.5,
-        "oar_robocurve_07801bea8aca110b8195",
+        "robodojo-omen_rig-6_adhoc_5cb8cc2d",
         [[0, "af55e3189a889cb336b5"], [39, "97c7cabd148c404500fb"]],
     ],
     "robodojo-omen_rig-6_adhoc_33bb04e4": [
         "omen_rig-6",
         0.1,
-        "oar_robocurve_d33fa52f4fafbaadde02",
+        "robodojo-omen_rig-6_adhoc_33bb04e4",
         [
             [0, "fd9323928d39fe3c03ef"],
             [12, "3ce77da1a860c6b01df0"],
@@ -2969,7 +2971,7 @@ COHORT = {
     "robodojo-a5_rig-2_adhoc_4a79b896": [
         "a5_rig-2",
         0.2,
-        "oar_robocurve_2ff978070ea94d7f0b9e",
+        "robodojo-a5_rig-2_adhoc_4a79b896",
         [
             [0, "2d6c2d81f52b1f2ca5fe"],
             [12, "7bb5512dc62ad37a53fc"],
@@ -2980,7 +2982,7 @@ COHORT = {
     "robodojo-a5_rig-2_adhoc_8f2e9f29": [
         "a5_rig-2",
         0.5,
-        "oar_robocurve_08835b92f9581a6a58cc",
+        "robodojo-a5_rig-2_adhoc_8f2e9f29",
         [
             [0, "709cd89ad7c594271b88"],
             [10, "c21b4940d81b565ba728"],
@@ -2991,13 +2993,13 @@ COHORT = {
     "robodojo-omen-2_rig-3_adhoc_d3de0b5d": [
         "omen-2_rig-3",
         0.75,
-        "oar_robocurve_5ba783b8e965f5a45ebd",
+        "robodojo-omen-2_rig-3_adhoc_d3de0b5d",
         [[0, "93832a502335669e9e9e"], [39, "35cf676ca2545867a353"]],
     ],
     "robodojo-omen-2_rig-4_adhoc_a52863b5": [
         "omen-2_rig-4",
         0.75,
-        "oar_robocurve_8ed96b81100ca3b16836",
+        "robodojo-omen-2_rig-4_adhoc_a52863b5",
         [
             [0, "8ba9a3676dddc5504931"],
             [12, "b7290644bc2df565b655"],
@@ -3008,13 +3010,13 @@ COHORT = {
     "robodojo-omen_rig-1_adhoc_f6851088": [
         "omen_rig-1",
         0.5,
-        "oar_robocurve_9dfa3bbd6d38464132f7",
+        "robodojo-omen_rig-1_adhoc_f6851088",
         [[0, "b8faf1731d23147fdb6a"], [40, "f2b374fb0f3c09e507d9"]],
     ],
     "robodojo-a5_rig-6_adhoc_53705a8d": [
         "a5_rig-6",
         0.25,
-        "oar_robocurve_e0e4e903b7afe1389c12",
+        "robodojo-a5_rig-6_adhoc_53705a8d",
         [
             [0, "4878d7fef8dbc51a37a8"],
             [10, "399646d178073b4f945c"],
@@ -3025,7 +3027,7 @@ COHORT = {
     "robodojo-a5_rig-1_adhoc_537da573": [
         "a5_rig-1",
         0.3,
-        "oar_robocurve_7d6fb0c2f15b7cb74957",
+        "robodojo-a5_rig-1_adhoc_537da573",
         [
             [0, "14a06fb8a087edd109a6"],
             [18, "d6d43908611b135c9469"],
@@ -3035,7 +3037,7 @@ COHORT = {
     "robodojo-a5_rig-2_adhoc_20b54d19": [
         "a5_rig-2",
         0.2,
-        "oar_robocurve_6b100786f9f73828b99c",
+        "robodojo-a5_rig-2_adhoc_20b54d19",
         [
             [0, "7246e633e1697a210b88"],
             [11, "92eac1b501debf75b111"],
@@ -3046,7 +3048,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_08b50c22": [
         "omen-2_rig-5",
         0.75,
-        "oar_robocurve_558c2906cb0dc9a6b3ff",
+        "robodojo-omen-2_rig-5_adhoc_08b50c22",
         [
             [0, "f27fefd7096bbb59092c"],
             [13, "bfd5588bee557c00d7cf"],
@@ -3057,7 +3059,7 @@ COHORT = {
     "robodojo-omen-2_rig-4_adhoc_d438219f": [
         "omen-2_rig-4",
         0.75,
-        "oar_robocurve_46869d751a881364390c",
+        "robodojo-omen-2_rig-4_adhoc_d438219f",
         [
             [0, "64919c52f9c31f58c40f"],
             [7, "42016ea045a914846c54"],
@@ -3068,7 +3070,7 @@ COHORT = {
     "robodojo-a5_rig-1_adhoc_698d4c66": [
         "a5_rig-1",
         0.8,
-        "oar_robocurve_14c6fd2333b5ecea7865",
+        "robodojo-a5_rig-1_adhoc_698d4c66",
         [
             [0, "d216cd2f84004985ca30"],
             [19, "010a836a2bc506a9d015"],
@@ -3078,7 +3080,7 @@ COHORT = {
     "robodojo-omen-2_rig-4_adhoc_6a430c0e": [
         "omen-2_rig-4",
         0.1,
-        "oar_robocurve_8c03dd49764349e7952b",
+        "robodojo-omen-2_rig-4_adhoc_6a430c0e",
         [
             [0, "f080a262a2e810a8cdd0"],
             [13, "f2c905daa19f992bdb6a"],
@@ -3089,7 +3091,7 @@ COHORT = {
     "robodojo-a5_rig-6_adhoc_fd9894e0": [
         "a5_rig-6",
         0.25,
-        "oar_robocurve_bfe17bf644c7b4553e93",
+        "robodojo-a5_rig-6_adhoc_fd9894e0",
         [
             [0, "98269b9b6e2b86a72546"],
             [11, "9b191b6a20bebbb4e1a8"],
@@ -3100,19 +3102,19 @@ COHORT = {
     "robodojo-omen_rig-2_adhoc_37ff2e6c": [
         "omen_rig-2",
         0.5,
-        "oar_robocurve_7ee7db0875aa95bd441b",
+        "robodojo-omen_rig-2_adhoc_37ff2e6c",
         [[0, "8852db32762be4157c1d"], [39, "04add16cc41875b3790c"]],
     ],
     "robodojo-omen-2_rig-3_adhoc_2b830f2e": [
         "omen-2_rig-3",
         0.75,
-        "oar_robocurve_4ef5fd7cb23a6946ce60",
+        "robodojo-omen-2_rig-3_adhoc_2b830f2e",
         [[0, "6ae739931c924fae3c52"], [40, "86dc6924c91e2beb3a1e"]],
     ],
     "robodojo-omen-2_rig-5_adhoc_b45a20a4": [
         "omen-2_rig-5",
         0.1,
-        "oar_robocurve_0440dbc9eee9ccc9f433",
+        "robodojo-omen-2_rig-5_adhoc_b45a20a4",
         [
             [0, "83585bd16a53cf920472"],
             [5, "3d991c1a489dc6d5743c"],
@@ -3123,7 +3125,7 @@ COHORT = {
     "robodojo-a5_rig-5_adhoc_8ba2247d": [
         "a5_rig-5",
         0.75,
-        "oar_robocurve_8b31aa76c176f503cf9f",
+        "robodojo-a5_rig-5_adhoc_8ba2247d",
         [
             [0, "c2b813fa9d95333c8046"],
             [13, "34e3d106024066e228aa"],
@@ -3134,7 +3136,7 @@ COHORT = {
     "robodojo-a5_rig-6_adhoc_8a06ca33": [
         "a5_rig-6",
         0.25,
-        "oar_robocurve_3eb1af583532740dc05b",
+        "robodojo-a5_rig-6_adhoc_8a06ca33",
         [
             [0, "d6c6ed1efc3e42dd6b32"],
             [13, "76e7865077f8ed9e0c17"],
@@ -3145,19 +3147,19 @@ COHORT = {
     "robodojo-omen-2_rig-3_adhoc_7d7ee487": [
         "omen-2_rig-3",
         0.75,
-        "oar_robocurve_c93de1f39d386bd53d15",
+        "robodojo-omen-2_rig-3_adhoc_7d7ee487",
         [[0, "e653f6cf19aba778b1cd"], [40, "61569fb5865d7636e5e3"]],
     ],
     "robodojo-omen_rig-2_adhoc_32aa1cbd": [
         "omen_rig-2",
         0.5,
-        "oar_robocurve_0816f0e8ee9026b1c53d",
+        "robodojo-omen_rig-2_adhoc_32aa1cbd",
         [[0, "e7beaef337d42e16990b"], [38, "f2fd1f78570831ccc87c"]],
     ],
     "robodojo-omen_rig-1_adhoc_c89e9e50": [
         "omen_rig-1",
         0.75,
-        "oar_robocurve_6158733077d45d1eb2cf",
+        "robodojo-omen_rig-1_adhoc_c89e9e50",
         [
             [0, "b60e4d9baac686549000"],
             [13, "d8cae83662f3c1f61104"],
@@ -3168,7 +3170,7 @@ COHORT = {
     "robodojo-a5_rig-1_adhoc_50ff2354": [
         "a5_rig-1",
         0.3,
-        "oar_robocurve_8ed4ce7b2b10cf026b43",
+        "robodojo-a5_rig-1_adhoc_50ff2354",
         [
             [0, "99d173449193428f4c31"],
             [19, "e57e785e77e320e36e29"],
@@ -3178,13 +3180,13 @@ COHORT = {
     "robodojo-omen-2_rig-3_adhoc_2f898da5": [
         "omen-2_rig-3",
         0.75,
-        "oar_robocurve_ad9de89c361280391284",
+        "robodojo-omen-2_rig-3_adhoc_2f898da5",
         [[0, "13c4c804cd075cbbca2f"], [40, "168bc380ce37819256df"]],
     ],
     "robodojo-a5_rig-4_adhoc_0ab0d6ed": [
         "a5_rig-4",
         0.83,
-        "oar_robocurve_ef9d2c632e38440ee2e3",
+        "robodojo-a5_rig-4_adhoc_0ab0d6ed",
         [
             [0, "80b1f2c7e13921158b96"],
             [20, "a3aecc8ac33b59f579ca"],
@@ -3194,7 +3196,7 @@ COHORT = {
     "robodojo-omen_rig-6_adhoc_7fb0e624": [
         "omen_rig-6",
         0.1,
-        "oar_robocurve_afd7397e3d97345c41b2",
+        "robodojo-omen_rig-6_adhoc_7fb0e624",
         [
             [0, "6512ec38bef994cb960e"],
             [9, "be9725e27243328a39fb"],
@@ -3205,7 +3207,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_edc822cb": [
         "omen-2_rig-5",
         0.1,
-        "oar_robocurve_ab0fb762a3921770cbcc",
+        "robodojo-omen-2_rig-5_adhoc_edc822cb",
         [
             [0, "f4f327c06bb3fc1dbbec"],
             [4, "ff9472764c66a48936b0"],
@@ -3216,7 +3218,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_0e86fe0e": [
         "omen-2_rig-5",
         0.5,
-        "oar_robocurve_30ddc7d8973c0df18e43",
+        "robodojo-omen-2_rig-5_adhoc_0e86fe0e",
         [
             [0, "8b6d6fab2e3e67e7dfbb"],
             [11, "fa50c39476ae389b4ebd"],
@@ -3227,7 +3229,7 @@ COHORT = {
     "robodojo-omen_rig-1_adhoc_2f92eb67": [
         "omen_rig-1",
         0.5,
-        "oar_robocurve_e3411980d741f58819d1",
+        "robodojo-omen_rig-1_adhoc_2f92eb67",
         [
             [0, "09d7c1772de0c2697c02"],
             [12, "088995c98b7bc5d4d3b8"],
@@ -3238,7 +3240,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_2149a836": [
         "omen-2_rig-5",
         0.75,
-        "oar_robocurve_e1460fcbeea6c959737d",
+        "robodojo-omen-2_rig-5_adhoc_2149a836",
         [
             [0, "242b5d1d92d2d1474822"],
             [10, "26fac01abe43c2aa29a1"],
@@ -3249,13 +3251,13 @@ COHORT = {
     "robodojo-omen_rig-6_adhoc_16bb9be6": [
         "omen_rig-6",
         0.83,
-        "oar_robocurve_9683ae3c0adee2afcf36",
+        "robodojo-omen_rig-6_adhoc_16bb9be6",
         [[0, "ab2bbadd19256d8c292e"], [39, "af2a18f701c123cb66c5"]],
     ],
     "robodojo-a5_rig-1_adhoc_f0da0ca3": [
         "a5_rig-1",
         0.5,
-        "oar_robocurve_7ed50d6cd30303ee8b45",
+        "robodojo-a5_rig-1_adhoc_f0da0ca3",
         [
             [0, "b44a281a462d600cb3a0"],
             [19, "40c6cc49b1cf1c0ce372"],
@@ -3265,7 +3267,7 @@ COHORT = {
     "robodojo-a5_rig-4_adhoc_931da248": [
         "a5_rig-4",
         0.5,
-        "oar_robocurve_68193470f733d446c046",
+        "robodojo-a5_rig-4_adhoc_931da248",
         [
             [0, "7a60338bcb4bf84ba308"],
             [20, "c304862d5a18e38eeda2"],
@@ -3275,7 +3277,7 @@ COHORT = {
     "robodojo-a5_rig-4_adhoc_a68a5402": [
         "a5_rig-4",
         0.83,
-        "oar_robocurve_d872780477fe8fae72c8",
+        "robodojo-a5_rig-4_adhoc_a68a5402",
         [
             [0, "4a0e6994659308e64526"],
             [20, "03507cbff5707e65dde7"],
@@ -3285,7 +3287,7 @@ COHORT = {
     "robodojo-a5_rig-5_adhoc_6bb8625e": [
         "a5_rig-5",
         0.75,
-        "oar_robocurve_89bd7372fa7fba7306ea",
+        "robodojo-a5_rig-5_adhoc_6bb8625e",
         [
             [0, "7cab7fe3c66f2249e91e"],
             [13, "fc9e5ec7b5e6721201a4"],
@@ -3296,7 +3298,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_39629402": [
         "omen-2_rig-5",
         0.1,
-        "oar_robocurve_e30161c6e847071f4cd4",
+        "robodojo-omen-2_rig-5_adhoc_39629402",
         [
             [0, "9efd75dd1e22465a893c"],
             [8, "d9c2eec86ce4a6d9102c"],
@@ -3307,7 +3309,7 @@ COHORT = {
     "robodojo-a5_rig-5_adhoc_ed4aa602": [
         "a5_rig-5",
         0.2,
-        "oar_robocurve_8ff7f3f1cacce19df015",
+        "robodojo-a5_rig-5_adhoc_ed4aa602",
         [
             [0, "5f25e72c830c62eae1f2"],
             [11, "30c386f5a902edcd8a8d"],
@@ -3318,13 +3320,13 @@ COHORT = {
     "robodojo-omen_rig-2_adhoc_0ad9f05e": [
         "omen_rig-2",
         0.5,
-        "oar_robocurve_6f426882506846ee72c4",
+        "robodojo-omen_rig-2_adhoc_0ad9f05e",
         [[0, "dda17ff39c543ae1c608"], [39, "5d41daf671814dea94c6"]],
     ],
     "robodojo-a5_rig-1_adhoc_83a23865": [
         "a5_rig-1",
         0.5,
-        "oar_robocurve_4c5c882ddf15d0ed2bd5",
+        "robodojo-a5_rig-1_adhoc_83a23865",
         [
             [0, "c8f48259d74b079292da"],
             [20, "14b208c6bdc406db7e9b"],
@@ -3334,13 +3336,13 @@ COHORT = {
     "robodojo-omen_rig-2_adhoc_88d84afa": [
         "omen_rig-2",
         0.5,
-        "oar_robocurve_7963f0c43f5b0a588101",
+        "robodojo-omen_rig-2_adhoc_88d84afa",
         [[0, "9246d396092d5b32fc7a"], [38, "631d8ce68c7650f505a5"]],
     ],
     "robodojo-omen_rig-6_adhoc_4cac17a4": [
         "omen_rig-6",
         0.2,
-        "oar_robocurve_9c23c824daa6d6bbed67",
+        "robodojo-omen_rig-6_adhoc_4cac17a4",
         [
             [0, "fec2dfdeb782af301df7"],
             [13, "2a9c3f4eeac09eb8203e"],
@@ -3351,13 +3353,13 @@ COHORT = {
     "robodojo-omen_rig-1_adhoc_3869b509": [
         "omen_rig-1",
         0.8,
-        "oar_robocurve_b3ba6cb6194ec2132bdb",
+        "robodojo-omen_rig-1_adhoc_3869b509",
         [[0, "b139698a89656dda7fdc"], [34, "1c6c51f08939ea7af56f"]],
     ],
     "robodojo-a5_rig-1_adhoc_2b6e271e": [
         "a5_rig-1",
         0.3,
-        "oar_robocurve_730eeadc6d2b879ae229",
+        "robodojo-a5_rig-1_adhoc_2b6e271e",
         [
             [0, "60e36292f28842577f3d"],
             [19, "7bdbcf341c5c9881b0fc"],
@@ -3367,13 +3369,13 @@ COHORT = {
     "robodojo-omen-2_rig-3_adhoc_eaaa7c5d": [
         "omen-2_rig-3",
         0.75,
-        "oar_robocurve_4a1182dd65d5a7fa8faa",
+        "robodojo-omen-2_rig-3_adhoc_eaaa7c5d",
         [[0, "60f6e6544e46188f658b"], [39, "0382b3ba528f4814011b"]],
     ],
     "robodojo-omen-2_rig-5_adhoc_b53b12e6": [
         "omen-2_rig-5",
         0.75,
-        "oar_robocurve_d84702ae2fda49b6d2f7",
+        "robodojo-omen-2_rig-5_adhoc_b53b12e6",
         [
             [0, "6771a08d24f76377360f"],
             [13, "566cf6979526375f163a"],
@@ -3384,13 +3386,13 @@ COHORT = {
     "robodojo-omen-2_rig-3_adhoc_b67959fe": [
         "omen-2_rig-3",
         0.75,
-        "oar_robocurve_b848916f37ac9c0592cf",
+        "robodojo-omen-2_rig-3_adhoc_b67959fe",
         [[0, "186a3cb46d1997c654d0"], [39, "136e2e61c2527920b195"]],
     ],
     "robodojo-a5_rig-6_adhoc_2a1a807f": [
         "a5_rig-6",
         0.83,
-        "oar_robocurve_53278d721c11b98dcb35",
+        "robodojo-a5_rig-6_adhoc_2a1a807f",
         [
             [0, "3412d8c68a0ba9fd1d89"],
             [20, "b5ff5d6a4491db38f114"],
@@ -3400,7 +3402,7 @@ COHORT = {
     "robodojo-a5_rig-1_adhoc_fbc3db12": [
         "a5_rig-1",
         0.25,
-        "oar_robocurve_d470ed7cb21caf59fd52",
+        "robodojo-a5_rig-1_adhoc_fbc3db12",
         [
             [0, "9bdacfb5329feb9af237"],
             [13, "017595b7359d9c0eff22"],
@@ -3411,7 +3413,7 @@ COHORT = {
     "robodojo-a5_rig-4_adhoc_d7122a99": [
         "a5_rig-4",
         0.5,
-        "oar_robocurve_3642e0a98179a4c6ee3c",
+        "robodojo-a5_rig-4_adhoc_d7122a99",
         [
             [0, "b275b6c23a9dab905cb5"],
             [20, "6152c16cfd98fbb14deb"],
@@ -3421,7 +3423,7 @@ COHORT = {
     "robodojo-a5_rig-1_adhoc_e13752f5": [
         "a5_rig-1",
         0.3,
-        "oar_robocurve_3eca76d985c8d849676a",
+        "robodojo-a5_rig-1_adhoc_e13752f5",
         [
             [0, "f810827f6d2e1032389e"],
             [20, "bc92090c611a7aab475e"],
@@ -3431,7 +3433,7 @@ COHORT = {
     "robodojo-a5_rig-6_adhoc_01223e98": [
         "a5_rig-6",
         0.83,
-        "oar_robocurve_e043fdea2c5448b06613",
+        "robodojo-a5_rig-6_adhoc_01223e98",
         [
             [0, "810d734b220b1237f5ba"],
             [20, "4b6c82c7797c3f466f53"],
@@ -3441,7 +3443,7 @@ COHORT = {
     "robodojo-omen_rig-1_adhoc_2c19a832": [
         "omen_rig-1",
         0.1,
-        "oar_robocurve_b7dd73fdf3a962b83a16",
+        "robodojo-omen_rig-1_adhoc_2c19a832",
         [
             [0, "cefbf0fbc06ab0d462c6"],
             [13, "2f9dec072601164f926c"],
@@ -3452,7 +3454,7 @@ COHORT = {
     "robodojo-omen-2_rig-1_adhoc_571202bf": [
         "omen-2_rig-1",
         0.75,
-        "oar_robocurve_a7a7b2894223da493d2f",
+        "robodojo-omen-2_rig-1_adhoc_571202bf",
         [
             [0, "aa80f49864b8ac780e4b"],
             [13, "aac05439b4ae007388d8"],
@@ -3463,25 +3465,25 @@ COHORT = {
     "robodojo-omen-2_rig-3_adhoc_fe08f93a": [
         "omen-2_rig-3",
         0.75,
-        "oar_robocurve_222b2cefc94e95e48ca9",
+        "robodojo-omen-2_rig-3_adhoc_fe08f93a",
         [[0, "e310492e966360a92e7f"], [39, "7da465289f308e9b2dc6"]],
     ],
     "robodojo-omen-2_rig-1_adhoc_2149b543": [
         "omen-2_rig-1",
         0.9,
-        "oar_robocurve_2774503d06327cb6daa7",
+        "robodojo-omen-2_rig-1_adhoc_2149b543",
         [[0, "2f7ebb2d35e500ad736b"], [38, "449e91ce0e4da6cea586"]],
     ],
     "robodojo-omen-2_rig-3_adhoc_490b7dd2": [
         "omen-2_rig-3",
         0.75,
-        "oar_robocurve_971cdbfc7eae30ee6586",
+        "robodojo-omen-2_rig-3_adhoc_490b7dd2",
         [[0, "236f5caedada276de0ed"], [39, "cc056f6ee2843795b939"]],
     ],
     "robodojo-omen_rig-6_adhoc_23d6429d": [
         "omen_rig-6",
         0.1,
-        "oar_robocurve_3140f920c80273ac9299",
+        "robodojo-omen_rig-6_adhoc_23d6429d",
         [
             [0, "efe7ca001f5e68c3c2df"],
             [13, "2c6633502e6e0cc3e32d"],
@@ -3492,7 +3494,7 @@ COHORT = {
     "robodojo-omen-2_rig-4_adhoc_636e548a": [
         "omen-2_rig-4",
         0.5,
-        "oar_robocurve_82c930fea87556969718",
+        "robodojo-omen-2_rig-4_adhoc_636e548a",
         [
             [0, "3a8b2780f8f1afca2db2"],
             [9, "837dc0883d7594472771"],
@@ -3503,7 +3505,7 @@ COHORT = {
     "robodojo-omen_rig-1_adhoc_036af9e8": [
         "omen_rig-1",
         0.1,
-        "oar_robocurve_7ea0aedf1e332860efc3",
+        "robodojo-omen_rig-1_adhoc_036af9e8",
         [
             [0, "12783b937129dd30558f"],
             [11, "f18114662e108b2a7481"],
@@ -3514,7 +3516,7 @@ COHORT = {
     "robodojo-a5_rig-2_adhoc_4a5b12e8": [
         "a5_rig-2",
         0.2,
-        "oar_robocurve_e14fa2b22f7da31acb6d",
+        "robodojo-a5_rig-2_adhoc_4a5b12e8",
         [
             [0, "d4d82333e52ff476aeac"],
             [8, "5fd67900e11d5cf82225"],
@@ -3525,13 +3527,13 @@ COHORT = {
     "robodojo-omen_rig-2_adhoc_8e22f16f": [
         "omen_rig-2",
         0.5,
-        "oar_robocurve_d3b283495dc3bfa09095",
+        "robodojo-omen_rig-2_adhoc_8e22f16f",
         [[0, "5e8e532f18172e320ec9"], [32, "b2bfdd232acdc219698e"]],
     ],
     "robodojo-a5_rig-4_adhoc_79781722": [
         "a5_rig-4",
         0.83,
-        "oar_robocurve_7f4620884aeb9d2fa672",
+        "robodojo-a5_rig-4_adhoc_79781722",
         [
             [0, "6da2f42f7cbf1626deb8"],
             [20, "aefa3b3d791a8e061256"],
@@ -3541,7 +3543,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_df033ca4": [
         "omen-2_rig-5",
         0.4,
-        "oar_robocurve_f6dd00c7d4be21f42901",
+        "robodojo-omen-2_rig-5_adhoc_df033ca4",
         [
             [0, "7bf1aafb12a3d6e89796"],
             [13, "55d4deb526ad521b0c31"],
@@ -3552,7 +3554,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_36ebab2c": [
         "omen-2_rig-5",
         0.1,
-        "oar_robocurve_d0a0def235b5e81efd86",
+        "robodojo-omen-2_rig-5_adhoc_36ebab2c",
         [
             [0, "b6da06e4ad4e63e7f552"],
             [6, "c07445750797f0689f87"],
@@ -3563,25 +3565,25 @@ COHORT = {
     "robodojo-omen_rig-6_adhoc_922137b1": [
         "omen_rig-6",
         0.83,
-        "oar_robocurve_0f2f62cd841991bc726f",
+        "robodojo-omen_rig-6_adhoc_922137b1",
         [[0, "8a1b91c522f3154e8346"], [40, "9deb2d0a3e2728916ce7"]],
     ],
     "robodojo-omen_rig-2_adhoc_b9eac4d6": [
         "omen_rig-2",
         0.5,
-        "oar_robocurve_e29ff29210f2164f33ef",
+        "robodojo-omen_rig-2_adhoc_b9eac4d6",
         [[0, "743820d4b3f2a9be80ba"], [31, "def0854ba5d6610c1ac7"]],
     ],
     "robodojo-omen_rig-2_adhoc_a4a9f0e4": [
         "omen_rig-2",
         0.5,
-        "oar_robocurve_541cda3481dbcbf87142",
+        "robodojo-omen_rig-2_adhoc_a4a9f0e4",
         [[0, "ad56beb962144efb6016"], [31, "4a16ff34632088f62d77"]],
     ],
     "robodojo-omen-2_rig-1_adhoc_3f4bf34d": [
         "omen-2_rig-1",
         0.3,
-        "oar_robocurve_ae13844b39ee310beae7",
+        "robodojo-omen-2_rig-1_adhoc_3f4bf34d",
         [
             [0, "daab2ebaeed03f456c27"],
             [20, "7b7c6097c134d0b1749b"],
@@ -3591,19 +3593,19 @@ COHORT = {
     "robodojo-omen_rig-2_adhoc_41375170": [
         "omen_rig-2",
         0.5,
-        "oar_robocurve_09e6df4af7ac0803226b",
+        "robodojo-omen_rig-2_adhoc_41375170",
         [[0, "e344fa241274c89ee354"], [39, "d7041d185994b35b2a14"]],
     ],
     "robodojo-omen-2_rig-3_adhoc_b8e64503": [
         "omen-2_rig-3",
         0.75,
-        "oar_robocurve_2c7b73db6559f91ae74a",
+        "robodojo-omen-2_rig-3_adhoc_b8e64503",
         [[0, "8bb9ba620babf085d513"], [40, "888a609b880d179254c5"]],
     ],
     "robodojo-omen_rig-1_adhoc_170ebfbc": [
         "omen_rig-1",
         0.1,
-        "oar_robocurve_be4ce6364e3bd6d439e2",
+        "robodojo-omen_rig-1_adhoc_170ebfbc",
         [
             [0, "45c50e5a6613544f4449"],
             [10, "8acb47ce9031052a8a33"],
@@ -3614,7 +3616,7 @@ COHORT = {
     "robodojo-a5_rig-2_adhoc_6f13b831": [
         "a5_rig-2",
         0.2,
-        "oar_robocurve_7fa87ce193ae4b57dab8",
+        "robodojo-a5_rig-2_adhoc_6f13b831",
         [
             [0, "5b33fcf9ef8ed9b29e07"],
             [10, "7c263a85f625b88408e6"],
@@ -3625,7 +3627,7 @@ COHORT = {
     "robodojo-omen_rig-2_adhoc_e88b031f": [
         "omen_rig-2",
         0.1,
-        "oar_robocurve_8eedcc8e8d4f9d098514",
+        "robodojo-omen_rig-2_adhoc_e88b031f",
         [
             [0, "279ba84d0be640d8689a"],
             [13, "daab8f64c2891fc0c0c2"],
@@ -3636,7 +3638,7 @@ COHORT = {
     "robodojo-omen_rig-1_adhoc_5c08a8e1": [
         "omen_rig-1",
         0.5,
-        "oar_robocurve_2a4f97c0f19af3cddc21",
+        "robodojo-omen_rig-1_adhoc_5c08a8e1",
         [
             [0, "35de2ce71bb9b46f9cf3"],
             [20, "afd16c903c0ad350ac5e"],
@@ -3646,13 +3648,13 @@ COHORT = {
     "robodojo-omen_rig-1_adhoc_870b8cea": [
         "omen_rig-1",
         0.5,
-        "oar_robocurve_daa749826c05b288261c",
+        "robodojo-omen_rig-1_adhoc_870b8cea",
         [[0, "45366f5b283504457246"], [38, "024720337e41649267f5"]],
     ],
     "robodojo-omen-2_rig-1_adhoc_47bed894": [
         "omen-2_rig-1",
         0.8,
-        "oar_robocurve_32df394f1a128f818a62",
+        "robodojo-omen-2_rig-1_adhoc_47bed894",
         [
             [0, "61232ba2e977c0dee7a6"],
             [20, "89a27a41e81f84cdab79"],
@@ -3662,13 +3664,13 @@ COHORT = {
     "robodojo-omen_rig-1_adhoc_3adf2919": [
         "omen_rig-1",
         0.5,
-        "oar_robocurve_ca4c6602dc0efd9b9fe3",
+        "robodojo-omen_rig-1_adhoc_3adf2919",
         [[0, "fca8dae32b6084f2935b"], [40, "6bcf9fc553a5842b6259"]],
     ],
     "robodojo-a5_rig-6_adhoc_0bcd480f": [
         "a5_rig-6",
         0.83,
-        "oar_robocurve_c3bf4acf8253f1f0ef06",
+        "robodojo-a5_rig-6_adhoc_0bcd480f",
         [
             [0, "d58cfcb99d8b71a7f85d"],
             [19, "527c4c0c1e61e8736b08"],
@@ -3678,7 +3680,7 @@ COHORT = {
     "robodojo-omen-2_rig-4_adhoc_38fa582d": [
         "omen-2_rig-4",
         0.1,
-        "oar_robocurve_d1250fd3a2d4b70bbbb5",
+        "robodojo-omen-2_rig-4_adhoc_38fa582d",
         [
             [0, "552dfe40967cfc69d7f7"],
             [13, "16674716d35761800374"],
@@ -3689,7 +3691,7 @@ COHORT = {
     "robodojo-a5_rig-1_adhoc_efc12e48": [
         "a5_rig-1",
         0.25,
-        "oar_robocurve_2e69c940fd0b1b6a2931",
+        "robodojo-a5_rig-1_adhoc_efc12e48",
         [
             [0, "c59f42ea6aa860385e4f"],
             [13, "99d3e964e5316ff1efe3"],
@@ -3700,13 +3702,13 @@ COHORT = {
     "robodojo-omen-2_rig-3_adhoc_46d9522f": [
         "omen-2_rig-3",
         0.5,
-        "oar_robocurve_1248b3fd831ec183785b",
+        "robodojo-omen-2_rig-3_adhoc_46d9522f",
         [[0, "0841cb1ee1567c7142ac"], [34, "9f139936c66d266045a5"]],
     ],
     "robodojo-omen-2_rig-4_adhoc_e4716594": [
         "omen-2_rig-4",
         0.75,
-        "oar_robocurve_cb6107408663f3936984",
+        "robodojo-omen-2_rig-4_adhoc_e4716594",
         [
             [0, "af0047d79aa37f4da638"],
             [13, "44309530a732e5d26e1b"],
@@ -3717,7 +3719,7 @@ COHORT = {
     "robodojo-a5_rig-1_adhoc_a355503a": [
         "a5_rig-1",
         0.5,
-        "oar_robocurve_58629c58f7bbab95de13",
+        "robodojo-a5_rig-1_adhoc_a355503a",
         [
             [0, "ab9279ff4e14a728a74e"],
             [17, "36fbd678c254cd106484"],
@@ -3727,13 +3729,13 @@ COHORT = {
     "robodojo-omen_rig-1_adhoc_19de700a": [
         "omen_rig-1",
         0.3,
-        "oar_robocurve_bdc432d549b31c393094",
+        "robodojo-omen_rig-1_adhoc_19de700a",
         [[0, "cd303229ee56e0880aac"], [28, "75bc9a9aebf0d2888c95"]],
     ],
     "robodojo-a5_rig-4_adhoc_677ad0c9": [
         "a5_rig-4",
         0.83,
-        "oar_robocurve_313e4d75722cdfb0e2f7",
+        "robodojo-a5_rig-4_adhoc_677ad0c9",
         [
             [0, "01f30015058c325ff982"],
             [20, "328f1999a0744a3ac765"],
@@ -3743,13 +3745,13 @@ COHORT = {
     "robodojo-omen_rig-6_adhoc_9ae5d281": [
         "omen_rig-6",
         0.5,
-        "oar_robocurve_41129dbf4ff6b9fde561",
+        "robodojo-omen_rig-6_adhoc_9ae5d281",
         [[0, "04c315639e440e23310f"], [39, "a4409d7f0440311f7432"]],
     ],
     "robodojo-a5_rig-6_adhoc_3d93520f": [
         "a5_rig-6",
         0.83,
-        "oar_robocurve_65e379335d1ab4991c07",
+        "robodojo-a5_rig-6_adhoc_3d93520f",
         [
             [0, "e012d926f28f6a651543"],
             [13, "0a2f28260fdb3f8a868b"],
@@ -3759,7 +3761,7 @@ COHORT = {
     "robodojo-omen-2_rig-2_adhoc_d03ab532": [
         "omen-2_rig-2",
         0.25,
-        "oar_robocurve_ed06fe3dc17fb677fed0",
+        "robodojo-omen-2_rig-2_adhoc_d03ab532",
         [
             [0, "ec6f1e4a5267c1659431"],
             [12, "d1f685cbe8e4239e1727"],
@@ -3770,7 +3772,7 @@ COHORT = {
     "robodojo-a5_rig-4_adhoc_370cd289": [
         "a5_rig-4",
         0.83,
-        "oar_robocurve_331ee6b16e99f8e142e4",
+        "robodojo-a5_rig-4_adhoc_370cd289",
         [
             [0, "66fef1b370c622ba19fb"],
             [20, "425c48f6f9ad27dab362"],
@@ -3780,7 +3782,7 @@ COHORT = {
     "robodojo-a5_rig-2_adhoc_2d7e12ce": [
         "a5_rig-2",
         0.75,
-        "oar_robocurve_61a3c60a468876b4a110",
+        "robodojo-a5_rig-2_adhoc_2d7e12ce",
         [
             [0, "ba49f32ff3e1ffd1fbc9"],
             [12, "4d3cccd6ac4b2ce5372a"],
@@ -3791,7 +3793,7 @@ COHORT = {
     "robodojo-omen_rig-1_adhoc_4c0e69fe": [
         "omen_rig-1",
         0.5,
-        "oar_robocurve_c45d0985e8cc6aa87621",
+        "robodojo-omen_rig-1_adhoc_4c0e69fe",
         [
             [0, "80130b57599244e8aa0f"],
             [13, "e71daaa9f78dd9bd1c36"],
@@ -3802,7 +3804,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_832d0c0f": [
         "omen-2_rig-5",
         0.2,
-        "oar_robocurve_3279b1b3fd999b07df33",
+        "robodojo-omen-2_rig-5_adhoc_832d0c0f",
         [
             [0, "4aa5fdbc3aac7fcbfc1f"],
             [12, "8e0dec37c0ad47357a98"],
@@ -3813,7 +3815,7 @@ COHORT = {
     "robodojo-a5_rig-6_adhoc_89023136": [
         "a5_rig-6",
         0.55,
-        "oar_robocurve_d3e326d1dd47cd8e3776",
+        "robodojo-a5_rig-6_adhoc_89023136",
         [
             [0, "1b1a1662b74af1b83104"],
             [13, "a0abae3f2388210b44f4"],
@@ -3824,7 +3826,7 @@ COHORT = {
     "robodojo-omen_rig-6_adhoc_e4e62741": [
         "omen_rig-6",
         0.1,
-        "oar_robocurve_7e94b606e90ed6949d73",
+        "robodojo-omen_rig-6_adhoc_e4e62741",
         [
             [0, "1389ad6c1a9ed6dec22f"],
             [10, "9b20c63559e73eb4ea37"],
@@ -3835,7 +3837,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_a0b4d2bc": [
         "omen-2_rig-5",
         0.2,
-        "oar_robocurve_fb6ca82c2f09045a22f1",
+        "robodojo-omen-2_rig-5_adhoc_a0b4d2bc",
         [
             [0, "4cf74814bfc58bf0390b"],
             [9, "b0eb441c16c96e01f3a8"],
@@ -3846,13 +3848,13 @@ COHORT = {
     "robodojo-omen-2_rig-1_adhoc_46ccb6cc": [
         "omen-2_rig-1",
         0.5,
-        "oar_robocurve_de6374caaf0a2082a8b0",
+        "robodojo-omen-2_rig-1_adhoc_46ccb6cc",
         [[0, "6a8659a11612b1c4c195"], [38, "16654cada575af75ffd5"]],
     ],
     "robodojo-a5_rig-2_adhoc_2c6b259f": [
         "a5_rig-2",
         0.2,
-        "oar_robocurve_ce8a105c77b6f0367a4a",
+        "robodojo-a5_rig-2_adhoc_2c6b259f",
         [
             [0, "4c97d1449ab4f4c3d7fd"],
             [10, "dd77b87f2a73db2d85e0"],
@@ -3863,13 +3865,13 @@ COHORT = {
     "robodojo-omen-2_rig-3_adhoc_df5daeca": [
         "omen-2_rig-3",
         0.75,
-        "oar_robocurve_855bcfeb1d953d16c722",
+        "robodojo-omen-2_rig-3_adhoc_df5daeca",
         [[0, "e1f59a61db754fa963a7"], [40, "93ba3af55c4c0870b2ee"]],
     ],
     "robodojo-omen_rig-6_adhoc_c18d5157": [
         "omen_rig-6",
         0.1,
-        "oar_robocurve_07a1d9b457dc6430cd16",
+        "robodojo-omen_rig-6_adhoc_c18d5157",
         [
             [0, "9eb961a3cc65bb2139d6"],
             [11, "e45e4b3c366d496c3f9a"],
@@ -3880,19 +3882,19 @@ COHORT = {
     "robodojo-omen-2_rig-3_adhoc_7b62b58d": [
         "omen-2_rig-3",
         0.75,
-        "oar_robocurve_5467adee956c4f06eb57",
+        "robodojo-omen-2_rig-3_adhoc_7b62b58d",
         [[0, "8f40a8630c8d98afbf55"], [39, "cae65d4f0e946482e4d0"]],
     ],
     "robodojo-omen_rig-6_adhoc_4c04be32": [
         "omen_rig-6",
         0.5,
-        "oar_robocurve_33f3790cdf8c9b759395",
+        "robodojo-omen_rig-6_adhoc_4c04be32",
         [[0, "00ca71057d0885896d0b"], [39, "5ca0426a8a1bb2959364"]],
     ],
     "robodojo-omen-2_rig-4_adhoc_de8198f5": [
         "omen-2_rig-4",
         0.5,
-        "oar_robocurve_39b132ed8d227b2661c5",
+        "robodojo-omen-2_rig-4_adhoc_de8198f5",
         [
             [0, "95ee6b4023b73657307d"],
             [13, "3ab20885527feeba22bd"],
@@ -3903,19 +3905,19 @@ COHORT = {
     "robodojo-omen-2_rig-1_adhoc_c5d74cfb": [
         "omen-2_rig-1",
         0.9,
-        "oar_robocurve_f7512d4415767c8a2eb4",
+        "robodojo-omen-2_rig-1_adhoc_c5d74cfb",
         [[0, "5729d723623ce9b9bc3f"], [39, "4573c238f4732b4f8322"]],
     ],
     "robodojo-omen_rig-6_adhoc_1ddd5393": [
         "omen_rig-6",
         0.5,
-        "oar_robocurve_48587ca6203b317698ac",
+        "robodojo-omen_rig-6_adhoc_1ddd5393",
         [[0, "9ad9bc6d370a5cceec62"], [36, "50204321bd7f512790e6"]],
     ],
     "robodojo-a5_rig-1_adhoc_b17d77f7": [
         "a5_rig-1",
         0.1,
-        "oar_robocurve_ec788b24e91a45ddbd4a",
+        "robodojo-a5_rig-1_adhoc_b17d77f7",
         [
             [0, "761ca4a224d1a2a57bb2"],
             [12, "d2949c1a2ecdde5decf1"],
@@ -3926,7 +3928,7 @@ COHORT = {
     "robodojo-a5_rig-4_adhoc_bc9dce25": [
         "a5_rig-4",
         0.67,
-        "oar_robocurve_f5c270c7137b428237da",
+        "robodojo-a5_rig-4_adhoc_bc9dce25",
         [
             [0, "8c477b97239af68fc4e2"],
             [20, "58f06947e95ed3a584e4"],
@@ -3936,7 +3938,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_5adb4328": [
         "omen-2_rig-5",
         0.25,
-        "oar_robocurve_49b7ea371ed8ba00d3eb",
+        "robodojo-omen-2_rig-5_adhoc_5adb4328",
         [
             [0, "7d0dcadbcccabca70813"],
             [13, "5de40e691f78ba2aeb39"],
@@ -3947,7 +3949,7 @@ COHORT = {
     "robodojo-omen_rig-2_adhoc_5aa64742": [
         "omen_rig-2",
         0.1,
-        "oar_robocurve_8918903f038e922fdbb6",
+        "robodojo-omen_rig-2_adhoc_5aa64742",
         [
             [0, "296527852109833494ab"],
             [13, "055687911583bd0d0d2e"],
@@ -3958,7 +3960,7 @@ COHORT = {
     "robodojo-a5_rig-2_adhoc_98092668": [
         "a5_rig-2",
         0.2,
-        "oar_robocurve_07d8f4087d996002e020",
+        "robodojo-a5_rig-2_adhoc_98092668",
         [
             [0, "fc832da90d8f1883ff0f"],
             [11, "8d219214a4e51ee6938b"],
@@ -3969,7 +3971,7 @@ COHORT = {
     "robodojo-a5_rig-5_adhoc_396dc673": [
         "a5_rig-5",
         0.5,
-        "oar_robocurve_b12f24141c00bc8652a6",
+        "robodojo-a5_rig-5_adhoc_396dc673",
         [
             [0, "93ea79b803b6d12144aa"],
             [12, "0a209afa2985b40f4bc4"],
@@ -3980,7 +3982,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_61ce33d4": [
         "omen-2_rig-5",
         0.5,
-        "oar_robocurve_539fa3da520511e1f775",
+        "robodojo-omen-2_rig-5_adhoc_61ce33d4",
         [
             [0, "509956bf4708a4ee7147"],
             [7, "a9797daa27c972ff8ef1"],
@@ -3991,7 +3993,7 @@ COHORT = {
     "robodojo-omen-2_rig-2_adhoc_61febaee": [
         "omen-2_rig-2",
         0.25,
-        "oar_robocurve_8ab240113d66995a4335",
+        "robodojo-omen-2_rig-2_adhoc_61febaee",
         [
             [0, "27b1c018a42bcc15297d"],
             [13, "657ba2e4d47a4e5f88ab"],
@@ -4002,7 +4004,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_ce4c45a8": [
         "omen-2_rig-5",
         0.4,
-        "oar_robocurve_3970b1f769275b2a2caa",
+        "robodojo-omen-2_rig-5_adhoc_ce4c45a8",
         [
             [0, "9883d349efbd3d642d1c"],
             [13, "69027bf3552ae51a2844"],
@@ -4013,7 +4015,7 @@ COHORT = {
     "robodojo-omen_rig-1_adhoc_9ec8dff4": [
         "omen_rig-1",
         0.5,
-        "oar_robocurve_0427d96d8dde965f6be2",
+        "robodojo-omen_rig-1_adhoc_9ec8dff4",
         [
             [0, "d87fb6488118a9a62089"],
             [13, "b901a574dcdaf8eb2dd8"],
@@ -4024,7 +4026,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_8c497c38": [
         "omen-2_rig-5",
         0.2,
-        "oar_robocurve_9b5f15faa4cf8572860b",
+        "robodojo-omen-2_rig-5_adhoc_8c497c38",
         [
             [0, "f4a4f513f2f259552055"],
             [9, "80a1f796c928ca6a47f3"],
@@ -4035,7 +4037,7 @@ COHORT = {
     "robodojo-a5_rig-2_adhoc_ee7f975c": [
         "a5_rig-2",
         0.2,
-        "oar_robocurve_7f78a6ab36a6ebf29a60",
+        "robodojo-a5_rig-2_adhoc_ee7f975c",
         [
             [0, "26b72588440a0a1a8c5e"],
             [9, "566c269a418e1db6e252"],
@@ -4046,7 +4048,7 @@ COHORT = {
     "robodojo-a5_rig-6_adhoc_45ed6a2c": [
         "a5_rig-6",
         0.4,
-        "oar_robocurve_909c5c7316adaf1927bb",
+        "robodojo-a5_rig-6_adhoc_45ed6a2c",
         [
             [0, "855785514b6ba8f74c84"],
             [11, "b9151d155a79db28e188"],
@@ -4057,7 +4059,7 @@ COHORT = {
     "robodojo-a5_rig-6_adhoc_3a5437db": [
         "a5_rig-6",
         0.83,
-        "oar_robocurve_c0e67276772ce809bfb3",
+        "robodojo-a5_rig-6_adhoc_3a5437db",
         [
             [0, "4da0ada7410611cfb9d9"],
             [19, "de6c449062d54a8c47eb"],
@@ -4067,7 +4069,7 @@ COHORT = {
     "robodojo-a5_rig-2_adhoc_57a530f0": [
         "a5_rig-2",
         0.5,
-        "oar_robocurve_a8487a64ab787738ff49",
+        "robodojo-a5_rig-2_adhoc_57a530f0",
         [
             [0, "620af83e660f699bfd8e"],
             [13, "49544a73ffcc9ebee036"],
@@ -4078,7 +4080,7 @@ COHORT = {
     "robodojo-a5_rig-4_adhoc_43c42710": [
         "a5_rig-4",
         0.5,
-        "oar_robocurve_24685be69966f72f216b",
+        "robodojo-a5_rig-4_adhoc_43c42710",
         [
             [0, "c7adff0abfc454968a9a"],
             [18, "e75e92d98e6baadb95cd"],
@@ -4088,7 +4090,7 @@ COHORT = {
     "robodojo-a5_rig-5_adhoc_63822420": [
         "a5_rig-5",
         0.2,
-        "oar_robocurve_b080c7ee390d2a1b99f4",
+        "robodojo-a5_rig-5_adhoc_63822420",
         [
             [0, "276223b26e59a10df010"],
             [13, "deeed233f414852acd26"],
@@ -4099,7 +4101,7 @@ COHORT = {
     "robodojo-a5_rig-5_adhoc_0d738346": [
         "a5_rig-5",
         0.75,
-        "oar_robocurve_e283bd251131d1e71579",
+        "robodojo-a5_rig-5_adhoc_0d738346",
         [
             [0, "78b6d9efe6a878e956cb"],
             [13, "241b32340c9a96904b67"],
@@ -4110,7 +4112,7 @@ COHORT = {
     "robodojo-a5_rig-1_adhoc_59aaf02e": [
         "a5_rig-1",
         0.3,
-        "oar_robocurve_77a1ca9a597d0e5bf798",
+        "robodojo-a5_rig-1_adhoc_59aaf02e",
         [
             [0, "41f2b3e1d321359f5aaa"],
             [18, "651a41ec81cf074313bc"],
@@ -4120,7 +4122,7 @@ COHORT = {
     "robodojo-a5_rig-5_adhoc_87ca5d65": [
         "a5_rig-5",
         0.5,
-        "oar_robocurve_0fef3065807bd8cb2d70",
+        "robodojo-a5_rig-5_adhoc_87ca5d65",
         [
             [0, "9fb2eb1cb7ea597c08e1"],
             [13, "1e51adf75eab6075566d"],
@@ -4131,7 +4133,7 @@ COHORT = {
     "robodojo-omen-2_rig-2_adhoc_fabe7d84": [
         "omen-2_rig-2",
         0.7,
-        "oar_robocurve_4a9e38a7ee5ca68dbf53",
+        "robodojo-omen-2_rig-2_adhoc_fabe7d84",
         [
             [0, "b9b777265619d390b35e"],
             [13, "aea4e720d4e9efe3a2e4"],
@@ -4142,13 +4144,13 @@ COHORT = {
     "robodojo-omen_rig-6_adhoc_01055384": [
         "omen_rig-6",
         0.5,
-        "oar_robocurve_0641a4e9595cec7690af",
+        "robodojo-omen_rig-6_adhoc_01055384",
         [[0, "8ec690bd49a1cf86ba34"], [38, "35cdb28112bb4831430f"]],
     ],
     "robodojo-omen_rig-2_adhoc_bac8dc63": [
         "omen_rig-2",
         0.5,
-        "oar_robocurve_95064f35866a16fd4256",
+        "robodojo-omen_rig-2_adhoc_bac8dc63",
         [
             [0, "baeb028ee874b3a3e18c"],
             [16, "63c12acec5e2a733fbe3"],
@@ -4158,7 +4160,7 @@ COHORT = {
     "robodojo-a5_rig-1_adhoc_c144e545": [
         "a5_rig-1",
         0.3,
-        "oar_robocurve_e2caad010b3d43e82e4b",
+        "robodojo-a5_rig-1_adhoc_c144e545",
         [
             [0, "38683247d5eeefeead0e"],
             [19, "fb6e4648933864cc953c"],
@@ -4168,7 +4170,7 @@ COHORT = {
     "robodojo-omen-2_rig-4_adhoc_e60ab79d": [
         "omen-2_rig-4",
         0.5,
-        "oar_robocurve_65646c308fc8625c4270",
+        "robodojo-omen-2_rig-4_adhoc_e60ab79d",
         [
             [0, "ecfab6a53a2755518636"],
             [8, "e3383e0d6ebc26b0f828"],
@@ -4179,7 +4181,7 @@ COHORT = {
     "robodojo-omen_rig-1_adhoc_c687363b": [
         "omen_rig-1",
         0.2,
-        "oar_robocurve_eaa16976924bf5d27200",
+        "robodojo-omen_rig-1_adhoc_c687363b",
         [
             [0, "7fd49412efeb3b169d46"],
             [13, "4c6291ecdd7df128eec5"],
@@ -4190,19 +4192,19 @@ COHORT = {
     "robodojo-omen_rig-2_adhoc_8104a22e": [
         "omen_rig-2",
         0.5,
-        "oar_robocurve_c4e1a2e603734255eeeb",
+        "robodojo-omen_rig-2_adhoc_8104a22e",
         [[0, "b8130b08db8f49c0c2e4"], [39, "5591c2545e207c7593d2"]],
     ],
     "robodojo-omen-2_rig-3_adhoc_2490eb28": [
         "omen-2_rig-3",
         0.75,
-        "oar_robocurve_c29bf673bd83bd1a3b07",
+        "robodojo-omen-2_rig-3_adhoc_2490eb28",
         [[0, "c33a30ff17784dcc7a0c"], [39, "dd2846ef30b7b8ba61be"]],
     ],
     "robodojo-omen-2_rig-4_adhoc_9108fccd": [
         "omen-2_rig-4",
         0.1,
-        "oar_robocurve_48b1d577129667106fac",
+        "robodojo-omen-2_rig-4_adhoc_9108fccd",
         [
             [0, "40594e941baf88f6de39"],
             [11, "c43f292926dd017c979e"],
@@ -4213,7 +4215,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_0ae4b392": [
         "omen-2_rig-5",
         0.75,
-        "oar_robocurve_0b72c8c7eb82f5dd1960",
+        "robodojo-omen-2_rig-5_adhoc_0ae4b392",
         [
             [0, "17ed3299f294e52a8de9"],
             [13, "2c3403e2428b23d04e63"],
@@ -4224,7 +4226,7 @@ COHORT = {
     "robodojo-a5_rig-5_adhoc_396c80be": [
         "a5_rig-5",
         0.2,
-        "oar_robocurve_2d1ca708c3b6cdeb24cf",
+        "robodojo-a5_rig-5_adhoc_396c80be",
         [
             [0, "2f7025170b3fb4fc1949"],
             [12, "1ebe1f52fb5ae578e4fe"],
@@ -4235,7 +4237,7 @@ COHORT = {
     "robodojo-omen-2_rig-2_adhoc_2ac0227f": [
         "omen-2_rig-2",
         0.75,
-        "oar_robocurve_80118377224426388ec6",
+        "robodojo-omen-2_rig-2_adhoc_2ac0227f",
         [
             [0, "56543f363ff9cdf8ebc2"],
             [13, "4028c0d55e046c3e4bc4"],
@@ -4246,7 +4248,7 @@ COHORT = {
     "robodojo-a5_rig-1_adhoc_a6d9531f": [
         "a5_rig-1",
         0.3,
-        "oar_robocurve_0b25d6c04303205bf642",
+        "robodojo-a5_rig-1_adhoc_a6d9531f",
         [
             [0, "dedc8c310ce2bcaaa5ac"],
             [13, "63c7688055ecf623b68b"],
@@ -4256,7 +4258,7 @@ COHORT = {
     "robodojo-omen-2_rig-1_adhoc_6331f81d": [
         "omen-2_rig-1",
         0.5,
-        "oar_robocurve_b0ea3f79eb82ed032f01",
+        "robodojo-omen-2_rig-1_adhoc_6331f81d",
         [
             [0, "6b7989b580ec21b7f652"],
             [13, "ea8e21f0cfdccc7a44ee"],
@@ -4267,7 +4269,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_830fa778": [
         "omen-2_rig-5",
         0.1,
-        "oar_robocurve_d0b766dc7f027f74d94e",
+        "robodojo-omen-2_rig-5_adhoc_830fa778",
         [
             [0, "20905911dce4ddace368"],
             [6, "09e76c92dc84b29d1dc6"],
@@ -4278,7 +4280,7 @@ COHORT = {
     "robodojo-a5_rig-5_adhoc_3f05f521": [
         "a5_rig-5",
         0.2,
-        "oar_robocurve_8e6815a620a7470e7df0",
+        "robodojo-a5_rig-5_adhoc_3f05f521",
         [
             [0, "6e40473243a97ced9a24"],
             [10, "891c0c7d36ec6ab6827c"],
@@ -4289,13 +4291,13 @@ COHORT = {
     "robodojo-omen-2_rig-3_adhoc_ee8adb54": [
         "omen-2_rig-3",
         0.75,
-        "oar_robocurve_deb851b1b9e8d35835d7",
+        "robodojo-omen-2_rig-3_adhoc_ee8adb54",
         [[0, "0e121ff997ee24cd26f5"], [39, "8eced642be95d6c8db35"]],
     ],
     "robodojo-omen-2_rig-2_adhoc_87ce44d5": [
         "omen-2_rig-2",
         0.25,
-        "oar_robocurve_9fe64b784c1224b5d4ba",
+        "robodojo-omen-2_rig-2_adhoc_87ce44d5",
         [
             [0, "e54b878e843517fe1048"],
             [12, "ece51b971eb0241aa01f"],
@@ -4306,7 +4308,7 @@ COHORT = {
     "robodojo-omen-2_rig-4_adhoc_5616471e": [
         "omen-2_rig-4",
         0.5,
-        "oar_robocurve_3e00ff3756352db90554",
+        "robodojo-omen-2_rig-4_adhoc_5616471e",
         [
             [0, "6b628e168413d588f9ea"],
             [9, "669b74fdd2310067577a"],
@@ -4317,7 +4319,7 @@ COHORT = {
     "robodojo-omen_rig-1_adhoc_8a0a1a93": [
         "omen_rig-1",
         0.1,
-        "oar_robocurve_b94c2220a922afc69b78",
+        "robodojo-omen_rig-1_adhoc_8a0a1a93",
         [
             [0, "66845fd9ddb265ba1702"],
             [10, "95b48af46e8d34e52865"],
@@ -4328,19 +4330,19 @@ COHORT = {
     "robodojo-omen_rig-6_adhoc_86e4ec98": [
         "omen_rig-6",
         0.67,
-        "oar_robocurve_21e50a732ec78533b128",
+        "robodojo-omen_rig-6_adhoc_86e4ec98",
         [[0, "196393b95ca21f03a0b0"], [39, "d85b8493a16c2fac36c2"]],
     ],
     "robodojo-omen-2_rig-1_adhoc_f9cab7be": [
         "omen-2_rig-1",
         0.3,
-        "oar_robocurve_71ddf7e5aad0c1dd568b",
+        "robodojo-omen-2_rig-1_adhoc_f9cab7be",
         [[0, "65c7f10fbf3f95e21ca3"], [40, "919c0c2aa7ebefdb4b65"]],
     ],
     "robodojo-a5_rig-2_adhoc_3e071232": [
         "a5_rig-2",
         0.75,
-        "oar_robocurve_f4a30b52a53e3d641df0",
+        "robodojo-a5_rig-2_adhoc_3e071232",
         [
             [0, "2a1eef535be17b0b0e0c"],
             [11, "c7403e238b4577c97850"],
@@ -4351,7 +4353,7 @@ COHORT = {
     "robodojo-omen_rig-1_adhoc_d8f169f0": [
         "omen_rig-1",
         0.5,
-        "oar_robocurve_9105aeabf747fcf63b38",
+        "robodojo-omen_rig-1_adhoc_d8f169f0",
         [
             [0, "301990a7699dcd5845eb"],
             [20, "9a9abe210d15b83310e1"],
@@ -4361,7 +4363,7 @@ COHORT = {
     "robodojo-omen-2_rig-4_adhoc_46af747d": [
         "omen-2_rig-4",
         0.75,
-        "oar_robocurve_b18c5ef0dc4cf179c26e",
+        "robodojo-omen-2_rig-4_adhoc_46af747d",
         [
             [0, "4497ff9c9680d4ecbbb6"],
             [9, "254c41b5da023afc4636"],
@@ -4372,7 +4374,7 @@ COHORT = {
     "robodojo-a5_rig-4_adhoc_bd7ea0ac": [
         "a5_rig-4",
         0.83,
-        "oar_robocurve_98251fb8e374e1f935d8",
+        "robodojo-a5_rig-4_adhoc_bd7ea0ac",
         [
             [0, "acba793718926cd14b0b"],
             [20, "d6a2c719808f4244aa55"],
@@ -4382,13 +4384,13 @@ COHORT = {
     "simple-omen-2_rig-3_adhoc_7cba6017": [
         "omen-2_rig-3",
         0.5,
-        "oar_robocurve_b96d31aa7bb51761e1eb",
+        "simple-omen-2_rig-3_adhoc_7cba6017",
         [[0, "580026b622f076bac2db"], [24, "f000cde1b4ced8b574ba"]],
     ],
     "robodojo-omen-2_rig-4_adhoc_598d177f": [
         "omen-2_rig-4",
         0.5,
-        "oar_robocurve_77e96eac1bbe83a004af",
+        "robodojo-omen-2_rig-4_adhoc_598d177f",
         [
             [0, "ef115a06909fc31513fa"],
             [5, "726ae1962b4b4cf47e87"],
@@ -4399,7 +4401,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_9a5d2942": [
         "omen-2_rig-5",
         0.25,
-        "oar_robocurve_cae5bb6cd5df33dcbf8a",
+        "robodojo-omen-2_rig-5_adhoc_9a5d2942",
         [
             [0, "2e20133a650f740bb6ac"],
             [13, "4ebfc468adbcd25a054d"],
@@ -4410,13 +4412,13 @@ COHORT = {
     "robodojo-omen-2_rig-3_adhoc_608e8e68": [
         "omen-2_rig-3",
         0.5,
-        "oar_robocurve_373890cb9323339fd4ea",
+        "robodojo-omen-2_rig-3_adhoc_608e8e68",
         [[0, "bba64caa64e52b24dcaa"], [30, "f6723a6a23ced7ce825b"]],
     ],
     "robodojo-omen-2_rig-4_adhoc_8c8375d7": [
         "omen-2_rig-4",
         0.5,
-        "oar_robocurve_70ffa79f5c7a13ca7ea4",
+        "robodojo-omen-2_rig-4_adhoc_8c8375d7",
         [
             [0, "4e8d52cc6258d7591ed0"],
             [7, "6c4dd9c1517dc5388c83"],
@@ -4427,7 +4429,7 @@ COHORT = {
     "robodojo-a5_rig-4_adhoc_b8025073": [
         "a5_rig-4",
         0.67,
-        "oar_robocurve_8c180a3999348710388b",
+        "robodojo-a5_rig-4_adhoc_b8025073",
         [
             [0, "287bc6a29a81da357f7b"],
             [20, "cc3935a68e9e194c0082"],
@@ -4437,7 +4439,7 @@ COHORT = {
     "robodojo-a5_rig-6_adhoc_ad0b54d7": [
         "a5_rig-6",
         0.7,
-        "oar_robocurve_6cfb0795c18b6906fe7f",
+        "robodojo-a5_rig-6_adhoc_ad0b54d7",
         [
             [0, "8547b18f1eac8171233e"],
             [13, "26cab018a539af4817e9"],
@@ -4448,7 +4450,7 @@ COHORT = {
     "robodojo-omen-2_rig-1_adhoc_1d67fc72": [
         "omen-2_rig-1",
         0.7,
-        "oar_robocurve_b68c13a0577a07bccaf4",
+        "robodojo-omen-2_rig-1_adhoc_1d67fc72",
         [
             [0, "422a2acbb169b019cf1d"],
             [20, "b5a338c43b6be0ba0c2d"],
@@ -4458,7 +4460,7 @@ COHORT = {
     "robodojo-a5_rig-2_adhoc_f4796c77": [
         "a5_rig-2",
         0.75,
-        "oar_robocurve_a175eaac799b6acca9f8",
+        "robodojo-a5_rig-2_adhoc_f4796c77",
         [
             [0, "2ee3f34addaed498db81"],
             [13, "33e955012b72aab17243"],
@@ -4469,19 +4471,19 @@ COHORT = {
     "robodojo-omen_rig-1_adhoc_21196d56": [
         "omen_rig-1",
         0.3,
-        "oar_robocurve_813cdc9099f28f9bbbfd",
+        "robodojo-omen_rig-1_adhoc_21196d56",
         [[0, "1854e3fdf8a8c7d900e1"], [34, "f3ec7b6e6f848bb1cfc5"]],
     ],
     "robodojo-omen_rig-1_adhoc_2079c3c1": [
         "omen_rig-1",
         0.5,
-        "oar_robocurve_5987d38f5250b0c88786",
+        "robodojo-omen_rig-1_adhoc_2079c3c1",
         [[0, "61856665a8b72db2d376"], [39, "6fbe9b8e4bf43be47179"]],
     ],
     "robodojo-a5_rig-5_adhoc_241a73f2": [
         "a5_rig-5",
         0.75,
-        "oar_robocurve_6276d09c7bf26177e90b",
+        "robodojo-a5_rig-5_adhoc_241a73f2",
         [
             [0, "901423914ea5d361f22a"],
             [19, "9c74db496a13df8c762a"],
@@ -4491,7 +4493,7 @@ COHORT = {
     "robodojo-a5_rig-6_adhoc_2999db6d": [
         "a5_rig-6",
         0.25,
-        "oar_robocurve_4f20903c6bc8786ba67b",
+        "robodojo-a5_rig-6_adhoc_2999db6d",
         [
             [0, "d906345d58f51d8816bf"],
             [13, "2a42feaaa65d06c40e9b"],
@@ -4502,7 +4504,7 @@ COHORT = {
     "robodojo-a5_rig-1_adhoc_b9910f34": [
         "a5_rig-1",
         0.5,
-        "oar_robocurve_4f7669247d6d3afde13a",
+        "robodojo-a5_rig-1_adhoc_b9910f34",
         [
             [0, "e4439524a55f6b331c3b"],
             [20, "125cb41c1298c62f66cc"],
@@ -4512,7 +4514,7 @@ COHORT = {
     "robodojo-omen_rig-1_adhoc_4cda8030": [
         "omen_rig-1",
         0.5,
-        "oar_robocurve_463158f1974ef01e845f",
+        "robodojo-omen_rig-1_adhoc_4cda8030",
         [
             [0, "24bfd09a2e94b17a139f"],
             [20, "9f27869c3a6d87093846"],
@@ -4522,7 +4524,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_5f5cf464": [
         "omen-2_rig-5",
         0.1,
-        "oar_robocurve_743535d1a1b9f6a3db1f",
+        "robodojo-omen-2_rig-5_adhoc_5f5cf464",
         [
             [0, "9c74830d4f58abf9b188"],
             [8, "7f3c1ef29634213236a3"],
@@ -4533,7 +4535,7 @@ COHORT = {
     "robodojo-a5_rig-1_adhoc_414242cc": [
         "a5_rig-1",
         0.25,
-        "oar_robocurve_7e7bb6c05e7a054b6ffd",
+        "robodojo-a5_rig-1_adhoc_414242cc",
         [
             [0, "7fc2feed355072e02863"],
             [12, "94d6a592f7cd85c481e4"],
@@ -4544,7 +4546,7 @@ COHORT = {
     "robodojo-omen_rig-2_adhoc_e43bbcff": [
         "omen_rig-2",
         0.1,
-        "oar_robocurve_72bcae0886b7101a8a77",
+        "robodojo-omen_rig-2_adhoc_e43bbcff",
         [
             [0, "13679f47c053887f37c0"],
             [13, "4ecf0766e3b08a177931"],
@@ -4555,7 +4557,7 @@ COHORT = {
     "robodojo-a5_rig-6_adhoc_3713f92a": [
         "a5_rig-6",
         0.25,
-        "oar_robocurve_6b8c63078c2736ca2538",
+        "robodojo-a5_rig-6_adhoc_3713f92a",
         [
             [0, "fca3155aef577088fc4d"],
             [13, "7173cb5e6487335b4c83"],
@@ -4566,7 +4568,7 @@ COHORT = {
     "robodojo-omen-2_rig-1_adhoc_aabd83d0": [
         "omen-2_rig-1",
         0.1,
-        "oar_robocurve_b5cd247ec0e3590fc773",
+        "robodojo-omen-2_rig-1_adhoc_aabd83d0",
         [
             [0, "2decdbc8247c4619f696"],
             [19, "97e8b753bf85463dfa8d"],
@@ -4576,7 +4578,7 @@ COHORT = {
     "robodojo-omen_rig-6_adhoc_7919ab79": [
         "omen_rig-6",
         0.1,
-        "oar_robocurve_6533d30c1df6acc3e602",
+        "robodojo-omen_rig-6_adhoc_7919ab79",
         [
             [0, "4a3926f54eefbdd846ec"],
             [10, "e1931befc09492514609"],
@@ -4587,7 +4589,7 @@ COHORT = {
     "robodojo-a5_rig-5_adhoc_40fdec5a": [
         "a5_rig-5",
         0.25,
-        "oar_robocurve_f53b438da7c1761352e0",
+        "robodojo-a5_rig-5_adhoc_40fdec5a",
         [
             [0, "ccebbe846c5931977715"],
             [15, "6b3fae8b7ee0c8bd12ed"],
@@ -4597,13 +4599,13 @@ COHORT = {
     "robodojo-omen_rig-6_adhoc_3c8bbc50": [
         "omen_rig-6",
         0.66,
-        "oar_robocurve_38ca627358c2bd93c772",
+        "robodojo-omen_rig-6_adhoc_3c8bbc50",
         [[0, "6f7df3195d6a3a815386"], [40, "14818ac5f1caa0cfb050"]],
     ],
     "robodojo-a5_rig-6_adhoc_d72f8408": [
         "a5_rig-6",
         0.25,
-        "oar_robocurve_116f9aa8b949a01fbe09",
+        "robodojo-a5_rig-6_adhoc_d72f8408",
         [
             [0, "ae5daf9fe3e27dadd2d9"],
             [13, "8afdeebdeba5463b20c4"],
@@ -4614,7 +4616,7 @@ COHORT = {
     "robodojo-omen-2_rig-1_adhoc_f0d1c9bf": [
         "omen-2_rig-1",
         0.3,
-        "oar_robocurve_0c1f3fac29accd08b358",
+        "robodojo-omen-2_rig-1_adhoc_f0d1c9bf",
         [
             [0, "308d75fff76fcbdd19e4"],
             [19, "9419e8b1cd0ce67852e2"],
@@ -4624,13 +4626,13 @@ COHORT = {
     "robodojo-omen_rig-2_adhoc_aecb78e2": [
         "omen_rig-2",
         0.5,
-        "oar_robocurve_5b6e803a3e5ea5db4bf6",
+        "robodojo-omen_rig-2_adhoc_aecb78e2",
         [[0, "2de018cccefe338dfdd2"], [39, "90a7c052e2f3884a8182"]],
     ],
     "robodojo-omen-2_rig-4_adhoc_04fd2712": [
         "omen-2_rig-4",
         0.5,
-        "oar_robocurve_63122097aa2f15ddb3ba",
+        "robodojo-omen-2_rig-4_adhoc_04fd2712",
         [
             [0, "411c1db4e873c920ee00"],
             [13, "1710a5bead7a70fc6f9b"],
@@ -4641,7 +4643,7 @@ COHORT = {
     "robodojo-omen-2_rig-3_adhoc_e995e027": [
         "omen-2_rig-3",
         0.75,
-        "oar_robocurve_b0bf038fd5e4790b7464",
+        "robodojo-omen-2_rig-3_adhoc_e995e027",
         [
             [0, "c39f5990e9d062f34178"],
             [20, "336851c15f8fed83729b"],
@@ -4651,7 +4653,7 @@ COHORT = {
     "robodojo-omen-2_rig-5_adhoc_86fd8afe": [
         "omen-2_rig-5",
         0.2,
-        "oar_robocurve_416912e16909cd1aa741",
+        "robodojo-omen-2_rig-5_adhoc_86fd8afe",
         [
             [0, "d757bde389637ce77ab0"],
             [11, "a25c11acde7d5b6694ea"],
@@ -4662,7 +4664,7 @@ COHORT = {
     "robodojo-omen_rig-2_adhoc_1f24e93b": [
         "omen_rig-2",
         0.5,
-        "oar_robocurve_20973afc6e7c94d5bc55",
+        "robodojo-omen_rig-2_adhoc_1f24e93b",
         [
             [0, "116ee931dec53abca753"],
             [18, "a9586483b0f0ad4bdb76"],
@@ -4672,7 +4674,7 @@ COHORT = {
     "robodojo-omen-2_rig-4_adhoc_2e669c15": [
         "omen-2_rig-4",
         0.1,
-        "oar_robocurve_326611e88fca38e274bf",
+        "robodojo-omen-2_rig-4_adhoc_2e669c15",
         [
             [0, "1778a8c670f8e98beddd"],
             [13, "f17955555ea793222d69"],
@@ -4683,7 +4685,7 @@ COHORT = {
     "robodojo-omen_rig-2_adhoc_2bd45c6f": [
         "omen_rig-2",
         0.1,
-        "oar_robocurve_6f4d200731a121ec9df1",
+        "robodojo-omen_rig-2_adhoc_2bd45c6f",
         [
             [0, "fa44ad2d95640e48187e"],
             [13, "0bd9dc70e67c3de3ba65"],
@@ -4694,7 +4696,7 @@ COHORT = {
     "robodojo-a5_rig-2_adhoc_0dcd3a59": [
         "a5_rig-2",
         0.75,
-        "oar_robocurve_8909f29ebc94ee04f1c6",
+        "robodojo-a5_rig-2_adhoc_0dcd3a59",
         [
             [0, "5fd07159a883f1679e28"],
             [13, "66bb31b1593d861025c6"],
@@ -4705,305 +4707,305 @@ COHORT = {
 }
 INDEX_SHA = "13c99d48cc26f4e7a7b3cc7c46df156a30722941484175851169b3f3f8c98623"
 RECEIPTS = {
-    "oar_robocurve_c60459f4b90dbfea3680": [0, 117],
-    "oar_robocurve_7aa2840f502a317160b5": [0, 133],
-    "oar_robocurve_0f3b276fa723b07c9724": [0, 82],
-    "oar_robocurve_bcebfecd9903cd1ba9fd": [0, 150],
-    "oar_robocurve_f99aa2ec38c8ae8e26ef": [0, 209],
-    "oar_robocurve_51b69612fbc9d0a2dfbb": [0, 67],
-    "oar_robocurve_45a4bd65c707dea950c0": [0, 118],
-    "oar_robocurve_14ab913d92f0cc40d967": [0, 232],
-    "oar_robocurve_176084a8faacc3a15fec": [0, 124],
-    "oar_robocurve_a75689cc738ea3fba24c": [0, 116],
-    "oar_robocurve_9b88ac74cd91580808f4": [0, 117],
-    "oar_robocurve_61729b4444c77019b197": [0, 134],
-    "oar_robocurve_28b6ef51ca37e46f639a": [0, 115],
-    "oar_robocurve_7f59a9dddd00921e48bc": [0, 108],
-    "oar_robocurve_79780151b1f92e09e9bf": [0, 353],
-    "oar_robocurve_93d617f668217fc0e66f": [0, 25],
-    "oar_robocurve_83b831352114007bfe44": [0, 34],
-    "oar_robocurve_14e6deceb1dbe7e57a54": [0, 27],
-    "oar_robocurve_c808650251f5fc92da31": [0, 15],
-    "oar_robocurve_c483cdb7970444f9fe54": [1, 29],
-    "oar_robocurve_44882fbaf4cb66e00d9f": [0, 21],
-    "oar_robocurve_3572909065b7d2436ae9": [0, 16],
-    "oar_robocurve_078aa69aa33357408c91": [0, 38],
-    "oar_robocurve_f63cdd3960ea518df7d1": [0, 38],
-    "oar_robocurve_06e274dcbe49f94f8e66": [0, 38],
-    "oar_robocurve_5c32dc291162cd38f9f1": [0, 34],
-    "oar_robocurve_8f41bb2bca5cc12c30d2": [0, 38],
-    "oar_robocurve_4ada050b9c55860e9516": [0, 35],
-    "oar_robocurve_37a20bdd5de53c2a25b7": [0, 30],
-    "oar_robocurve_5d2689f592cb8610718e": [0, 38],
-    "oar_robocurve_581cf8eecef1ac775b37": [0, 38],
-    "oar_robocurve_e4b1da3edcb4e5c12d12": [0, 36],
-    "oar_robocurve_356ffc98b64998e7ff7f": [0, 28],
-    "oar_robocurve_9b7f666b39e25520d630": [0, 39],
-    "oar_robocurve_49a8c0ca08f20eb45ec0": [0, 28],
-    "oar_robocurve_d931ca3d10ba8d8e787b": [0, 38],
-    "oar_robocurve_c4d9f03ed8ac229375da": [0, 29],
-    "oar_robocurve_26cab938e661621fbf52": [0, 26],
-    "oar_robocurve_f2b31a203ecf13829537": [0, 37],
-    "oar_robocurve_dd53ee185aaadf259b34": [0, 36],
-    "oar_robocurve_01e386d0449a7c821f91": [0, 38],
-    "oar_robocurve_95b1e4bf0e14089b3805": [0, 38],
-    "oar_robocurve_df3af551e7bfdd8f35d7": [0, 33],
-    "oar_robocurve_15ceaa845b5dfca251e6": [0, 35],
-    "oar_robocurve_ab6ebee567ec8b295cbc": [0, 38],
-    "oar_robocurve_92f8fd60d98f98891606": [0, 38],
-    "oar_robocurve_9631156d8d0886e02fff": [0, 38],
-    "oar_robocurve_f5ad0d409c2b535f6ffb": [0, 39],
-    "oar_robocurve_a025f38cb31a4b524869": [0, 36],
-    "oar_robocurve_01572cef661f9272afc1": [0, 37],
-    "oar_robocurve_8ad6789c7a8bf30a81d1": [0, 38],
-    "oar_robocurve_dd9eb1e18ec3979ff2f7": [0, 37],
-    "oar_robocurve_56a18fc96658379460a2": [0, 38],
-    "oar_robocurve_67d9577596f8167b03de": [0, 32],
-    "oar_robocurve_4fdb44dfdb665ec6cdb0": [0, 36],
-    "oar_robocurve_053748a2340087f61b58": [0, 39],
-    "oar_robocurve_e97163de0597eabc8282": [0, 32],
-    "oar_robocurve_589ae077affa762a9e3c": [0, 39],
-    "oar_robocurve_4c57922340c13be2c3a5": [0, 35],
-    "oar_robocurve_66b36ab1de2fa1f1a503": [0, 38],
-    "oar_robocurve_22c2daedd12d534ea44c": [0, 35],
-    "oar_robocurve_694b27a7fc0bda885bef": [0, 38],
-    "oar_robocurve_a421465066563c5e3717": [0, 37],
-    "oar_robocurve_4c6639b3dd8a54ada30f": [0, 38],
-    "oar_robocurve_fb390bec20904a75a96c": [0, 32],
-    "oar_robocurve_e100a6da1ea240035d51": [0, 31],
-    "oar_robocurve_827a7368fcb0e283e639": [0, 38],
-    "oar_robocurve_77351391d680a175f3e3": [0, 35],
-    "oar_robocurve_bd07c5a74d023b8bf853": [0, 39],
-    "oar_robocurve_7f61f4f833145b7d8103": [0, 38],
-    "oar_robocurve_3012d4d1fd6a7704d11f": [0, 38],
-    "oar_robocurve_4ed6d52882ceed3f5275": [0, 36],
-    "oar_robocurve_61ff38312920f4a9d5ad": [0, 25],
-    "oar_robocurve_b28ebc84a9c6406fadb3": [0, 30],
-    "oar_robocurve_ec59445bba6fb8c11f29": [0, 36],
-    "oar_robocurve_0a79948e83d95af6eb76": [0, 37],
-    "oar_robocurve_7973666a0f8ed3f853f5": [0, 34],
-    "oar_robocurve_771acfeabea877a4098d": [0, 38],
-    "oar_robocurve_775f2a69c2311e12d49a": [0, 38],
-    "oar_robocurve_4244705216e924fdc588": [3, 75],
-    "oar_robocurve_e37aa7aaafd1b1fc376c": [3, 95],
-    "oar_robocurve_b1afdcb2fb04b3480694": [3, 86],
-    "oar_robocurve_1564f744bcc83fe833cd": [4, 83],
-    "oar_robocurve_fc4473d42365259710dc": [3, 76],
-    "oar_robocurve_5c07b981dc825fc84079": [5, 79],
-    "oar_robocurve_2029129bf282f1d46649": [4, 65],
-    "oar_robocurve_1e9604c95f9faae414a9": [4, 74],
-    "oar_robocurve_f58b1b7d139c4f64eadb": [3, 83],
-    "oar_robocurve_6881b980a6b8085df0a4": [3, 97],
-    "oar_robocurve_6d6c8dde249c60eaa782": [3, 76],
-    "oar_robocurve_042e5cbeae8964e94455": [4, 81],
-    "oar_robocurve_62f3f9f57e9af9813c9a": [3, 93],
-    "oar_robocurve_59fdcfab1ac9f6a990db": [3, 74],
-    "oar_robocurve_f172f5d78738c2c87c74": [3, 102],
-    "oar_robocurve_f09ecaa0121f69984f22": [3, 97],
-    "oar_robocurve_b10b5f3da011183361c0": [3, 66],
-    "oar_robocurve_e0cf71f3c819f9e2c796": [3, 83],
-    "oar_robocurve_4e8fcac377c07eb3ace0": [3, 68],
-    "oar_robocurve_3af3550945c3f34264d5": [3, 82],
-    "oar_robocurve_a9f24ef7df928a2587fe": [4, 89],
-    "oar_robocurve_7adfd66c056c6ce9c9de": [3, 88],
-    "oar_robocurve_7a73cf627a8136a3f972": [3, 66],
-    "oar_robocurve_c07c1235c8cdc8530861": [5, 70],
-    "oar_robocurve_619b07250a9c01b153e0": [3, 89],
-    "oar_robocurve_0d7969f0fc7f9907107b": [6, 77],
-    "oar_robocurve_537fefcb7b01b1049ab7": [3, 91],
-    "oar_robocurve_1dbd56e9f1450d1f70f2": [3, 89],
-    "oar_robocurve_6a91a60ba59a21a48fba": [3, 79],
-    "oar_robocurve_5f48fe0d286f3edb3640": [3, 81],
-    "oar_robocurve_a744fd29c12c40ea31a6": [4, 74],
-    "oar_robocurve_7ddec85f4a937202202f": [3, 78],
-    "oar_robocurve_c65de7ec995116def8b5": [4, 83],
-    "oar_robocurve_09c2155c2bead27784ef": [3, 79],
-    "oar_robocurve_dfedfda7b440b78497f1": [3, 75],
-    "oar_robocurve_5daaa10e5cffa4a70422": [5, 87],
-    "oar_robocurve_ebf9c1026bb966055e76": [3, 93],
-    "oar_robocurve_6f36a3889a81af2bcb0f": [3, 105],
-    "oar_robocurve_fbdbec8b3c854ea8ce37": [3, 87],
-    "oar_robocurve_8f19b015412789d7aca9": [5, 61],
-    "oar_robocurve_f7ea71b03647775e7544": [3, 81],
-    "oar_robocurve_72af7c17e0f2b16c40a9": [3, 74],
-    "oar_robocurve_cd4cce6acf865d6735df": [2, 84],
-    "oar_robocurve_ce858991ed11f094ecf5": [5, 59],
-    "oar_robocurve_883c677afeffa9e75c48": [3, 81],
-    "oar_robocurve_2464cb504f04760cda59": [3, 93],
-    "oar_robocurve_2a466cfe015b918fbc6f": [3, 80],
-    "oar_robocurve_3a5e10e10981a257dbec": [3, 86],
-    "oar_robocurve_692162b9c0f5f6b846a0": [2, 103],
-    "oar_robocurve_b40e1f5b7d2dcb4eb9f7": [3, 94],
-    "oar_robocurve_4ad347608a7c355e4881": [3, 86],
-    "oar_robocurve_301e7f344526f73c244c": [3, 87],
-    "oar_robocurve_ca6abeab443c40d691ef": [3, 87],
-    "oar_robocurve_fe1adf694ebc50f74d13": [3, 96],
-    "oar_robocurve_cdbbec641925f4a2e4b8": [3, 71],
-    "oar_robocurve_b0f2fefc08f9f9f938cb": [3, 82],
-    "oar_robocurve_05474a9541770d3addb5": [3, 81],
-    "oar_robocurve_89ac35b780bc717526fa": [3, 78],
-    "oar_robocurve_1390de531719f5492513": [2, 113],
-    "oar_robocurve_099189b90641643859df": [4, 99],
-    "oar_robocurve_fce80e087f323e2f5c4f": [3, 85],
-    "oar_robocurve_63a8eddbac333a40fd57": [3, 78],
-    "oar_robocurve_2231ae510aa910a260da": [2, 117],
-    "oar_robocurve_7a9e89bf303fffd922f4": [3, 92],
-    "oar_robocurve_e5634a54ee030afe8bdb": [3, 51],
-    "oar_robocurve_64ad952d376f330764a8": [3, 102],
-    "oar_robocurve_b833c52ab8336a3639c5": [3, 86],
-    "oar_robocurve_5bc7a5e011abbf82ef66": [6, 84],
-    "oar_robocurve_89c3fc0eae928be4ede1": [3, 73],
-    "oar_robocurve_dde7b85532253034c05f": [3, 95],
-    "oar_robocurve_e6e9f2f85cfbfd5228e1": [3, 85],
-    "oar_robocurve_8b149fc5d1325c44ac74": [4, 67],
-    "oar_robocurve_78b1caecfdbed461c921": [4, 93],
-    "oar_robocurve_b4e1c75d048c008e18eb": [3, 101],
-    "oar_robocurve_3397c5235bf969324ad5": [5, 96],
-    "oar_robocurve_69659ff6e2dc26e0953b": [3, 83],
-    "oar_robocurve_3f050e2058d4a5583b90": [3, 93],
-    "oar_robocurve_22e7ed6dc36ea1922948": [3, 84],
-    "oar_robocurve_39462d87e0607a3e1554": [4, 74],
-    "oar_robocurve_fce6cfb309c85bcb9f6a": [3, 76],
-    "oar_robocurve_d540fdc2005662b4be52": [4, 86],
-    "oar_robocurve_9c842c2945d101a72b00": [3, 61],
-    "oar_robocurve_71b8ae22ba6ec7ec7a02": [6, 79],
-    "oar_robocurve_38742378920ef0023dee": [3, 76],
-    "oar_robocurve_ae513cf3c2409b904171": [5, 69],
-    "oar_robocurve_b9db9148148223b1d933": [3, 98],
-    "oar_robocurve_d2d7ec98a3e1bf3b8ce6": [3, 87],
-    "oar_robocurve_a5b9ab3caab8989180b8": [3, 116],
-    "oar_robocurve_fb1528797d687452458c": [0, 35],
-    "oar_robocurve_70c0d302a2f6dd7b4b46": [0, 34],
-    "oar_robocurve_ba2ab024519f399529e4": [0, 28],
-    "oar_robocurve_0aa77191818ec527958b": [0, 37],
-    "oar_robocurve_3e06f069ede1e3ad8566": [0, 38],
-    "oar_robocurve_d5109cbb79c8ac666992": [0, 31],
-    "oar_robocurve_dc6cae4bf7e2091688fb": [0, 32],
-    "oar_robocurve_cbf490d73d44cbe900cb": [0, 39],
-    "oar_robocurve_ad6c56f925eedd8e6b88": [0, 39],
-    "oar_robocurve_d2b715c4d7763d3e1941": [0, 39],
-    "oar_robocurve_f24b9d8224941e237d40": [0, 38],
-    "oar_robocurve_4a0d2341fbffa8ab210c": [0, 27],
-    "oar_robocurve_b6e8a1b07f319190ec1e": [0, 38],
-    "oar_robocurve_c70987360d2199b0a0db": [0, 35],
-    "oar_robocurve_3508fe735986de8dcf34": [0, 27],
-    "oar_robocurve_d75631b0034785208c34": [0, 38],
-    "oar_robocurve_a7af248130157afd1221": [0, 37],
-    "oar_robocurve_7e31febf56e28a35327f": [0, 38],
-    "oar_robocurve_6f701c0d60eff65dfd04": [0, 35],
-    "oar_robocurve_8af28df5bfc4e6fb280d": [0, 35],
-    "oar_robocurve_667dfc0a57688631907b": [0, 31],
-    "oar_robocurve_b23491b7c0ab38aaa650": [0, 30],
-    "oar_robocurve_601fa020d1c6934f7c44": [0, 16],
-    "oar_robocurve_ac540b9123696106f970": [0, 39],
-    "oar_robocurve_f0a163fa67f7611f4c6c": [0, 38],
-    "oar_robocurve_4d6a6867c24a42bc39cf": [0, 37],
-    "oar_robocurve_1af18ec0c590b4481eae": [0, 16],
-    "oar_robocurve_7720a9dffdf856584274": [0, 37],
-    "oar_robocurve_83a59fb37bed0b1bf6a4": [0, 35],
-    "oar_robocurve_80855195c3383d849525": [0, 38],
-    "oar_robocurve_d33fa52f4fafbaadde02": [0, 36],
-    "oar_robocurve_2ff978070ea94d7f0b9e": [0, 34],
-    "oar_robocurve_08835b92f9581a6a58cc": [0, 28],
-    "oar_robocurve_e0e4e903b7afe1389c12": [0, 30],
-    "oar_robocurve_7d6fb0c2f15b7cb74957": [0, 35],
-    "oar_robocurve_6b100786f9f73828b99c": [0, 31],
-    "oar_robocurve_14c6fd2333b5ecea7865": [0, 37],
-    "oar_robocurve_8c03dd49764349e7952b": [0, 39],
-    "oar_robocurve_bfe17bf644c7b4553e93": [0, 32],
-    "oar_robocurve_8b31aa76c176f503cf9f": [0, 38],
-    "oar_robocurve_3eb1af583532740dc05b": [0, 38],
-    "oar_robocurve_8ed4ce7b2b10cf026b43": [0, 37],
-    "oar_robocurve_ef9d2c632e38440ee2e3": [0, 38],
-    "oar_robocurve_afd7397e3d97345c41b2": [0, 26],
-    "oar_robocurve_7ed50d6cd30303ee8b45": [0, 37],
-    "oar_robocurve_68193470f733d446c046": [0, 38],
-    "oar_robocurve_d872780477fe8fae72c8": [0, 39],
-    "oar_robocurve_89bd7372fa7fba7306ea": [0, 39],
-    "oar_robocurve_8ff7f3f1cacce19df015": [0, 32],
-    "oar_robocurve_4c5c882ddf15d0ed2bd5": [0, 39],
-    "oar_robocurve_9c23c824daa6d6bbed67": [0, 38],
-    "oar_robocurve_730eeadc6d2b879ae229": [0, 37],
-    "oar_robocurve_53278d721c11b98dcb35": [0, 38],
-    "oar_robocurve_d470ed7cb21caf59fd52": [0, 37],
-    "oar_robocurve_3642e0a98179a4c6ee3c": [0, 39],
-    "oar_robocurve_3eca76d985c8d849676a": [0, 38],
-    "oar_robocurve_e043fdea2c5448b06613": [0, 39],
-    "oar_robocurve_b7dd73fdf3a962b83a16": [0, 39],
-    "oar_robocurve_3140f920c80273ac9299": [0, 39],
-    "oar_robocurve_7ea0aedf1e332860efc3": [0, 33],
-    "oar_robocurve_e14fa2b22f7da31acb6d": [0, 24],
-    "oar_robocurve_7f4620884aeb9d2fa672": [0, 38],
-    "oar_robocurve_ae13844b39ee310beae7": [0, 38],
-    "oar_robocurve_be4ce6364e3bd6d439e2": [0, 28],
-    "oar_robocurve_7fa87ce193ae4b57dab8": [0, 29],
-    "oar_robocurve_8eedcc8e8d4f9d098514": [0, 39],
-    "oar_robocurve_2a4f97c0f19af3cddc21": [0, 38],
-    "oar_robocurve_32df394f1a128f818a62": [0, 38],
-    "oar_robocurve_c3bf4acf8253f1f0ef06": [0, 36],
-    "oar_robocurve_d1250fd3a2d4b70bbbb5": [0, 39],
-    "oar_robocurve_2e69c940fd0b1b6a2931": [0, 39],
-    "oar_robocurve_58629c58f7bbab95de13": [0, 33],
-    "oar_robocurve_313e4d75722cdfb0e2f7": [0, 39],
-    "oar_robocurve_65e379335d1ab4991c07": [0, 24],
-    "oar_robocurve_331ee6b16e99f8e142e4": [0, 38],
-    "oar_robocurve_61a3c60a468876b4a110": [0, 35],
-    "oar_robocurve_3279b1b3fd999b07df33": [0, 36],
-    "oar_robocurve_d3e326d1dd47cd8e3776": [0, 39],
-    "oar_robocurve_7e94b606e90ed6949d73": [0, 29],
-    "oar_robocurve_fb6ca82c2f09045a22f1": [0, 27],
-    "oar_robocurve_ce8a105c77b6f0367a4a": [0, 30],
-    "oar_robocurve_07a1d9b457dc6430cd16": [0, 32],
-    "oar_robocurve_ec788b24e91a45ddbd4a": [0, 35],
-    "oar_robocurve_f5c270c7137b428237da": [0, 38],
-    "oar_robocurve_8918903f038e922fdbb6": [0, 38],
-    "oar_robocurve_07d8f4087d996002e020": [0, 31],
-    "oar_robocurve_b12f24141c00bc8652a6": [0, 35],
-    "oar_robocurve_9b5f15faa4cf8572860b": [0, 25],
-    "oar_robocurve_7f78a6ab36a6ebf29a60": [0, 26],
-    "oar_robocurve_909c5c7316adaf1927bb": [0, 33],
-    "oar_robocurve_c0e67276772ce809bfb3": [0, 37],
-    "oar_robocurve_a8487a64ab787738ff49": [0, 37],
-    "oar_robocurve_24685be69966f72f216b": [0, 34],
-    "oar_robocurve_b080c7ee390d2a1b99f4": [0, 37],
-    "oar_robocurve_e283bd251131d1e71579": [0, 39],
-    "oar_robocurve_77a1ca9a597d0e5bf798": [0, 34],
-    "oar_robocurve_0fef3065807bd8cb2d70": [0, 37],
-    "oar_robocurve_95064f35866a16fd4256": [0, 30],
-    "oar_robocurve_e2caad010b3d43e82e4b": [0, 36],
-    "oar_robocurve_65646c308fc8625c4270": [0, 24],
-    "oar_robocurve_eaa16976924bf5d27200": [0, 38],
-    "oar_robocurve_48b1d577129667106fac": [0, 32],
-    "oar_robocurve_2d1ca708c3b6cdeb24cf": [0, 36],
-    "oar_robocurve_0b25d6c04303205bf642": [0, 25],
-    "oar_robocurve_b0ea3f79eb82ed032f01": [0, 39],
-    "oar_robocurve_8e6815a620a7470e7df0": [0, 30],
-    "oar_robocurve_b94c2220a922afc69b78": [0, 28],
-    "oar_robocurve_f4a30b52a53e3d641df0": [0, 32],
-    "oar_robocurve_9105aeabf747fcf63b38": [0, 38],
-    "oar_robocurve_98251fb8e374e1f935d8": [0, 39],
-    "oar_robocurve_8c180a3999348710388b": [0, 39],
-    "oar_robocurve_6cfb0795c18b6906fe7f": [0, 39],
-    "oar_robocurve_b68c13a0577a07bccaf4": [0, 39],
-    "oar_robocurve_a175eaac799b6acca9f8": [0, 38],
-    "oar_robocurve_6276d09c7bf26177e90b": [0, 37],
-    "oar_robocurve_4f20903c6bc8786ba67b": [0, 38],
-    "oar_robocurve_4f7669247d6d3afde13a": [0, 39],
-    "oar_robocurve_463158f1974ef01e845f": [0, 38],
-    "oar_robocurve_7e7bb6c05e7a054b6ffd": [0, 35],
-    "oar_robocurve_72bcae0886b7101a8a77": [0, 37],
-    "oar_robocurve_6b8c63078c2736ca2538": [0, 37],
-    "oar_robocurve_b5cd247ec0e3590fc773": [0, 37],
-    "oar_robocurve_6533d30c1df6acc3e602": [0, 30],
-    "oar_robocurve_f53b438da7c1761352e0": [0, 29],
-    "oar_robocurve_116f9aa8b949a01fbe09": [0, 38],
-    "oar_robocurve_0c1f3fac29accd08b358": [0, 37],
-    "oar_robocurve_b0bf038fd5e4790b7464": [0, 38],
-    "oar_robocurve_416912e16909cd1aa741": [0, 33],
-    "oar_robocurve_20973afc6e7c94d5bc55": [0, 34],
-    "oar_robocurve_326611e88fca38e274bf": [0, 39],
-    "oar_robocurve_6f4d200731a121ec9df1": [0, 39],
-    "oar_robocurve_8909f29ebc94ee04f1c6": [0, 38],
+    "rdc-claude-code-0704f05e": [0, 117],
+    "rdc-claude-code-2cf0ca0e": [0, 133],
+    "rdc-claude-code-3a8ee241": [0, 82],
+    "rdc-claude-code-3f1ab9f9": [0, 150],
+    "rdc-claude-code-4b7aa84e": [0, 209],
+    "rdc-claude-code-4be62f85": [0, 67],
+    "rdc-claude-code-5658cb9c": [0, 118],
+    "rdc-claude-code-70a6f37c": [0, 232],
+    "rdc-claude-code-81134ad6": [0, 124],
+    "rdc-claude-code-877ec85d": [0, 116],
+    "rdc-claude-code-97874b05": [0, 117],
+    "rdc-claude-code-b7ee6dd9": [0, 134],
+    "rdc-claude-code-d301a713": [0, 115],
+    "rdc-claude-code-fdddba70": [0, 108],
+    "rdc-codex-30cbe42e": [0, 353],
+    "robodojo-omen-2_rig-1_adhoc_0ba9c6e0": [0, 25],
+    "robodojo-omen-2_rig-2_adhoc_d9f4d932": [0, 34],
+    "robodojo-omen-2_rig-4_adhoc_f5c50667": [0, 27],
+    "robodojo-omen-2_rig-5_adhoc_bec49898": [0, 15],
+    "robodojo-omen_rig-1_adhoc_4d167dcd": [1, 29],
+    "robodojo-omen_rig-2_adhoc_ab6d74fe": [0, 21],
+    "robodojo-omen_rig-6_adhoc_abf3adc4": [0, 16],
+    "robodojo-omen_rig-1_adhoc_6a616c31": [0, 38],
+    "datacenterbench-omen_rig-1_adhoc_db8d86b5": [0, 38],
+    "robodojo-a5_rig-1_adhoc_9a5f2550": [0, 38],
+    "robodojo-a5_rig-1_adhoc_58947f52": [0, 34],
+    "robodojo-omen_rig-1_adhoc_a461085f": [0, 38],
+    "robodojo-a5_rig-5_adhoc_8eecfada": [0, 35],
+    "robodojo-omen_rig-1_adhoc_85912be8": [0, 30],
+    "robodojo-a5_rig-6_adhoc_fbfdf6c7": [0, 38],
+    "robodojo-a5_rig-5_adhoc_fa5782d5": [0, 38],
+    "robodojo-a5_rig-5_adhoc_2c849717": [0, 36],
+    "robodojo-a5_rig-6_adhoc_cee3b5fe": [0, 28],
+    "robodojo-a5_rig-5_adhoc_a7e143a6": [0, 39],
+    "robodojo-omen_rig-2_adhoc_a1618503": [0, 28],
+    "robodojo-omen_rig-6_adhoc_ec9799a3": [0, 38],
+    "robodojo-omen_rig-1_adhoc_c5d5cadf": [0, 29],
+    "robodojo-omen_rig-6_adhoc_dfcb0038": [0, 26],
+    "robodojo-omen_rig-1_adhoc_8b774bf8": [0, 37],
+    "robodojo-omen_rig-6_adhoc_204ed4be": [0, 36],
+    "robodojo-a5_rig-1_adhoc_2c88a182": [0, 38],
+    "datacenterbench-omen_rig-1_adhoc_066c4ea5": [0, 38],
+    "robodojo-omen-2_rig-5_adhoc_426e3569": [0, 33],
+    "robodojo-omen_rig-1_adhoc_71760a27": [0, 35],
+    "robodojo-a5_rig-6_adhoc_82335306": [0, 38],
+    "robodojo-a5_rig-4_adhoc_fc1d7043": [0, 38],
+    "robodojo-omen-2_rig-4_adhoc_484556ed": [0, 38],
+    "robodojo-a5_rig-6_adhoc_4990fbb2": [0, 39],
+    "robodojo-a5_rig-6_adhoc_8059d55a": [0, 36],
+    "robodojo-a5_rig-2_adhoc_fe8405eb": [0, 37],
+    "robodojo-a5_rig-5_adhoc_f12ac0df": [0, 38],
+    "robodojo-a5_rig-5_adhoc_f0dcaa9a": [0, 37],
+    "robodojo-omen_rig-1_adhoc_ab6577ee": [0, 38],
+    "robodojo-omen_rig-2_adhoc_b5c872bb": [0, 32],
+    "robodojo-a5_rig-2_adhoc_fa9a90e6": [0, 36],
+    "robodojo-a5_rig-4_adhoc_a913e1fa": [0, 39],
+    "robodojo-a5_rig-6_adhoc_6f013c29": [0, 32],
+    "robodojo-omen_rig-1_adhoc_c763f7a7": [0, 39],
+    "robodojo-a5_rig-6_adhoc_88caf85e": [0, 35],
+    "robodojo-omen_rig-1_adhoc_df06a2c1": [0, 38],
+    "robodojo-a5_rig-5_adhoc_e0d7547e": [0, 35],
+    "robodojo-omen-2_rig-3_adhoc_67c3a0f9": [0, 38],
+    "robodojo-a5_rig-6_adhoc_ac4976ca": [0, 37],
+    "robodojo-a5_rig-5_adhoc_4e605a39": [0, 38],
+    "robodojo-a5_rig-6_adhoc_e463cd33": [0, 32],
+    "robodojo-a5_rig-5_adhoc_ef06d49e": [0, 31],
+    "robodojo-a5_rig-6_adhoc_b64bbf2e": [0, 38],
+    "robodojo-a5_rig-2_adhoc_a5629ace": [0, 35],
+    "robodojo-omen_rig-6_adhoc_dec7ad96": [0, 39],
+    "robodojo-a5_rig-5_adhoc_80e142b1": [0, 38],
+    "robodojo-a5_rig-4_adhoc_1db6c0cb": [0, 38],
+    "robodojo-omen-2_rig-2_adhoc_e85755c1": [0, 36],
+    "robodojo-a5_rig-5_adhoc_2240db75": [0, 25],
+    "robodojo-omen-2_rig-5_adhoc_22823f91": [0, 30],
+    "robodojo-a5_rig-1_adhoc_bf900d10": [0, 36],
+    "robodojo-a5_rig-4_adhoc_7729c7dc": [0, 37],
+    "robodojo-omen_rig-2_adhoc_812309e4": [0, 34],
+    "robodojo-a5_rig-1_adhoc_a30071a4": [0, 38],
+    "robodojo-omen-2_rig-1_adhoc_8557046a": [0, 38],
+    "rdc-agy-helium-a98b5db0": [3, 75],
+    "rdc-agy-helium-b930a8d9": [3, 95],
+    "rdc-agy-helium-08cecafa": [3, 86],
+    "rdc-agy-helium-8cb80064": [4, 83],
+    "rdc-agy-helium-3a17f4c3": [3, 76],
+    "rdc-agy-helium-8fb19368": [5, 79],
+    "rdc-agy-helium-9450147b": [4, 65],
+    "rdc-agy-helium-6f43b572": [4, 74],
+    "rdc-agy-helium-501e24ee": [3, 83],
+    "rdc-agy-helium-a70ef1e1": [3, 97],
+    "rdc-agy-helium-6b212cd8": [3, 76],
+    "rdc-agy-helium-a183e002": [4, 81],
+    "rdc-agy-helium-7bab7fe8": [3, 93],
+    "rdc-agy-helium-0be35769": [3, 74],
+    "rdc-agy-helium-0eb6281c": [3, 102],
+    "rdc-agy-helium-6751eaa6": [3, 97],
+    "rdc-agy-helium-ab482502": [3, 66],
+    "rdc-agy-helium-d017ad5a": [3, 83],
+    "rdc-agy-helium-bc76982d": [3, 68],
+    "rdc-agy-helium-c4aa64b2": [3, 82],
+    "rdc-agy-helium-14bb322b": [4, 89],
+    "rdc-agy-helium-9b172c5a": [3, 88],
+    "rdc-agy-helium-dc49c0c0": [3, 66],
+    "rdc-agy-helium-516b88bf": [5, 70],
+    "rdc-agy-helium-9ab0eca9": [3, 89],
+    "rdc-agy-helium-8404c3a7": [6, 77],
+    "rdc-agy-helium-3b2de54a": [3, 91],
+    "rdc-agy-helium-465be52f": [3, 89],
+    "rdc-agy-helium-797f1df2": [3, 79],
+    "rdc-agy-helium-1a115218": [3, 81],
+    "rdc-agy-helium-5db88738": [4, 74],
+    "rdc-agy-helium-39d3baf9": [3, 78],
+    "rdc-agy-helium-f5568e96": [4, 83],
+    "rdc-agy-helium-0a51806a": [3, 79],
+    "rdc-agy-helium-564e8a51": [3, 75],
+    "rdc-agy-helium-3d85009b": [5, 87],
+    "rdc-agy-helium-39b812ec": [3, 93],
+    "rdc-agy-helium-517e77c0": [3, 105],
+    "rdc-agy-helium-3bd4ef35": [3, 87],
+    "rdc-agy-helium-49d0ced6": [5, 61],
+    "rdc-agy-helium-c0946cd1": [3, 81],
+    "rdc-agy-helium-d90bce02": [3, 74],
+    "rdc-agy-helium-38e7a017": [2, 84],
+    "rdc-agy-helium-31521d73": [5, 59],
+    "rdc-agy-helium-712062af": [3, 81],
+    "rdc-agy-helium-8a8658e6": [3, 93],
+    "rdc-agy-helium-4db6af75": [3, 80],
+    "rdc-agy-helium-ee61f7a1": [3, 86],
+    "rdc-agy-helium-e208976e": [2, 103],
+    "rdc-agy-helium-d2149738": [3, 94],
+    "rdc-agy-helium-86e7f74c": [3, 86],
+    "rdc-agy-helium-ca8d9960": [3, 87],
+    "rdc-agy-helium-e36488db": [3, 87],
+    "rdc-agy-helium-5c2847d9": [3, 96],
+    "rdc-agy-helium-21ae24d0": [3, 71],
+    "rdc-agy-helium-674142fd": [3, 82],
+    "rdc-agy-helium-5111157d": [3, 81],
+    "rdc-agy-helium-2c9a4cfc": [3, 78],
+    "rdc-agy-helium-2efc3547": [2, 113],
+    "rdc-agy-helium-69956a42": [4, 99],
+    "rdc-agy-helium-0585b871": [3, 85],
+    "rdc-agy-helium-987ca764": [3, 78],
+    "rdc-agy-helium-c3a3af19": [2, 117],
+    "rdc-agy-helium-aa703d2d": [3, 92],
+    "rdc-agy-helium-b91a8136": [3, 51],
+    "rdc-agy-helium-2cb175fa": [3, 102],
+    "rdc-agy-helium-e9247abc": [3, 86],
+    "rdc-agy-helium-1d18b512": [6, 84],
+    "rdc-agy-helium-5367435f": [3, 73],
+    "rdc-agy-helium-5846ea09": [3, 95],
+    "rdc-agy-helium-6ade9c81": [3, 85],
+    "rdc-agy-helium-5f09a02c": [4, 67],
+    "rdc-agy-helium-0a2e8be0": [4, 93],
+    "rdc-agy-helium-1fbdcad9": [3, 101],
+    "rdc-agy-helium-a552ffeb": [5, 96],
+    "rdc-agy-helium-96c7889b": [3, 83],
+    "rdc-agy-helium-43336b89": [3, 93],
+    "rdc-agy-helium-157c6baf": [3, 84],
+    "rdc-agy-helium-c13b6191": [4, 74],
+    "rdc-agy-helium-cb899ece": [3, 76],
+    "rdc-agy-helium-fba8106e": [4, 86],
+    "rdc-agy-helium-9595e34e": [3, 61],
+    "rdc-agy-helium-f7aecfa5": [6, 79],
+    "rdc-agy-helium-20b63779": [3, 76],
+    "rdc-agy-helium-709c4fe9": [5, 69],
+    "rdc-agy-helium-021e2724": [3, 98],
+    "rdc-agy-helium-50e0b309": [3, 87],
+    "rdc-agy-helium-7ccdfa96": [3, 116],
+    "robodojo-omen_rig-6_adhoc_7a3328c1": [0, 35],
+    "robodojo-a5_rig-5_adhoc_fe0af816": [0, 34],
+    "robodojo-omen_rig-6_adhoc_a404fc2c": [0, 28],
+    "robodojo-a5_rig-1_adhoc_4f063929": [0, 37],
+    "robodojo-omen_rig-1_adhoc_08b78072": [0, 38],
+    "robodojo-omen_rig-6_adhoc_49323dfd": [0, 31],
+    "robodojo-omen_rig-1_adhoc_70426825": [0, 32],
+    "robodojo-omen-2_rig-4_adhoc_ab8a30f8": [0, 39],
+    "robodojo-a5_rig-6_adhoc_fcb18a67": [0, 39],
+    "robodojo-a5_rig-6_adhoc_4b852687": [0, 39],
+    "robodojo-a5_rig-4_adhoc_0b0eb1b4": [0, 38],
+    "robodojo-omen_rig-6_adhoc_8660e5e0": [0, 27],
+    "datacenterbench-omen-2_rig-5_adhoc_ddba9cb4": [0, 38],
+    "robodojo-a5_rig-5_adhoc_c182b30f": [0, 35],
+    "robodojo-a5_rig-6_adhoc_6ff83667": [0, 27],
+    "robodojo-a5_rig-1_adhoc_3d7d02e0": [0, 38],
+    "robodojo-a5_rig-1_adhoc_4ab83ae2": [0, 37],
+    "robodojo-a5_rig-5_adhoc_df069a40": [0, 38],
+    "robodojo-a5_rig-2_adhoc_dd679382": [0, 35],
+    "robodojo-a5_rig-5_adhoc_4bf1dcad": [0, 35],
+    "robodojo-omen_rig-2_adhoc_801ac8c9": [0, 31],
+    "robodojo-a5_rig-1_adhoc_359542b7": [0, 30],
+    "robodojo-omen-2_rig-5_adhoc_5d50576f": [0, 16],
+    "robodojo-a5_rig-4_adhoc_4371cd2e": [0, 39],
+    "robodojo-omen_rig-2_adhoc_6aaaee5b": [0, 38],
+    "robodojo-a5_rig-6_adhoc_dbbc187e": [0, 37],
+    "datacenterbench-omen_rig-1_adhoc_4777b885": [0, 16],
+    "robodojo-a5_rig-6_adhoc_e90a4377": [0, 37],
+    "robodojo-omen_rig-6_adhoc_b370ce94": [0, 35],
+    "robodojo-a5_rig-2_adhoc_9faf7e15": [0, 38],
+    "robodojo-omen_rig-6_adhoc_33bb04e4": [0, 36],
+    "robodojo-a5_rig-2_adhoc_4a79b896": [0, 34],
+    "robodojo-a5_rig-2_adhoc_8f2e9f29": [0, 28],
+    "robodojo-a5_rig-6_adhoc_53705a8d": [0, 30],
+    "robodojo-a5_rig-1_adhoc_537da573": [0, 35],
+    "robodojo-a5_rig-2_adhoc_20b54d19": [0, 31],
+    "robodojo-a5_rig-1_adhoc_698d4c66": [0, 37],
+    "robodojo-omen-2_rig-4_adhoc_6a430c0e": [0, 39],
+    "robodojo-a5_rig-6_adhoc_fd9894e0": [0, 32],
+    "robodojo-a5_rig-5_adhoc_8ba2247d": [0, 38],
+    "robodojo-a5_rig-6_adhoc_8a06ca33": [0, 38],
+    "robodojo-a5_rig-1_adhoc_50ff2354": [0, 37],
+    "robodojo-a5_rig-4_adhoc_0ab0d6ed": [0, 38],
+    "robodojo-omen_rig-6_adhoc_7fb0e624": [0, 26],
+    "robodojo-a5_rig-1_adhoc_f0da0ca3": [0, 37],
+    "robodojo-a5_rig-4_adhoc_931da248": [0, 38],
+    "robodojo-a5_rig-4_adhoc_a68a5402": [0, 39],
+    "robodojo-a5_rig-5_adhoc_6bb8625e": [0, 39],
+    "robodojo-a5_rig-5_adhoc_ed4aa602": [0, 32],
+    "robodojo-a5_rig-1_adhoc_83a23865": [0, 39],
+    "robodojo-omen_rig-6_adhoc_4cac17a4": [0, 38],
+    "robodojo-a5_rig-1_adhoc_2b6e271e": [0, 37],
+    "robodojo-a5_rig-6_adhoc_2a1a807f": [0, 38],
+    "robodojo-a5_rig-1_adhoc_fbc3db12": [0, 37],
+    "robodojo-a5_rig-4_adhoc_d7122a99": [0, 39],
+    "robodojo-a5_rig-1_adhoc_e13752f5": [0, 38],
+    "robodojo-a5_rig-6_adhoc_01223e98": [0, 39],
+    "robodojo-omen_rig-1_adhoc_2c19a832": [0, 39],
+    "robodojo-omen_rig-6_adhoc_23d6429d": [0, 39],
+    "robodojo-omen_rig-1_adhoc_036af9e8": [0, 33],
+    "robodojo-a5_rig-2_adhoc_4a5b12e8": [0, 24],
+    "robodojo-a5_rig-4_adhoc_79781722": [0, 38],
+    "robodojo-omen-2_rig-1_adhoc_3f4bf34d": [0, 38],
+    "robodojo-omen_rig-1_adhoc_170ebfbc": [0, 28],
+    "robodojo-a5_rig-2_adhoc_6f13b831": [0, 29],
+    "robodojo-omen_rig-2_adhoc_e88b031f": [0, 39],
+    "robodojo-omen_rig-1_adhoc_5c08a8e1": [0, 38],
+    "robodojo-omen-2_rig-1_adhoc_47bed894": [0, 38],
+    "robodojo-a5_rig-6_adhoc_0bcd480f": [0, 36],
+    "robodojo-omen-2_rig-4_adhoc_38fa582d": [0, 39],
+    "robodojo-a5_rig-1_adhoc_efc12e48": [0, 39],
+    "robodojo-a5_rig-1_adhoc_a355503a": [0, 33],
+    "robodojo-a5_rig-4_adhoc_677ad0c9": [0, 39],
+    "robodojo-a5_rig-6_adhoc_3d93520f": [0, 24],
+    "robodojo-a5_rig-4_adhoc_370cd289": [0, 38],
+    "robodojo-a5_rig-2_adhoc_2d7e12ce": [0, 35],
+    "robodojo-omen-2_rig-5_adhoc_832d0c0f": [0, 36],
+    "robodojo-a5_rig-6_adhoc_89023136": [0, 39],
+    "robodojo-omen_rig-6_adhoc_e4e62741": [0, 29],
+    "robodojo-omen-2_rig-5_adhoc_a0b4d2bc": [0, 27],
+    "robodojo-a5_rig-2_adhoc_2c6b259f": [0, 30],
+    "robodojo-omen_rig-6_adhoc_c18d5157": [0, 32],
+    "robodojo-a5_rig-1_adhoc_b17d77f7": [0, 35],
+    "robodojo-a5_rig-4_adhoc_bc9dce25": [0, 38],
+    "robodojo-omen_rig-2_adhoc_5aa64742": [0, 38],
+    "robodojo-a5_rig-2_adhoc_98092668": [0, 31],
+    "robodojo-a5_rig-5_adhoc_396dc673": [0, 35],
+    "robodojo-omen-2_rig-5_adhoc_8c497c38": [0, 25],
+    "robodojo-a5_rig-2_adhoc_ee7f975c": [0, 26],
+    "robodojo-a5_rig-6_adhoc_45ed6a2c": [0, 33],
+    "robodojo-a5_rig-6_adhoc_3a5437db": [0, 37],
+    "robodojo-a5_rig-2_adhoc_57a530f0": [0, 37],
+    "robodojo-a5_rig-4_adhoc_43c42710": [0, 34],
+    "robodojo-a5_rig-5_adhoc_63822420": [0, 37],
+    "robodojo-a5_rig-5_adhoc_0d738346": [0, 39],
+    "robodojo-a5_rig-1_adhoc_59aaf02e": [0, 34],
+    "robodojo-a5_rig-5_adhoc_87ca5d65": [0, 37],
+    "robodojo-omen_rig-2_adhoc_bac8dc63": [0, 30],
+    "robodojo-a5_rig-1_adhoc_c144e545": [0, 36],
+    "robodojo-omen-2_rig-4_adhoc_e60ab79d": [0, 24],
+    "robodojo-omen_rig-1_adhoc_c687363b": [0, 38],
+    "robodojo-omen-2_rig-4_adhoc_9108fccd": [0, 32],
+    "robodojo-a5_rig-5_adhoc_396c80be": [0, 36],
+    "robodojo-a5_rig-1_adhoc_a6d9531f": [0, 25],
+    "robodojo-omen-2_rig-1_adhoc_6331f81d": [0, 39],
+    "robodojo-a5_rig-5_adhoc_3f05f521": [0, 30],
+    "robodojo-omen_rig-1_adhoc_8a0a1a93": [0, 28],
+    "robodojo-a5_rig-2_adhoc_3e071232": [0, 32],
+    "robodojo-omen_rig-1_adhoc_d8f169f0": [0, 38],
+    "robodojo-a5_rig-4_adhoc_bd7ea0ac": [0, 39],
+    "robodojo-a5_rig-4_adhoc_b8025073": [0, 39],
+    "robodojo-a5_rig-6_adhoc_ad0b54d7": [0, 39],
+    "robodojo-omen-2_rig-1_adhoc_1d67fc72": [0, 39],
+    "robodojo-a5_rig-2_adhoc_f4796c77": [0, 38],
+    "robodojo-a5_rig-5_adhoc_241a73f2": [0, 37],
+    "robodojo-a5_rig-6_adhoc_2999db6d": [0, 38],
+    "robodojo-a5_rig-1_adhoc_b9910f34": [0, 39],
+    "robodojo-omen_rig-1_adhoc_4cda8030": [0, 38],
+    "robodojo-a5_rig-1_adhoc_414242cc": [0, 35],
+    "robodojo-omen_rig-2_adhoc_e43bbcff": [0, 37],
+    "robodojo-a5_rig-6_adhoc_3713f92a": [0, 37],
+    "robodojo-omen-2_rig-1_adhoc_aabd83d0": [0, 37],
+    "robodojo-omen_rig-6_adhoc_7919ab79": [0, 30],
+    "robodojo-a5_rig-5_adhoc_40fdec5a": [0, 29],
+    "robodojo-a5_rig-6_adhoc_d72f8408": [0, 38],
+    "robodojo-omen-2_rig-1_adhoc_f0d1c9bf": [0, 37],
+    "robodojo-omen-2_rig-3_adhoc_e995e027": [0, 38],
+    "robodojo-omen-2_rig-5_adhoc_86fd8afe": [0, 33],
+    "robodojo-omen_rig-2_adhoc_1f24e93b": [0, 34],
+    "robodojo-omen-2_rig-4_adhoc_2e669c15": [0, 39],
+    "robodojo-omen_rig-2_adhoc_2bd45c6f": [0, 39],
+    "robodojo-a5_rig-2_adhoc_0dcd3a59": [0, 38],
 }
 
 
