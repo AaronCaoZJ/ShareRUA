@@ -2,7 +2,7 @@
   "schema_version": "sharerua.submission.v1",
   "slug": "rua-scope-robodojo-ora-recovery",
   "title": "RUA-Scope-RoboDojo | ORA motion recovery",
-  "summary": "ORA recorded 25 examples of robot motion recovery across 7 RoboDojo tasks. Each excerpt shows a rejected motion, a revised command and a measured reduction in the distance to the original target. The source episodes failed overall.",
+  "summary": "ORA recorded 28 examples of robot motion recovery across 7 RoboDojo tasks. Each excerpt shows a rejected motion, a revised command and a measured reduction in the distance to the original target. The source episodes failed overall.",
   "benchmark_id": "robodojo",
   "contribution_type": "new_dataset",
   "source_track": "native_agentic",
@@ -41,7 +41,7 @@
     ],
     "success_filter": "recovery_branches",
     "language": "en",
-    "notes": "HF config ora_recovery in subsets/ora_recovery. One excerpt per failed ORA run. Within five decisions the same arm revised its target and closed at least 5 mm and 10% of the original gap. The final retry reduced the gap by at least 3 mm and reached within 15 mm of its revised target. Only the retry is marked. The final observation supplies the post-action pose. Original failures remain false. Inputs include the instruction, three decision-time RGB cameras and available end-effector readings. Internal prompts, assistant prose and provider details are omitted."
+    "notes": "HF config ora_recovery in subsets/ora_recovery. One excerpt per failed ORA run. Within five decisions the same arm revised its target and closed at least 5 mm and 10% of the original gap. The final retry reduced the gap by at least 3 mm and reached within 15 mm of its revised target. Only the retry is marked. The final observation supplies the post-action pose. Original failures remain false. Inputs include the instruction, three decision-time RGB cameras and available end-effector readings. Internal prompts, assistant prose and provider details are omitted. For world-frame relative motions, each displacement is added to the measured arm pose immediately before that call. For bimanual commands, the original rejection identifies the constrained arm. The metric follows that arm."
   },
   "submitted_at": "2026-12-23"
 }

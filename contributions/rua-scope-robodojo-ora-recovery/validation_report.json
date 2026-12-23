@@ -2,30 +2,30 @@
   "schema_version": "sharerua.validation.v1",
   "status": "PASS",
   "storage_format": "parquet",
-  "validated_at": "2026-12-23T10:30:52Z",
+  "validated_at": "2026-12-23T11:00:05Z",
   "stats": {
-    "episodes": 25,
-    "unique_physical_episodes": 25,
-    "messages": 223,
-    "assistant_turns": 66,
-    "supervised_turns": 25,
-    "masked_assistant_turns": 41,
-    "image_references": 301,
-    "tool_returned_images": 28,
-    "unique_images_decoded": 178,
+    "episodes": 28,
+    "unique_physical_episodes": 28,
+    "messages": 244,
+    "assistant_turns": 72,
+    "supervised_turns": 28,
+    "masked_assistant_turns": 44,
+    "image_references": 331,
+    "tool_returned_images": 31,
+    "unique_images_decoded": 199,
     "cameras_declared": 3,
     "contract_has_eef_state": true,
-    "observation_turns_with_state": 157,
-    "episodes_with_tools": 25,
-    "tool_call_turns": 66,
-    "total_tool_calls": 66,
-    "tool_response_messages": 66,
+    "observation_turns_with_state": 172,
+    "episodes_with_tools": 28,
+    "tool_call_turns": 72,
+    "total_tool_calls": 72,
+    "tool_response_messages": 72,
     "turns_with_think_rationale": 0,
     "avg_rationale_words": 0.0,
     "json_structured_action_turns": 0,
     "unique_tasks": 7,
     "unique_layouts": 7,
-    "episodes_with_layout_id": 25,
+    "episodes_with_layout_id": 28,
     "episodes_missing_layout_id": 0,
     "max_episodes_per_layout": 6,
     "layout_cap_limit": 10,
@@ -35,33 +35,33 @@
     "outcome_tier_counts": {
       "success_complete": 0,
       "goal_directed_partial": 0,
-      "unlabeled": 25
+      "unlabeled": 28
     },
     "split_counts": {
       "train": 0,
-      "eval": 25,
+      "eval": 28,
       "unlabeled": 0
     },
     "turns_per_episode": {
       "min": 2,
-      "median": 3,
+      "median": 2.5,
       "mean": 2.6,
       "max": 5
     },
     "turn_histogram": {
       "1": 0,
-      "2-5": 25,
+      "2-5": 28,
       "6-10": 0,
       "11-20": 0,
       "21-50": 0,
       "51+": 0
     },
-    "avg_images_per_episode": 12.0
+    "avg_images_per_episode": 11.8
   },
   "hashes": {
-    "rollouts_jsonl_sha256": "b3281de9c37b6c024c9a696adff9c94d22e8aed4ae040588055c6a17568ee446",
+    "rollouts_jsonl_sha256": "cb377143f3795e0d404a5415316b8f07845df07a26142c5bd0a49ac8224c1f90",
     "contract_json_sha256": "6fa973fd1a1f2b425e269ad3c24faaed79dd86910d1478118d728b6e45688643",
-    "submission_json_sha256": "c4c3aad51b29bacbccbbdebb92d74a8aa3a9508fb1074334e097e4fa54f70656"
+    "submission_json_sha256": "80ba3325335d98ca6a452c7bfa07711f46a5675922edca3577a46920ad5de806"
   },
   "checks": {
     "chat_roles_and_boundaries": true,
@@ -86,6 +86,14 @@
       "images": 301,
       "size_bytes": 85003410,
       "sha256": "84285eefb469c63c2f48232388294e397186e70df3b529b55923371d1c329261"
+    },
+    {
+      "path": "subsets/ora_recovery/data/eval-append-00000-of-00001.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 30,
+      "size_bytes": 10371730,
+      "sha256": "f52547e07d14baf80769a884b7ffb00e3a7f00d9124ce08926616f1789f658ec"
     }
   ]
 }
