@@ -24,6 +24,49 @@ This is the single source of truth for `submission.json`, what goes to Hugging F
 
 No placeholders: `datakit/scripts/validate.py` rejects `TODO`, `<your-hf-org>`, and similar unfinished values in `title`, `hf_dataset_id`, and contributor names, and requires `hf_dataset_id` to contain a `/`.
 
+### Contributor & Affiliation Formatting (`contributors`)
+
+Keep `contributors` clean and uniform so the Contributors Wall and homepage org strip stay readable:
+- **`name` (one person or one concise team/project name per entry)**:
+  - Individual direct contributor: personal name (e.g., `"Sicheng Xie"`).
+  - External paper or community-curated public project: use the **concise project/team short name** (e.g., `"RAX Team"`, `"EP-100 Team"`, `"CaPtain Team"`, `"Agent as Policy Team"`, `"PEAR Team"`) rather than an individual paper author or a full author list.
+  - **Do not** concatenate a full paper author list into one `name` (bad: `"Mengzhao Jia, Yang Lin, Xixin Zhang, Zhihan Zhang and Meng Jiang"` or `"Runhan Huang and the RAX team"`), and **do not** put raw lists of unrelated dataset names in `name`.
+- **`affiliation` (single concise primary institution; optional `A / B` dual affiliation)**:
+  - Use **one** concise primary institution per entry (e.g., `"Harvard University"`, `"HKUST"`, `"MIT HAN Lab"`, `"CUHK MMLab"`).
+  - If an individual contributor genuinely belongs to two organizations, you may write `"Org A / Org B"` (e.g., `"StarVLA / MSRA"`, `"ZJU / HKU"`); the portal attributes the dataset to both organizations at `0.8x` credit weight on each side (see [credit-and-ranking.md](credit-and-ranking.md)).
+  - For multi-institution papers or project teams, use **only the first author's first (primary) institution**.
+  - **Do not** paste multi-university lists (bad: `"Harvard University, NVIDIA, UC Berkeley, MIT and Stanford University"`) or benchmark/source lists (bad: `"NVIDIA GR00T, VLA-Arena, LIBERO and RoboTwin"`) into `affiliation`. Put full multi-author and multi-institution citations in `source_dataset_url` and `README.md`.
+
+### Declaring or Updating Team Members (Optional)
+
+When a dataset is submitted under a collective team name (e.g. `ShareRUA Maintainers`, `OpenETA 团队`, `Embodied First Exam Team`), the main Contributors Wall keeps a single clean row for the team, while the **Detail Modal** displays the individual members behind it (with clickable GitHub / Hugging Face links). Teams can add or update their member list in either of two ways:
+
+1. **In your dataset PR (`contributions/<slug>/submission.json`)**: add an optional `members` array inside the team's `contributors[]` object (accepts plain name strings or `{name, github, hf, role}` objects):
+   ```json
+   "contributors": [
+     {
+       "name": "Example Lab Team",
+       "affiliation": "Example University",
+       "github": "example-lab",
+       "members": [
+         { "name": "Alice Zhang", "github": "alicezhang" },
+         { "name": "Bob Li", "github": "bobli" }
+       ]
+     }
+   ]
+   ```
+2. **Via a lightweight PR to `portal/registry/teams.json`** (recommended for teams spanning multiple datasets, or updating names/handles later without touching every `submission.json`):
+   ```json
+   "Example Lab Team": {
+     "affiliation": "Example University",
+     "members": [
+       { "name": "Alice Zhang", "github": "alicezhang" },
+       { "name": "Bob Li", "github": "bobli" }
+     ]
+   }
+   ```
+`portal/scripts/build_site.py` merges and deduplicates both sources automatically.
+
 ### `dataset_meta`
 
 | Field | Requirement | Values / example |

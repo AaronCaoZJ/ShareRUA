@@ -411,7 +411,7 @@ def compute_dataset_score(entry: dict[str, Any], *, pioneer_eps: int = 0) -> dic
     }
 
 
-def compute_aggregated_member_score(entries_with_divisors: list[tuple[dict[str, Any], int]]) -> float:
+def compute_aggregated_member_score(entries_with_divisors: list[tuple[dict[str, Any], float]]) -> float:
     """Aggregate active datasets for one contributor or org without penalizing in-place updates vs split PRs.
 
     Full-standard datasets sharing the same benchmark_id are aggregated BEFORE applying
@@ -420,11 +420,11 @@ def compute_aggregated_member_score(entries_with_divisors: list[tuple[dict[str, 
     multi-benchmark contributions still add independently. For a single dataset in a bucket, this
     reduces identically to dataset_score / sqrt(divisor).
     """
-    full_buckets: dict[str, list[tuple[dict[str, Any], int]]] = defaultdict(list)
+    full_buckets: dict[str, list[tuple[dict[str, Any], float]]] = defaultdict(list)
     lightweight_by_repo: dict[str, float] = {}
 
     for entry, divisor in entries_with_divisors:
-        div = max(1, int(divisor))
+        div = max(1.0, float(divisor))
         eps = max(0, int(entry.get("episodes", 0)))
         if eps <= 0:
             continue
@@ -542,6 +542,102 @@ def _aggregate_dashboard(items: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+DUAL_AFFILIATION_WEIGHT = 0.8
+DUAL_AFFILIATION_DIVISOR = 1.0 / (DUAL_AFFILIATION_WEIGHT ** 2)
+ORG_ALIASES: dict[str, str] = {
+    "starvla": "StarVLA Community",
+}
+
+
+def _split_org_names(raw: Any) -> list[str]:
+    text = re.sub(r"\s+", " ", str(raw or "").strip())
+    if not text:
+        return ["Independent Contributors"]
+    parts = [p.strip() for p in text.split("/") if p.strip()]
+    if not parts:
+        return ["Independent Contributors"]
+    out: list[str] = []
+    seen: set[str] = set()
+    for p in parts:
+        canonical = ORG_ALIASES.get(p.lower(), p)
+        key = canonical.lower()
+        if key not in seen:
+            seen.add(key)
+            out.append(canonical)
+    return out
+
+
+def _normalize_team_members(raw: Any) -> list[dict[str, str]]:
+    if not isinstance(raw, list):
+        return []
+    out: list[dict[str, str]] = []
+    for item in raw:
+        if isinstance(item, str):
+            name = item.strip()
+            if name:
+                out.append({"name": name})
+        elif isinstance(item, dict):
+            name = str(item.get("name") or "").strip()
+            if not name:
+                continue
+            entry: dict[str, str] = {"name": name}
+            for k in ("github", "hf", "role"):
+                val = str(item.get(k) or "").strip()
+                if val:
+                    entry[k] = val
+            out.append(entry)
+    return out
+
+
+def _merge_team_members(existing: list[dict[str, str]], incoming: list[dict[str, str]]) -> list[dict[str, str]]:
+    merged: list[dict[str, str]] = list(existing)
+    seen_gh: dict[str, int] = {}
+    seen_name: dict[str, int] = {}
+    for idx, m in enumerate(merged):
+        if m.get("github"):
+            seen_gh[m["github"].lower()] = idx
+        seen_name[m["name"].lower()] = idx
+    for m in incoming:
+        gh_key = m.get("github", "").lower()
+        n_key = m["name"].lower()
+        hit = seen_gh.get(gh_key) if gh_key else None
+        if hit is None:
+            hit = seen_name.get(n_key)
+        if hit is not None:
+            for k in ("github", "hf", "role"):
+                if not merged[hit].get(k) and m.get(k):
+                    merged[hit][k] = m[k]
+        else:
+            idx = len(merged)
+            merged.append(dict(m))
+            if gh_key:
+                seen_gh[gh_key] = idx
+            seen_name[n_key] = idx
+    return merged
+
+
+def _load_teams_registry(repo_root: Path) -> dict[str, list[dict[str, str]]]:
+    teams_file = repo_root / "portal" / "registry" / "teams.json"
+    if not teams_file.exists():
+        return {}
+    try:
+        raw = json.loads(teams_file.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+    teams = raw.get("teams") if isinstance(raw, dict) else None
+    if not isinstance(teams, dict):
+        return {}
+    out: dict[str, list[dict[str, str]]] = {}
+    for team_name, meta in teams.items():
+        if not isinstance(team_name, str) or not team_name.strip():
+            continue
+        members_raw = meta.get("members") if isinstance(meta, dict) else meta
+        norm = _normalize_team_members(members_raw)
+        if norm:
+            out[team_name.strip().lower()] = norm
+    return out
+
+
 def build_site_catalog(repo_root: Path, fetch_reviews: bool = False, *, fetch_impact: bool = False) -> dict[str, Any]:
     repo_root = repo_root.resolve()
     contributions_dir = repo_root / "contributions"
@@ -555,6 +651,7 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False, *, fetch_im
 
     wishlist = load_registry(repo_root)
     verified_reg = load_verified_registry(repo_root)
+    teams_by_key = _load_teams_registry(repo_root)
     verified_entries = verified_reg.get("entries", {})
     default_collection_url = verified_reg.get("collection_url", "https://huggingface.co/shareRUA")
     benchmarks_by_id = {b["id"]: dict(b) for b in wishlist.get("benchmarks", [])}
@@ -667,6 +764,8 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False, *, fetch_im
                         review_rel = f"reviews/{slug}.html"
                     except ValueError as exc:
                         print(f"WARNING: skipped local preview for {slug} ({ws_rev}): {exc}", file=sys.stderr)
+                elif dest_rev.exists() and dest_rev.stat().st_size > 0:
+                    review_rel = f"reviews/{slug}.html"
 
             hf_review_url = (
                 hf_preview_download_url(hf_id, hf_rev)
@@ -868,6 +967,7 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False, *, fetch_im
             n_authors = max(1, len(unique_people))
 
             org_members_on_entry: dict[str, tuple[str, list[tuple[str, str]]]] = {}
+            has_dual_affiliation = False
             for norm_key, person in unique_people:
                 display_name = str(person.get("name") or person.get("github") or person.get("hf") or norm_key).strip()
                 rec = contributor_board.setdefault(
@@ -894,6 +994,7 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False, *, fetch_im
                         "_active_entries": [],
                         "contribution_score": 0.0,
                         "contribution_types": [],
+                        "team_members": [],
                     },
                 )
                 if not rec["github"] and person.get("github"):
@@ -902,6 +1003,9 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False, *, fetch_im
                     rec["hf"] = person.get("hf", "")
                 if not rec["affiliation"] and person.get("affiliation"):
                     rec["affiliation"] = person.get("affiliation", "")
+                sub_members = _normalize_team_members(person.get("members"))
+                if sub_members:
+                    rec["team_members"] = _merge_team_members(rec["team_members"], sub_members)
                 if ctype not in rec["contribution_types"]:
                     rec["contribution_types"].append(ctype)
 
@@ -931,13 +1035,19 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False, *, fetch_im
                 else:
                     rec["historical_superseded_datasets"] += 1
 
-                org_display = _normalize_org_name(person.get("affiliation"))
-                org_key = org_display.lower()
-                if org_key not in org_members_on_entry:
-                    org_members_on_entry[org_key] = (org_display, [])
-                org_members_on_entry[org_key][1].append((norm_key, display_name))
+                org_names = _split_org_names(person.get("affiliation"))
+                if len(org_names) > 1:
+                    has_dual_affiliation = True
+                for org_display in org_names:
+                    org_key = org_display.lower()
+                    if org_key not in org_members_on_entry:
+                        org_members_on_entry[org_key] = (org_display, [])
+                    org_members_on_entry[org_key][1].append((norm_key, display_name))
 
             k_orgs = max(1, len(org_members_on_entry))
+            org_divisor: float = (
+                DUAL_AFFILIATION_DIVISOR if (has_dual_affiliation and k_orgs == 2) else float(k_orgs)
+            )
             for org_key, (org_display, member_pairs) in org_members_on_entry.items():
                 orec = org_board.setdefault(
                     org_key,
@@ -983,7 +1093,7 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False, *, fetch_im
                         orec["declared_total_episodes"] += entry["declared_total_episodes"]
                     orec["supervised_turns"] += entry["supervised_turns"]
                     orec["unique_layouts"] += entry["unique_layouts"]
-                    orec["_active_entries"].append((entry, k_orgs))
+                    orec["_active_entries"].append((entry, org_divisor))
                     if is_real:
                         orec["real_robot_episodes"] += entry["episodes"]
                         orec["has_real_robot"] = True
@@ -999,17 +1109,38 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False, *, fetch_im
                     orec["historical_superseded_datasets"] += 1
 
     contributors_list: list[dict[str, Any]] = []
-    for rec in contributor_board.values():
+    for norm_key, rec in contributor_board.items():
+        name_key = str(rec.get("name") or "").strip().lower()
+        reg_members = teams_by_key.get(name_key) or teams_by_key.get(norm_key) or []
+        if reg_members:
+            rec["team_members"] = _merge_team_members(reg_members, rec.get("team_members", []))
         rec["contribution_score"] = compute_aggregated_member_score(rec.pop("_active_entries", []))
         contributors_list.append(rec)
     contributors_list.sort(
         key=lambda c: (-c["contribution_score"], -c["episodes"], -c["datasets"], c["name"].lower()),
     )
 
+    contrib_by_name = {str(c.get("name") or "").strip().lower(): c for c in contributors_list}
     organizations_list: list[dict[str, Any]] = []
     for orec in org_board.values():
         orec["contribution_score"] = compute_aggregated_member_score(orec.pop("_active_entries", []))
-        orec["member_count"] = len(orec.pop("_member_keys", set()))
+        member_keys = orec.pop("_member_keys", set())
+        people: list[dict[str, str]] = []
+        for m_name in orec.get("members", []):
+            crec = contrib_by_name.get(m_name.strip().lower())
+            if crec and crec.get("team_members"):
+                people = _merge_team_members(people, crec["team_members"])
+            elif crec:
+                p_entry: dict[str, str] = {"name": crec["name"]}
+                if crec.get("github"):
+                    p_entry["github"] = crec["github"]
+                if crec.get("hf"):
+                    p_entry["hf"] = crec["hf"]
+                people = _merge_team_members(people, [p_entry])
+            else:
+                people = _merge_team_members(people, [{"name": m_name}])
+        orec["people"] = people
+        orec["member_count"] = len(people) if people else len(member_keys)
         organizations_list.append(orec)
     organizations_list.sort(
         key=lambda o: (-o["contribution_score"], -o["episodes"], -o["datasets"], o["affiliation"].lower()),

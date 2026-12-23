@@ -2673,6 +2673,115 @@ class ShareRUATestSuite(unittest.TestCase):
             res = rewrite([{**r, "images": [{**im, "bytes": b"not-a-valid-image"} for im in r["images"]]} for r in rows])
             self.assertTrue(any("Re-validating" in e for e in res["errors"]), res["errors"])
 
+    def test_dual_affiliation_0_8_credit_and_team_members_roster(self) -> None:
+        from portal.scripts.build_site import build_site_catalog
+
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_repo = Path(tmp) / "repo"
+            shutil.copytree(REPO_ROOT / "portal" / "registry", fake_repo / "portal" / "registry")
+            (fake_repo / "portal" / "site").mkdir(parents=True, exist_ok=True)
+            (fake_repo / "portal" / "registry" / "verified.json").write_text(
+                json.dumps({"schema_version": "sharerua.verified.v1", "collection_url": "https://huggingface.co/shareRUA", "entries": {}}),
+                encoding="utf-8",
+            )
+            (fake_repo / "portal" / "registry" / "teams.json").write_text(
+                json.dumps(
+                    {
+                        "schema_version": "sharerua.teams.v1",
+                        "teams": {
+                            "Core Team": {
+                                "members": [
+                                    {"name": "Alice", "github": "alice"},
+                                    {"name": "Bob", "github": "bob"},
+                                ]
+                            }
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            def _add_contrib(slug: str, benchmark: str, contributors: list[dict], episodes: int = 100) -> None:
+                cdir = fake_repo / "contributions" / slug
+                cdir.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(EXAMPLE_DIR / "contract.json", cdir / "contract.json")
+                sub = {
+                    "schema_version": "sharerua.submission.v1",
+                    "slug": slug,
+                    "title": f"Dataset {slug}",
+                    "benchmark_id": benchmark,
+                    "source_track": "native_agentic",
+                    "cot_source": "native",
+                    "contribution_type": "new_dataset",
+                    "contributors": contributors,
+                    "hf_dataset_id": f"demo/{slug}",
+                    "license": "Apache-2.0",
+                    "holdout_verified": True,
+                    "dataset_split": "train",
+                    "submitted_at": "2026-12-01",
+                    "dataset_meta": {"data_origin": "evaluation_rollout"},
+                }
+                rep = {
+                    "schema_version": "sharerua.validation.v1",
+                    "status": "PASS",
+                    "storage_format": "parquet",
+                    "stats": {
+                        "episodes": episodes,
+                        "supervised_turns": episodes * 20,
+                        "unique_layouts": episodes,
+                    },
+                }
+                (cdir / "submission.json").write_text(json.dumps(sub), encoding="utf-8")
+                (cdir / "validation_report.json").write_text(json.dumps(rep), encoding="utf-8")
+
+            # Dual-affiliated individual ("StarVLA / MSRA") should split into StarVLA Community + MSRA at 0.8x each
+            _add_contrib(
+                "dual_org_ds",
+                "libero",
+                [{"name": "Sicheng Xie", "github": "dannyXSC", "affiliation": "StarVLA / MSRA"}],
+                episodes=100,
+            )
+            # Single-org baseline with identical stats on another benchmark for exact 0.8x comparison
+            _add_contrib(
+                "single_org_ds",
+                "robodojo",
+                [{"name": "Solo Author", "github": "solo", "affiliation": "Solo Lab"}],
+                episodes=100,
+            )
+            # Collective team combining teams.json + submission.json members (deduped)
+            _add_contrib(
+                "team_ds",
+                "robotwin",
+                [
+                    {
+                        "name": "Core Team",
+                        "github": "core-org",
+                        "affiliation": "Core Lab",
+                        "members": [{"name": "Bob", "github": "bob"}, {"name": "Carol", "github": "carol"}],
+                    }
+                ],
+                episodes=100,
+            )
+
+            cat = build_site_catalog(fake_repo, fetch_reviews=False, fetch_impact=False)
+            orgs = {o["affiliation"]: o for o in cat["organizations"]}
+            contribs = {c["name"]: c for c in cat["contributors"]}
+
+            # 1. Dual affiliation splits cleanly and applies exact 0.8x credit on each side
+            self.assertIn("MSRA", orgs)
+            self.assertIn("StarVLA Community", orgs)
+            self.assertNotIn("StarVLA / MSRA", orgs)
+            solo_score = orgs["Solo Lab"]["contribution_score"]
+            self.assertAlmostEqual(orgs["MSRA"]["contribution_score"], round(solo_score * 0.8, 2), places=1)
+            self.assertAlmostEqual(orgs["StarVLA Community"]["contribution_score"], round(solo_score * 0.8, 2), places=1)
+            self.assertEqual(orgs["MSRA"]["datasets"], 1)
+            self.assertEqual(orgs["StarVLA Community"]["datasets"], 1)
+
+            # 2. Team roster merges teams.json + submission.json and expands org people / member_count
+            self.assertEqual([m["name"] for m in contribs["Core Team"]["team_members"]], ["Alice", "Bob", "Carol"])
+            self.assertEqual(orgs["Core Lab"]["member_count"], 3)
+            self.assertEqual([p["name"] for p in orgs["Core Lab"]["people"]], ["Alice", "Bob", "Carol"])
+
 
 if __name__ == "__main__":
     unittest.main()

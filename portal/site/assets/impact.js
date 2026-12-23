@@ -27,6 +27,32 @@ const Impact = (() => {
       <polyline points="${points}" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round"/></svg>`;
   }
 
+  function logoFor(label, name){
+    const n = (name || '').toLowerCase();
+    const s = (label || '').toLowerCase();
+    if(n.includes('sharerua')) return 'assets/sharerua-logo.svg';
+    if(s.includes('msra') || s.includes('microsoft')) return 'assets/orgs/msra.svg';
+    if(s.includes('starvla')) return 'assets/orgs/starvla.svg';
+    if(s.includes('mll')) return 'assets/orgs/mll-lab.png';
+    if(s.includes('openeta') || s.includes('openmoss')) return 'assets/orgs/openmoss.png';
+    if(s.includes('hkust')) return 'assets/orgs/hkust.svg';
+    return '';
+  }
+
+  function renderOrgMark(label){
+    const src = logoFor(label, '');
+    return src
+      ? `<span class="impact-logo-box"><img src="${src}" alt="" loading="lazy"></span>`
+      : `<b>${esc(initials(label))}</b>`;
+  }
+
+  function renderCardLogo(item, org){
+    const label = org ? item.affiliation : (item.affiliation || item.name);
+    const src = logoFor(label, org ? '' : item.name);
+    if(src) return `<span class="impact-card-logo"><img src="${src}" alt="" loading="lazy"></span>`;
+    return `<span class="impact-card-logo is-fallback">${esc(initials(item[org ? 'affiliation' : 'name']))}</span>`;
+  }
+
   function renderCommunity(){
     const org = communityView === 'orgs';
     const field = org ? 'affiliation' : 'name';
@@ -35,20 +61,54 @@ const Impact = (() => {
     const root = document.getElementById('impactCommunity');
     root.hidden = !items.length && !(CATALOG.contributors || []).length;
     root.innerHTML = `
-      <div class="panel-head">
-        <h2>${tr('社区贡献榜','Community Leaderboard')}</h2>
-        <div class="chip-row">
-          <button class="chip ${org?'':'on'}" data-view="individuals" aria-pressed="${!org}">${tr('个人 / 团队','Individuals')}</button>
-          <button class="chip ${org?'on':''}" data-view="orgs" aria-pressed="${org}">${tr('机构 / 实验室','Organizations')}</button>
-          <button class="btn sm" data-all>${tr('完整榜单','Full leaderboard')} →</button>
+      <div class="panel-head impact-comm-head">
+        <div class="impact-comm-title">
+          <h2>${tr('社区贡献榜','Community Leaderboard')}</h2>
+          <span class="impact-comm-sub">${tr('按综合贡献分排行 · 点击卡片查看主页','Ranked by contribution score · Click for profile')}</span>
+        </div>
+        <div class="impact-comm-actions">
+          <div class="impact-seg" role="group" aria-label="${tr('榜单视图','Leaderboard view')}">
+            <button type="button" class="${org?'':'on'}" data-view="individuals" aria-pressed="${!org}">${tr('个人 / 团队','Individuals')}</button>
+            <button type="button" class="${org?'on':''}" data-view="orgs" aria-pressed="${org}">${tr('机构 / 实验室','Organizations')}</button>
+          </div>
+          <button type="button" class="btn sm" data-all>${tr('完整榜单','Full leaderboard')} →</button>
         </div>
       </div>
-      <div class="impact-top">${top.map((x,i)=>`
-        <button data-name="${esc(x[field])}">
-          <strong><span class="impact-rank">${i+1}</span> ${esc(x[field])}</strong>
-          <span>${fmt(x.datasets)} ${tr('数据集','datasets')} · ${fmt(x.episodes)} ${tr('轨迹','episodes')}</span>
-          <span>HF ↓ 30d &nbsp; <b>${fmt(x.hf30)}</b> &nbsp; · &nbsp; ${tr('覆盖','Coverage')} ${x.coverage}</span>
-        </button>`).join('')}</div>`;
+      <div class="impact-top">${top.map((x,i)=>{
+        const sub = org
+          ? (x.pioneer_scenes?.length
+              ? tr(`${x.pioneer_scenes.length} 个先驱场景`,`${x.pioneer_scenes.length} pioneer scenes`)
+              : tr(`${x.member_count || 1} 个贡献团队`,`${x.member_count || 1} contributor(s)`))
+          : (x.affiliation || tr('独立贡献者','Independent'));
+        const hasHf = Number.isFinite(x.hf30);
+        const hfTip = tr(`近 30 天公开 HF 下载量（覆盖 ${x.coverage} 个仓库）`,`30-day public HF downloads (coverage ${x.coverage})`);
+        return `
+        <button type="button" class="impact-card" data-name="${esc(x[field])}">
+          <div class="impact-card-head">
+            <span class="impact-medal r${i+1}">${i+1}</span>
+            ${renderCardLogo(x, org)}
+            <div class="impact-card-id">
+              <span class="impact-card-name" title="${esc(x[field])}">${esc(x[field])}</span>
+              <span class="impact-card-sub" title="${esc(sub)}">${esc(sub)}</span>
+            </div>
+            <span class="impact-card-arrow" aria-hidden="true">→</span>
+          </div>
+          <div class="impact-card-stats">
+            <div class="impact-stat">
+              <span class="impact-stat-val">${fmt(x.datasets)}</span>
+              <span class="impact-stat-lbl">${tr('数据集','Datasets')}</span>
+            </div>
+            <div class="impact-stat">
+              <span class="impact-stat-val">${fmt(x.episodes)}</span>
+              <span class="impact-stat-lbl">${tr('多轮轨迹','Episodes')}</span>
+            </div>
+            <div class="impact-stat" title="${esc(hfTip)}">
+              <span class="impact-stat-val ${hasHf?'is-blue':'is-muted'}">${hasHf?'↓ '+fmt(x.hf30):'—'}</span>
+              <span class="impact-stat-lbl">HF 30d</span>
+            </div>
+          </div>
+        </button>`;
+      }).join('')}</div>`;
     root.onclick = e => {
       const b = e.target.closest('button');
       if(!b) return;
@@ -82,20 +142,28 @@ const Impact = (() => {
       ['week',tr('热门','Trending')], ['downloads',tr('下载最多','Most downloaded')],
       ['likes',tr('点赞最多','Most liked')], ['latest',tr('最新提交','Latest')]
     ];
-    const orgs = (CATALOG.organizations || []).filter(o => o.affiliation !== 'Independent Contributors');
-    const subtitle = !known.length ? tr('暂无公开 HF 统计，按提交日期排列。','HF stats unavailable. Showing latest submissions.') :
-      (mode === 'week' ? (weekly ? tr('按近 7 天新增下载排序','Ranked by downloads over 7 days') :
-        tr('历史不足 7 天，暂按近 30 天下载排序','Building 7-day history · ranked by 30-day downloads')) :
+    const allOrgs = sortRankingRows(
+      (CATALOG.organizations || []).filter(o => o.affiliation !== 'Independent Contributors'),
+      'overall', 'affiliation'
+    );
+    const directOrgs = allOrgs.filter(o => (o.full_verified_datasets || 0) > 0
+      && !(typeof isCommunityCuratedCredit === 'function' && isCommunityCuratedCredit(o, true)));
+    const orgs = (directOrgs.length ? directOrgs : allOrgs).slice(0, 6);
+    const extraOrgs = allOrgs.length - orgs.length;
+    const subtitle = !known.length ? tr('按最新提交排序','Latest submissions') :
+      (mode === 'week' ? (weekly ? tr('按近 7 天新增下载排序','Ranked by 7-day downloads') :
+        tr('按近 30 天下载排序','Ranked by 30-day downloads')) :
         options.find(([k]) => k === mode)[1]);
     root.innerHTML = `
       <div class="impact-orgs"><span>${tr('贡献者来自','Contributors from')}</span>
-        ${orgs.map(o => `<button data-org="${esc(o.affiliation)}"><b>${esc(initials(o.affiliation))}</b>${esc(o.affiliation)}</button>`).join('')}
+        ${orgs.map(o => `<button type="button" data-org="${esc(o.affiliation)}" title="${esc(o.affiliation)}">${renderOrgMark(o.affiliation)}<span>${esc(o.affiliation)}</span></button>`).join('')}
+        ${extraOrgs > 0 ? `<button type="button" class="impact-orgs-more" data-orgs-all>+${extraOrgs} ${tr('更多','more')} →</button>` : ''}
       </div>
       <div class="panel-head"><h2>${tr('热门数据集','Trending Datasets')}</h2>
         <div class="chip-row">${options.map(([k,label]) => `<button type="button" data-order="${k}" class="chip ${mode===k?'on':''}" aria-pressed="${mode===k}" ${!known.length && k!=='latest'?'disabled':''}>${label}</button>`).join('')}</div>
       </div>
       <div class="impact-info"><span>${subtitle}</span>
-        ${known.length ? `<span>HF ↓ <strong>${fmt(total(list))}</strong> · ${tr('近 30 天','30d')} · ${tr('覆盖','Coverage')} ${known.length}/${list.length} · ${esc(CATALOG.impact.date)} UTC</span>` : ''}
+        ${known.length ? `<span>${tr('近 30 天 HF 下载','30d HF downloads')} <strong>${fmt(total(list))}</strong></span>` : ''}
       </div>
       <div class="impact-grid impact-head"><span>#</span><span>${tr('数据集 / 贡献者','Dataset / Contributor')}</span>
         <span>${tr('轨迹','Episodes')}</span><span>HF ↓ 30d</span><span>${key==='latest'?tr('提交日期','Submitted'):weekly?'↓ 7d':''}</span><span>♥ Likes</span><span></span></div>
@@ -125,6 +193,7 @@ const Impact = (() => {
       const x = b.dataset;
       if(x.review) return openReviewBySlug(x.review);
       if(x.org) return profile('orgs',x.org);
+      if('orgsAll' in x){ switchTab('contributors'); setContribView('orgs'); return; }
       if('community' in x) return document.getElementById('datasetGalleryPanel').scrollIntoView();
       if(x.order){ order=x.order; expanded=false; }
       if('more' in x) expanded=!expanded;
@@ -139,11 +208,13 @@ const Impact = (() => {
     return (parts.length>1 ? parts.map(x=>x[0]).join('') : name).slice(0,2).toUpperCase();
   }
 
-  function enrich(items,org){
-    const datasets = rows();
+  function enrich(items,org,customDatasets){
+    const datasets = Array.isArray(customDatasets) ? customDatasets : rows();
     return items.map(item => {
       const match = p => org
-        ? normalizeOrgLabel(p.affiliation).toLowerCase() === item.affiliation.toLowerCase()
+        ? (typeof splitOrgLabels === 'function'
+            ? splitOrgLabels(p.affiliation).some(x => x.toLowerCase() === item.affiliation.toLowerCase())
+            : normalizeOrgLabel(p.affiliation).toLowerCase() === item.affiliation.toLowerCase())
         : (p.name||'').trim().toLowerCase() === item.name.trim().toLowerCase();
       const matched = item.is_preview ? [] : datasets.filter(d => (d.contributors||[]).some(match));
       const hits = matched.filter(d => Number.isFinite(metrics(d).downloads));
@@ -169,11 +240,11 @@ const Impact = (() => {
   }
 
   function cell(item){
-    return `<td class="col-c">${fmt(item.hf30)}<div class="sub-muted">${item.coverage}</div></td>`;
+    return `<td class="col-c">${fmt(item.hf30)}</td>`;
   }
   function pills(d){
     return Number.isFinite(metrics(d).downloads) ?
       `<span class="pill">HF ↓ ${fmt(metrics(d).downloads)} · 30d</span>${badges(d)}` : '';
   }
-  return {render,enrich,profile,permalink,cell,pills};
+  return {render,enrich,profile,permalink,cell,pills,logoFor};
 })();

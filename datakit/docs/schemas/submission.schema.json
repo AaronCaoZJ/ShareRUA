@@ -117,7 +117,26 @@
           "name": {"type": "string"},
           "github": {"type": "string"},
           "hf": {"type": "string"},
-          "affiliation": {"type": "string"}
+          "affiliation": {"type": "string"},
+          "members": {
+            "type": "array",
+            "description": "Optional list of individual members when this contributor entry represents a collective team or lab; displayed inside the Contributors Wall detail modal.",
+            "items": {
+              "oneOf": [
+                {"type": "string"},
+                {
+                  "type": "object",
+                  "required": ["name"],
+                  "properties": {
+                    "name": {"type": "string"},
+                    "github": {"type": "string"},
+                    "hf": {"type": "string"},
+                    "role": {"type": "string"}
+                  }
+                }
+              ]
+            }
+          }
         }
       }
     },

@@ -620,6 +620,25 @@ tr:last-child td{border-bottom:0}
   background:linear-gradient(135deg,#2563eb,#0d9488);color:#fff;
   display:grid;place-items:center;font:800 15px var(--mono);
 }
+.avatar-badge.is-logo{
+  background:#fff;border:1px solid var(--border);padding:5px;
+  display:inline-flex;align-items:center;justify-content:center;
+  box-shadow:0 1px 2px rgba(15,23,42,.05);
+}
+.avatar-badge.is-logo img{width:100%;height:100%;object-fit:contain;display:block}
+.cd-members-box{
+  padding:11px 13px;border-radius:10px;background:var(--bg);border:1px solid var(--border);
+  margin-bottom:14px;display:flex;flex-direction:column;gap:8px;
+}
+.cd-members-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.4px;font-weight:700;color:var(--ink2)}
+.cd-members-list{display:flex;flex-wrap:wrap;gap:6px}
+.member-pill{
+  display:inline-flex;align-items:center;gap:4px;padding:3px 9.5px;border-radius:99px;
+  background:#fff;border:1px solid var(--border);color:var(--ink2);font-size:12px;font-weight:600;
+  text-decoration:none;transition:border-color .14s,background .14s,color .14s;
+}
+a.member-pill:hover,button.member-pill:hover{border-color:#93c5fd;background:var(--blue-wash);color:var(--blue-dark);text-decoration:none}
+.member-pill .mp-ext{font-size:10.5px;opacity:.65}
 .contrib-preview-note{
   display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
   padding:9px 13px;border-radius:10px;margin-bottom:14px;
@@ -642,7 +661,17 @@ tr:last-child td{border-bottom:0}
   margin-left:4px;white-space:nowrap;
 }
 .contrib-rule-link:hover{text-decoration:underline}
+.contrib-table-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:12px}
+.contrib-table-foot.is-center{justify-content:center}
+.contrib-footnote{margin:0;font-size:12px;color:var(--muted)}
+.curated-star{color:var(--blue);font-weight:700;font-size:.82em;margin-left:2px;vertical-align:super;line-height:0;cursor:help}
 .contrib-table th.col-c,.contrib-table td.col-c{text-align:center;white-space:nowrap}
+.aff-clamp-wrap{position:relative;display:inline-block;max-width:240px;vertical-align:middle}
+.aff-clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4;word-break:break-word}
+.aff-clamp-wrap.has-pop{cursor:help}
+.aff-clamp-wrap.has-pop .aff-clamp{text-decoration:underline dotted #cbd5e1;text-underline-offset:3px}
+.aff-pop{display:none;position:absolute;left:0;bottom:calc(100% + 6px);z-index:40;min-width:220px;max-width:360px;padding:8px 11px;border-radius:9px;background:#0f172a;color:#f8fafc;font-size:12px;line-height:1.45;font-weight:500;white-space:normal;word-break:break-word;box-shadow:0 10px 26px rgba(15,23,42,.22);pointer-events:none}
+.aff-clamp-wrap.has-pop:hover .aff-pop,.aff-clamp-wrap.has-pop:focus-within .aff-pop{display:block}
 .contrib-table th.sort-active{color:var(--blue-dark)}
 .contrib-table tbody tr{cursor:pointer;transition:background .14s ease}
 .contrib-table tbody tr:hover{background:#f8fbff}
@@ -986,8 +1015,6 @@ footer{
 <main>
   <!-- TAB 1: EXPLORE (Compact Telemetry + Slim Dataset Gallery) -->
   <section class="section active" id="sec-explore">
-    <section class="panel" id="impact" hidden></section>
-    <section class="panel" id="impactCommunity" hidden></section>
     <div class="panel" id="dashPanel" onclick="handleDashBlankClick(event)">
       <div class="panel-head">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1033,6 +1060,9 @@ footer{
       </details>
     </div>
 
+    <section class="panel" id="impact" hidden></section>
+    <section class="panel" id="impactCommunity" hidden></section>
+
     <!-- Dataset Gallery -->
     <div class="panel" id="datasetGalleryPanel">
       <div class="gallery-head">
@@ -1059,38 +1089,38 @@ footer{
   <section class="section" id="sec-wishlist">
     <div class="open-call-panel">
       <div class="open-call-head">
-        <h2 data-i18n="wish_banner_t"><svg class="sico lg" aria-hidden="true"><use href="#s-sparkles"></use></svg> 欢迎任意机器人交互轨迹，不限于下方参考列表</h2>
-        <p data-i18n="wish_banner_d">新仿真环境、自有真机平台与公开数据整理均可直接提交。</p>
+        <h2 data-i18n="wish_banner_t"><svg class="sico lg" aria-hidden="true"><use href="#s-sparkles"></use></svg> 欢迎任意真机与仿真交互轨迹，不限于下方参考列表</h2>
+        <p data-i18n="wish_banner_d">真机与仿真均开放——无论你手头是刚跑完的交互记录、存量示教数据，还是想帮忙整理开源数据，都能直接参与。</p>
       </div>
       <div class="open-call-grid">
         <div class="open-track-card">
           <div class="otc-head">
-            <span class="otc-icon sim"><svg class="sico" aria-hidden="true"><use href="#s-cube"></use></svg></span>
-            <h4 data-i18n="oc_sim_t">任意仿真</h4>
+            <span class="otc-icon sim"><svg class="sico" aria-hidden="true"><use href="#s-arm"></use></svg></span>
+            <h4 data-i18n="oc_rollout_t">仿真与真机 Rollout</h4>
           </div>
-          <p data-i18n="oc_sim_d">IsaacLab、ManiSkill、MuJoCo、Genesis 或实验室自建环境，不限本体、相机视角与动作空间。</p>
+          <p data-i18n="oc_rollout_d">评测、RL、Code Agent 或前沿大模型在真机与仿真中跑出的多轮交互记录，不限本体与引擎，成功与有价值的接近过程都欢迎。</p>
           <div class="otc-act">
-            <button type="button" class="btn sm pri" onclick="showCustomPromptModal('sim')" data-i18n="oc_sim_btn"><svg class="sico sm" aria-hidden="true"><use href="#s-bot"></use></svg> 复制新仿真指令</button>
+            <button type="button" class="btn sm pri" onclick="showCustomPromptModal('rollout')" data-i18n="oc_rollout_btn"><svg class="sico sm" aria-hidden="true"><use href="#s-bot"></use></svg> 复制 Rollout 指令</button>
           </div>
         </div>
         <div class="open-track-card">
           <div class="otc-head">
-            <span class="otc-icon real"><svg class="sico" aria-hidden="true"><use href="#s-arm"></use></svg></span>
-            <h4 data-i18n="oc_real_t">任意真机</h4>
+            <span class="otc-icon real"><svg class="sico" aria-hidden="true"><use href="#s-sparkles"></use></svg></span>
+            <h4 data-i18n="oc_relabel_t">VLA / 示教数据 Relabel</h4>
           </div>
-          <p data-i18n="oc_real_d">单臂、双臂、灵巧手、移动操作或 UMI 等任意构型，成功完成与正确接近轨迹均欢迎。</p>
+          <p data-i18n="oc_relabel_d">把实验室存量的真机或仿真 VLA、遥操作与脚本数据盘活——按关键帧重标并补全视觉思考，变成可直接训练的多轮 RUA 轨迹。</p>
           <div class="otc-act">
-            <button type="button" class="btn sm pri" onclick="showCustomPromptModal('real')" data-i18n="oc_real_btn"><svg class="sico sm" aria-hidden="true"><use href="#s-bot"></use></svg> 复制新真机指令</button>
+            <button type="button" class="btn sm pri" onclick="showCustomPromptModal('relabel')" data-i18n="oc_relabel_btn"><svg class="sico sm" aria-hidden="true"><use href="#s-bot"></use></svg> 复制 Relabel 指令</button>
           </div>
         </div>
         <div class="open-track-card">
           <div class="otc-head">
             <span class="otc-icon pub"><svg class="sico" aria-hidden="true"><use href="#s-data"></use></svg></span>
-            <h4 data-i18n="oc_pub_t">公开源与 CoT 整理</h4>
+            <h4 data-i18n="oc_pub_t">开源数据收集整理</h4>
           </div>
-          <p data-i18n="oc_pub_d">没有私有机器人或算力也可参与：认领开源轨迹做格式对齐，或为现有数据补全关键帧推理。</p>
+          <p data-i18n="oc_pub_d">手里没有真机或算力也能一起共建：挑一份已公开的真机或仿真数据集，对齐格式与物理定义，让社区开箱即用。</p>
           <div class="otc-act">
-            <button type="button" class="btn sm" onclick="scrollToPublicSources()" data-i18n="oc_pub_btn"><svg class="sico sm" aria-hidden="true"><use href="#s-down"></use></svg> 查看可认领公开源</button>
+            <button type="button" class="btn sm" onclick="switchTab('contribute')" data-i18n="oc_pub_btn"><svg class="sico sm" aria-hidden="true"><use href="#s-bot"></use></svg> 查看参与指引</button>
           </div>
         </div>
       </div>
@@ -1110,18 +1140,6 @@ footer{
       <div id="bountyPager"></div>
       <p class="scene-note" data-i18n="scene_note">常用参考涵盖 <a href="https://starvla.github.io/blogs/starRoboEval/" target="_blank" rel="noopener">starRoboEval</a>、RoboLab、RoboWild、RoboUniverse-10K 与常见真机平台，同一场景支持多方法 / CoT 并行贡献，详见 <a href="https://github.com/rua-index/ShareRUA/blob/main/datakit/docs/collection-policy.md" target="_blank" rel="noopener">征集说明文档 →</a></p>
     </div>
-
-    <div class="panel" id="publicSourcesPanel">
-      <div class="panel-head">
-        <div>
-          <h3 data-i18n="pub_pool_title"><svg class="sico" aria-hidden="true"><use href="#s-data"></use></svg> 待认领整理的公开轨迹源</h3>
-          <p data-i18n="pub_pool_sub">没有私有机器人或算力也可以参与：认领以下公开数据源，用 Code Agent 完成格式对齐后提交即可。</p>
-        </div>
-      </div>
-      <div class="table-wrap">
-        <table id="publicSourcesTable"></table>
-      </div>
-    </div>
   </section>
 
   <!-- TAB 3: CONTRIBUTORS WALL & CO-AUTHORSHIP -->
@@ -1130,7 +1148,6 @@ footer{
       <div class="panel-head">
         <div>
           <h2 data-i18n="contrib_wall_title"><svg class="sico lg" aria-hidden="true"><use href="#s-trophy"></use></svg> 社区贡献者榜单 &amp; 报告署名名单</h2>
-          <p data-i18n="contrib_wall_sub">每位合并贡献的社区成员都会自动展示于此，并共同署名 <strong>ShareRUA Technical Report</strong>。</p>
         </div>
         <div class="chip-row">
           <button class="btn sm pri" onclick="switchTab('contribute')" data-i18n="btn_join_wall">+ 如何加入榜单与署名</button>
@@ -1222,24 +1239,18 @@ footer{
           <p data-i18n="wf_3_d">数据保留在你的 Hugging Face 仓库。轻量 PR 通过自动检查和维护者审核后，合并即收录上榜。</p>
         </div>
       </div>
-      <details class="cov-drawer" style="margin-top:4px">
-        <summary>
-          <span data-i18n="cli_drawer_title"><svg class="sico sm" aria-hidden="true"><use href="#s-terminal"></use></svg> 展开开发者命令行参考（可选，通常由 Code Agent 自动代跑）</span>
-          <span class="sub-muted" data-i18n="cov_expand_hint">点击展开 / 收起 ▾</span>
-        </summary>
-        <pre class="codeblock" style="margin-top:10px" data-i18n="cli_codeblock">git clone https://github.com/rua-index/ShareRUA.git
-cd ShareRUA
-
-# 5 秒跑通内置样例
-python3 datakit/scripts/validate.py datakit/examples/minimal_cup_place
-python3 datakit/scripts/build_review.py datakit/examples/minimal_cup_place
-
-# 转换完成后打包 Parquet 分片、预览 HTML 与 PR 回执（需安装 pyarrow）
-python3 datakit/scripts/pack_submission.py workspace/&lt;slug&gt; --format parquet
-
-# 上传全量 Parquet 数据到你自己的 Hugging Face 组织/账号（不含零散 frames/）
-hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; workspace/&lt;slug&gt;/hf_dataset --repo-type dataset</pre>
-      </details>
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+          <strong style="font-size:13.5px;color:var(--ink)" data-i18n="cli_drawer_title"><svg class="sico sm" aria-hidden="true"><use href="#s-terminal"></use></svg> 快速开始（由 Code Agent 全程代跑）</strong>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <button type="button" class="btn sm pri" onclick="showCustomPromptModal('sim')" data-i18n="cli_copy_prompt"><svg class="sico sm" aria-hidden="true"><use href="#s-bot"></use></svg> 复制 Code Agent 启动指令</button>
+            <a class="btn sm" href="https://github.com/rua-index/ShareRUA/blob/main/datakit/docs/submission.md" target="_blank" rel="noopener" data-i18n="cli_doc_link">📖 提交与脚本文档 →</a>
+          </div>
+        </div>
+        <pre class="codeblock" style="margin:0" data-i18n="cli_codeblock">git clone https://github.com/rua-index/ShareRUA.git &amp;&amp; cd ShareRUA
+# 在仓库根目录启动 Claude Code / Codex / Cursor / Antigravity 等 Code Agent，
+# 直接把本地数据路径或已有 Hugging Face 仓库发给它，即可全程自动完成探查、校验、预览、打包与提 PR。</pre>
+      </div>
     </div>
 
     <div class="panel" id="boundaryGuidePanel">
@@ -1251,20 +1262,6 @@ hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; workspace/&lt;slug&gt;/hf_dat
         <a class="btn sm" href="https://github.com/rua-index/ShareRUA/blob/main/datakit/docs/data-format.md" target="_blank" rel="noopener" data-i18n="guide_doc_link">📖 格式规范 →</a>
       </div>
       <div id="boundaryGuideBox"></div>
-    </div>
-
-    <div class="panel">
-      <div class="panel-head">
-        <div>
-          <h3 data-i18n="checker_title"><svg class="sico" aria-hidden="true"><use href="#s-flask"></use></svg> 本地轨迹快速自检</h3>
-        </div>
-      </div>
-      <label class="dropzone" id="dropzone">
-        <input type="file" id="jsonlFileInput" accept=".jsonl,.json" style="display:none" onchange="inspectLocalJsonl(this.files[0])">
-        <div style="font-weight:700;color:var(--blue-dark)" data-i18n="drop_prompt">点击选择或拖拽本地 rollouts.jsonl 到这里</div>
-        <div class="sub-muted" style="margin-top:3px">Checks uid uniqueness, system/user/assistant/tool roles, tool_call_id pairing, user/tool images, and &lt;think&gt; leakage</div>
-      </label>
-      <div id="localCheckResult" style="margin-top:12px"></div>
     </div>
   </section>
 </main>
@@ -1310,6 +1307,8 @@ let dashScope = 'community';
 let contribScope = 'real';
 let contribView = 'individuals';
 let contribSort = 'overall';
+let contribExpanded = false;
+const CONTRIB_COLLAPSE_LIMIT = 9;
 let guideSlide = 'overview';
 let sampleModalMode = 'diagrams';
 let sampleModalDiagram = 'overview';
@@ -1821,7 +1820,7 @@ const I18N = {
     explore_contrib_hint: `${sico('s-trophy','sm')} 每位社区贡献者都会展示在贡献者榜单，并共同署名 ShareRUA 技术报告。`,
     btn_view_contributors: '查看贡献者榜单 →',
     contrib_wall_title: `${sico('s-trophy','lg')} 社区贡献者榜单 & 报告署名名单`,
-    contrib_wall_sub: '每位合并贡献的社区成员都会自动展示于此，并共同署名 <strong>ShareRUA Technical Report</strong>。',
+    contrib_wall_sub: '共建开放机器人交互数据池的社区贡献者与机构。',
     contrib_scope_real: '仅真实榜单',
     contrib_scope_preview: '含示例预览',
     btn_join_wall: '+ 如何加入榜单与署名',
@@ -1829,20 +1828,20 @@ const I18N = {
     contrib_policy_sub: '多种方式均可参与，始终尊重并保留每一位贡献者的成果与署名。',
     btn_ranking_doc: '📖 透明计算与署名规则 →',
     pol_1_t: '支持哪些形式的贡献？',
-    pol_1_d: '新增仿真或真机轨迹（评测、RL、遥操作/脚本示教）、整理公开轨迹源、补充高质量关键帧 CoT，以及数据集质量升级，合并后均自动计入榜单与报告署名；每个独立场景的前 1,000 条标准轨迹还会获得场景先驱加成。',
+    pol_1_d: '真机与仿真均支持三种方式参与：原生 Rollout 轨迹（评测、RL、Agent/Harness 闭环）、已有 VLA / 示教数据 Relabel（关键帧切分与无泄露 CoT 补全）、以及开源公开数据收集整理；合并后均自动计入榜单与报告署名，每个独立场景的前 1,000 条标准轨迹还会获得场景先驱加成。',
     pol_2_t: '持续迭代、透明演进与署名永久保留',
     pol_2_d: '榜单排序与报告署名综合考量原创采集、真机与多场景覆盖、推理深度及即用标准度，规则公开并随社区持续更新；即使后续有新版本替代旧数据，原作者的仓库归属、历史记录与共同署名也始终完整保留。',
-    wish_banner_t: `${sico('s-sparkles','lg')} 欢迎任意机器人交互轨迹，不限于下方参考列表`,
-    wish_banner_d: '新仿真环境、自有真机平台与公开数据整理均可直接提交。',
-    oc_sim_t: '任意仿真',
-    oc_sim_d: 'IsaacLab、ManiSkill、MuJoCo、Genesis 或实验室自建环境，不限本体、相机视角与动作空间。',
-    oc_sim_btn: `${sico('s-bot','sm')} 复制新仿真指令`,
-    oc_real_t: '任意真机',
-    oc_real_d: '单臂、双臂、灵巧手、移动操作或 UMI 等任意构型，成功完成与正确接近轨迹均欢迎。',
-    oc_real_btn: `${sico('s-bot','sm')} 复制新真机指令`,
-    oc_pub_t: '公开源与 CoT 整理',
-    oc_pub_d: '没有私有机器人或算力也可参与：认领开源轨迹做格式对齐，或为现有数据补全关键帧推理。',
-    oc_pub_btn: `${sico('s-down','sm')} 查看可认领公开源`,
+    wish_banner_t: `${sico('s-sparkles','lg')} 欢迎任意真机与仿真交互轨迹，不限于下方参考列表`,
+    wish_banner_d: '真机与仿真均开放——无论你手头是刚跑完的交互记录、存量示教数据，还是想帮忙整理开源数据，都能直接参与。',
+    oc_rollout_t: '仿真与真机 Rollout',
+    oc_rollout_d: '评测、RL、Code Agent 或前沿大模型在真机与仿真中跑出的多轮交互记录，不限本体与引擎，成功与有价值的接近过程都欢迎。',
+    oc_rollout_btn: `${sico('s-bot','sm')} 复制 Rollout 指令`,
+    oc_relabel_t: 'VLA / 示教数据 Relabel',
+    oc_relabel_d: '把实验室存量的真机或仿真 VLA、遥操作与脚本数据盘活——按关键帧重标并补全视觉思考，变成可直接训练的多轮 RUA 轨迹。',
+    oc_relabel_btn: `${sico('s-bot','sm')} 复制 Relabel 指令`,
+    oc_pub_t: '开源数据收集整理',
+    oc_pub_d: '手里没有真机或算力也能一起共建：挑一份已公开的真机或仿真数据集，对齐格式与物理定义，让社区开箱即用。',
+    oc_pub_btn: `${sico('s-bot','sm')} 查看参与指引`,
     ref_scenes_title: `${sico('s-folder')} 常用参考场景`,
     wave1_quota_strip: '同一场景支持多方法 / CoT 并行贡献 · <a href="https://github.com/rua-index/ShareRUA/blob/main/datakit/docs/collection-policy.md" target="_blank" rel="noopener">征集说明文档 →</a>',
     th_scene: '场景 / Benchmark',
@@ -1868,19 +1867,12 @@ const I18N = {
     wf_2_d: '自动完成格式校验，并在浏览器逐帧确认画面、推理与动作。',
     wf_3_t: '发布到 Hugging Face 并提交 PR',
     wf_3_d: '数据保留在你的 Hugging Face 仓库。轻量 PR 通过自动检查和维护者审核后，合并即收录上榜。',
-    cli_drawer_title: `${sico('s-terminal','sm')} 展开开发者命令行参考（可选，通常由 Code Agent 自动代跑）`,
-    cli_codeblock: `git clone https://github.com/rua-index/ShareRUA.git
-cd ShareRUA
-
-# 5 秒跑通内置样例
-python3 datakit/scripts/validate.py datakit/examples/minimal_cup_place
-python3 datakit/scripts/build_review.py datakit/examples/minimal_cup_place
-
-# 转换完成后打包 Parquet 分片、预览 HTML 与 PR 回执（需安装 pyarrow）
-python3 datakit/scripts/pack_submission.py workspace/&lt;slug&gt; --format parquet
-
-# 上传全量 Parquet 数据到你自己的 Hugging Face 组织/账号（不含零散 frames/）
-hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; workspace/&lt;slug&gt;/hf_dataset --repo-type dataset`,
+    cli_drawer_title: `${sico('s-terminal','sm')} 快速开始（由 Code Agent 全程代跑）`,
+    cli_copy_prompt: `${sico('s-bot','sm')} 复制 Code Agent 启动指令`,
+    cli_doc_link: '📖 提交与脚本文档 →',
+    cli_codeblock: `git clone https://github.com/rua-index/ShareRUA.git &amp;&amp; cd ShareRUA
+# 在仓库根目录启动 Claude Code / Codex / Cursor / Antigravity 等 Code Agent，
+# 直接把本地数据路径或已有 Hugging Face 仓库发给它，即可全程自动完成探查、校验、预览、打包与提 PR。`,
     guide_sec_title: '📐 数据格式与 VLM 输入输出边界',
     guide_sec_sub: '统一多轮 Chat-JSON 格式，原生兼容动作向量、工具调用 / MCP 与 Code Agent；推荐附带 EEF 可辨识状态。',
     guide_doc_link: '📖 格式规范 →',
@@ -1915,7 +1907,7 @@ hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; workspace/&lt;slug&gt;/hf_dat
     explore_contrib_hint: `${sico('s-trophy','sm')} Every community contributor is featured on the Contributors Wall and co-authors the ShareRUA Technical Report.`,
     btn_view_contributors: 'View Contributors Wall →',
     contrib_wall_title: `${sico('s-trophy','lg')} Contributors Wall &amp; Report Co-Authors`,
-    contrib_wall_sub: 'Every contributor with a merged dataset is featured here and co-authors the <strong>ShareRUA Technical Report</strong>.',
+    contrib_wall_sub: 'Community contributors and labs building the open robot-interaction data pool together.',
     contrib_scope_real: 'Verified Only',
     contrib_scope_preview: 'With Preview Samples',
     btn_join_wall: '+ Join Wall &amp; Report',
@@ -1923,20 +1915,20 @@ hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; workspace/&lt;slug&gt;/hf_dat
     contrib_policy_sub: 'Multiple ways to contribute, with lasting credit for every contributor.',
     btn_ranking_doc: '📖 Transparent Rules &amp; Authorship →',
     pol_1_t: 'What Ways Can You Contribute?',
-    pol_1_d: 'New simulation or real-robot trajectories (eval, RL, teleop/scripted demos), normalized public sources, keyframe CoT augmentations, and quality upgrades all earn credit and co-authorship. The first 1,000 standardized episodes on each unique scene also receive a Scene Pioneer weight.',
+    pol_1_d: 'Both real robots and simulation support all three pathways: native rollouts (eval, RL, Agent/Harness runs), VLA &amp; demo relabeling (keyframe segmentation + grounded CoT), and open dataset curation—all earn leaderboard credit and Technical Report co-authorship, plus a Scene Pioneer weight for the first 1,000 standardized episodes per scene.',
     pol_2_t: 'Transparent Evolution &amp; Lasting Credit',
     pol_2_d: 'Rankings and report ordering reflect originality, real-robot &amp; scene diversity, reasoning depth, and ready-to-use packaging, with open rules updated alongside the community. Even when a newer version supersedes an earlier dataset, original authors keep full Hugging Face ownership, historical wall credit, and Technical Report co-authorship.',
-    wish_banner_t: `${sico('s-sparkles','lg')} All Robot Interaction Trajectories Welcome, Beyond This List`,
-    wish_banner_d: 'New simulators, your own real-robot platforms, and normalized public datasets are all directly welcome.',
-    oc_sim_t: 'Any Simulator',
-    oc_sim_d: 'IsaacLab, ManiSkill, MuJoCo, Genesis, or custom lab sims with any embodiment, cameras, or action space.',
-    oc_sim_btn: `${sico('s-bot','sm')} Copy New Sim Prompt`,
-    oc_real_t: 'Any Real Robot',
-    oc_real_d: 'Single-arm, bimanual, dexterous hands, mobile manipulators, or UMI; both complete and partial runs welcome.',
-    oc_real_btn: `${sico('s-bot','sm')} Copy Real-Robot Prompt`,
-    oc_pub_t: 'Public Data &amp; CoT',
-    oc_pub_d: 'No private robot or compute needed: normalize open trajectory repos or add high-quality keyframe reasoning.',
-    oc_pub_btn: `${sico('s-down','sm')} Browse Public Sources`,
+    wish_banner_t: `${sico('s-sparkles','lg')} All Real-Robot &amp; Simulation Trajectories Welcome, Beyond This List`,
+    wish_banner_d: 'Real robots and simulation alike—whether you have fresh rollout traces, existing demo datasets, or want to curate open data.',
+    oc_rollout_t: 'Sim &amp; Real Rollouts',
+    oc_rollout_d: 'Multi-turn runs from evals, RL, Code Agents, or frontier models on any robot or simulator—complete runs and meaningful partial attempts alike.',
+    oc_rollout_btn: `${sico('s-bot','sm')} Copy Rollout Prompt`,
+    oc_relabel_t: 'VLA &amp; Demo Relabeling',
+    oc_relabel_d: 'Give existing real or sim VLA, teleop, and scripted demos a second life—segment keyframes and add grounded reasoning into ready-to-train RUA turns.',
+    oc_relabel_btn: `${sico('s-bot','sm')} Copy Relabel Prompt`,
+    oc_pub_t: 'Open Data Curation',
+    oc_pub_d: 'No robot or GPUs needed: pick an open real-robot or sim dataset, align its format and physical contract, and make it plug-and-play for the community.',
+    oc_pub_btn: `${sico('s-bot','sm')} View Contribution Guide`,
     ref_scenes_title: `${sico('s-folder')} Reference Scenes`,
     wave1_quota_strip: 'Multiple methods &amp; CoT lanes welcome per scene · <a href="https://github.com/rua-index/ShareRUA/blob/main/datakit/docs/collection-policy.md" target="_blank" rel="noopener">Collection Guide →</a>',
     th_scene: 'Scene / Benchmark',
@@ -1962,19 +1954,12 @@ hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; workspace/&lt;slug&gt;/hf_dat
     wf_2_d: 'Automatically validates format and lets you inspect frames, reasoning, and actions turn by turn in your browser.',
     wf_3_t: 'Publish on Hugging Face &amp; Open PR',
     wf_3_d: 'Keep the data on your Hugging Face repo. Your contribution appears on the hub after automated checks, maintainer review and PR merge.',
-    cli_drawer_title: `${sico('s-terminal','sm')} Expand Developer CLI Reference (optional; usually handled by your Code Agent)`,
-    cli_codeblock: `git clone https://github.com/rua-index/ShareRUA.git
-cd ShareRUA
-
-# Run the built-in reference example in 5 seconds
-python3 datakit/scripts/validate.py datakit/examples/minimal_cup_place
-python3 datakit/scripts/build_review.py datakit/examples/minimal_cup_place
-
-# Pack Parquet shards, preview HTML and PR receipts (requires pyarrow)
-python3 datakit/scripts/pack_submission.py workspace/&lt;slug&gt; --format parquet
-
-# Upload the pure Parquet dataset folder to your own Hugging Face user or org (no loose frames/)
-hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; workspace/&lt;slug&gt;/hf_dataset --repo-type dataset`,
+    cli_drawer_title: `${sico('s-terminal','sm')} Quick Start (Handled End-to-End by Your Code Agent)`,
+    cli_copy_prompt: `${sico('s-bot','sm')} Copy Code Agent Prompt`,
+    cli_doc_link: '📖 Submission &amp; CLI Docs →',
+    cli_codeblock: `git clone https://github.com/rua-index/ShareRUA.git &amp;&amp; cd ShareRUA
+# Launch Claude Code, Codex, Cursor, or Antigravity in the repo root and share your local data path
+# or existing Hugging Face repo — the agent guides inspection, validation, preview, packing, and PR.`,
     guide_sec_title: '📐 Data Format &amp; VLM I/O Boundaries',
     guide_sec_sub: 'Unified multi-turn Chat-JSON natively supporting action vectors, tool / MCP calls, and Code Agents; EEF-interpretable state recommended.',
     guide_doc_link: '📖 Format Spec →',
@@ -2169,20 +2154,23 @@ function renderDashKpis(totals){
   const tokTip = LANG === 'zh'
     ? `按主流 VLM 估算：每帧图像 ~256 visual tokens（共 ${imgCount.toLocaleString()} 帧）+ 每轮状态/推理/动作文本 tokens`
     : `Estimated for VLM training: ~256 visual tokens/frame (${imgCount.toLocaleString()} frames) + text tokens across state, reasoning & actions`;
+  const directDashContribs = (!crossFilter && !usePreview && typeof isCommunityCuratedCredit === 'function')
+    ? (CATALOG.contributors || []).filter(c => !isCommunityCuratedCredit(c, false)).length
+    : (totals.contributors || 0);
   const specs = LANG === 'zh' ? [
     [totals.datasets || 0, '数据集', null, ''],
     [totals.episodes || 0, '多轮轨迹', null, ''],
     [totals.supervised_turns || 0, '对话轮次', null, ''],
     [estTokens, '多模态 Tokens', fmtTokensCompact, tokTip],
     [totals.unique_tasks || 0, '去重任务数', null, ''],
-    [totals.contributors || 0, '贡献者 / 团队', null, '']
+    [directDashContribs, '贡献者 / 团队', null, '']
   ] : [
     [totals.datasets || 0, 'Datasets', null, ''],
     [totals.episodes || 0, 'Episodes', null, ''],
     [totals.supervised_turns || 0, 'Dialogue Turns', null, ''],
     [estTokens, 'Multimodal Tokens', fmtTokensCompact, tokTip],
     [totals.unique_tasks || 0, 'Unique Tasks', null, ''],
-    [totals.contributors || 0, 'Contributors', null, '']
+    [directDashContribs, 'Contributors', null, '']
   ];
   const host = document.getElementById('dashKpis');
   const existing = host.querySelectorAll('.kpi-box');
@@ -2733,18 +2721,17 @@ function boardEpisodesCellHtml(row){
   if(isSampleOnlyRow(row)){
     if(dec > eps){
       const tip = LANG==='zh'
-        ? `Custom + Adapter 零重传索引：上游 HF 源库声明 ${dec.toLocaleString()} 条，已抽验 ${eps.toLocaleString()} 条样本`
-        : `Custom + Adapter zero-reupload index: ${dec.toLocaleString()} declared upstream episodes (${eps.toLocaleString()} sample-verified)`;
-      const top = LANG==='zh' ? `源库 ${dec.toLocaleString()}` : `~${dec.toLocaleString()}`;
-      const sub = LANG==='zh' ? `抽验 ${eps.toLocaleString()}` : `${eps.toLocaleString()} verified`;
-      return `<div title="${esc(tip)}"><div>${esc(top)}</div><div style="font-size:11px;color:var(--muted);line-height:1.25;margin-top:1px">${esc(sub)}</div></div>`;
+        ? `适配器索引：上游源库 ${dec.toLocaleString()} 条，已抽验 ${eps.toLocaleString()} 条样本`
+        : `Adapter index: ${dec.toLocaleString()} upstream episodes (${eps.toLocaleString()} sample-verified)`;
+      return `<span title="${esc(tip)}">${dec.toLocaleString()}</span>`;
     }
-    const lbl = LANG==='zh' ? `抽验 ${eps.toLocaleString()}` : `${eps.toLocaleString()} sample`;
-    return `<span title="${esc(LANG==='zh' ? 'Custom + Adapter 抽样验证条目' : 'Custom + Adapter sample-verified entry')}">${esc(lbl)}</span>`;
+    return `<span title="${esc(LANG==='zh' ? '抽样验证条目' : 'Sample-verified entry')}">${eps.toLocaleString()}</span>`;
   }
   if(dec > 0){
-    const sub = LANG==='zh' ? `+源库 ${dec.toLocaleString()}` : `+${dec.toLocaleString()} source`;
-    return `<div><div>${eps.toLocaleString()}</div><div style="font-size:11px;color:var(--muted);line-height:1.25;margin-top:1px">${esc(sub)}</div></div>`;
+    const tip = LANG==='zh'
+      ? `已全量验证 ${eps.toLocaleString()} 条（另含适配器源库 ${dec.toLocaleString()} 条）`
+      : `${eps.toLocaleString()} full-verified episodes (+${dec.toLocaleString()} upstream via adapters)`;
+    return `<span title="${esc(tip)}">${eps.toLocaleString()}</span>`;
   }
   return eps.toLocaleString();
 }
@@ -2753,9 +2740,9 @@ function boardTurnsCellHtml(row){
   const turns = Number(row.supervised_turns || 0);
   if(isSampleOnlyRow(row)){
     const tip = LANG==='zh'
-      ? `仅抽验样本（${turns.toLocaleString()} 轮），未统计源库全量对话轮次`
-      : `Sample-verified only (${turns.toLocaleString()} sample turns; full upstream turns not counted)`;
-    return `<span class="sub-muted" title="${esc(tip)}">${LANG==='zh' ? '仅抽验' : 'Sample only'}</span>`;
+      ? `抽验样本 ${turns.toLocaleString()} 轮`
+      : `${turns.toLocaleString()} sample turns`;
+    return `<span class="sub-muted" title="${esc(tip)}">-</span>`;
   }
   return turns.toLocaleString();
 }
@@ -2833,7 +2820,7 @@ function renderDatasets(){
       if(!hit) return false;
     } else if(crossFilter.kind === 'affiliation'){
       const target = (crossFilter.value || '').trim().toLowerCase();
-      const hit = (d.contributors || []).some(p => normalizeOrgLabel(p.affiliation).toLowerCase() === target);
+      const hit = (d.contributors || []).some(p => splitOrgLabels(p.affiliation).some(x => x.toLowerCase() === target));
       if(!hit) return false;
     }
     if(q){
@@ -3016,9 +3003,24 @@ function renderDatasets(){
   renderContributors();
 }
 
+const ORG_LABEL_ALIASES = { starvla: 'StarVLA Community' };
 function normalizeOrgLabel(raw){
   const cleaned = String(raw || '').trim().replace(/\s+/g, ' ');
-  return cleaned || 'Independent Contributors';
+  if(!cleaned) return 'Independent Contributors';
+  return ORG_LABEL_ALIASES[cleaned.toLowerCase()] || cleaned;
+}
+function splitOrgLabels(raw){
+  const cleaned = String(raw || '').trim().replace(/\s+/g, ' ');
+  if(!cleaned) return ['Independent Contributors'];
+  const parts = cleaned.split('/').map(s => s.trim()).filter(Boolean);
+  if(!parts.length) return ['Independent Contributors'];
+  const out = [], seen = new Set();
+  parts.forEach(p => {
+    const canon = ORG_LABEL_ALIASES[p.toLowerCase()] || p;
+    const key = canon.toLowerCase();
+    if(!seen.has(key)){ seen.add(key); out.push(canon); }
+  });
+  return out;
 }
 
 function filterByContributor(name){
@@ -3065,6 +3067,31 @@ let renderedOrgsCache = [];
 
 function setContribView(view){
   contribView = view === 'orgs' ? 'orgs' : 'individuals';
+  contribExpanded = false;
+  renderContributors();
+}
+
+function isMaintainerCuratedExternal(d){
+  if(!d) return false;
+  const isExt = d.storage_format === 'custom_adapter' || d.contribution_type === 'public_dataset_conversion';
+  const byMaintainers = (d.contributors || []).some(p => /sharerua\s+maintainers/i.test(String(p.name || '')));
+  return isExt && byMaintainers;
+}
+
+function isCommunityCuratedCredit(item, isOrg){
+  if(!item || item.is_preview) return false;
+  const label = isOrg ? normalizeOrgLabel(item.affiliation).toLowerCase() : String(item.name || '').trim().toLowerCase();
+  if(!label || /sharerua\s+maintainers|starvla\s+community/.test(label)) return false;
+  const active = (CATALOG.datasets || []).filter(d => !d.is_example && !d.is_superseded && d.validation_status === 'PASS');
+  const matched = active.filter(d => (d.contributors || []).some(p => isOrg
+    ? splitOrgLabels(p.affiliation).some(x => x.toLowerCase() === label)
+    : String(p.name || '').trim().toLowerCase() === label
+  ));
+  return matched.length > 0 && matched.every(isMaintainerCuratedExternal);
+}
+
+function toggleContribExpanded(){
+  contribExpanded = !contribExpanded;
   renderContributors();
 }
 
@@ -3219,6 +3246,36 @@ function renderMatchedDatasetsHtml(matchedDs){
     </div>`;
 }
 
+function renderModalAvatarHtml(affiliation, name, initials){
+  const src = (typeof Impact !== 'undefined' && Impact.logoFor) ? Impact.logoFor(affiliation, name) : '';
+  if(src) return `<div class="avatar-badge is-logo"><img src="${esc(src)}" alt=""></div>`;
+  return `<div class="avatar-badge">${esc(initials)}</div>`;
+}
+
+function renderMemberChipsHtml(membersList, allowContribJump){
+  const list = (membersList || []).map(m => typeof m === 'string' ? { name: m } : m).filter(m => m && m.name);
+  if(!list.length) return '';
+  return list.map(m => {
+    const label = m.role ? `${m.name} · ${m.role}` : m.name;
+    if(allowContribJump){
+      const cIdx = renderedContribsCache.findIndex(x =>
+        (x.name || '').trim().toLowerCase() === m.name.trim().toLowerCase()
+        || (m.github && x.github && x.github.toLowerCase() === m.github.toLowerCase())
+      );
+      if(cIdx >= 0){
+        return `<button type="button" class="member-pill" onclick="openContributorDetailModal(${cIdx})">${esc(label)}</button>`;
+      }
+    }
+    if(m.github){
+      return `<a class="member-pill" href="https://github.com/${encodeURIComponent(m.github)}" target="_blank" rel="noopener">${esc(label)}<span class="mp-ext" aria-hidden="true">↗</span></a>`;
+    }
+    if(m.hf){
+      return `<a class="member-pill" href="https://huggingface.co/${encodeURIComponent(m.hf)}" target="_blank" rel="noopener">${esc(label)}<span class="mp-ext" aria-hidden="true">↗</span></a>`;
+    }
+    return `<span class="member-pill">${esc(label)}</span>`;
+  }).join('');
+}
+
 function openContributorDetailModal(idx){
   const c = renderedContribsCache[idx];
   if(!c) return;
@@ -3237,16 +3294,21 @@ function openContributorDetailModal(idx){
   });
   const scenes = Array.from(sceneSet);
   const highlights = contribHighlightPills(c);
+  const teamMembers = c.team_members || [];
 
   document.getElementById('modalCard').classList.add('narrow');
   document.getElementById('modalTitle').innerHTML = `${sico('s-user')} ${esc(c.name)}`;
   const nt = document.getElementById('modalNewTab');
   nt.style.display = 'none';
 
+  const epTip = Number(c.declared_total_episodes || 0) > 0
+    ? (LANG==='zh' ? `另含适配器源库 ${Number(c.declared_total_episodes).toLocaleString()} 条` : `+${Number(c.declared_total_episodes).toLocaleString()} upstream via adapters`)
+    : '';
+
   document.getElementById('modalBody').innerHTML = `
     <div class="cd-profile">
       <div class="contrib-head">
-        <div class="avatar-badge">${esc(initials)}</div>
+        ${renderModalAvatarHtml(c.affiliation, c.name, initials)}
         <div class="contrib-head-meta">
           <div class="contrib-name-row">
             <strong style="font-size:16px">${esc(c.name)}</strong>
@@ -3261,20 +3323,27 @@ function openContributorDetailModal(idx){
       </div>
     </div>
 
+    ${teamMembers.length ? `
+      <div class="cd-members-box">
+        <div class="cd-members-head">
+          <span>${sico('s-user','sm')} ${LANG==='zh' ? `团队成员 (${teamMembers.length})` : `Team Members (${teamMembers.length})`}</span>
+          ${teamMembers.length > 1 ? `<span class="sub-muted" style="font-weight:500;font-size:11.5px">${LANG==='zh' ? '顺序无关贡献排序' : 'Listed in no particular order'}</span>` : ''}
+        </div>
+        <div class="cd-members-list">${renderMemberChipsHtml(teamMembers, false)}</div>
+      </div>` : ''}
+
     <div class="cd-kpis">
       <div class="wd-kpi">
         <div class="k">${LANG==='zh'?'活跃数据集':'Active Datasets'}</div>
         <div class="v">${Number(c.datasets || 0).toLocaleString()}</div>
       </div>
-      <div class="wd-kpi">
-        <div class="k">${isSampleOnlyRow(c) ? (LANG==='zh'?'抽验 / 源库轨迹':'Sample / Source Eps') : (LANG==='zh'?'已验证轨迹':'Verified Episodes')}</div>
-        <div class="v">${isSampleOnlyRow(c) && Number(c.declared_total_episodes || 0) > Number(c.episodes || 0) ? `~${Number(c.declared_total_episodes).toLocaleString()}` : Number(c.episodes || 0).toLocaleString()}</div>
-        ${isSampleOnlyRow(c) ? `<div class="sub-muted" style="font-size:11px;margin-top:2px">${LANG==='zh' ? `已抽验 ${Number(c.episodes || 0).toLocaleString()} 条` : `${Number(c.episodes || 0).toLocaleString()} sample-verified`}</div>` : (Number(c.declared_total_episodes || 0) > 0 ? `<div class="sub-muted" style="font-size:11px;margin-top:2px">${LANG==='zh' ? `+源库 ${Number(c.declared_total_episodes).toLocaleString()}` : `+${Number(c.declared_total_episodes).toLocaleString()} source`}</div>` : '')}
+      <div class="wd-kpi"${epTip ? ` title="${esc(epTip)}"` : ''}>
+        <div class="k">${LANG==='zh'?'已验证轨迹':'Verified Episodes'}</div>
+        <div class="v">${isSampleOnlyRow(c) && Number(c.declared_total_episodes || 0) > Number(c.episodes || 0) ? Number(c.declared_total_episodes).toLocaleString() : Number(c.episodes || 0).toLocaleString()}</div>
       </div>
       <div class="wd-kpi">
         <div class="k">${LANG==='zh'?'对话轮次':'Dialogue Turns'}</div>
         <div class="v">${isSampleOnlyRow(c) ? '-' : Number(c.supervised_turns || 0).toLocaleString()}</div>
-        ${isSampleOnlyRow(c) ? `<div class="sub-muted" style="font-size:11px;margin-top:2px">${LANG==='zh' ? `抽验 ${Number(c.supervised_turns || 0).toLocaleString()} 轮` : `${Number(c.supervised_turns || 0).toLocaleString()} sample`}</div>` : ''}
       </div>
       <div class="wd-kpi">
         <div class="k">${LANG==='zh'?'独立布局':'Unique Layouts'}</div>
@@ -3326,7 +3395,7 @@ function openOrgDetailModal(idx){
     ? [...(CATALOG.datasets || []).filter(d => !d.is_example), ...PREVIEW_DATASETS]
     : (CATALOG.datasets || []).filter(d => !d.is_example);
   const matchedDs = dsPool.filter(d =>
-    (d.contributors || []).some(p => normalizeOrgLabel(p.affiliation).toLowerCase() === targetOrg)
+    (d.contributors || []).some(p => splitOrgLabels(p.affiliation).some(x => x.toLowerCase() === targetOrg))
   );
   const sceneSet = new Set();
   matchedDs.forEach(d => {
@@ -3335,7 +3404,10 @@ function openOrgDetailModal(idx){
   });
   const scenes = Array.from(sceneSet);
   const highlights = contribHighlightPills(o);
-  const members = o.members || [];
+  const people = (o.people && o.people.length) ? o.people : (o.members || []).map(m => ({ name: m }));
+  const epTip = Number(o.declared_total_episodes || 0) > 0
+    ? (LANG==='zh' ? `另含适配器源库 ${Number(o.declared_total_episodes).toLocaleString()} 条` : `+${Number(o.declared_total_episodes).toLocaleString()} upstream via adapters`)
+    : '';
 
   document.getElementById('modalCard').classList.add('narrow');
   document.getElementById('modalTitle').innerHTML = `${sico('s-trophy')} ${esc(orgName)}`;
@@ -3345,31 +3417,38 @@ function openOrgDetailModal(idx){
   document.getElementById('modalBody').innerHTML = `
     <div class="cd-profile">
       <div class="contrib-head">
-        <div class="avatar-badge">${esc(initials)}</div>
+        ${renderModalAvatarHtml(orgName, '', initials)}
         <div class="contrib-head-meta">
           <div class="contrib-name-row">
             <strong style="font-size:16px">${esc(orgName)}</strong>
             ${o.is_preview ? `<span class="pill amber" style="font-size:11px;padding:1px 7px">${LANG==='zh'?'示例':'Sample'}</span>` : ''}
           </div>
-          <div class="sub-muted" style="margin-top:2px">${LANG==='zh' ? `${members.length || o.member_count || 0} 位参与成员` : `${members.length || o.member_count || 0} contributing member(s)`}</div>
+          <div class="sub-muted" style="margin-top:2px">${LANG==='zh' ? `${people.length || o.member_count || 0} 位参与成员` : `${people.length || o.member_count || 0} contributing member(s)`}</div>
         </div>
       </div>
     </div>
+
+    ${people.length ? `
+      <div class="cd-members-box">
+        <div class="cd-members-head">
+          <span>${sico('s-user','sm')} ${LANG==='zh' ? `参与成员 (${people.length})` : `Members (${people.length})`}</span>
+          ${people.length > 1 ? `<span class="sub-muted" style="font-weight:500;font-size:11.5px">${LANG==='zh' ? '顺序无关贡献排序' : 'Listed in no particular order'}</span>` : ''}
+        </div>
+        <div class="cd-members-list">${renderMemberChipsHtml(people, true)}</div>
+      </div>` : ''}
 
     <div class="cd-kpis">
       <div class="wd-kpi">
         <div class="k">${LANG==='zh'?'活跃数据集':'Active Datasets'}</div>
         <div class="v">${Number(o.datasets || 0).toLocaleString()}</div>
       </div>
-      <div class="wd-kpi">
-        <div class="k">${isSampleOnlyRow(o) ? (LANG==='zh'?'抽验 / 源库轨迹':'Sample / Source Eps') : (LANG==='zh'?'已验证轨迹':'Verified Episodes')}</div>
-        <div class="v">${isSampleOnlyRow(o) && Number(o.declared_total_episodes || 0) > Number(o.episodes || 0) ? `~${Number(o.declared_total_episodes).toLocaleString()}` : Number(o.episodes || 0).toLocaleString()}</div>
-        ${isSampleOnlyRow(o) ? `<div class="sub-muted" style="font-size:11px;margin-top:2px">${LANG==='zh' ? `已抽验 ${Number(o.episodes || 0).toLocaleString()} 条` : `${Number(o.episodes || 0).toLocaleString()} sample-verified`}</div>` : (Number(o.declared_total_episodes || 0) > 0 ? `<div class="sub-muted" style="font-size:11px;margin-top:2px">${LANG==='zh' ? `+源库 ${Number(o.declared_total_episodes).toLocaleString()}` : `+${Number(o.declared_total_episodes).toLocaleString()} source`}</div>` : '')}
+      <div class="wd-kpi"${epTip ? ` title="${esc(epTip)}"` : ''}>
+        <div class="k">${LANG==='zh'?'已验证轨迹':'Verified Episodes'}</div>
+        <div class="v">${isSampleOnlyRow(o) && Number(o.declared_total_episodes || 0) > Number(o.episodes || 0) ? Number(o.declared_total_episodes).toLocaleString() : Number(o.episodes || 0).toLocaleString()}</div>
       </div>
       <div class="wd-kpi">
         <div class="k">${LANG==='zh'?'对话轮次':'Dialogue Turns'}</div>
         <div class="v">${isSampleOnlyRow(o) ? '-' : Number(o.supervised_turns || 0).toLocaleString()}</div>
-        ${isSampleOnlyRow(o) ? `<div class="sub-muted" style="font-size:11px;margin-top:2px">${LANG==='zh' ? `抽验 ${Number(o.supervised_turns || 0).toLocaleString()} 轮` : `${Number(o.supervised_turns || 0).toLocaleString()} sample`}</div>` : ''}
       </div>
       <div class="wd-kpi">
         <div class="k">${LANG==='zh'?'独立布局':'Unique Layouts'}</div>
@@ -3382,11 +3461,6 @@ function openOrgDetailModal(idx){
         <div class="cd-meta-row">
           <span>${LANG==='zh'?'贡献亮点：':'Highlights:'}</span>
           ${highlights}
-        </div>` : ''}
-      ${members.length ? `
-        <div class="cd-meta-row">
-          <span>${sico('s-user','sm')} ${LANG==='zh'?'参与成员：':'Members:'}</span>
-          ${members.map(m => `<span class="pill">${esc(m)}</span>`).join('')}
         </div>` : ''}
       ${scenes.length ? `
         <div class="cd-meta-row">
@@ -3458,9 +3532,16 @@ function renderContributors(){
     ? contribs.reduce((acc, c) => acc + (Number(c.episodes) || 0), 0)
     : ((CATALOG.summary && CATALOG.summary.community_episodes) || contribs.reduce((acc, c) => acc + (Number(c.episodes) || 0), 0));
 
+  const directContribCount = hasPreviewItems
+    ? contribs.length
+    : contribs.filter(c => !isCommunityCuratedCredit(c, false)).length;
+  const directOrgCount = hasPreviewItems
+    ? orgs.length
+    : orgs.filter(o => !isCommunityCuratedCredit(o, true)).length;
+
   document.getElementById('contribStats').innerHTML = [
-    [contribs.length, LANG==='zh' ? '贡献者 / 团队' : 'Contributors / Teams'],
-    [orgs.length, LANG==='zh' ? '参与机构 / 实验室' : 'Organizations / Labs'],
+    [directContribCount, LANG==='zh' ? '贡献者 / 团队' : 'Contributors / Teams'],
+    [directOrgCount, LANG==='zh' ? '参与机构 / 实验室' : 'Organizations / Labs'],
     [totalEps.toLocaleString(), LANG==='zh' ? '活跃已验证轨迹' : 'Active Verified Episodes']
   ].map(([v, k]) => `<div class="kpi-box"><div class="v">${esc(v)}</div><div class="k">${esc(k)}</div></div>`).join('');
 
@@ -3508,10 +3589,40 @@ function renderContributors(){
     </div>`;
 
   const fmtLayouts = v => Number(v || 0) > 0 ? Number(v).toLocaleString() : '-';
+  const curatedTip = LANG==='zh' ? '由社区整理收录的公开数据集原作者致谢' : 'Original dataset author credited via community curation';
+  const curatedStar = flag => flag ? `<sup class="curated-star" title="${esc(curatedTip)}">*</sup>` : '';
+  const affClampHtml = (text, isBold, starFlag) => {
+    const raw = String(text || '-');
+    const long = raw.length > 34;
+    const star = curatedStar(starFlag);
+    const inner = isBold ? `<strong class="contrib-row-name aff-clamp">${esc(raw)}${star}</strong>` : `<span class="aff-clamp">${esc(raw)}${star}</span>`;
+    return long
+      ? `<span class="aff-clamp-wrap has-pop" tabindex="0">${inner}<span class="aff-pop" role="tooltip">${esc(raw)}</span></span>`
+      : `<span class="aff-clamp-wrap">${inner}</span>`;
+  };
 
-  const coverageNote = `<p class="sub-muted">${LANG==='zh'
-    ? 'HF ↓ 30d 为近 30 天公开仓库下载量，下方为统计覆盖的数据集数。每行按仓库去重，合作者共享同一仓库数据。下载量不影响积分和署名。'
-    : 'HF ↓ 30d counts public downloads per distinct repository in each row. Fractions show dataset coverage. Collaborators share counts. Downloads do not affect credit or authorship.'}</p>`;
+  const visibleOrgs = contribExpanded ? orgs : orgs.slice(0, CONTRIB_COLLAPSE_LIMIT);
+  const visibleContribs = contribExpanded ? contribs : contribs.slice(0, CONTRIB_COLLAPSE_LIMIT);
+  const activeTotal = contribView === 'orgs' ? orgs.length : contribs.length;
+  const activeRows = contribView === 'orgs' ? visibleOrgs : visibleContribs;
+  const hasCuratedStar = activeRows.some(r => isCommunityCuratedCredit(r, contribView === 'orgs'))
+    || (contribView === 'orgs' ? orgs : contribs).some(r => isCommunityCuratedCredit(r, contribView === 'orgs'));
+  const footnoteHtml = hasCuratedStar
+    ? `<p class="contrib-footnote"><sup class="curated-star">*</sup> ${LANG==='zh'
+        ? '标注条目为社区整理收录的公开数据集原作者致谢。'
+        : 'Original dataset authors credited for community-curated public datasets.'}</p>`
+    : '';
+  const expandBtnHtml = activeTotal > CONTRIB_COLLAPSE_LIMIT
+    ? `<button type="button" class="btn sm" onclick="toggleContribExpanded()" aria-expanded="${contribExpanded}">
+        ${contribExpanded
+          ? (LANG==='zh' ? `收起至前 ${CONTRIB_COLLAPSE_LIMIT} 位 ▴` : `Show top ${CONTRIB_COLLAPSE_LIMIT} ▴`)
+          : (LANG==='zh' ? `展开全部 (${activeTotal}) ▾` : `Show all (${activeTotal}) ▾`)}
+      </button>`
+    : '';
+  const expandHtml = (footnoteHtml || expandBtnHtml)
+    ? `<div class="contrib-table-foot ${footnoteHtml ? '' : 'is-center'}">${footnoteHtml}${expandBtnHtml}</div>`
+    : '';
+
   const tableHtml = contribView === 'orgs'
     ? `
       <div class="table-wrap">
@@ -3531,11 +3642,11 @@ function renderContributors(){
             </tr>
           </thead>
           <tbody>
-            ${orgs.map((o, idx) => `
+            ${visibleOrgs.map((o, idx) => `
               <tr onclick="handleContribRowClick(${idx},event)" title="${LANG==='zh'?'点击查看机构与数据集详情':'Click to view organization & dataset details'}">
                 <td class="col-c"><strong>${idx+1}</strong></td>
                 <td>
-                  <strong class="contrib-row-name">${esc(o.affiliation)}</strong>
+                  ${affClampHtml(o.affiliation, true, isCommunityCuratedCredit(o, true))}
                   ${o.is_preview ? ` <span class="pill amber" style="font-size:10.5px;padding:1px 6px">${LANG==='zh'?'示例':'Sample'}</span>` : ''}
                 </td>
                 <td class="col-c" title="${esc((o.members || []).join(', '))}">${Number(o.member_count || (o.members || []).length || 0)}</td>
@@ -3573,14 +3684,14 @@ function renderContributors(){
             </tr>
           </thead>
           <tbody>
-            ${contribs.map((c, idx) => `
+            ${visibleContribs.map((c, idx) => `
               <tr onclick="handleContribRowClick(${idx},event)" title="${LANG==='zh'?'点击查看贡献者与数据集详情':'Click to view contributor & dataset details'}">
                 <td class="col-c"><strong>${idx+1}</strong></td>
                 <td>
-                  <strong class="contrib-row-name">${esc(c.name)}</strong>
+                  <strong class="contrib-row-name">${esc(c.name)}${curatedStar(isCommunityCuratedCredit(c, false))}</strong>
                   ${c.is_preview ? ` <span class="pill amber" style="font-size:10.5px;padding:1px 6px">${LANG==='zh'?'示例':'Sample'}</span>` : ''}
                 </td>
-                <td>${esc(c.affiliation || '-')}</td>
+                <td>${affClampHtml(c.affiliation || '-', false)}</td>
                 <td>
                   <div class="contrib-types-cell">
                     ${contribHighlightPills(c)}
@@ -3598,7 +3709,7 @@ function renderContributors(){
         </table>
       </div>`;
 
-  document.getElementById('contributorsBox').innerHTML = previewBanner + toolbarHtml + coverageNote + tableHtml;
+  document.getElementById('contributorsBox').innerHTML = previewBanner + toolbarHtml + tableHtml + expandHtml;
 }
 
 /* Wishlist Cards + 3D Flip Contributors Back */
@@ -3712,6 +3823,52 @@ function showCustomPromptFromSearch(kind){
 }
 
 function showCustomPromptModal(kind, customName){
+  if(kind === 'relabel'){
+    const prompt = LANG === 'en'
+      ? `Please read AGENTS.md, datakit/docs/data-format.md, datakit/docs/physical-contract.md, datakit/docs/collection-policy.md, and datakit/skills/3-keyframe-rationale/SKILL.md in this repo first.
+I want to relabel an existing real-robot or simulation VLA / teleop / scripted demo dataset at <REPLACE_WITH_YOUR_RAW_DATA_PATH> (e.g. LeRobot, RLDS, HDF5, ROS bag, MP4+JSON) into ShareRUA multi-turn RUA trajectories with grounded keyframe reasoning.
+
+Please proceed step by step:
+1. Probe the source dataset structure and 1-2 sample episodes; identify whether it is real-robot or simulation, confirm camera views, coordinate frame, units, action space, gripper polarity, and train/eval split, then draft contract.json for my confirmation.
+2. Convert demonstrations into clean multi-turn decision episodes: select meaningful physical transition keyframes (pre-grasp, contact/grasp, lift/transport, alignment, release) or declared action chunks—never blind noisy subsampling.
+3. Generate grounded visual <think> rationales following datakit/skills/3-keyframe-rationale/SKILL.md using the actual decoded camera frames and current state (set cot_source="retrospective_synthetic", cot_pattern="keyframe_rationale", data_origin="teleop_demo" or "scripted_demo"; strictly enforce anti-leakage—never put GT actions or future outcome labels in user messages).
+4. For real-robot data, separate outcome_tier cleanly ("success_complete" vs "goal_directed_partial", or "split_by_episode_meta").
+5. Build a 2-3 episode preview with build_review.py for my visual inspection, run python3 datakit/scripts/validate.py workspace/<slug> until PASS, then pack Hugging Face Parquet shards via pack_submission.py --format parquet (keeping 100% ownership in my HF repo) and prepare the lightweight PR in contributions/<slug>/.`
+      : `请先完整阅读仓库里的 AGENTS.md、datakit/docs/data-format.md、datakit/docs/physical-contract.md、datakit/docs/collection-policy.md 以及 datakit/skills/3-keyframe-rationale/SKILL.md。
+我想把本地路径 <替换为你的已有 VLA / 示教数据路径> 的真机或仿真数据（如 LeRobot、RLDS、HDF5、ROS bag、MP4+JSON 等）通过 Relabel 转化为 ShareRUA 标准多轮 RUA 交互轨迹。
+
+请按以下步骤执行：
+1. 先探查原数据结构与 1-2 条样本，确认属于真机还是仿真、相机视角、坐标系、单位、动作空间、夹爪极性与 train/eval 划分，起草 contract.json 并停下来让我确认。
+2. 将高频连续示教转化为多轮决策轨迹：按物理状态切换点挑选关键帧（预抓取、接触/闭合、抬升/搬运、对齐、放置/释放）或清晰声明的动作块，避免机械等距盲抽。
+3. 严格按 datakit/skills/3-keyframe-rationale/SKILL.md，基于真实解码图像与当前状态补全关键帧视觉推演 <think>（标注 cot_source="retrospective_synthetic"、cot_pattern="keyframe_rationale"，data_origin 按实填 "teleop_demo" 或 "scripted_demo"；严守因果防泄露红线，user 消息绝不包含 GT 动作或未来结果标签）。
+4. 若为真机数据，请严格区分 outcome_tier（"success_complete" 与 "goal_directed_partial" 分开提交，或设 "split_by_episode_meta" 逐条标注）。
+5. 先试转 2-3 条用 build_review.py 生成浏览器预览给我核对，再全量跑通 python3 datakit/scripts/validate.py workspace/<slug>（STATUS: PASS），最后用 pack_submission.py --format parquet 打包为 Hugging Face Parquet 分片（归属我自己的 HF 仓库）并准备仅含轻量 JSON 的 contributions/<slug>/ PR。`;
+    openPromptDialog(`${sico('s-sparkles')} ${esc(LANG==='zh' ? '已有 VLA / 示教数据 Relabel 指令（真机 / 仿真通用）' : 'VLA & Demo Relabeling Prompt (Real & Sim)')}`, prompt);
+    return;
+  }
+  if(kind === 'rollout'){
+    const prompt = LANG === 'en'
+      ? `Please read AGENTS.md, datakit/docs/data-format.md, datakit/docs/physical-contract.md, and datakit/docs/collection-policy.md in this repo first.
+I want to share my closed-loop simulation or real-robot rollout trajectories at <REPLACE_WITH_YOUR_RAW_DATA_PATH> (evaluation rollouts, RL rollouts, Code Agent, RoboHarness / RoboRSI, or frontier VLM runs; any simulator or real-robot embodiment) into ShareRUA.
+
+Please proceed step by step:
+1. Inspect source metadata and 1-2 sample episodes to determine whether this is Simulation or RealWorld, verify camera views, coordinate frame, units, action space / tool-calling / code-execution paradigm, and gripper polarity, then draft contract.json for my confirmation.
+2. Preserve authentic native reasoning (<think> / reasoning_content) and multi-turn tool/action traces cleanly (set data_origin="evaluation_rollout" or "rl_rollout", and record execution_paradigm & trace_fidelity).
+3. Apply train / eval split separation (eval trajectories welcome with dataset_split="eval", training_eligible=false). For real-robot runs, separate outcome_tier cleanly ("success_complete" vs "goal_directed_partial", <= 20 eps per physical setup); for sim runs, record layout_id (<= 10 eps per layout per lane).
+4. Set hf_dataset_id to my own Hugging Face repo <my-hf-org>/<dataset-name> and fill contributors accurately for the Contributors Wall & ShareRUA Technical Report co-authorship. Ensure zero causal leakage in user messages.
+5. Run validate.py until PASS, inspect 2-3 episodes via build_review.py, then run pack_submission.py --format parquet to build Hugging Face Parquet shards (or Custom + Adapter if already hosted) and stage lightweight JSON receipts under contributions/<slug>/ only.`
+      : `请先完整阅读仓库根目录的 AGENTS.md、datakit/docs/data-format.md、datakit/docs/physical-contract.md 和 datakit/docs/collection-policy.md。
+我想把本地路径 <替换为你的 Rollout 轨迹路径> 的仿真或真机闭环交互轨迹（评测、RL rollout、Code Agent、RoboHarness / RoboRSI 或前沿大模型操控机器人产出，不限仿真引擎或真机本体）转换为 ShareRUA 标准多轮格式。
+
+请按以下步骤执行：
+1. 先探查源数据与 1-2 条样本，确认属于仿真还是真机、相机视角、坐标系、单位、动作空间/工具调用/代码执行范式与夹爪方向，起草 contract.json 并停下来让我确认。
+2. 如实保留原生多轮推演（<think> / reasoning_content）与工具调用/动作输出，准确填写 data_origin（"evaluation_rollout" 或 "rl_rollout"）、execution_paradigm 与 trace_fidelity。
+3. 做好 train / eval 划分（评测轨迹同样欢迎，标 dataset_split="eval"、training_eligible=false）。真机轨迹请严格区分 outcome_tier（"success_complete" 与 "goal_directed_partial"，单物理 setup 建议 ≤ 20 条）；仿真轨迹尽量记录 layout_id（单 lane 每 layout ≤ 10 条）。
+4. 将 hf_dataset_id 填为我自己的 Hugging Face 仓库 <my-hf-org>/<dataset-name>，准确填写 contributors 用于贡献者榜单与技术报告共同署名；严守 user 消息无未来动作/标签泄露红线。
+5. 先试转 2-3 条用 build_review.py 预览确认，再全量跑通 validate.py（STATUS: PASS），最后用 pack_submission.py --format parquet 打包为 HF Parquet 分片（已有 HF 大仓也可走 Custom + Adapter），并只提交轻量 contributions/<slug>/ 发起 PR。`;
+    openPromptDialog(`${sico('s-arm')} ${esc(LANG==='zh' ? '仿真 / 真机 Rollout 转换指令' : 'Sim / Real-Robot Rollout Prompt')}`, prompt);
+    return;
+  }
   const isReal = kind === 'real';
   const cleanName = (customName || '').trim();
   const slugPart = cleanName
@@ -4372,8 +4529,10 @@ function renderBounties(){
   document.getElementById('bountyPager').innerHTML = renderPagerHtml('bounties', bountyPg);
   }
 
-  const pubs = CATALOG.reference_public_sources || [];
-  document.getElementById('publicSourcesTable').innerHTML = `
+  const pubTable = document.getElementById('publicSourcesTable');
+  if(pubTable){
+    const pubs = CATALOG.reference_public_sources || [];
+    pubTable.innerHTML = `
     <thead><tr><th>Dataset</th><th>Hugging Face</th><th>Scenes</th><th>Track</th><th>Note</th><th style="text-align:center">${LANG==='zh'?'认领':'Claim'}</th></tr></thead>
     <tbody>
       ${pubs.map((p, idx) => `
@@ -4386,6 +4545,7 @@ function renderBounties(){
           <td style="text-align:center;white-space:nowrap"><button type="button" class="btn sm" onclick="showPublicSourcePrompt(${idx})">${sico('s-bot','sm')} ${LANG==='zh'?'复制认领指令':'Claim Prompt'}</button></td>
         </tr>`).join('')}
     </tbody>`;
+  }
 }
 
 function filterDetailTasks(query){
@@ -4803,14 +4963,16 @@ window.addEventListener('message', e => {
   if(e && e.data && e.data.type === 'sharerua-close-modal') closeModal();
 });
 
-/* Browser-side local rollouts.jsonl checker */
+/* Browser-side local rollouts.jsonl checker (optional if present) */
 const dz = document.getElementById('dropzone');
-dz.addEventListener('dragover', e => { e.preventDefault(); dz.style.borderColor = '#1d4ed8'; });
-dz.addEventListener('dragleave', () => { dz.style.borderColor = '#93c5fd'; });
-dz.addEventListener('drop', e => {
-  e.preventDefault(); dz.style.borderColor = '#93c5fd';
-  if(e.dataTransfer.files && e.dataTransfer.files[0]) inspectLocalJsonl(e.dataTransfer.files[0]);
-});
+if(dz){
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.style.borderColor = '#1d4ed8'; });
+  dz.addEventListener('dragleave', () => { dz.style.borderColor = '#93c5fd'; });
+  dz.addEventListener('drop', e => {
+    e.preventDefault(); dz.style.borderColor = '#93c5fd';
+    if(e.dataTransfer.files && e.dataTransfer.files[0]) inspectLocalJsonl(e.dataTransfer.files[0]);
+  });
+}
 
 async function inspectLocalJsonl(file){
   if(!file) return;

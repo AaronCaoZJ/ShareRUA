@@ -1,0 +1,29 @@
+{
+  "schema_version": "sharerua.teams.v1",
+  "notes": "Optional roster of individual members behind collective team names shown in the Contributors Wall detail modal. Teams may open a PR to add or update their roster here, or declare contributors[].members directly in submission.json.",
+  "teams": {
+    "ShareRUA Maintainers": {
+      "affiliation": "StarVLA Community",
+      "members": [
+        { "name": "Jinhui Ye", "github": "JinhuiYE" },
+        { "name": "Yilun Chen", "github": "chenyilun95" },
+        { "name": "Manling Li", "github": "limanling" },
+        { "name": "Weiyu Guo", "github": "guoweiyu" },
+        { "name": "Benteng Sun", "github": "SMARK2022" },
+        { "name": "Sicheng Xie", "github": "dannyXSC" },
+        { "name": "Yuxin Chen", "github": "yx-chen-ust" },
+        { "name": "Yucheng Wang", "github": "WANGAndyYucheng" },
+        { "name": "Xintong Hu", "github": "EricsXt" },
+        { "name": "Zeying Gong", "github": "Zeying-Gong" },
+        { "name": "Peng Li", "github": "artpli" },
+        { "name": "Kangrui Wang", "github": "JamesKrW" },
+        { "name": "Sitong Wu", "github": "stonewst" },
+        { "name": "Yangsenqiao", "github": "Yangsenqiao" },
+        { "name": "Zixuan Wang", "github": "Vincent2311" },
+        { "name": "SII-ZhangYiFei", "github": "SII-ZhangYiFei" },
+        { "name": "Jiehui Huang", "github": "JackAILab" },
+        { "name": "Haowen Yan", "github": "whY-note" }
+      ]
+    }
+  }
+}

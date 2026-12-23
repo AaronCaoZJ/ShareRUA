@@ -6,8 +6,13 @@ The registry lists the benchmarks and real-robot tracks that ShareRUA actively c
 registry/
 ├── index.json              # Global settings: Wave-1 policy, ecosystem links, public sources, display order
 ├── verified.json           # Maintainer-only official certification & HF Collection status (never edited by data PRs)
+├── teams.json              # Optional team member rosters shown inside Contributors Wall detail modals
 └── benchmarks/<id>.json    # One file per benchmark; the file name must equal its "id"
 ```
+
+## Team Member Rosters (`teams.json`)
+
+`registry/teams.json` maps collective team names (such as `"ShareRUA Maintainers"` or lab teams) to their individual members (`name`, optional `github`, `hf`, `role`). During `build_site.py`, entries here are merged and deduplicated with any optional `contributors[].members` arrays declared in `contributions/*/submission.json`, and displayed inside the Contributors Wall detail modal without cluttering the main leaderboard table. Any team may open a lightweight PR updating `teams.json` (or `contributors[].members` in their `submission.json`) to add or edit member names and links.
 
 ## Official Certification (`verified.json`)
 
