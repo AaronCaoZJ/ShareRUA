@@ -1,0 +1,51 @@
+{
+  "schema_version": "sharerua.submission.v1",
+  "slug": "vlnce-val-unseen-gpt6-astra",
+  "title": "VLN-CE val_unseen GPT-6 Astra Evaluation Rollouts",
+  "summary": "297 successful multi-turn egocentric navigation trajectories collected on the full 373-episode VLN-CE R2R val_unseen (fast) evaluation split across 11 unseen Matterport3D scenes using GPT-6 Astra (high reasoning effort) via starRoboEval with native Habitat STOP termination (79.6% SR, 0.696 SPL).",
+  "benchmark_id": "vln_ce",
+  "source_track": "native_agentic",
+  "cot_source": "native",
+  "contribution_type": "new_dataset",
+  "contributors": [
+    {
+      "name": "Zeying Gong",
+      "github": "Zeying-Gong",
+      "affiliation": "HKUST(GZ)",
+      "hf": "zgong313"
+    }
+  ],
+  "hf_dataset_id": "shareRUA/vlnce-val-unseen-gpt6-astra",
+  "license": "CC-BY-4.0",
+  "dataset_split": "eval",
+  "training_eligible": false,
+  "holdout_verified": true,
+  "holdout_statement": "All 297 trajectories come strictly from the official R2R val_unseen (fast) split across 11 held-out Matterport3D scenes and are marked eval (training_eligible=false).",
+  "dataset_meta": {
+    "data_origin": "evaluation_rollout",
+    "rollout_method": "gpt6_astra_codex",
+    "cot_pattern": "stepwise_visual_cot",
+    "execution_paradigm": "direct_action",
+    "trace_fidelity": "sanitized_native",
+    "harness": "starRoboEval",
+    "policy_or_agent": "gpt-6-astra (reasoning_effort=high, allow_task_completion=false)",
+    "environment": "vln_ce",
+    "task_families": [
+      "r2r_val_unseen/2azQ1b91cZZ",
+      "r2r_val_unseen/8194nk5LbLH",
+      "r2r_val_unseen/EU6Fwq7SyZv",
+      "r2r_val_unseen/QUCTc6BB5sX",
+      "r2r_val_unseen/TbHJrupSAjP",
+      "r2r_val_unseen/X7HyMhZNoso",
+      "r2r_val_unseen/Z6MFQCViBuw",
+      "r2r_val_unseen/oLBMNvg9in8",
+      "r2r_val_unseen/pLe4wQe7qrG",
+      "r2r_val_unseen/x8F5xyUWy9e",
+      "r2r_val_unseen/zsNo4HB9uLZ"
+    ],
+    "success_filter": "success_only",
+    "collection_period": "2026-12",
+    "language": "en",
+    "notes": "297 successful episodes out of 373 val_unseen (fast) routes across all 11 unseen Matterport3D scenes (79.62% SR, 0.6965 SPL). Every episode ends with native Habitat action 0 (STOP) and verified distance_to_goal < 3.0m."
+  }
+}

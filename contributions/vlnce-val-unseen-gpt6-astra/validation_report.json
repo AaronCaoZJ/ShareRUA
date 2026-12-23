@@ -1,0 +1,99 @@
+{
+  "schema_version": "sharerua.validation.v1",
+  "status": "PASS",
+  "storage_format": "parquet",
+  "validated_at": "2026-12-23T05:13:16Z",
+  "stats": {
+    "episodes": 297,
+    "unique_physical_episodes": 297,
+    "messages": 12941,
+    "assistant_turns": 6322,
+    "supervised_turns": 6322,
+    "masked_assistant_turns": 0,
+    "image_references": 6322,
+    "tool_returned_images": 0,
+    "unique_images_decoded": 6322,
+    "cameras_declared": 1,
+    "contract_has_eef_state": false,
+    "observation_turns_with_state": 0,
+    "episodes_with_tools": 0,
+    "tool_call_turns": 0,
+    "total_tool_calls": 0,
+    "tool_response_messages": 0,
+    "turns_with_think_rationale": 6322,
+    "avg_rationale_words": 15.0,
+    "json_structured_action_turns": 6322,
+    "unique_tasks": 11,
+    "unique_layouts": 297,
+    "episodes_with_layout_id": 297,
+    "episodes_missing_layout_id": 0,
+    "max_episodes_per_layout": 1,
+    "layout_cap_limit": 10,
+    "layouts_over_cap": 0,
+    "top_over_cap_layouts": [],
+    "success_episodes": 297,
+    "outcome_tier_counts": {
+      "success_complete": 0,
+      "goal_directed_partial": 0,
+      "unlabeled": 297
+    },
+    "split_counts": {
+      "train": 0,
+      "eval": 297,
+      "unlabeled": 0
+    },
+    "turns_per_episode": {
+      "min": 5,
+      "median": 17,
+      "mean": 21.3,
+      "max": 99
+    },
+    "turn_histogram": {
+      "1": 0,
+      "2-5": 1,
+      "6-10": 30,
+      "11-20": 157,
+      "21-50": 97,
+      "51+": 12
+    },
+    "avg_images_per_episode": 21.3
+  },
+  "hashes": {
+    "rollouts_jsonl_sha256": "10ba2eb71242e9a3e4ed8a6226e20c91ffe156176faae5bc1fdf4a647d6ec431",
+    "contract_json_sha256": "12610cebff4cb5f4f7b6ef11d0f08249d5e25aeb8375f0c20d9f93a7f1806a04",
+    "submission_json_sha256": "17928eddc2e3a39da74f13f6ce9d32d34fd68ab12cb702d21c65cab6ff71296c"
+  },
+  "checks": {
+    "chat_roles_and_boundaries": true,
+    "tool_call_pairing_ok": true,
+    "all_referenced_images_decoded": true,
+    "causal_user_anti_leakage": true,
+    "no_host_path_or_prompt_leakage": true,
+    "holdout_split_check": true,
+    "layout_diversity_cap_ok": true,
+    "outcome_tier_separation_ok": true
+  },
+  "errors": [],
+  "error_count": 0,
+  "warnings": [],
+  "warning_count": 0,
+  "validation_scope": "full",
+  "parquet_shards": [
+    {
+      "path": "data/eval-00000-of-00002.parquet",
+      "split": "eval",
+      "episodes": 203,
+      "images": 4245,
+      "size_bytes": 261449903,
+      "sha256": "17bdbdd19f4acf8f61943e34406b8b2fce19a9c4efa209a954be921f722d8ffb"
+    },
+    {
+      "path": "data/eval-00001-of-00002.parquet",
+      "split": "eval",
+      "episodes": 94,
+      "images": 2077,
+      "size_bytes": 132346090,
+      "sha256": "ffaf12a167f93087b83741e5d5b3be89542fd980253fdc82f783e57a7d69d0fd"
+    }
+  ]
+}
