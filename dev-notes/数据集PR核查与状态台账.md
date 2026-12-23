@@ -75,3 +75,23 @@
    - `#3`–`#17` 目前统一署名为 `ShareRUA Maintainers (@rua-index)`，如需体现具体整理者个人署名可在公开前按需核对。
 5. **原生工具调用范式升级（可选）**：
    - `#10 rua-guava`、`#11`/`#12 rua-captain-*` 目前按 v1 格式将工具返回拍平为 `role: "user"`；后续可在需要原生工具链训练时升级为 ShareRUA v2 超集（`tools` + `assistant.tool_calls` + `role: "tool"`）。
+
+---
+
+## 四、后续架构升级预案：Hugging Face Static Space 预览解耦（暂缓开启）
+
+> **当前决定（2026-12-14）**：暂保持现有 GitHub Pages 同源构建方案（当前 `portal/site/reviews/` 仅 ~30 MB，远低于 Pages 1 GB 上限，且适配当前 Private 仓库内部预演）；待**对外公开上线**或**数据集规模接近 100–200+ 个**时再开启本方案。
+
+### 为什么后续要切？
+- Hugging Face Dataset 仓库的 `/resolve/main/*.html` 强制下发 `Content-Disposition: attachment`（只能下载，无法站内 `iframe` 渲染）；
+- Hugging Face **Static Space**（免费、`sdk: static`、独立沙箱域名 `*.hf.space`）支持 `text/html` inline 渲染与跨域 `iframe` 嵌入，且没有 GitHub Pages 的 1 GB 站点体积限制。
+
+### 启用时的落地步骤
+1. **新建 Public Static Space**：在 `huggingface.co/shareRUA` 组织下创建 `shareRUA/previews`（`README.md` 配置 `sdk: static`、`app_file: index.html`），获得静态域名 `https://sharerua-previews.hf.space/`。
+   - *注意*：仅在允许对外公开「5 条抽样预览 HTML」时开启为 Public（Private Space 在第三方 `iframe` 中会受浏览器跨域 Cookie 策略限制）。
+2. **CI 增量同步预览**：在 `.github/workflows/ci_and_pages.yml` 合入 `main` 时，使用写入 token 将新增/变更数据集的 `<slug>.html` 增量同步到 `shareRUA/previews` 的 `reviews/<slug>.html`（避免每次构建全量重拉全部数据集）。
+3. **站点对接改造（改动极小）**：
+   - `portal/scripts/build_site.py` 增加可选参数 `--review-base-url`（如 `https://sharerua-previews.hf.space/reviews`），生成 `catalog.json` 时直接写入外部 `review_url`，不再把 `.html` 打进 GitHub Pages 产物；
+   - `portal/site/index.html` 的 `openReviewModal()` 对 `https://` 预览链接也补充 `?embed=1` 参数以隐藏重复顶栏。
+4. **更远期演进（方案 B）**：当数据集全部公开并统一为 Parquet Standard 后，也可在前端直接调用 Hugging Face Datasets Server API / Parquet Range 动态拉取前 5 条轨迹渲染，连静态 `.html` 预览文件都可省略。
+
