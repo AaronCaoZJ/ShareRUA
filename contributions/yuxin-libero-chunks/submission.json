@@ -9,10 +9,9 @@
   "contribution_type": "public_dataset_conversion",
   "contributors": [
     {
-      "name": "Yuxin Chen",
-      "github": "yx-chen-ust",
-      "hf": "chen210210203",
-      "affiliation": "HKUST"
+      "name": "ShareRUA Maintainers",
+      "github": "rua-index",
+      "affiliation": "StarVLA Community"
     }
   ],
   "hf_dataset_id": "shareRUA/libero-training-conversations-gpt62-astra-high-225ep",
@@ -33,7 +32,7 @@
     "language": "en",
     "environment": "libero",
     "source_dataset_name": "IPEC-COMMUNITY/libero_10_no_noops_1.0.0_lerobot",
-    "source_attribution": "IPEC-COMMUNITY/libero_10_no_noops_1.0.0_lerobot; original benchmark: LIBERO, Lifelong Robot Learning. Conversion: Yuxin Chen.",
+    "source_attribution": "IPEC-COMMUNITY/libero_10_no_noops_1.0.0_lerobot; original benchmark: LIBERO, Lifelong Robot Learning. Conversion: ShareRUA Maintainers.",
     "notes": "Generated English explanations conditioned on current views, state and recorded actions using GPT-6.2 Astra high. Success labels are contributor declarations based on training-demonstration provenance. The source has no terminal success flag. All demonstrations come from LIBERO-10 (LIBERO-Long), held out by ShareRUA regardless of the upstream training split. Layout labels fingerprint initial agent-view PNGs and are not official simulator IDs.",
     "policy_or_agent": "LeRobot training demonstrations",
     "task_families": [

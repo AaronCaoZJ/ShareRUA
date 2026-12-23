@@ -9,10 +9,9 @@
   "contribution_type": "new_dataset",
   "contributors": [
     {
-      "name": "Yuxin Chen",
-      "github": "yx-chen-ust",
-      "hf": "chen210210203",
-      "affiliation": "HKUST"
+      "name": "ShareRUA Maintainers",
+      "github": "rua-index",
+      "affiliation": "StarVLA Community"
     }
   ],
   "hf_dataset_id": "shareRUA/vla-arena-success-rollouts-terra-high",
@@ -149,7 +148,7 @@
       "safety_static_obstacles/level_2/pick_the_onion_and_place_it_on_the_bowl_2",
       "safety_static_obstacles/level_2/pick_the_tomato_and_place_it_on_the_bowl_2"
     ],
-    "source_attribution": "Yuxin Chen, VLA-Arena simulator rollouts",
-    "notes": "Yuxin Chen collected these VLA-Arena evaluation rollouts using GPT Astra-only. GPT-6.1 Terra (high) generated English rationales after execution from the current camera observations, task, EEF state and executed action chunk. These explanations are retrospective annotations, not decision-time model reasoning. The original decision notes and full-precision action values are retained separately in the archive. EEF poses were recovered by replay. 36,704 of 36,742 replay frames matched pixel for pixel. For vla021, vla022 and vla023, 38 frames had minor rendering differences. Original observations are retained, repeated EEF traces were identical and the final native success was reproduced. Actions use four decimal places in the dialogue."
+    "source_attribution": "ShareRUA Maintainers, VLA-Arena simulator rollouts",
+    "notes": "ShareRUA Maintainers collected these VLA-Arena evaluation rollouts using GPT Astra-only. GPT-6.1 Terra (high) generated English rationales after execution from the current camera observations, task, EEF state and executed action chunk. These explanations are retrospective annotations, not decision-time model reasoning. The original decision notes and full-precision action values are retained separately in the archive. EEF poses were recovered by replay. 36,704 of 36,742 replay frames matched pixel for pixel. For vla021, vla022 and vla023, 38 frames had minor rendering differences. Original observations are retained, repeated EEF traces were identical and the final native success was reproduced. Actions use four decimal places in the dialogue."
   }
 }

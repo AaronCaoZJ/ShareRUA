@@ -9,10 +9,9 @@
   "contribution_type": "new_dataset",
   "contributors": [
     {
-      "name": "Yuxin Chen",
-      "github": "yx-chen-ust",
-      "hf": "chen210210203",
-      "affiliation": "HKUST"
+      "name": "ShareRUA Maintainers",
+      "github": "rua-index",
+      "affiliation": "StarVLA Community"
     }
   ],
   "hf_dataset_id": "shareRUA/libero-success-rollouts-terra-high",
@@ -60,7 +59,7 @@
       "libero_spatial/task-7",
       "libero_spatial/task-8"
     ],
-    "source_attribution": "Yuxin Chen, LIBERO simulator rollouts",
-    "notes": "Yuxin Chen collected these LIBERO evaluation rollouts using GPT Astra-only. GPT-6.1 Terra (high) generated English rationales after execution from the current camera observations, task, EEF state and executed action chunk. These explanations are retrospective annotations, not decision-time model reasoning. The original decision notes and full-precision action values are retained separately in the archive. EEF poses were recovered by replay. 26,085 of 26,088 replay frames matched pixel for pixel. In lib035, lib064, 3 frames had sparse differences of at most one RGB intensity level. Original images are retained. The repeated EEF traces matched byte for byte and the final native success was reproduced. Actions use four decimal places in the dialogue. These are official evaluation initial states (layout_id gives the initial state index), distinct from the LIBERO training demonstrations."
+    "source_attribution": "ShareRUA Maintainers, LIBERO simulator rollouts",
+    "notes": "ShareRUA Maintainers collected these LIBERO evaluation rollouts using GPT Astra-only. GPT-6.1 Terra (high) generated English rationales after execution from the current camera observations, task, EEF state and executed action chunk. These explanations are retrospective annotations, not decision-time model reasoning. The original decision notes and full-precision action values are retained separately in the archive. EEF poses were recovered by replay. 26,085 of 26,088 replay frames matched pixel for pixel. In lib035, lib064, 3 frames had sparse differences of at most one RGB intensity level. Original images are retained. The repeated EEF traces matched byte for byte and the final native success was reproduced. Actions use four decimal places in the dialogue. These are official evaluation initial states (layout_id gives the initial state index), distinct from the LIBERO training demonstrations."
   }
 }
