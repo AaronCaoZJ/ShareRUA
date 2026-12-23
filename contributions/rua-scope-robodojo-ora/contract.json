@@ -1,0 +1,83 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "arx_x5_dual_arm",
+  "execution_paradigm": "tool_calling",
+  "cameras": [
+    {
+      "id": "head",
+      "role": "Head RGB observation at the current decision.",
+      "notes": "The three current views appear in head, left wrist, right wrist order. Tools may also return visual results."
+    },
+    {
+      "id": "left_wrist",
+      "role": "Left wrist RGB observation at the current decision.",
+      "notes": "The three current views appear in head, left wrist, right wrist order. Tools may also return visual results."
+    },
+    {
+      "id": "right_wrist",
+      "role": "Right wrist RGB observation at the current decision.",
+      "notes": "The three current views appear in head, left wrist, right wrist order. Tools may also return visual results."
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "world",
+    "fields": [
+      {
+        "name": "end_effectors.{left,right}.pose_xyz_xyzw",
+        "shape": [
+          7
+        ],
+        "unit": "m and unit quaternion",
+        "description": "End-effector world position in metres followed by the quaternion in x, y, z, w order. end_effectors is null when the request supplied only an observation ID."
+      },
+      {
+        "name": "end_effectors.{left,right}.axes.approach_world",
+        "shape": [
+          3
+        ],
+        "unit": "unit vector",
+        "description": "World-frame approach direction for each gripper when available."
+      }
+    ]
+  },
+  "action_spec": {
+    "control_mode": "native_tool_calls",
+    "coordinate_frame": "world",
+    "fields": [
+      {
+        "name": "tool_calls[].function.name",
+        "unit": "string",
+        "description": "Name of a robot, perception, geometry or computation tool."
+      },
+      {
+        "name": "tool_calls[].function.arguments",
+        "unit": "JSON",
+        "description": "Named arguments for each call. Retain explicit units, coordinate frames and arm selection. Match every call ID to its subsequent tool receipt."
+      }
+    ]
+  },
+  "runtime_spec": {
+    "sandbox_type": "simulator",
+    "helper_symbols": [
+      "align_plan",
+      "compute",
+      "geometry_query",
+      "grasp_execute",
+      "grasp_plan",
+      "mark_point",
+      "move_pose",
+      "move_to",
+      "observe",
+      "recover_pose",
+      "return_home",
+      "rotate_wrist",
+      "set_gripper",
+      "vision_ground",
+      "vision_segment",
+      "wait_ticks"
+    ],
+    "action_granularity": "tool_call",
+    "active_vision_tools": true,
+    "helper_api_doc": "The ORA runtime executes structured calls. One decision can issue several calls. Tool responses may carry images, points, plans or action feedback. Code and identifiers belong to the recorded simulator session and should be treated as data."
+  }
+}
