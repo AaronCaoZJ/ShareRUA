@@ -65,7 +65,7 @@ ShareRUA recommends a unified **Parquet Standard** format on Hugging Face, while
 
 | Format Tier | Portal Badge | Hugging Face Repo | Git PR (`contributions/<slug>/`, `<= 1 MiB`) |
 | --- | --- | --- | --- |
-| **1. Parquet Standard (Recommended, default)** | `Parquet Standard` | `data/<split>-00000-of-000XX.parquet` (~256 MiB/shard, embedded images, zero loose `frames/`), `contract.json`, `submission.json`, `validation_report.json`, `<dataset-name>.html`, `README.md` | `submission.json`, `contract.json`, `validation_report.json` (with shard SHA256s), optional `converter.py` |
+| **1. Parquet Standard (Recommended)** | `Parquet Standard` | `data/<split>-00000-of-000XX.parquet` (~256 MiB/shard, embedded images, zero loose `frames/`), `contract.json`, `submission.json`, `validation_report.json`, `<dataset-name>.html`, `README.md` | `submission.json`, `contract.json`, `validation_report.json` (with shard SHA256s), optional `converter.py` |
 | **2. JSONL Compatible (`--format legacy_jsonl`)** | `JSONL Compatible` | `rollouts.jsonl`, `frames/`, `contract.json`, `submission.json`, `validation_report.json`, `<dataset-name>.html`, `README.md` | `submission.json`, `contract.json`, `validation_report.json` (`rollouts.jsonl` SHA256), optional `converter.py` |
 | **3. Custom + Adapter (`--format custom_adapter`)** | `Custom + Adapter` | **Existing public custom HF repo untouched (zero re-upload)**; optionally add `contract.json` + `<dataset-name>.html` | `submission.json`, `contract.json`, sample-verified `validation_report.json` (3-5 converted sample episodes), and **required** reproducible `converter.py` |
 
@@ -73,8 +73,8 @@ Use the repository name from `hf_dataset_id` as the preview file stem, preservin
 
 | Location | Contents |
 | --- | --- |
-| **Local authoring** (`workspace/<slug>/staging/`) | Converter output: `rollouts.jsonl`, `frames/`, `contract.json`, `submission.json`, `converter.py` (never uploaded directly; safe to delete after HF upload) |
-| **Pure HF upload folder** (`workspace/<slug>/hf_dataset/`) | Built by `pack_submission.py` for Tier 1 (`data/*.parquet`, zero loose `frames/`) or Tier 2 (`rollouts.jsonl` + `frames/`) |
+| **Local authoring** (`workspace/<slug>/staging/`) | Converter output: `rollouts.jsonl`, `frames/`, `contract.json`, `submission.json`, `converter.py` (also the Tier 2 upload directory, so keep unrelated files out) |
+| **Pure HF upload folder** (`workspace/<slug>/hf_dataset/`) | Built by `pack_submission.py` for Tier 1 only (`data/*.parquet`, zero loose `frames/`) |
 | **Git PR: `contributions/<slug>/`** | Only `submission.json`, `contract.json`, `validation_report.json`, and optional/required `converter.py`. Total `<= 1 MiB`, no `.html`, no `.zip`, no media |
 | **PR conversation** (`workspace/<slug>/pr_attachments/`) | Paste `PR_DESCRIPTION.md` with the HTML preview link or custom adapter reproduction instructions |
 
@@ -84,30 +84,35 @@ A data PR touches exactly one `contributions/<slug>/` folder and nothing else (n
 
 ## 3. Packaging, Upload, and PR
 
+Choose **one** path below. Replace `<slug>` and `<your-org>/<dataset-name>` with your slug and `hf_dataset_id`. For a new Tier 1 or 2 repository, run `hf auth login` and `hf repo create <your-org>/<dataset-name> --repo-type dataset` before uploading. Upload only after packing succeeds and you have checked the directory printed by the packer.
+
+**Tier 1 — Parquet Standard.** Install `pyarrow` in the packing environment. Explicit `--format parquet` stops if it is missing. Omitting the flag selects `auto`, which falls back to JSONL and changes the upload directory to `staging/` when PyArrow is unavailable.
+
 ```bash
-# Tier 1 (Recommended): packs staging/ into workspace/<slug>/hf_dataset/data/*.parquet,
-# builds the dataset-named HTML preview, HF README.md and PR_DESCRIPTION.md,
-# stages contributions/<slug>/, refreshes the local git-ignored portal/site/ preview,
-# and runs a local audit-pr preflight
-python3 datakit/scripts/pack_submission.py workspace/<slug>
-
-# Tier 2 (Compatible): keep rollouts.jsonl + frames/ without Parquet repacking
-# python3 datakit/scripts/pack_submission.py workspace/<slug> --format legacy_jsonl
-
-# Tier 3 (Custom + Adapter): zero re-upload for an existing public custom HF repo
-# (requires reproducible converter.py + 3-5 validated sample episodes in staging/)
-# python3 datakit/scripts/pack_submission.py workspace/<slug> --format custom_adapter
-
-# Optional: preview how your card and <dataset-name>.html look on the portal locally
-# (generated portal/site/data/, portal/site/reviews/, portal/site/contracts/ are git-ignored and never enter the PR)
-python3 -m http.server 8766 --bind 127.0.0.1 --directory portal/site
-
-# Upload the full dataset folder to your own namespace (older installs: use huggingface-cli)
-hf auth login
-hf repo create <your-org>/<dataset-name> --repo-type dataset --exist-ok
+python3 datakit/scripts/pack_submission.py workspace/<slug> --format parquet
 hf upload <your-org>/<dataset-name> workspace/<slug>/hf_dataset --repo-type dataset
+```
 
-# Optional: run the same check as CI against the public HF repo
+**Tier 2 — JSONL Compatible.** Packing happens in place. Review the entire contents of `staging/` before publishing, including any local scripts or notes. Exclude anything you do not intend to share.
+
+```bash
+python3 datakit/scripts/pack_submission.py workspace/<slug> --format legacy_jsonl
+hf upload <your-org>/<dataset-name> workspace/<slug>/staging --repo-type dataset
+```
+
+**Tier 3 — Custom + Adapter.** Keep the existing public HF repository untouched. Provide a reproducible `converter.py` and 3–5 validated sample episodes in `staging/`. Skip the upload.
+
+```bash
+python3 datakit/scripts/pack_submission.py workspace/<slug> --format custom_adapter
+```
+
+**All tiers.** Packing prepares the HTML preview, stages the contribution files and runs a local preflight. Optionally preview the site in another terminal and check the public HF repository as CI does.
+
+```bash
+python3 -m http.server 8766 --bind 127.0.0.1 --directory portal/site
+```
+
+```bash
 python3 portal/scripts/audit_pr.py contributions/<slug> --verify-hf --verify-content --markdown
 ```
 

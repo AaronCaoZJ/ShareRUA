@@ -90,8 +90,8 @@ Wait for approval or corrections.
 ## Step 5: Package, Preview, Upload, PR
 
 1. Run `pack_submission.py` for the user's chosen tier:
-   - Tier 1 (`Parquet Standard`, default): `python3 datakit/scripts/pack_submission.py workspace/<slug>` (packs `staging/` into `workspace/<slug>/hf_dataset/data/*.parquet` with zero loose `frames/`, builds `<dataset-name>.html`, stages `contributions/<slug>/`, and refreshes local git-ignored `portal/site/`; pass `--keep-readme` if preserving an author's custom `README.md`).
-   - Tier 2 (`JSONL Compatible`): `python3 datakit/scripts/pack_submission.py workspace/<slug> --format legacy_jsonl`.
+   - Tier 1 (`Parquet Standard`, default): `python3 datakit/scripts/pack_submission.py workspace/<slug> --format parquet` (packs `staging/` into `workspace/<slug>/hf_dataset/data/*.parquet` with zero loose `frames/`, builds `<dataset-name>.html`, stages `contributions/<slug>/`, and refreshes local git-ignored `portal/site/`; pass `--keep-readme` if preserving an author's custom `README.md`).
+   - Tier 2 (`JSONL Compatible`): `python3 datakit/scripts/pack_submission.py workspace/<slug> --format legacy_jsonl`. This packs in place. Review all files in `staging/` with the contributor before uploading that directory.
    - Tier 3 (`Custom + Adapter`, zero re-upload): `python3 datakit/scripts/pack_submission.py workspace/<slug> --format custom_adapter` (stages `submission.json`, `contract.json`, sample-verified `validation_report.json`, and `converter.py` into `contributions/<slug>/`, and builds the sample HTML for local inspection).
 2. **Pre-PR Final Summary & Confirmation (required before opening a formal PR)**:
    Present one concise summary of the actual results and wait for the user's explicit confirmation before opening the formal PR (and before uploading/overwriting on Hugging Face if not already approved in Step 2):

@@ -1216,7 +1216,7 @@ footer{
             <div class="step-badge">3</div>
             <h4 data-i18n="wf_3_t">发布到 Hugging Face 并提交 PR</h4>
           </div>
-          <p data-i18n="wf_3_d">全量数据上传至你自己的 Hugging Face 仓库，只需提交轻量 PR 即可自动收录上榜。</p>
+          <p data-i18n="wf_3_d">数据保留在你的 Hugging Face 仓库。轻量 PR 通过自动检查和维护者审核后，合并即收录上榜。</p>
         </div>
       </div>
       <details class="cov-drawer" style="margin-top:4px">
@@ -1231,8 +1231,8 @@ cd ShareRUA
 python3 datakit/scripts/validate.py datakit/examples/minimal_cup_place
 python3 datakit/scripts/build_review.py datakit/examples/minimal_cup_place
 
-# 转换完成后，自动打包为 Hugging Face Parquet 分片、预览 HTML 与轻量 PR 回执
-python3 datakit/scripts/pack_submission.py workspace/&lt;slug&gt;
+# 转换完成后打包 Parquet 分片、预览 HTML 与 PR 回执（需安装 pyarrow）
+python3 datakit/scripts/pack_submission.py workspace/&lt;slug&gt; --format parquet
 
 # 上传全量 Parquet 数据到你自己的 Hugging Face 组织/账号（不含零散 frames/）
 hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; workspace/&lt;slug&gt;/hf_dataset --repo-type dataset</pre>
@@ -1863,7 +1863,7 @@ const I18N = {
     wf_2_t: '自动体检与可视化确认',
     wf_2_d: '自动完成格式校验，并在浏览器逐帧确认画面、推理与动作。',
     wf_3_t: '发布到 Hugging Face 并提交 PR',
-    wf_3_d: '全量数据上传至你自己的 Hugging Face 仓库，只需提交轻量 PR 即可自动收录上榜。',
+    wf_3_d: '数据保留在你的 Hugging Face 仓库。轻量 PR 通过自动检查和维护者审核后，合并即收录上榜。',
     cli_drawer_title: `${sico('s-terminal','sm')} 展开开发者命令行参考（可选，通常由 Code Agent 自动代跑）`,
     cli_codeblock: `git clone https://github.com/rua-index/ShareRUA.git
 cd ShareRUA
@@ -1872,8 +1872,8 @@ cd ShareRUA
 python3 datakit/scripts/validate.py datakit/examples/minimal_cup_place
 python3 datakit/scripts/build_review.py datakit/examples/minimal_cup_place
 
-# 转换完成后，自动打包为 Hugging Face Parquet 分片、预览 HTML 与轻量 PR 回执
-python3 datakit/scripts/pack_submission.py workspace/&lt;slug&gt;
+# 转换完成后打包 Parquet 分片、预览 HTML 与 PR 回执（需安装 pyarrow）
+python3 datakit/scripts/pack_submission.py workspace/&lt;slug&gt; --format parquet
 
 # 上传全量 Parquet 数据到你自己的 Hugging Face 组织/账号（不含零散 frames/）
 hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; workspace/&lt;slug&gt;/hf_dataset --repo-type dataset`,
@@ -1957,7 +1957,7 @@ hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; workspace/&lt;slug&gt;/hf_dat
     wf_2_t: 'Auto-Validate &amp; Visual Preview',
     wf_2_d: 'Automatically validates format and lets you inspect frames, reasoning, and actions turn by turn in your browser.',
     wf_3_t: 'Publish on Hugging Face &amp; Open PR',
-    wf_3_d: 'Host the full dataset on your own Hugging Face repo and open a lightweight PR to go live on the hub.',
+    wf_3_d: 'Keep the data on your Hugging Face repo. Your contribution appears on the hub after automated checks, maintainer review and PR merge.',
     cli_drawer_title: `${sico('s-terminal','sm')} Expand Developer CLI Reference (optional; usually handled by your Code Agent)`,
     cli_codeblock: `git clone https://github.com/rua-index/ShareRUA.git
 cd ShareRUA
@@ -1966,8 +1966,8 @@ cd ShareRUA
 python3 datakit/scripts/validate.py datakit/examples/minimal_cup_place
 python3 datakit/scripts/build_review.py datakit/examples/minimal_cup_place
 
-# Pack into Hugging Face Parquet shards, preview HTML, and lightweight PR receipts
-python3 datakit/scripts/pack_submission.py workspace/&lt;slug&gt;
+# Pack Parquet shards, preview HTML and PR receipts (requires pyarrow)
+python3 datakit/scripts/pack_submission.py workspace/&lt;slug&gt; --format parquet
 
 # Upload the pure Parquet dataset folder to your own Hugging Face user or org (no loose frames/)
 hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; workspace/&lt;slug&gt;/hf_dataset --repo-type dataset`,
@@ -2693,6 +2693,14 @@ function outcomeTierPill(d){
   return '';
 }
 
+function validationLabel(d){
+  if(d.validation_status !== 'PASS') return esc(d.validation_status || '');
+  if(d.validation_scope === 'sample_verified' || d.storage_format === 'custom_adapter'){
+    return LANG==='zh' ? '✓ 抽样格式校验通过' : '✓ Sample format check passed';
+  }
+  return d.validation_scope === 'full' ? (LANG==='zh' ? '✓ 全量格式校验通过' : '✓ Full format check passed') : '✓ PASS';
+}
+
 function datasetEpisodesPillText(d){
   const eps = Number(d.episodes || 0);
   const turns = Number(d.supervised_turns || 0);
@@ -2947,7 +2955,7 @@ function renderDatasets(){
           ? `<span class="pill">Example</span>`
           : d.is_superseded
             ? `<span class="pill amber">${LANG==='zh'?'已替换':'Superseded'}</span>`
-            : `<span class="pill green">✓ ${esc(d.validation_status)}</span>`;
+            : `<span class="pill green">${validationLabel(d)}</span>`;
       const hasReview = Boolean(d.review_url || d.hf_review_url);
       const reviewBtn = d.review_url
         ? `<button class="btn sm pri" onclick="openReviewBySlug('${esc(d.slug)}')">${sico('s-search','sm')} ${LANG==='zh'?'预览轨迹':'Preview'}</button>`
@@ -3603,7 +3611,7 @@ Please proceed step by step:
    - Fill dataset_meta (data_origin, rollout_method, cot_pattern${isReal ? ', outcome_tier' : ''}, harness, policy_or_agent, environment, task_families, success_filter)
    - Ensure user messages never contain ground-truth actions or future outcome labels
 4. Run python3 datakit/scripts/validate.py workspace/<slug> until status is PASS.
-5. Run python3 datakit/scripts/pack_submission.py workspace/<slug> to pack Hugging Face native Parquet shards (workspace/<slug>/hf_dataset/data/*.parquet, no loose frames/), generate the dataset-named preview HTML, and stage lightweight JSON receipts under contributions/<slug>/ (never commit .html files into Git). Then guide me to upload workspace/<slug>/hf_dataset to my Hugging Face repo, link the hosted preview HTML in the PR description, and open a PR with contributions/<slug>/ only.`;
+5. Run python3 datakit/scripts/pack_submission.py workspace/<slug> --format parquet to pack Hugging Face native Parquet shards (workspace/<slug>/hf_dataset/data/*.parquet, no loose frames/), generate the dataset-named preview HTML, and stage lightweight JSON receipts under contributions/<slug>/ (never commit .html files into Git). Then guide me to upload workspace/<slug>/hf_dataset to my Hugging Face repo, link the hosted preview HTML in the PR description, and open a PR with contributions/<slug>/ only.`;
   }
   const quotaLine = isReal
     ? '- 真机数据需求更大、单物理场景 setup 更宽松（每 setup 建议 ≤ 20 条）；请先与我确认本批轨迹属于「成功完成目标 (outcome_tier: "success_complete", meta.success=true)」还是「正确接近目标 (outcome_tier: "goal_directed_partial", meta.success=false)」，两类必须严格分开提交或设 outcome_tier="split_by_episode_meta" 并逐条写 meta.outcome_tier，严禁混标'
@@ -3621,7 +3629,7 @@ Please proceed step by step:
    - 填写 dataset_meta（data_origin、rollout_method、cot_pattern${isReal ? '、outcome_tier' : ''}、harness、policy_or_agent、environment、task_families、success_filter）
    - 确保 user 消息中绝不泄露 GT action 或未来成功标签
 4. 运行 python3 datakit/scripts/validate.py workspace/<slug> 直到 status 为 PASS。
-5. 运行 python3 datakit/scripts/pack_submission.py workspace/<slug> 自动打包为 Hugging Face Parquet 分片（workspace/<slug>/hf_dataset/data/*.parquet，不含散帧）、预览 HTML 与轻量 JSON 回执 contributions/<slug>/（严禁提交 .html 进仓库），指导我将 workspace/<slug>/hf_dataset 上传到我自己的 Hugging Face 仓库、在 PR 正文贴上 HF 预览 HTML 链接，并只提交 contributions/<slug>/ 发起 PR。`;
+5. 运行 python3 datakit/scripts/pack_submission.py workspace/<slug> --format parquet 自动打包为 Hugging Face Parquet 分片（workspace/<slug>/hf_dataset/data/*.parquet，不含散帧）、预览 HTML 与轻量 JSON 回执 contributions/<slug>/（严禁提交 .html 进仓库），指导我将 workspace/<slug>/hf_dataset 上传到我自己的 Hugging Face 仓库、在 PR 正文贴上 HF 预览 HTML 链接，并只提交 contributions/<slug>/ 发起 PR。`;
 }
 
 let allScenesCache = [];
@@ -3648,7 +3656,7 @@ Please proceed step by step:
    - Fill contributors accurately with my name, GitHub / Hugging Face handles, and affiliation
    - Ensure user messages never contain ground-truth actions or future outcome labels
 4. Run python3 datakit/scripts/validate.py workspace/<slug> until PASS, and build a 2-3 episode HTML preview for me to inspect before bulk conversion.
-5. Run python3 datakit/scripts/pack_submission.py workspace/<slug> to pack Hugging Face Parquet shards (workspace/<slug>/hf_dataset/data/*.parquet), then guide me to upload workspace/<slug>/hf_dataset to Hugging Face, link the hosted preview HTML in the PR, and submit contributions/<slug>/ only.`
+5. Run python3 datakit/scripts/pack_submission.py workspace/<slug> --format parquet to pack Hugging Face Parquet shards (workspace/<slug>/hf_dataset/data/*.parquet), then guide me to upload workspace/<slug>/hf_dataset to Hugging Face, link the hosted preview HTML in the PR, and submit contributions/<slug>/ only.`
     : `请先完整阅读仓库根目录的 AGENTS.md、datakit/docs/data-format.md、datakit/docs/physical-contract.md 和 datakit/docs/collection-policy.md。
 我想认领并整理公开轨迹源 "${p.name}"（Hugging Face：https://huggingface.co/datasets/${p.hf_repo}），将其转换为 ShareRUA 标准多轮 RUA 格式，对应目标场景：${benches}。
 
@@ -3663,7 +3671,7 @@ Please proceed step by step:
    - contributors 准确填写我的姓名、GitHub / Hugging Face 主页与所属单位
    - 确保 user 消息中绝不泄露 GT action 或未来成功标签
 4. 先试转 2-3 条样本跑 python3 datakit/scripts/validate.py workspace/<slug> 与 build_review.py 让我确认，再批量转换并确保全量 validate 为 PASS。
-5. 运行 python3 datakit/scripts/pack_submission.py workspace/<slug> 自动打包为 Hugging Face Parquet 分片（workspace/<slug>/hf_dataset/data/*.parquet），指导我将 workspace/<slug>/hf_dataset 上传到 Hugging Face、在 PR 正文贴上 HF 预览 HTML 链接，并只提交 contributions/<slug>/ 发起 PR。`;
+5. 运行 python3 datakit/scripts/pack_submission.py workspace/<slug> --format parquet 自动打包为 Hugging Face Parquet 分片（workspace/<slug>/hf_dataset/data/*.parquet），指导我将 workspace/<slug>/hf_dataset 上传到 Hugging Face、在 PR 正文贴上 HF 预览 HTML 链接，并只提交 contributions/<slug>/ 发起 PR。`;
   openPromptDialog(`${sico('s-data')} ${esc(LANG==='zh' ? `认领公开源转换指令 · ${p.name}` : `Claim Public Source Prompt · ${p.name}`)}`, prompt);
 }
 
@@ -4262,7 +4270,7 @@ function renderBounties(){
                 ? `<span class="pill purple" style="padding:1px 6px;font-size:10.5px">${LANG==='zh'?'参考样例':'Demo'}</span>`
                 : d.contribution_type === 'replacement_dataset'
                   ? `<span class="pill blue" style="padding:1px 6px;font-size:10.5px">♻️ ${LANG==='zh'?'替换版':'Replacement'}</span>`
-                  : `<span class="pill green" style="padding:1px 6px;font-size:10.5px">✓ PASS</span>`;
+                  : `<span class="pill green" style="padding:1px 6px;font-size:10.5px">${validationLabel(d)}</span>`;
             return `
               <div class="back-contrib-item ${d.is_example?'is-ex':''}">
                 <div class="bci-head">

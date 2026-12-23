@@ -79,7 +79,7 @@ If you prefer writing your own converter directly:
    ```bash
    # Pack staging/ into workspace/<slug>/hf_dataset/data/*.parquet (~256 MiB/shard, zero loose frames/),
    # build HF README.md, <dataset-name>.html, PR_DESCRIPTION.md & stage JSON receipts in contributions/<slug>/
-   python3 datakit/scripts/pack_submission.py workspace/<slug>
+   python3 datakit/scripts/pack_submission.py workspace/<slug> --format parquet
 
    # Upload the pure Parquet dataset folder (data/*.parquet, <dataset-name>.html, README.md, JSON metadata) to YOUR HF namespace
    hf auth login
