@@ -70,14 +70,8 @@ jobs:
         env:
           HF_TOKEN: ${{ secrets.HF_READ_TOKEN }}
         run: python3 portal/scripts/build_site.py --fetch-reviews
-      - name: Save the portal for local preview
-        uses: actions/upload-artifact@v4
-        with:
-          name: portal-preview
-          path: portal/site/
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 7
+      - name: Verify the built portal entry point
+        run: test -s portal/site/index.html
       - name: Audit contributions (remote HF check on PR-touched datasets; local deterministic check on main publish)
         id: pr_audit
         shell: bash
@@ -142,6 +136,19 @@ jobs:
             } else {
               await github.rest.issues.createComment({ owner, repo, issue_number, body });
             }
+      - name: Save the portal for local preview
+        id: local_preview
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: portal-preview
+          path: portal/site/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+      - name: Report unavailable preview
+        if: steps.local_preview.outcome == 'failure'
+        run: echo "::warning::Could not upload portal-preview. See the upload step for details and README.md for local preview instructions."
       - name: Package the project Pages site
         if: vars.PORTAL_PUBLISH_ENABLED == 'true' && github.repository == 'rua-index/ShareRUA' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
