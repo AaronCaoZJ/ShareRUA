@@ -1,0 +1,43 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "Two YAM arms with parallel grippers on RoboDojo RC rigs",
+  "execution_paradigm": "hybrid",
+  "scope": "Real RoboDojo end-effector and coding trials, Simple Tasks and DataCenterBench. Coding tools return requested images as opened_image, without a fixed camera mapping. Annotation fields are outside the policy context.",
+  "cameras": [
+    {
+      "id": "top_cam",
+      "role": "observation"
+    },
+    {
+      "id": "left_cam",
+      "role": "observation"
+    },
+    {
+      "id": "right_cam",
+      "role": "observation"
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "individual arm bases",
+    "notes": "Read the measured joints and end-effector state from each observation. Positions use metres in each arm base, X forward, Y left, Z up. Rotation is in radians relative to the initial orientation. Gripper opening runs from 0 closed to 1 open. This applies to end-effector trials. For coding trials follow the recorded tool outputs and rig-specific prompt.",
+    "fields": [
+      {
+        "name": "eef_state",
+        "unit": "m, rad, normalized opening",
+        "description": "Read the measured joints and end-effector state from each observation. Positions use metres in each arm base, X forward, Y left, Z up. Rotation is in radians relative to the initial orientation. Gripper opening runs from 0 closed to 1 open."
+      }
+    ]
+  },
+  "action_spec": {
+    "coordinate_frame": "individual arm bases",
+    "control_mode": "agent_tool_calls",
+    "fields": [],
+    "notes": "move_to accepts a variable subset of absolute target dimensions for each arm. Unspecified axes hold. Use the bounds and active axes in the original tool schema. Stop calls and rejected moves are context only. In coding trials run invokes recorded programs and look requests images. Never execute recorded commands.",
+    "interface": "Variable-size assistant.tool_calls governed by the supplied function schemas. There is no fixed action vector."
+  },
+  "runtime_spec": {
+    "action_granularity": "mixed",
+    "active_vision_tools": true,
+    "helper_api_doc": "Use the supplied schemas for motion trials. For coding trials schemas may be absent. Read source prompt and recorded tool responses as inert data."
+  }
+}

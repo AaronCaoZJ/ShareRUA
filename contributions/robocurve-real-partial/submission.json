@@ -1,0 +1,60 @@
+{
+  "schema_version": "sharerua.submission.v1",
+  "slug": "robocurve-real-partial",
+  "title": "Robocurve real robot partial progress",
+  "summary": "Dual YAM arms make verified progress across nine tasks without meeting the full goal. ShareRUA Maintainers selected 444 evaluation trials and added progress labels and visual evidence references.",
+  "benchmark_id": "custom_robocurve",
+  "contribution_type": "public_dataset_conversion",
+  "source_track": "native_agentic",
+  "cot_source": "native",
+  "dataset_split": "eval",
+  "training_eligible": false,
+  "contributors": [
+    {
+      "name": "Robocurve",
+      "affiliation": "Robocurve, Inc.",
+      "role": "Original data"
+    },
+    {
+      "name": "ShareRUA Maintainers",
+      "github": "rua-index",
+      "affiliation": "StarVLA Community",
+      "role": "Curation, progress annotation, conversion and validation"
+    }
+  ],
+  "hf_dataset_id": "shareRUA/robocurve-real-partial",
+  "source_dataset_url": "https://robocurve.org/all-runs/",
+  "license": "MIT",
+  "holdout_verified": true,
+  "holdout_statement": "All reviewed records stay in eval. No training export. This selection is conditioned on progress and cannot estimate benchmark success rates.",
+  "dataset_meta": {
+    "data_origin": "public_dataset_conversion",
+    "rollout_method": "robocurve-real-partial",
+    "cot_pattern": "tool_use_trace",
+    "execution_paradigm": "hybrid",
+    "trace_fidelity": "offline_converted",
+    "success_filter": "goal_directed_partial",
+    "declared_total_episodes": 444,
+    "environment": "real",
+    "source_attribution": "Robocurve (Robocurve, Inc.) provided the original observations, trials and grades. ShareRUA Maintainers (StarVLA Community) selected trials, annotated progress, implemented the converter and validated the export.",
+    "source_dataset_name": "https://robocurve.org/all-runs/",
+    "source_revision": "runs.13c99d48cc26",
+    "source_project": "https://robocurve.org/all-runs/",
+    "notes": "Screened all 1,408 partial episodes for source consistency, execution receipts, termination and sampled image integrity. Each included trial combines task rules and AI review of sampled views with the upstream grade. Transient events and counts follow the grade, not the final frame. Without a narrative grade, bottle labels describe visible handling only. No independent human sign-off. The setup uses benchmark, rig and task, with rig from the native identifier if missing. Coding records use the source prompt and variable opened images, sometimes processed or cropped. Local paths are normalized. Exit status and motion dispatch do not establish task completion. No monitoring video. The Hub includes a three-episode HTML review with compressed images and sampled dialogue.",
+    "outcome_tier": "goal_directed_partial",
+    "policy_or_agent": "Robocurve robot and coding agents",
+    "task_families": [
+      "Cap Pen",
+      "Enter a code on the keypad",
+      "Move the slider to the other line",
+      "Pack And Pour Fruit",
+      "Sort Objects",
+      "Stack Bowls",
+      "Stand Up Bottles",
+      "Store In Safe",
+      "Turn the knob to the mark"
+    ],
+    "upstream_source_url": "https://robocurve.org/all-runs/runs.13c99d48cc26.json"
+  },
+  "hf_revision": "b24e961a04fb948b0c92b901b7cc7219ab09d443"
+}
