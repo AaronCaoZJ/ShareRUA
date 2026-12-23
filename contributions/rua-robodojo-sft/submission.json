@@ -9,14 +9,9 @@
   "contribution_type": "public_dataset_conversion",
   "contributors": [
     {
-      "name": "Embodied Analysis (RoboDojo SFT)",
-      "role": "Original data"
-    },
-    {
       "name": "ShareRUA Maintainers",
       "github": "rua-index",
-      "affiliation": "StarVLA Community",
-      "role": "Curation, conversion, partial retrospective annotation and validation"
+      "affiliation": "StarVLA Community"
     }
   ],
   "hf_dataset_id": "shareRUA/robodojo-demos-cotfilling",

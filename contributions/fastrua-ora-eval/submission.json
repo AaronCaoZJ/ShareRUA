@@ -11,15 +11,13 @@
   "training_eligible": false,
   "contributors": [
     {
-      "name": "FastRUA",
-      "affiliation": "Hao AI Lab, UC San Diego",
-      "role": "Original data"
+      "name": "FastRUA Team",
+      "affiliation": "UC San Diego"
     },
     {
       "name": "ShareRUA Maintainers",
       "github": "rua-index",
-      "affiliation": "StarVLA Community",
-      "role": "Curation, conversion and validation"
+      "affiliation": "StarVLA Community"
     }
   ],
   "hf_dataset_id": "shareRUA/fastrua-ora-eval",

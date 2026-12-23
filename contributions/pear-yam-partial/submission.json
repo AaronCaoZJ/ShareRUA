@@ -11,15 +11,13 @@
   "training_eligible": false,
   "contributors": [
     {
-      "name": "PEAR team",
-      "affiliation": "MIT HAN Lab",
-      "role": "Original data"
+      "name": "PEAR Team",
+      "affiliation": "MIT HAN Lab"
     },
     {
       "name": "ShareRUA Maintainers",
       "github": "rua-index",
-      "affiliation": "StarVLA Community",
-      "role": "Curation, progress annotation, conversion and validation"
+      "affiliation": "StarVLA Community"
     }
   ],
   "hf_dataset_id": "shareRUA/pear-yam-partial",

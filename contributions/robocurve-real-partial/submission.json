@@ -12,14 +12,12 @@
   "contributors": [
     {
       "name": "Robocurve",
-      "affiliation": "Robocurve, Inc.",
-      "role": "Original data"
+      "affiliation": "Robocurve"
     },
     {
       "name": "ShareRUA Maintainers",
       "github": "rua-index",
-      "affiliation": "StarVLA Community",
-      "role": "Curation, progress annotation, conversion and validation"
+      "affiliation": "StarVLA Community"
     }
   ],
   "hf_dataset_id": "shareRUA/robocurve-real-partial",

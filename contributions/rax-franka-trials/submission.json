@@ -11,15 +11,13 @@
   "training_eligible": false,
   "contributors": [
     {
-      "name": "Runhan Huang and the RAX team",
-      "affiliation": "Harvard University, NVIDIA, UC Berkeley, MIT and Stanford University",
-      "role": "Original data"
+      "name": "RAX Team",
+      "affiliation": "Harvard University"
     },
     {
       "name": "ShareRUA Maintainers",
       "github": "rua-index",
-      "affiliation": "StarVLA Community",
-      "role": "Curation, progress annotation, conversion and validation"
+      "affiliation": "StarVLA Community"
     }
   ],
   "hf_dataset_id": "shareRUA/rax-franka-trials",

@@ -9,15 +9,13 @@
   "contribution_type": "public_dataset_conversion",
   "contributors": [
     {
-      "name": "Yijia Fan and the CaPtain team",
-      "affiliation": "MMLab, The Chinese University of Hong Kong and NovaXBot",
-      "role": "Original data"
+      "name": "CaPtain Team",
+      "affiliation": "CUHK MMLab"
     },
     {
       "name": "ShareRUA Maintainers",
       "github": "rua-index",
-      "affiliation": "StarVLA Community",
-      "role": "Curation, conversion and validation"
+      "affiliation": "StarVLA Community"
     }
   ],
   "hf_dataset_id": "shareRUA/libero-long-captain-eval",

@@ -11,15 +11,13 @@
   "training_eligible": false,
   "contributors": [
     {
-      "name": "Feng Chen and the Embodied Playground team",
-      "affiliation": "HKU, Sharpa, Tsinghua University, Stanford University, UNC Chapel Hill, MIT",
-      "role": "Original data"
+      "name": "EP-100 Team",
+      "affiliation": "HKU"
     },
     {
       "name": "ShareRUA Maintainers",
       "github": "rua-index",
-      "affiliation": "StarVLA Community",
-      "role": "Curation, conversion and validation"
+      "affiliation": "StarVLA Community"
     }
   ],
   "hf_dataset_id": "shareRUA/ep100-eval",
