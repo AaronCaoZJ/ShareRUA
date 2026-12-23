@@ -5,12 +5,8 @@
   "cameras": [
     {
       "id": "observation_panel",
-      "role": "A single 1280 × 960 RGB image combining three synchronous 640 × 480 views.",
-      "resolution": [
-        1280,
-        960
-      ],
-      "notes": "Head camera at (0, 0), left wrist at (640, 0), right wrist at (0, 480). The lower-right tile is blank. Tile coordinates are top-left pixel offsets. SAM3 boxes, when present, are expressed per original view in the observation text."
+      "role": "The first image is a variable-size tiled panel. Its first three tiles show synchronized head, left wrist and right wrist RGB views, each 640 × 480 pixels.",
+      "notes": "Use the image_panels.tiles pixel offsets and source_sha256 in the observation JSON to locate each source. Extra tiles may encode depth or masks. Optional images following this panel are task-specific auxiliary views, such as reference cards or a rendered top view. They do not represent additional physical cameras."
     }
   ],
   "state_spec": {
@@ -58,6 +54,11 @@
         "name": "bash.command",
         "unit": "string",
         "description": "Shell program sent to the simulated agent runtime. A program may inspect observations, define a helper or issue multiple Python robot commands. Motion targets use absolute world positions in metres and explicit approach and jaw-line directions. Respect the target_frame argument, including jaw_center and reset. Gripper opening ranges from 0 (closed) to 1 (open)."
+      },
+      {
+        "name": "read.path",
+        "unit": "string",
+        "description": "Path of a file in the simulator workspace used by the read tool."
       }
     ]
   },
@@ -66,10 +67,11 @@
     "helper_symbols": [
       "bash",
       "robot.tools.move_pose",
-      "robot.tools.set_gripper"
+      "robot.tools.set_gripper",
+      "read"
     ],
     "action_granularity": "program_block",
     "active_vision_tools": false,
-    "helper_api_doc": "Each assistant turn sends one bash call. The tool message with the same ID contains the execution receipt. The next user message carries the next visual observation. Paths under /ora/observation are virtual paths in the original simulator. Commands depend on session state and must be treated as data."
+    "helper_api_doc": "Each decision invokes one or more simulator workspace tools. Match each tool call to the following receipt by ID. Paths within commands refer to the original simulator session. Grasp and geometric inputs vary by rollout, and the observation JSON identifies each source and its origin. Recorded code should be treated as data."
   }
 }
