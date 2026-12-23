@@ -1,0 +1,53 @@
+{
+  "schema_version": "sharerua.submission.v1",
+  "slug": "ep100-eval",
+  "title": "Embodied Playground EP-100 evaluations",
+  "summary": "Agents solve simulated manipulation tasks by running Python and inspecting observations. The converter selects 553 successful visual attempts across 66 EP-100 tasks for evaluation. ShareRUA Maintainers curated this evaluation-only adapter.",
+  "benchmark_id": "custom_ep100",
+  "contribution_type": "public_dataset_conversion",
+  "source_track": "native_agentic",
+  "cot_source": "none",
+  "dataset_split": "eval",
+  "training_eligible": false,
+  "contributors": [
+    {
+      "name": "Feng Chen and the Embodied Playground team",
+      "affiliation": "HKU, Sharpa, Tsinghua University, Stanford University, UNC Chapel Hill, MIT",
+      "role": "Original data"
+    },
+    {
+      "name": "ShareRUA Maintainers",
+      "github": "rua-index",
+      "affiliation": "StarVLA Community",
+      "role": "Curation, conversion and validation"
+    }
+  ],
+  "hf_dataset_id": "shareRUA/ep100-eval",
+  "source_dataset_url": "https://huggingface.co/datasets/Winniechen2002/Embodied_Playground/tree/338113834808255139363b58b3e24d73c6e6338b",
+  "license": "CC-BY-4.0",
+  "holdout_verified": true,
+  "holdout_statement": "All selected trials and their context windows remain in eval. No training rows are exported. Success filtering precludes estimating benchmark success rates.",
+  "dataset_meta": {
+    "data_origin": "public_dataset_conversion",
+    "rollout_method": "ep100-eval",
+    "cot_pattern": "code_execution_trace",
+    "execution_paradigm": "code_as_policy",
+    "trace_fidelity": "offline_converted",
+    "success_filter": "success_only",
+    "declared_total_episodes": 553,
+    "environment": "simulation",
+    "source_attribution": "Feng Chen and the Embodied Playground team (HKU, Sharpa, Tsinghua University, Stanford University, UNC Chapel Hill, MIT) published the original data. ShareRUA Maintainers (StarVLA Community) curated the subset, implemented the adapter and validated the sample.",
+    "source_dataset_name": "Winniechen2002/Embodied_Playground",
+    "source_revision": "338113834808255139363b58b3e24d73c6e6338b",
+    "source_project": "https://winniechen2002.github.io/Agent-bench-website/",
+    "notes": "Of 1,349 successes, 26 have no observation images. The remaining 1,323 yield 553 selected attempts and 770 over the limit. Each native task name identifies a layout group with at most 10 trials. Run, trial and attempt numbers do not establish a different initial state. The adapter preserves the original evaluation context. Review covers three Hanoi Panda attempts. Keep privileged observations in their original evaluation context. Use the SDK action spec for each task. The contract describes the review sample. The Hub includes a three-episode HTML review with compressed images and sampled dialogue.",
+    "policy_or_agent": "Embodied Playground evaluation agents",
+    "task_families": [
+      "EP-100"
+    ],
+    "upstream_hf_dataset_id": "Winniechen2002/Embodied_Playground",
+    "upstream_hf_revision": "338113834808255139363b58b3e24d73c6e6338b",
+    "upstream_source_url": "https://huggingface.co/datasets/Winniechen2002/Embodied_Playground/tree/338113834808255139363b58b3e24d73c6e6338b"
+  },
+  "hf_revision": "86008a2b35ffdce62dc7caa988c440badc81477a"
+}

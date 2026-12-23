@@ -1,0 +1,35 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "Panda in EP-100 Hanoi",
+  "execution_paradigm": "code_as_policy",
+  "scope": "Review covers three Hanoi Panda attempts. Keep privileged observations in their original evaluation context. Use the SDK action spec for each task. Excludes 26 successes without images.",
+  "cameras": [
+    {
+      "id": "python_display",
+      "role": "observation"
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "simulator joint space",
+    "notes": "The Python gateway returns task-specific observations and displayed images. Refer to the SDK description and the episode action specification.",
+    "fields": [
+      {
+        "name": "observation",
+        "unit": "source-defined",
+        "description": "The Python gateway returns task-specific observations and displayed images. Refer to the SDK description and the episode action specification."
+      }
+    ]
+  },
+  "action_spec": {
+    "coordinate_frame": "simulator joint space",
+    "control_mode": "agent_tool_calls",
+    "fields": [],
+    "notes": "The sample has seven joint targets (offset + 0.5 times action, radians) and a gripper command (negative closes). Control period 1/30 s. Read meta.action_spec for other embodiments.",
+    "interface": "Variable-size assistant.tool_calls governed by the supplied function schemas. There is no fixed action vector."
+  },
+  "runtime_spec": {
+    "action_granularity": "mixed",
+    "active_vision_tools": true,
+    "helper_api_doc": "Each dialogue carries the tools available to the model. Preserve the original tool definitions and read the system prompt before interpreting commands."
+  }
+}
