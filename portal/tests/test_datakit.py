@@ -28,6 +28,42 @@ def _write_jsonl(rows: list[dict], path: Path) -> None:
 
 
 class ShareRUATestSuite(unittest.TestCase):
+    def test_impact_public_snapshots(self):
+        from datetime import date
+        from portal.scripts.hf_impact import collect_impact
+
+        active = {"hf_dataset_id": "org/one", "validation_status": "PASS"}
+        datasets = [active, active, dict(active, hf_dataset_id="org/example", is_example=True),
+                    dict(active, hf_dataset_id="org/old", is_superseded=True),
+                    dict(active, hf_dataset_id="org/failed", validation_status="FAIL")]
+        with tempfile.TemporaryDirectory() as tmp:
+            history = Path(tmp) / "history.json"
+            for day in range(1, 16):
+                counters = {"downloads": 12, "downloadsAllTime": day**2, "likes": 0}
+                with patch("portal.scripts.hf_impact.fetch_stats", return_value=counters) as fetch:
+                    result = collect_impact(datasets, history, date(2026, 1, day))
+                    fetch.assert_called_once_with("org/one")
+                    metrics = result["repos"]["org/one"]
+                    if day < 8:
+                        self.assertIsNone(metrics["week"])
+            self.assertEqual(metrics["week"], 225-64)
+            self.assertEqual(metrics["previous"], 64-1)
+            self.assertEqual(metrics["daily"], [17, 19, 21, 23, 25, 27, 29])
+            with patch("portal.scripts.hf_impact.fetch_stats", return_value={}):
+                self.assertEqual(collect_impact(datasets, history, date(2026, 1, 16))["repos"], {})
+            with patch("portal.scripts.hf_impact.fetch_stats", return_value={"downloadsAllTime": 1}):
+                reset = collect_impact(datasets, history, date(2026, 1, 17))["repos"]["org/one"]
+                self.assertIsNone(reset["week"])
+                self.assertIsNone(reset["daily"][-1])
+
+    def test_impact_missing_and_zero_counts(self):
+        from portal.scripts.hf_impact import fetch_stats
+        with patch("portal.scripts.hf_impact.urlopen", side_effect=OSError):
+            self.assertEqual(fetch_stats("org/unavailable"), {})
+        with patch("portal.scripts.hf_impact.urlopen", return_value=io.BytesIO(
+                b'{"id":"org/data","downloads":0,"likes":null,"downloadsAllTime":-1}')):
+            self.assertEqual(fetch_stats("org/data"), {"downloads": 0})
+
     def _clone_example(
         self,
         tmp_dir: Path,

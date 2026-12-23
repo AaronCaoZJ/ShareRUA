@@ -542,7 +542,7 @@ def _aggregate_dashboard(items: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str, Any]:
+def build_site_catalog(repo_root: Path, fetch_reviews: bool = False, *, fetch_impact: bool = False) -> dict[str, Any]:
     repo_root = repo_root.resolve()
     contributions_dir = repo_root / "contributions"
     site_dir = repo_root / "portal" / "site"
@@ -1075,6 +1075,10 @@ def build_site_catalog(repo_root: Path, fetch_reviews: bool = False) -> dict[str
         "reference_public_sources": wishlist.get("reference_public_sources", []),
     }
 
+    if fetch_impact:
+        from portal.scripts.hf_impact import collect_impact
+        catalog["impact"] = collect_impact(datasets, repo_root / "workspace/.impact/history.json")
+
     json_text = json.dumps(catalog, indent=2, ensure_ascii=False) + "\n"
     (data_dir / "catalog.json").write_text(json_text, encoding="utf-8")
     (data_dir / "catalog.js").write_text(
@@ -1100,8 +1104,9 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Fetch previews from each contributor's public Hugging Face repo into portal/site/reviews/ (for GitHub Pages build)",
     )
+    parser.add_argument("--fetch-impact", action="store_true", help="Snapshot public HF downloads and likes")
     args = parser.parse_args(argv)
-    catalog = build_site_catalog(args.repo_root, fetch_reviews=args.fetch_reviews)
+    catalog = build_site_catalog(args.repo_root, fetch_reviews=args.fetch_reviews, fetch_impact=args.fetch_impact)
     print(
         f"Built site catalog: {catalog['summary']['total_benchmarks_tracked']} benchmarks tracked, "
         f"{catalog['summary']['community_datasets']} community datasets, "
