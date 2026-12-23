@@ -166,7 +166,7 @@ const Impact = (() => {
         ${known.length ? `<span>${tr('近 30 天 HF 下载','30d HF downloads')} <strong>${fmt(total(list))}</strong></span>` : ''}
       </div>
       <div class="impact-grid impact-head"><span>#</span><span>${tr('数据集 / 贡献者','Dataset / Contributor')}</span>
-        <span>${tr('轨迹','Episodes')}</span><span>HF ↓ 30d</span><span>${key==='latest'?tr('提交日期','Submitted'):weekly?'↓ 7d':''}</span><span>♥ Likes</span><span></span></div>
+        <span>${tr('轨迹','Episodes')}</span><span>${known.length ? 'HF ↓ 30d' : ''}</span><span>${key==='latest'?tr('提交日期','Submitted'):weekly?'↓ 7d':''}</span><span>${known.length ? '♥ Likes' : ''}</span><span></span></div>
       ${list.slice(0, expanded ? list.length : 5).map((d,i) => {
         const m = metrics(d);
         const url = 'https://huggingface.co/datasets/'+d.hf_dataset_id.split('/').map(encodeURIComponent).join('/');
@@ -175,11 +175,11 @@ const Impact = (() => {
           <div class="impact-name"><a href="${esc(url)}" target="_blank" rel="noopener">${esc(d.title)}</a>
             <div>${esc((d.contributors || []).map(p=>p.name).join(', '))} ${badges(d)}</div></div>
           <span class="impact-eps">${fmt(d.episodes)}</span>
-          <strong class="impact-count">↓ ${fmt(m.downloads)}</strong>
+          <strong class="impact-count">${Number.isFinite(m.downloads) ? '↓ ' + fmt(m.downloads) : ''}</strong>
           <span class="impact-week ${key==='latest'?'date':weekly?'weekly':'bar'}">${key==='latest'
             ? esc(d.submitted_at||'—') : weekly ? spark(m.daily)+fmt(m.week)
             : Number.isFinite(m.downloads) ? `<meter min="0" max="${peak}" value="${m.downloads}" aria-label="HF 30d"></meter>` : ''}</span>
-          <span class="impact-likes">♥ ${fmt(m.likes)}</span>
+          <span class="impact-likes">${Number.isFinite(m.likes) ? '♥ ' + fmt(m.likes) : ''}</span>
           <div class="impact-links">${d.review_url || d.hf_review_url ? `<button class="btn sm" data-review="${esc(d.slug)}">${tr('预览','Preview')}</button>` : ''}
           <a class="btn sm" target="_blank" rel="noopener" href="${esc(url)}">HF ↗</a></div></div>`;
       }).join('')}

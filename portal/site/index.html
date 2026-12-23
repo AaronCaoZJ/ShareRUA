@@ -2991,7 +2991,6 @@ function renderDatasets(){
           <div class="ds-actions">
             ${reviewBtn}
             ${d.hf_dataset_id && !d.is_example ? `<a class="btn sm" href="${esc(hfHref)}" target="_blank" rel="noopener">🤗 ${LANG==='zh'?'数据集':'Dataset'}</a>` : ''}
-            ${d.storage_format === 'custom_adapter' && d.converter_url ? `<a class="btn sm" href="${esc(d.converter_url)}" target="_blank" rel="noopener">⚙ converter.py</a>` : ''}
             <button type="button" class="btn sm" onclick="openDatasetFeedbackModal('${esc(d.slug)}')" title="${LANG==='zh'?'交流训练实测效果、核验数据质量与原作者答疑':'Share training results, verify data quality & author Q&A'}">${sico('s-flask','sm')} ${LANG==='zh'?'讨论与训测效果':'Discuss & Results'}</button>
           </div>
         </article>`;
@@ -3631,7 +3630,6 @@ function renderContributors(){
             <tr>
               <th class="col-c">#</th>
               <th>${LANG==='zh'?'机构 / 实验室':'Organization / Lab'}</th>
-              <th class="col-c">${LANG==='zh'?'成员':'Members'}</th>
               <th>${LANG==='zh'?'贡献亮点与类型':'Highlights &amp; Types'}</th>
               <th class="col-c">${LANG==='zh'?'数据集':'Datasets'}</th>
               <th class="col-c ${contribSort==='downloads'?'sort-active':''}">HF ↓ 30d</th>
@@ -3649,7 +3647,6 @@ function renderContributors(){
                   ${affClampHtml(o.affiliation, true, isCommunityCuratedCredit(o, true))}
                   ${o.is_preview ? ` <span class="pill amber" style="font-size:10.5px;padding:1px 6px">${LANG==='zh'?'示例':'Sample'}</span>` : ''}
                 </td>
-                <td class="col-c" title="${esc((o.members || []).join(', '))}">${Number(o.member_count || (o.members || []).length || 0)}</td>
                 <td>
                   <div class="contrib-types-cell">
                     ${contribHighlightPills(o)}
