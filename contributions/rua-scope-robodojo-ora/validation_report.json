@@ -1,0 +1,261 @@
+{
+  "schema_version": "sharerua.validation.v1",
+  "status": "PASS",
+  "storage_format": "parquet",
+  "validated_at": "2026-12-23T10:31:01Z",
+  "stats": {
+    "episodes": 48,
+    "unique_physical_episodes": 48,
+    "messages": 7182,
+    "assistant_turns": 2338,
+    "supervised_turns": 2201,
+    "masked_assistant_turns": 137,
+    "image_references": 7853,
+    "tool_returned_images": 839,
+    "unique_images_decoded": 4511,
+    "cameras_declared": 3,
+    "contract_has_eef_state": true,
+    "observation_turns_with_state": 4844,
+    "episodes_with_tools": 48,
+    "tool_call_turns": 2338,
+    "total_tool_calls": 2506,
+    "tool_response_messages": 2506,
+    "turns_with_think_rationale": 0,
+    "avg_rationale_words": 0.0,
+    "json_structured_action_turns": 0,
+    "unique_tasks": 11,
+    "unique_layouts": 11,
+    "episodes_with_layout_id": 48,
+    "episodes_missing_layout_id": 0,
+    "max_episodes_per_layout": 8,
+    "layout_cap_limit": 10,
+    "layouts_over_cap": 0,
+    "top_over_cap_layouts": [],
+    "success_episodes": 48,
+    "outcome_tier_counts": {
+      "success_complete": 0,
+      "goal_directed_partial": 0,
+      "unlabeled": 48
+    },
+    "split_counts": {
+      "train": 0,
+      "eval": 48,
+      "unlabeled": 0
+    },
+    "turns_per_episode": {
+      "min": 4,
+      "median": 45,
+      "mean": 48.7,
+      "max": 188
+    },
+    "turn_histogram": {
+      "1": 0,
+      "2-5": 6,
+      "6-10": 5,
+      "11-20": 3,
+      "21-50": 11,
+      "51+": 23
+    },
+    "avg_images_per_episode": 163.6
+  },
+  "hashes": {
+    "rollouts_jsonl_sha256": "6507346eecd8b302e9c6fe4f37a574e09eeae6c211b92aad1b54b94cdadb6b14",
+    "contract_json_sha256": "efc3f882af230eefeb10113057ef441f37929d30d61d96a473e3024f81d07a00",
+    "submission_json_sha256": "88af84c991c13e6a3cea5f3ec0c9e20d2d6226f614d040ddfcc3b7cb4e1c3bb4"
+  },
+  "checks": {
+    "chat_roles_and_boundaries": true,
+    "tool_call_pairing_ok": true,
+    "all_referenced_images_decoded": true,
+    "causal_user_anti_leakage": true,
+    "no_host_path_or_prompt_leakage": true,
+    "holdout_split_check": true,
+    "layout_diversity_cap_ok": true,
+    "outcome_tier_separation_ok": true
+  },
+  "errors": [],
+  "error_count": 0,
+  "warnings": [
+    "rollouts.jsonl: 23 episode(s) exceed 50 turns and 25 episode(s) exceed 150 images; if converting high-frequency teleop (20-50Hz), consider sparse manipulation keyframes or action-chunked turns (horizon_steps_per_turn)"
+  ],
+  "warning_count": 1,
+  "validation_scope": "full",
+  "parquet_shards": [
+    {
+      "path": "subsets/ora/data/eval-00000-of-00021.parquet",
+      "split": "eval",
+      "episodes": 14,
+      "images": 479,
+      "size_bytes": 121602374,
+      "sha256": "0af5c29cf2754854e76296a29da1900e10738290acadefae731c7bdc317e052d"
+    },
+    {
+      "path": "subsets/ora/data/eval-00001-of-00021.parquet",
+      "split": "eval",
+      "episodes": 5,
+      "images": 479,
+      "size_bytes": 94946922,
+      "sha256": "3e711e09b5f8a1953b4bc20f0cfebe2ce614b5e21e50563cd812f2939ae944b8"
+    },
+    {
+      "path": "subsets/ora/data/eval-00002-of-00021.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 393,
+      "size_bytes": 81166667,
+      "sha256": "c319f1f949d172f7ffaa15f155b108031ed8430fa0d40b7e0ebb55530c11bcdc"
+    },
+    {
+      "path": "subsets/ora/data/eval-00003-of-00021.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 366,
+      "size_bytes": 73782402,
+      "sha256": "7582d6e0b0a9f05dd6fc868e78421533fddc02a8ce6682c8491e3fae36f9433f"
+    },
+    {
+      "path": "subsets/ora/data/eval-00004-of-00021.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 350,
+      "size_bytes": 83881648,
+      "sha256": "3c80b09d1368eb1f867cb007846c425e081d7584ddf0bd3912ec88932bb4b385"
+    },
+    {
+      "path": "subsets/ora/data/eval-00005-of-00021.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 362,
+      "size_bytes": 85184901,
+      "sha256": "718a4d9c15574843285b223169c203e2420ff345e3089bd1d411ec2713e3f358"
+    },
+    {
+      "path": "subsets/ora/data/eval-00006-of-00021.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 473,
+      "size_bytes": 103064801,
+      "sha256": "d4f3dbfbe57f39d7036bcc790372b87bcd3b244fa07d63a26c124a5ef5a9256c"
+    },
+    {
+      "path": "subsets/ora/data/eval-00007-of-00021.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 260,
+      "size_bytes": 55873204,
+      "sha256": "2f7afd7cecc6d52b08952e9fef67498ef7b218a757a6545f5433210b882ff6f3"
+    },
+    {
+      "path": "subsets/ora/data/eval-00008-of-00021.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 278,
+      "size_bytes": 58846248,
+      "sha256": "09a7edddd9a0d0bd28f15b22151a10284215ae6be64c92623ffd48bfe5ffcaa2"
+    },
+    {
+      "path": "subsets/ora/data/eval-00009-of-00021.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 240,
+      "size_bytes": 65450925,
+      "sha256": "afbefd84816baf3c9459b4f3f8bf49968296e1e16a00f31a0622b727d26269c5"
+    },
+    {
+      "path": "subsets/ora/data/eval-00010-of-00021.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 276,
+      "size_bytes": 63951214,
+      "sha256": "32a9096f64604b4f7751ab8d3fbeb87d22f17793601e129df0ed67d951230cb5"
+    },
+    {
+      "path": "subsets/ora/data/eval-00011-of-00021.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 324,
+      "size_bytes": 63469754,
+      "sha256": "95cd0270e968cd9066fdaa42e869cd05ff61bbec127483427a83e677a003c364"
+    },
+    {
+      "path": "subsets/ora/data/eval-00012-of-00021.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 296,
+      "size_bytes": 60752142,
+      "sha256": "d2c937edc6ebce9b03297b71f09f719bae2eec2b4f1665876fdcb17dc6795d46"
+    },
+    {
+      "path": "subsets/ora/data/eval-00013-of-00021.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 317,
+      "size_bytes": 74680157,
+      "sha256": "c975a4ee2200e7d9a05fd499afcdfea2fb0a419d94db09314e38d69009014daa"
+    },
+    {
+      "path": "subsets/ora/data/eval-00014-of-00021.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 304,
+      "size_bytes": 70053932,
+      "sha256": "9b5ff3bdc1ff3d0b693db9940d3509f95c1cb2ae0dc9189238fa16c1e08c373b"
+    },
+    {
+      "path": "subsets/ora/data/eval-00015-of-00021.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 270,
+      "size_bytes": 64395996,
+      "sha256": "c1f7ffc289858fefa71a05abda8a3b47316cabab9e7a3bcd5b46dce327fae5bc"
+    },
+    {
+      "path": "subsets/ora/data/eval-00016-of-00021.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 266,
+      "size_bytes": 71108554,
+      "sha256": "93a3129ba76154cb63b65f46d04457c28fb45651b64f08a31d025279e3541768"
+    },
+    {
+      "path": "subsets/ora/data/eval-00017-of-00021.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 251,
+      "size_bytes": 65954269,
+      "sha256": "2c6b2d2381807ece0b30faa3dea3114c4a8dd0521f72297947a75ca10ce695dc"
+    },
+    {
+      "path": "subsets/ora/data/eval-00018-of-00021.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 350,
+      "size_bytes": 76390675,
+      "sha256": "deb41b7316080e02a64ee16eae340e817b3aa99b0fa38d47a1e85bf2156467ba"
+    },
+    {
+      "path": "subsets/ora/data/eval-00019-of-00021.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 689,
+      "size_bytes": 104688823,
+      "sha256": "8337218720bcf8a8dd462b6dfe595f41955235d3cfc053cca613cf394a88f252"
+    },
+    {
+      "path": "subsets/ora/data/eval-00020-of-00021.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 425,
+      "size_bytes": 94691239,
+      "sha256": "e051b0c12b06218df6b8dbe650afd9bce9b10d49e2e654a833656a097acacc10"
+    },
+    {
+      "path": "subsets/ora/data/eval-append-00000-of-00001.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 405,
+      "size_bytes": 79414433,
+      "sha256": "16503fdf872946a1fa9ba4d9398de6dc66f351681bc7572fe457d6c28d16f625"
+    }
+  ]
+}
