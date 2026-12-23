@@ -1,0 +1,50 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "Franka Panda in LIBERO",
+  "cameras": [
+    {
+      "id": "head",
+      "role": "agentview",
+      "resolution": [
+        512,
+        512
+      ]
+    },
+    {
+      "id": "wrist",
+      "role": "eye_in_hand",
+      "resolution": [
+        512,
+        512
+      ]
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "robot_base",
+    "fields": [
+      {
+        "name": "observation",
+        "unit": "source",
+        "description": "Head and wrist views, additional crops and robot API feedback in original order. EEF positions, when provided, are in robot_base meters; quaternions are wxyz."
+      }
+    ]
+  },
+  "action_spec": {
+    "control_mode": "python_tool_calls",
+    "coordinate_frame": "robot_base",
+    "fields": [
+      {
+        "name": "tool_calls",
+        "unit": "source",
+        "description": "Python calls to the LIBERO robot API. Cartesian targets use meters in robot_base, quaternions use wxyz. No low-level controls are inferred."
+      }
+    ]
+  },
+  "execution_paradigm": "code_as_policy",
+  "runtime_spec": {
+    "sandbox_type": "python_repl_stateful",
+    "action_granularity": "program_block",
+    "active_vision_tools": true,
+    "helper_api_doc": "The system message documents the LIBERO robot API available to the persistent Python tool."
+  }
+}
