@@ -1,0 +1,55 @@
+{
+  "schema_version": "sharerua.submission.v1",
+  "slug": "robocurve-real-eval",
+  "title": "Robocurve real robot evaluations",
+  "summary": "Real robots follow tool calls and coding-agent instructions. The converter selects 360 successful trials across 49 physical setups for evaluation. ShareRUA Maintainers curated this evaluation-only adapter.",
+  "benchmark_id": "custom_robocurve",
+  "contribution_type": "public_dataset_conversion",
+  "source_track": "native_agentic",
+  "cot_source": "native",
+  "dataset_split": "eval",
+  "training_eligible": false,
+  "contributors": [
+    {
+      "name": "Robocurve",
+      "affiliation": "Robocurve, Inc.",
+      "role": "Original data"
+    },
+    {
+      "name": "ShareRUA Maintainers",
+      "github": "rua-index",
+      "affiliation": "StarVLA Community",
+      "role": "Curation, conversion and validation"
+    }
+  ],
+  "hf_dataset_id": "shareRUA/robocurve-real-eval",
+  "source_dataset_url": "https://robocurve.org/all-runs/",
+  "license": "MIT",
+  "holdout_verified": true,
+  "holdout_statement": "All selected trials and their context windows remain in eval. No training rows are exported. Success filtering precludes estimating benchmark success rates.",
+  "dataset_meta": {
+    "data_origin": "public_dataset_conversion",
+    "rollout_method": "robocurve-real-eval",
+    "cot_pattern": "tool_use_trace",
+    "execution_paradigm": "hybrid",
+    "trace_fidelity": "offline_converted",
+    "success_filter": "success_only",
+    "declared_total_episodes": 360,
+    "environment": "real",
+    "source_attribution": "Robocurve (Robocurve, Inc.) published the original data. ShareRUA Maintainers (StarVLA Community) curated the subset, implemented the adapter and validated the sample.",
+    "source_dataset_name": "https://robocurve.org/all-runs/",
+    "source_revision": "runs.13c99d48cc26",
+    "source_project": "https://robocurve.org/all-runs/",
+    "notes": "Of 489 successes, 129 exceed the limit of 20 per benchmark, rig and task. For 63 records without a rig field the adapter recovers the explicit hardware identifier from the native RoboDojo ID. It ignores the run suffix. Coding traces retain the source prompt with local paths normalized. No separate monitoring video is used. Partial trials are handled separately. The review sample covers three DataCenterBench YAM trials. The contract describes the review sample. The Hub includes a three-episode HTML review with compressed images and sampled dialogue.",
+    "outcome_tier": "success_complete",
+    "policy_or_agent": "Robocurve robot and coding agents",
+    "task_families": [
+      "DataCenterBench",
+      "RoboDojo RC",
+      "Simple Tasks",
+      "Six Easy Tasks"
+    ],
+    "upstream_source_url": "https://robocurve.org/all-runs/runs.13c99d48cc26.json"
+  },
+  "hf_revision": "138ea710e8b70bf5abbf19a05142843766b1e95c"
+}
