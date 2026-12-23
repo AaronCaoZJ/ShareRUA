@@ -11,15 +11,15 @@ This is the single source of truth for `submission.json`, what goes to Hugging F
 | `schema_version` | yes | `"sharerua.submission.v1"` |
 | `slug` | yes | `^[a-z0-9][a-z0-9_-]{2,63}$`; also the PR folder name `contributions/<slug>/` |
 | `title`, `summary` | title yes | Short human-readable description |
-| `benchmark_id` | yes | An id from [`registry/benchmarks/`](../registry/benchmarks/) or `custom_<name>` |
+| `benchmark_id` | yes | An id from [`registry/benchmarks/`](../registry/benchmarks/) or `custom_<name>`; `^[a-z0-9][a-z0-9_-]{1,63}$` |
 | `contribution_type` | no | `new_dataset` (default), `public_dataset_conversion`, `keyframe_rationale_augmentation`, `replacement_dataset` |
 | `source_track`, `cot_source` | yes | See [data-format.md](data-format.md#2-source-tracks-source_track) |
 | `dataset_split`, `training_eligible` | recommended | See [collection-policy.md](collection-policy.md#4-train-vs-eval-splits) |
-| `contributors` | yes | List of `{name, github, hf, affiliation}`; used for the Contributors Wall and Technical Report co-authorship |
+| `contributors` | yes | List of `{name, github, hf, affiliation}`; used for the Contributors Wall and Technical Report co-authorship. `github` / `hf` are account names, not URLs |
 | `hf_dataset_id` | yes | `<your-org-or-user>/<dataset-name>` under **your own** Hugging Face namespace |
 | `license` | yes | e.g. `MIT`, `Apache-2.0`, `CC-BY-4.0` |
 | `holdout_verified`, `holdout_statement` | verified yes | Confirms train/eval separation was checked |
-| `source_dataset_url` | no | For public dataset conversions |
+| `source_dataset_url` | no | For public dataset conversions; must be an `http(s)` link, like every `*_url` field |
 | `dataset_meta` | yes | See below |
 
 No placeholders: `datakit/scripts/validate.py` rejects `TODO`, `<your-hf-org>`, and similar unfinished values in `title`, `hf_dataset_id`, and contributor names, and requires `hf_dataset_id` to contain a `/`.

@@ -1356,19 +1356,19 @@ function renderPagerHtml(key, pg){
     ? (LANG==='zh' ? '收起分页' : 'Paginate')
     : (LANG==='zh' ? '展开全部' : 'Show all');
   const navHtml = pg.showAll ? '' : `
-    <button type="button" class="pager-btn" ${pg.page<=1?'disabled':''} onclick="setCardPage('${key}', ${pg.page-1}, false)">${prevLbl}</button>
+    <button type="button" class="pager-btn" ${pg.page<=1?'disabled':''} data-key="${esc(key)}" data-page="${pg.page-1}" onclick="setCardPage(this.dataset.key, +this.dataset.page, false)">${prevLbl}</button>
     ${buildPageNumbers(pg.page, pg.totalPages).map(p => p === '...'
       ? `<span class="pager-dots">…</span>`
-      : `<button type="button" class="pager-btn ${p===pg.page?'active':''}" onclick="setCardPage('${key}', ${p}, false)">${p}</button>`
+      : `<button type="button" class="pager-btn ${p===pg.page?'active':''}" data-key="${esc(key)}" data-page="${p}" onclick="setCardPage(this.dataset.key, +this.dataset.page, false)">${p}</button>`
     ).join('')}
-    <button type="button" class="pager-btn" ${pg.page>=pg.totalPages?'disabled':''} onclick="setCardPage('${key}', ${pg.page+1}, false)">${nextLbl}</button>`;
+    <button type="button" class="pager-btn" ${pg.page>=pg.totalPages?'disabled':''} data-key="${esc(key)}" data-page="${pg.page+1}" onclick="setCardPage(this.dataset.key, +this.dataset.page, false)">${nextLbl}</button>`;
   const kbdHint = pg.showAll ? '' : `<span class="pager-kbd-hint">· ${LANG==='zh'?'快捷键':'Keys'} <kbd>←</kbd><kbd>→</kbd></span>`;
   return `
     <div class="pager-bar" role="navigation" aria-label="${LANG==='zh'?'卡片分页':'Card pagination'}">
       <span class="pager-info"><span>${infoText}</span>${kbdHint}</span>
       <div class="pager-controls">
         ${navHtml}
-        <button type="button" class="pager-btn pager-toggle" onclick="setCardPage('${key}', 1, ${!pg.showAll})">${toggleLbl}</button>
+        <button type="button" class="pager-btn pager-toggle" data-key="${esc(key)}" data-all="${!pg.showAll}" onclick="setCardPage(this.dataset.key, 1, this.dataset.all === 'true')">${toggleLbl}</button>
       </div>
     </div>`;
 }
@@ -1383,14 +1383,14 @@ function renderSideNavHtml(key, pg){
     ${hasPrev ? `
       <div class="paged-rail left">
         <div class="side-nav-anchor">
-          <button type="button" class="side-nav-btn" onclick="setCardPage('${key}', ${pg.page-1}, false)" aria-label="${esc(prevTip)}">‹</button>
+          <button type="button" class="side-nav-btn" data-key="${esc(key)}" data-page="${pg.page-1}" onclick="setCardPage(this.dataset.key, +this.dataset.page, false)" aria-label="${esc(prevTip)}">‹</button>
           <span class="side-nav-tip">${esc(prevTip)}<kbd>←</kbd></span>
         </div>
       </div>` : ''}
     ${hasNext ? `
       <div class="paged-rail right">
         <div class="side-nav-anchor">
-          <button type="button" class="side-nav-btn" onclick="setCardPage('${key}', ${pg.page+1}, false)" aria-label="${esc(nextTip)}">›</button>
+          <button type="button" class="side-nav-btn" data-key="${esc(key)}" data-page="${pg.page+1}" onclick="setCardPage(this.dataset.key, +this.dataset.page, false)" aria-label="${esc(nextTip)}">›</button>
           <span class="side-nav-tip">${esc(nextTip)}<kbd>→</kbd></span>
         </div>
       </div>` : ''}`;
@@ -1980,7 +1980,21 @@ hf upload &lt;your-hf-org&gt;/&lt;dataset-name&gt; workspace/&lt;slug&gt;/hf_dat
   }
 };
 
-const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+// esc() is for HTML text and attribute values only. Never interpolate a value into inline-handler source
+// (onclick="fn('${...}')"): entities are decoded before the script is parsed, so no escaping makes that safe.
+// Put the value in a data-* attribute and read it with this.dataset instead.
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+// Links built from catalog data may only be http(s) or same-site paths; javascript:, data: and the like become '#'.
+const safeUrl = u => {
+  const s = String(u ?? '').trim();
+  if(!s) return '';
+  try {
+    const parsed = new URL(s, document.baseURI);
+    const sameSite = parsed.protocol === location.protocol && parsed.host === location.host;
+    if(parsed.protocol === 'http:' || parsed.protocol === 'https:' || sameSite) return s;
+  } catch(err) {}
+  return '#';
+};
 // Previews carry contributor data: no allow-same-origin, so they cannot reach this page or its localStorage.
 const PREVIEW_SANDBOX = 'allow-scripts allow-popups allow-popups-to-escape-sandbox';
 const fmtK = n => {
@@ -2504,7 +2518,7 @@ function renderDashDonut(id, dict, labelFn, filterKind){
     const active = hasThisFilter && dashFilter.value === k;
     const sw = active ? 14 : 12;
     const op = (hasThisFilter && !active) ? ' opacity="0.35"' : '';
-    const s = `<circle data-slice="1" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${c}" stroke-width="${sw}"${op} stroke-dasharray="${len.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})" style="cursor:pointer" onclick="toggleDashFilter('${esc(filterKind)}','${esc(k)}','${esc(lbl)}',event)"><title>${esc(lbl)}: ${v}</title></circle>`;
+    const s = `<circle data-slice="1" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${c}" stroke-width="${sw}"${op} stroke-dasharray="${len.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})" style="cursor:pointer" data-kind="${esc(filterKind)}" data-value="${esc(k)}" data-label="${esc(lbl)}" onclick="toggleDashFilter(this.dataset.kind,this.dataset.value,this.dataset.label,event)"><title>${esc(lbl)}: ${v}</title></circle>`;
     off += len;
     return s;
   }).join('');
@@ -2514,7 +2528,7 @@ function renderDashDonut(id, dict, labelFn, filterKind){
     const c = CHART_PALETTE[i % CHART_PALETTE.length];
     const lbl = labelFn(k);
     const active = hasThisFilter && dashFilter.value === k;
-    return `<div class="legend-row clickable ${active?'active':''}" onclick="toggleDashFilter('${esc(filterKind)}','${esc(k)}','${esc(lbl)}',event)" title="${esc(lbl)}: ${Number(v).toLocaleString()} (${pct}%)"><span class="legend-left"><i class="legend-dot" style="background:${c}"></i><span>${esc(lbl)}</span></span><span class="legend-val">${Number(v).toLocaleString()} (${pct}%)</span></div>`;
+    return `<div class="legend-row clickable ${active?'active':''}" data-kind="${esc(filterKind)}" data-value="${esc(k)}" data-label="${esc(lbl)}" onclick="toggleDashFilter(this.dataset.kind,this.dataset.value,this.dataset.label,event)" title="${esc(lbl)}: ${Number(v).toLocaleString()} (${pct}%)"><span class="legend-left"><i class="legend-dot" style="background:${c}"></i><span>${esc(lbl)}</span></span><span class="legend-val">${Number(v).toLocaleString()} (${pct}%)</span></div>`;
   }).join('');
   host.innerHTML = `
     <div class="donut-wrap">
@@ -2568,8 +2582,8 @@ function renderDashChips(byEmb, bySuite){
     ? `<button type="button" class="pill cross-chip" onclick="event.stopPropagation();showAllDashEmbs=!showAllDashEmbs;renderDashboard()">${expanded ? (LANG==='zh'?'收起 ▴':'Less ▴') : (LANG==='zh'?`+${hiddenN} 本体 ▾`:`+${hiddenN} more ▾`)}</button>`
     : '';
   host.innerHTML = `<div class="meta-list">${
-    suite.map(([k,v]) => `<button type="button" class="pill green cross-chip ${dashFilter.kind==='source_suite'&&dashFilter.value===k?'active':''}" onclick="toggleDashFilter('source_suite','${esc(k)}','${esc(k)}',event)"><span class="pill-ellipsis">${esc(k)}</span><span style="flex-shrink:0">· ${v}</span></button>`).join('') +
-    shownEmb.map(([k,v]) => `<button type="button" class="pill blue cross-chip ${dashFilter.kind==='embodiment'&&dashFilter.value===k?'active':''}" title="${esc(k)} · ${v}" onclick="toggleDashFilter('embodiment','${esc(k)}','${esc(k)}',event)"><span class="pill-ellipsis">${esc(k)}</span><span style="flex-shrink:0">· ${v}</span></button>`).join('') +
+    suite.map(([k,v]) => `<button type="button" class="pill green cross-chip ${dashFilter.kind==='source_suite'&&dashFilter.value===k?'active':''}" data-value="${esc(k)}" onclick="toggleDashFilter('source_suite',this.dataset.value,this.dataset.value,event)"><span class="pill-ellipsis">${esc(k)}</span><span style="flex-shrink:0">· ${v}</span></button>`).join('') +
+    shownEmb.map(([k,v]) => `<button type="button" class="pill blue cross-chip ${dashFilter.kind==='embodiment'&&dashFilter.value===k?'active':''}" title="${esc(k)} · ${v}" data-value="${esc(k)}" onclick="toggleDashFilter('embodiment',this.dataset.value,this.dataset.value,event)"><span class="pill-ellipsis">${esc(k)}</span><span style="flex-shrink:0">· ${v}</span></button>`).join('') +
     toggleBtn
   }</div>`;
 }
@@ -2784,7 +2798,7 @@ function renderDatasets(){
   const tagBadge = selectedDatasetTags.size > 0 ? ` (${selectedDatasetTags.size})` : '';
   document.getElementById('datasetFilters').innerHTML =
     primaryFilters.map(([id, ic, lbl]) =>
-      `<button class="chip ${datasetFilter===id?'on':''}" onclick="datasetFilter='${id}';cardPager.datasets.page=1;renderDatasets()">${ic?sico(ic,'sm'):''}<span>${esc(lbl)}</span></button>`
+      `<button class="chip ${datasetFilter===id?'on':''}" data-filter="${esc(id)}" onclick="datasetFilter=this.dataset.filter;cardPager.datasets.page=1;renderDatasets()">${ic?sico(ic,'sm'):''}<span>${esc(lbl)}</span></button>`
     ).join('') +
     `<button class="chip ${(showTagDrawer || selectedDatasetTags.size > 0)?'on':''}" onclick="showTagDrawer=!showTagDrawer;renderDatasets()">${LANG==='zh'?'分类标签':'Tags'}${tagBadge} ${showTagDrawer?'▴':'▾'}</button>`;
 
@@ -2857,7 +2871,7 @@ function renderDatasets(){
         `<span class="tag-strip-lbl">${LANG==='zh'?'已选标签：':'Active tags:'}</span>` +
         Array.from(selectedDatasetTags).map(t => {
           const cls = `tag-chip on${isCoreTag(t)?'':' is-open'}`;
-          return `<button type="button" class="${cls}" onclick="toggleDatasetTag('${esc(t)}',event)">${esc(tagLabel(t))} ×</button>`;
+          return `<button type="button" class="${cls}" data-tag="${esc(t)}" onclick="toggleDatasetTag(this.dataset.tag,event)">${esc(tagLabel(t))} ×</button>`;
         }).join('') +
         `<button type="button" class="tag-chip" onclick="clearDatasetTags()">✕ ${LANG==='zh'?'清除标签':'Clear'}</button>`;
     } else {
@@ -2890,7 +2904,7 @@ function renderDatasets(){
               ${items.map(t => {
                 const on = selectedDatasetTags.has(t);
                 const cls = `tag-chip${on?' on':''}${isCoreTag(t)?'':' is-open'}`;
-                return `<button type="button" class="${cls}" onclick="toggleDatasetTag('${esc(t)}',event)">${esc(tagLabel(t))} <span class="tc-cnt">${tagCounts[t]||0}</span></button>`;
+                return `<button type="button" class="${cls}" data-tag="${esc(t)}" onclick="toggleDatasetTag(this.dataset.tag,event)">${esc(tagLabel(t))} <span class="tc-cnt">${tagCounts[t]||0}</span></button>`;
               }).join('')}
             </div>
           </div>`;
@@ -2938,7 +2952,7 @@ function renderDatasets(){
           ${tagInfo.featured.map(t => {
             const on = selectedDatasetTags.has(t);
             const cls = `ds-tag-mini${on?' on':''}${isCoreTag(t)?'':' is-open'}`;
-            return `<button type="button" class="${cls}" onclick="toggleDatasetTag('${esc(t)}',event)" title="${LANG==='zh'?'点击按该标签筛选':'Filter by this tag'}">${esc(tagLabel(t))}</button>`;
+            return `<button type="button" class="${cls}" data-tag="${esc(t)}" onclick="toggleDatasetTag(this.dataset.tag,event)" title="${LANG==='zh'?'点击按该标签筛选':'Filter by this tag'}">${esc(tagLabel(t))}</button>`;
           }).join('')}
         </div>` : '';
       const statusBadge = d.is_preview
@@ -2950,21 +2964,21 @@ function renderDatasets(){
             : `<span class="pill green">✓ ${esc(d.validation_status)}</span>`;
       const hasReview = Boolean(d.review_url || d.hf_review_url);
       const reviewBtn = d.review_url
-        ? `<button class="btn sm pri" onclick="openReviewBySlug('${esc(d.slug)}')">${sico('s-search','sm')} ${LANG==='zh'?'预览轨迹':'Preview'}</button>`
-        : (d.hf_review_url ? `<a class="btn sm pri" href="${esc(d.hf_review_url)}" target="_blank" rel="noopener">${sico('s-search','sm')} ${LANG==='zh'?'预览轨迹':'Preview'}</a>` : '');
+        ? `<button class="btn sm pri" data-slug="${esc(d.slug)}" onclick="openReviewBySlug(this.dataset.slug)">${sico('s-search','sm')} ${LANG==='zh'?'预览轨迹':'Preview'}</button>`
+        : (d.hf_review_url ? `<a class="btn sm pri" href="${esc(safeUrl(d.hf_review_url))}" target="_blank" rel="noopener">${sico('s-search','sm')} ${LANG==='zh'?'预览轨迹':'Preview'}</a>` : '');
       const qNotice = (!d.is_example && !d.is_preview && d.quality_notice && d.quality_notice.summary)
         ? d.quality_notice
         : null;
       const qNoticePill = qNotice
         ? (qNotice.discussion_url
-            ? `<a class="pill amber" href="${esc(qNotice.discussion_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="${esc(qNotice.summary)}">⚠️ ${LANG==='zh'?'质量提示':'Quality Notice'}</a>`
+            ? `<a class="pill amber" href="${esc(safeUrl(qNotice.discussion_url))}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="${esc(qNotice.summary)}">⚠️ ${LANG==='zh'?'质量提示':'Quality Notice'}</a>`
             : `<span class="pill amber" title="${esc(qNotice.summary)}">⚠️ ${LANG==='zh'?'质量提示':'Quality Notice'}</span>`)
         : '';
       const pioneerPill = (!d.is_example && !d.is_preview && !d.is_superseded && d.is_scene_pioneer)
         ? `<span class="pill green" title="${LANG==='zh'?'该场景前 1,000 条冷启动先驱贡献（1.5x 场景先驱权重）':'First-1,000-episode cold-start pioneer contribution for this scene (1.5x pioneer weight)'}">${sico('s-sprout','sm')} ${LANG==='zh'?'场景先驱':'Scene Pioneer'}</span>`
         : '';
       return `
-        <article class="ds-card ${hasReview?'clickable':''}"${hasReview ? ` onclick="handleDatasetCardClick('${esc(d.slug)}',event)"` : ''}>
+        <article class="ds-card ${hasReview?'clickable':''}"${hasReview ? ` data-slug="${esc(d.slug)}" onclick="handleDatasetCardClick(this.dataset.slug,event)"` : ''}>
           <div class="ds-card-top">
             <div>
               <div class="sub-muted">${esc(d.benchmark_id)} · ${esc(d.embodiment)}</div>
@@ -2989,9 +3003,9 @@ function renderDatasets(){
           </div>
           <div class="ds-actions">
             ${reviewBtn}
-            ${d.hf_dataset_id && !d.is_example ? `<a class="btn sm" href="${esc(hfHref)}" target="_blank" rel="noopener">🤗 ${LANG==='zh'?'数据集':'Dataset'}</a>` : ''}
-            ${d.storage_format === 'custom_adapter' && d.converter_url ? `<a class="btn sm" href="${esc(d.converter_url)}" target="_blank" rel="noopener">⚙ converter.py</a>` : ''}
-            <button type="button" class="btn sm" onclick="openDatasetFeedbackModal('${esc(d.slug)}')" title="${LANG==='zh'?'交流训练实测效果、核验数据质量与原作者答疑':'Share training results, verify data quality & author Q&A'}">${sico('s-flask','sm')} ${LANG==='zh'?'讨论与训测效果':'Discuss & Results'}</button>
+            ${d.hf_dataset_id && !d.is_example ? `<a class="btn sm" href="${esc(safeUrl(hfHref))}" target="_blank" rel="noopener">🤗 ${LANG==='zh'?'数据集':'Dataset'}</a>` : ''}
+            ${d.storage_format === 'custom_adapter' && d.converter_url ? `<a class="btn sm" href="${esc(safeUrl(d.converter_url))}" target="_blank" rel="noopener">⚙ converter.py</a>` : ''}
+            <button type="button" class="btn sm" data-slug="${esc(d.slug)}" onclick="openDatasetFeedbackModal(this.dataset.slug)" title="${LANG==='zh'?'交流训练实测效果、核验数据质量与原作者答疑':'Share training results, verify data quality & author Q&A'}">${sico('s-flask','sm')} ${LANG==='zh'?'讨论与训测效果':'Discuss & Results'}</button>
           </div>
         </article>`;
     }).join('');
@@ -3168,8 +3182,8 @@ function renderMatchedDatasetsHtml(matchedDs){
       ${matchedDs.map(d => {
         const hfHref = d.is_preview ? (d.hf_org_url || 'https://huggingface.co/shareRUA') : `https://huggingface.co/datasets/${d.hf_dataset_id}`;
         const reviewBtn = d.review_url
-          ? `<button type="button" class="btn sm pri" onclick="openReviewBySlug('${esc(d.slug)}')">${sico('s-search','sm')} ${LANG==='zh'?'预览轨迹':'Preview'}</button>`
-          : (d.hf_review_url ? `<a class="btn sm pri" href="${esc(d.hf_review_url)}" target="_blank" rel="noopener">${sico('s-search','sm')} ${LANG==='zh'?'预览轨迹':'Preview'}</a>` : '');
+          ? `<button type="button" class="btn sm pri" data-slug="${esc(d.slug)}" onclick="openReviewBySlug(this.dataset.slug)">${sico('s-search','sm')} ${LANG==='zh'?'预览轨迹':'Preview'}</button>`
+          : (d.hf_review_url ? `<a class="btn sm pri" href="${esc(safeUrl(d.hf_review_url))}" target="_blank" rel="noopener">${sico('s-search','sm')} ${LANG==='zh'?'预览轨迹':'Preview'}</a>` : '');
         const supPill = d.is_superseded
           ? `<span class="pill amber">${LANG==='zh'?'已由新版替代 · 保留历史署名':'Superseded · Credit Retained'}</span>`
           : '';
@@ -3196,8 +3210,8 @@ function renderMatchedDatasetsHtml(matchedDs){
             </div>
             <div class="cd-ds-actions">
               ${reviewBtn}
-              ${d.hf_dataset_id && !d.is_example ? `<a class="btn sm" href="${esc(hfHref)}" target="_blank" rel="noopener">🤗 ${LANG==='zh'?'数据集':'Dataset'}</a>` : ''}
-              <button type="button" class="btn sm" onclick="openDatasetFeedbackModal('${esc(d.slug)}')">${sico('s-flask','sm')} ${LANG==='zh'?'讨论与训测效果':'Discuss & Results'}</button>
+              ${d.hf_dataset_id && !d.is_example ? `<a class="btn sm" href="${esc(safeUrl(hfHref))}" target="_blank" rel="noopener">🤗 ${LANG==='zh'?'数据集':'Dataset'}</a>` : ''}
+              <button type="button" class="btn sm" data-slug="${esc(d.slug)}" onclick="openDatasetFeedbackModal(this.dataset.slug)">${sico('s-flask','sm')} ${LANG==='zh'?'讨论与训测效果':'Discuss & Results'}</button>
             </div>
           </div>`;
       }).join('')}
@@ -3483,9 +3497,9 @@ function renderContributors(){
       <div class="contrib-toolbar-group" aria-label="${LANG==='zh'?'排序维度':'Sort by'}">
         <span class="contrib-toolbar-lbl">${LANG==='zh'?'排序':'Sort'}</span>
         ${sortOptions.map(([k, lbl]) =>
-          `<button type="button" class="chip ${contribSort===k?'on':''}" onclick="setContribSort('${k}')">${esc(lbl)}</button>`
+          `<button type="button" class="chip ${contribSort===k?'on':''}" data-sort="${esc(k)}" onclick="setContribSort(this.dataset.sort)">${esc(lbl)}</button>`
         ).join('')}
-        <a class="contrib-rule-link" href="${esc(ruleDocUrl)}" target="_blank" rel="noopener">${LANG==='zh'?'排序与署名规则 →':'Ranking &amp; Authorship Rules →'}</a>
+        <a class="contrib-rule-link" href="${esc(safeUrl(ruleDocUrl))}" target="_blank" rel="noopener">${LANG==='zh'?'排序与署名规则 →':'Ranking &amp; Authorship Rules →'}</a>
       </div>
     </div>`;
 
@@ -3510,7 +3524,7 @@ function renderContributors(){
           </thead>
           <tbody>
             ${orgs.map((o, idx) => `
-              <tr onclick="handleContribRowClick(${idx},event)" title="${LANG==='zh'?'点击查看机构与数据集详情':'Click to view organization & dataset details'}">
+              <tr data-idx="${idx}" onclick="handleContribRowClick(+this.dataset.idx,event)" title="${LANG==='zh'?'点击查看机构与数据集详情':'Click to view organization & dataset details'}">
                 <td class="col-c"><strong>${idx+1}</strong></td>
                 <td>
                   <strong class="contrib-row-name">${esc(o.affiliation)}</strong>
@@ -3527,7 +3541,7 @@ function renderContributors(){
                 <td class="col-c">${boardEpisodesCellHtml(o)}</td>
                 <td class="col-c">${boardTurnsCellHtml(o)}</td>
                 <td class="col-c">${boardLayoutsCellHtml(o)}</td>
-                <td class="col-c"><button type="button" class="btn sm" onclick="event.stopPropagation();openOrgDetailModal(${idx})">${sico('s-list','sm')} ${LANG==='zh'?'详情':'Details'}</button></td>
+                <td class="col-c"><button type="button" class="btn sm" data-idx="${idx}" onclick="event.stopPropagation();openOrgDetailModal(+this.dataset.idx)">${sico('s-list','sm')} ${LANG==='zh'?'详情':'Details'}</button></td>
               </tr>`).join('')}
           </tbody>
         </table>
@@ -3550,7 +3564,7 @@ function renderContributors(){
           </thead>
           <tbody>
             ${contribs.map((c, idx) => `
-              <tr onclick="handleContribRowClick(${idx},event)" title="${LANG==='zh'?'点击查看贡献者与数据集详情':'Click to view contributor & dataset details'}">
+              <tr data-idx="${idx}" onclick="handleContribRowClick(+this.dataset.idx,event)" title="${LANG==='zh'?'点击查看贡献者与数据集详情':'Click to view contributor & dataset details'}">
                 <td class="col-c"><strong>${idx+1}</strong></td>
                 <td>
                   <strong class="contrib-row-name">${esc(c.name)}</strong>
@@ -3567,7 +3581,7 @@ function renderContributors(){
                 <td class="col-c">${boardEpisodesCellHtml(c)}</td>
                 <td class="col-c">${boardTurnsCellHtml(c)}</td>
                 <td class="col-c">${boardLayoutsCellHtml(c)}</td>
-                <td class="col-c"><button type="button" class="btn sm" onclick="event.stopPropagation();openContributorDetailModal(${idx})">${sico('s-list','sm')} ${LANG==='zh'?'详情':'Details'}</button></td>
+                <td class="col-c"><button type="button" class="btn sm" data-idx="${idx}" onclick="event.stopPropagation();openContributorDetailModal(+this.dataset.idx)">${sico('s-list','sm')} ${LANG==='zh'?'详情':'Details'}</button></td>
               </tr>`).join('')}
           </tbody>
         </table>
@@ -3729,7 +3743,7 @@ function openPromptDialog(titleHtml, prompt){
       : 'Open your preferred <strong>Code Agent</strong> in the cloned <code>shareRUA</code> repo and paste this prompt (replacing your local data path):'}</p>
     <pre class="codeblock" id="promptText">${esc(prompt)}</pre>
     <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-      <button class="btn pri" onclick="navigator.clipboard.writeText(document.getElementById('promptText').textContent);this.textContent='${copiedMsg}'">${sico('s-list','sm')} ${LANG==='zh'?'复制指令':'Copy Prompt'}</button>
+      <button class="btn pri" onclick="navigator.clipboard.writeText(document.getElementById('promptText').textContent);this.textContent=this.dataset.copied" data-copied="${esc(copiedMsg)}">${sico('s-list','sm')} ${LANG==='zh'?'复制指令':'Copy Prompt'}</button>
       <button class="btn" onclick="closeModal()">${LANG==='zh'?'关闭':'Close'}</button>
     </div>`;
   document.getElementById('modal').classList.add('open');
@@ -3825,7 +3839,7 @@ function openReviewBySlug(slug){
   const d = all.find(x => x.slug === slug);
   if(!d) return;
   if(d.review_url) openReviewModal(d.review_url, d.title || slug);
-  else if(d.hf_review_url) window.open(d.hf_review_url, '_blank', 'noopener');
+  else if(d.hf_review_url) window.open(safeUrl(d.hf_review_url), '_blank', 'noopener');
 }
 
 function handleDatasetCardClick(slug, ev){
@@ -3950,7 +3964,7 @@ function openDatasetFeedbackModal(slug){
   const nt = document.getElementById('modalNewTab');
   if(!isDemo){
     nt.style.display = 'inline-flex';
-    nt.href = ghDiscUrl;
+    nt.href = safeUrl(ghDiscUrl);
     nt.textContent = '↗ GitHub Discussions';
   } else {
     nt.style.display = 'none';
@@ -3960,7 +3974,7 @@ function openDatasetFeedbackModal(slug){
   const qNoticeHtml = qNotice ? `
     <div class="fb-notice-banner">
       <span><strong>⚠️ ${LANG==='zh'?'维护者质量提示：':'Maintainer Quality Notice:'}</strong> ${esc(qNotice.summary)}</span>
-      ${qNotice.discussion_url ? `<a class="btn sm" href="${esc(qNotice.discussion_url)}" target="_blank" rel="noopener">↗ ${LANG==='zh'?'查看原讨论':'View Thread'}</a>` : ''}
+      ${qNotice.discussion_url ? `<a class="btn sm" href="${esc(safeUrl(qNotice.discussion_url))}" target="_blank" rel="noopener">↗ ${LANG==='zh'?'查看原讨论':'View Thread'}</a>` : ''}
     </div>` : '';
 
   const body = document.getElementById('modalBody');
@@ -3969,8 +3983,8 @@ function openDatasetFeedbackModal(slug){
     <div class="fb-meta-strip">
       <span><strong>${esc(d.benchmark_id)}</strong> · ${esc(d.embodiment)} · ${sico('s-user','sm')} ${esc(who)}</span>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        ${prUrl ? `<a class="btn sm" href="${esc(prUrl)}" target="_blank" rel="noopener">🔀 ${esc(prBtnLabel)}</a>` : ''}
-        <a class="btn sm" href="${esc(hfDiscUrl)}" target="_blank" rel="noopener">🤗 ${LANG==='zh'?'Hugging Face 仓库讨论区（辅助）':'Hugging Face Repo Discussions'}</a>
+        ${prUrl ? `<a class="btn sm" href="${esc(safeUrl(prUrl))}" target="_blank" rel="noopener">🔀 ${esc(prBtnLabel)}</a>` : ''}
+        <a class="btn sm" href="${esc(safeUrl(hfDiscUrl))}" target="_blank" rel="noopener">🤗 ${LANG==='zh'?'Hugging Face 仓库讨论区（辅助）':'Hugging Face Repo Discussions'}</a>
       </div>
     </div>
     ${qNoticeHtml}
@@ -3989,7 +4003,7 @@ function openDatasetFeedbackModal(slug){
           ? '训练或评测跑通后，确认坐标系、夹爪方向与契约一致，分享实测结论。'
           : 'Confirm frames and gripper polarity match contract.json after training or evaluation.'}</p>
         <div style="margin-top:auto;padding-top:4px">
-          <button type="button" class="btn sm pri" onclick="copyFeedbackTemplate('verify','${esc(d.slug)}',this)">${sico('s-list','sm')} ${LANG==='zh'?'复制背书模板':'Copy Verified Template'}</button>
+          <button type="button" class="btn sm pri" data-slug="${esc(d.slug)}" onclick="copyFeedbackTemplate('verify',this.dataset.slug,this)">${sico('s-list','sm')} ${LANG==='zh'?'复制背书模板':'Copy Verified Template'}</button>
         </div>
       </div>
 
@@ -4001,7 +4015,7 @@ function openDatasetFeedbackModal(slug){
           ? '发现坐标/夹爪反转、泄露、单位错误或混入 eval 题？附具体 uid 反馈，可衔接后续修复或替换。'
           : 'Spot sign flips, leakage, unit errors, or split contamination? Report affected uids to notify authors or back a replacement PR.'}</p>
         <div style="margin-top:auto;padding-top:4px">
-          <button type="button" class="btn sm" onclick="copyFeedbackTemplate('defect','${esc(d.slug)}',this)">${sico('s-list','sm')} ${LANG==='zh'?'复制缺陷反馈模板':'Copy Issue Template'}</button>
+          <button type="button" class="btn sm" data-slug="${esc(d.slug)}" onclick="copyFeedbackTemplate('defect',this.dataset.slug,this)">${sico('s-list','sm')} ${LANG==='zh'?'复制缺陷反馈模板':'Copy Issue Template'}</button>
         </div>
       </div>
 
@@ -4013,7 +4027,7 @@ function openDatasetFeedbackModal(slug){
           ? '对相机标定、控制频率、环境版本或某条轨迹有疑问？复制模板自动 @原作者。'
           : 'Questions on camera calibration, control Hz, env version, or an episode? Copy the @author template.'}</p>
         <div style="margin-top:auto;padding-top:4px">
-          <button type="button" class="btn sm" onclick="copyFeedbackTemplate('question','${esc(d.slug)}',this)">${sico('s-list','sm')} ${LANG==='zh'?'复制提问模板':'Copy Q&A Template'}</button>
+          <button type="button" class="btn sm" data-slug="${esc(d.slug)}" onclick="copyFeedbackTemplate('question',this.dataset.slug,this)">${sico('s-list','sm')} ${LANG==='zh'?'复制提问模板':'Copy Q&A Template'}</button>
         </div>
       </div>
     </div>
@@ -4021,7 +4035,7 @@ function openDatasetFeedbackModal(slug){
     <div class="fb-thread-wrap">
       <div class="fb-thread-head">
         <h4>${sico('s-chat','sm')} ${LANG==='zh'?'社区讨论与质量记录':'Community Discussion & Quality Notes'}</h4>
-        ${!isDemo ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="${esc(ghDiscUrl)}" target="_blank" rel="noopener">↗ ${LANG==='zh'?'查看历史讨论':'View Discussions'}</a><a class="btn sm pri" href="${esc(ghNewDiscUrl)}" target="_blank" rel="noopener">＋ ${LANG==='zh'?'在 GitHub 发起讨论':'Start on GitHub'}</a></div>` : ''}
+        ${!isDemo ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="${esc(safeUrl(ghDiscUrl))}" target="_blank" rel="noopener">↗ ${LANG==='zh'?'查看历史讨论':'View Discussions'}</a><a class="btn sm pri" href="${esc(safeUrl(ghNewDiscUrl))}" target="_blank" rel="noopener">＋ ${LANG==='zh'?'在 GitHub 发起讨论':'Start on GitHub'}</a></div>` : ''}
       </div>
       <div class="sub-muted" style="margin:-4px 0 10px;font-size:12px">
         ${LANG==='zh'
@@ -4065,7 +4079,7 @@ function mountGiscusThread(host, term, d, ghDiscUrl, ghNewDiscUrl, isDemo){
         <span>💬 ${LANG==='zh'
           ? `本数据集对应 GitHub Discussions 主题 <code>${esc(term)}</code>（<code>Dataset Verification</code> 分类）。请点击上方按钮在 GitHub 查看或发起讨论（页内嵌入评论将在仓库公开并启用 giscus App 后自动开启）。`
           : `Tracked under GitHub Discussions topic <code>${esc(term)}</code> (<code>Dataset Verification</code>). Use the buttons above to view or start a thread on GitHub (embedded comments activate once the repo is public with the giscus App enabled).`}</span>
-        <a class="btn sm pri" href="${esc(ghNewDiscUrl)}" target="_blank" rel="noopener">↗ GitHub Discussions</a>
+        <a class="btn sm pri" href="${esc(safeUrl(ghNewDiscUrl))}" target="_blank" rel="noopener">↗ GitHub Discussions</a>
       </div>`;
     return;
   }
@@ -4152,7 +4166,7 @@ function renderBounties(){
     ['RealWorld', 's-arm', LANG==='zh' ? `真机 (${realN})` : `Real Robot (${realN})`]
   ];
   document.getElementById('bountyFilters').innerHTML = filters.map(([id, ic, lbl]) =>
-    `<button class="chip ${bountyFilter===id?'on':''}" onclick="bountyFilter='${id}';cardPager.bounties.page=1;renderBounties()">${ic?sico(ic,'sm'):''}<span>${esc(lbl)}</span></button>`
+    `<button class="chip ${bountyFilter===id?'on':''}" data-filter="${esc(id)}" onclick="bountyFilter=this.dataset.filter;cardPager.bounties.page=1;renderBounties()">${ic?sico(ic,'sm'):''}<span>${esc(lbl)}</span></button>`
   ).join('');
 
   const rawQ = (document.getElementById('bountySearch').value || '').trim();
@@ -4206,7 +4220,7 @@ function renderBounties(){
         <div class="prog-bar"><i style="width:${pct}%"></i></div>
       </div>` : '';
     const refLink = (b.eval_doc_url && !b.eval_doc_url.includes('starRoboEval'))
-      ? `<a class="btn sm" href="${esc(b.eval_doc_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">↗ ${LANG==='zh'?'参考文档':'Docs'}</a>`
+      ? `<a class="btn sm" href="${esc(safeUrl(b.eval_doc_url))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">↗ ${LANG==='zh'?'参考文档':'Docs'}</a>`
       : '';
     const camCount = (b.cameras_expected || []).length;
 
@@ -4216,7 +4230,7 @@ function renderBounties(){
       const shown = commNames.slice(0, 3).join(LANG==='zh' ? '、' : ', ');
       const extra = commNames.length > 3 ? (LANG==='zh' ? ` 等 ${commNames.length} 人` : ` +${commNames.length - 3}`) : '';
       frontStrip = `
-        <div class="wish-contrib-strip" onclick="toggleWishFlip('${esc(b.id)}',event)">
+        <div class="wish-contrib-strip" data-bid="${esc(b.id)}" onclick="toggleWishFlip(this.dataset.bid,event)">
           <span class="wcs-names">👥 <strong>${LANG==='zh'?'已贡献':'Contributors'}:</strong> ${esc(shown || 'Community')}${esc(extra)}</span>
           <span class="wcs-flip">${LANG==='zh'?'翻转看链接 ↻':'Links ↻'}</span>
         </div>`;
@@ -4224,9 +4238,9 @@ function renderBounties(){
 
     const pubRefs = pubByBench[b.id] || [];
     const flipBtn = commDs.length > 0
-      ? `<button class="btn sm" onclick="toggleWishFlip('${esc(b.id)}',event)">↻ ${LANG==='zh'?`贡献者 (${commDs.length})`:`Contributors (${commDs.length})`}</button>`
+      ? `<button class="btn sm" data-bid="${esc(b.id)}" onclick="toggleWishFlip(this.dataset.bid,event)">↻ ${LANG==='zh'?`贡献者 (${commDs.length})`:`Contributors (${commDs.length})`}</button>`
       : pubRefs.length > 0
-        ? `<button class="btn sm" onclick="toggleWishFlip('${esc(b.id)}',event)">↻ ${LANG==='zh'?`公开源 (${pubRefs.length})`:`Sources (${pubRefs.length})`}</button>`
+        ? `<button class="btn sm" data-bid="${esc(b.id)}" onclick="toggleWishFlip(this.dataset.bid,event)">↻ ${LANG==='zh'?`公开源 (${pubRefs.length})`:`Sources (${pubRefs.length})`}</button>`
         : '';
     const isCardFlipped = Boolean(flipBtn) && isFlipped;
     let backContribHtml = '';
@@ -4245,16 +4259,16 @@ function renderBounties(){
             const links = [];
             if(d.hf_dataset_id && !d.is_example){
               const hfUrl = d.is_preview ? (d.hf_org_url || 'https://huggingface.co/shareRUA') : `https://huggingface.co/datasets/${d.hf_dataset_id}`;
-              links.push(`<a class="mini-link hf" href="${esc(hfUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🤗 ${LANG==='zh'?'数据集':'Dataset'}</a>`);
+              links.push(`<a class="mini-link hf" href="${esc(safeUrl(hfUrl))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🤗 ${LANG==='zh'?'数据集':'Dataset'}</a>`);
             }
             if(d.review_url){
-              links.push(`<button type="button" class="mini-link pri" onclick="event.stopPropagation();openReviewBySlug('${esc(d.slug)}')">${sico('s-search','sm')} ${LANG==='zh'?'预览轨迹':'Preview'}</button>`);
+              links.push(`<button type="button" class="mini-link pri" data-slug="${esc(d.slug)}" onclick="event.stopPropagation();openReviewBySlug(this.dataset.slug)">${sico('s-search','sm')} ${LANG==='zh'?'预览轨迹':'Preview'}</button>`);
             } else if(d.hf_review_url){
-              links.push(`<a class="mini-link pri" href="${esc(d.hf_review_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${sico('s-search','sm')} ${LANG==='zh'?'预览轨迹':'Preview'}</a>`);
+              links.push(`<a class="mini-link pri" href="${esc(safeUrl(d.hf_review_url))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${sico('s-search','sm')} ${LANG==='zh'?'预览轨迹':'Preview'}</a>`);
             }
-            links.push(`<button type="button" class="mini-link" onclick="event.stopPropagation();openDatasetFeedbackModal('${esc(d.slug)}')">${sico('s-flask','sm')} ${LANG==='zh'?'实测与答疑':'Verify & Q&A'}</button>`);
+            links.push(`<button type="button" class="mini-link" data-slug="${esc(d.slug)}" onclick="event.stopPropagation();openDatasetFeedbackModal(this.dataset.slug)">${sico('s-flask','sm')} ${LANG==='zh'?'实测与答疑':'Verify & Q&A'}</button>`);
             if(d.source_dataset_url){
-              links.push(`<a class="mini-link" href="${esc(d.source_dataset_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🔗 ${LANG==='zh'?'原数据':'Source'}</a>`);
+              links.push(`<a class="mini-link" href="${esc(safeUrl(d.source_dataset_url))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🔗 ${LANG==='zh'?'原数据':'Source'}</a>`);
             }
             const tag = d.is_preview
               ? `<span class="pill amber" style="padding:1px 6px;font-size:10.5px">${LANG==='zh'?'示例':'Preview'}</span>`
@@ -4289,7 +4303,7 @@ function renderBounties(){
     }
 
     return `
-      <article class="wish-card ${isCardFlipped?'flipped':''}" id="wcard-${esc(b.id)}" onclick="handleWishCardClick('${esc(b.id)}',event)">
+      <article class="wish-card ${isCardFlipped?'flipped':''}" id="wcard-${esc(b.id)}" data-bid="${esc(b.id)}" onclick="handleWishCardClick(this.dataset.bid,event)">
         <div class="wish-card-inner">
           <div class="wish-face front">
             <div class="wish-card-top">
@@ -4302,19 +4316,20 @@ function renderBounties(){
             <p class="desc desc-clamp">${esc(b.wanted_description)}</p>
             <div class="meta-list">
               <button type="button" class="holdout-pill"
-                onmouseenter="showHoldoutTip(event,'${esc(b.id)}')"
+                data-bid="${esc(b.id)}"
+                onmouseenter="showHoldoutTip(event,this.dataset.bid)"
                 onmouseleave="hideHoldoutTip()"
-                onfocus="showHoldoutTip(event,'${esc(b.id)}')"
+                onfocus="showHoldoutTip(event,this.dataset.bid)"
                 onblur="hideHoldoutTip()"
-                onclick="event.stopPropagation();openWishDetailModal('${esc(b.id)}')">${sico('s-shield','sm')} ${LANG==='zh'?'train / eval':'Train / Eval'}</button>
+                onclick="event.stopPropagation();openWishDetailModal(this.dataset.bid)">${sico('s-shield','sm')} ${LANG==='zh'?'train / eval':'Train / Eval'}</button>
               ${(b.collection_details && b.collection_details.total_tasks > 0) ? `<span class="pill">${b.collection_details.total_tasks.toLocaleString()} tasks</span>` : ''}
               ${b.source_suite === 'RealWorld' ? `<span class="pill blue">${sico('s-arm','sm')} ${LANG==='zh'?'成功 / 接近分轨':'Success / Partial'}</span>` : ''}
             </div>
             ${frontStrip}
             ${prog}
             <div class="wish-actions">
-              <button class="btn sm pri" onclick="event.stopPropagation();openWishDetailModal('${esc(b.id)}')">${sico('s-list','sm')} ${LANG==='zh'?'征集详情':'Details'}</button>
-              <button class="btn sm" onclick="event.stopPropagation();showPromptModal('${esc(b.id)}')">${sico('s-bot','sm')} ${LANG==='zh'?'复制指令':'Prompt'}</button>
+              <button class="btn sm pri" data-bid="${esc(b.id)}" onclick="event.stopPropagation();openWishDetailModal(this.dataset.bid)">${sico('s-list','sm')} ${LANG==='zh'?'征集详情':'Details'}</button>
+              <button class="btn sm" data-bid="${esc(b.id)}" onclick="event.stopPropagation();showPromptModal(this.dataset.bid)">${sico('s-bot','sm')} ${LANG==='zh'?'复制指令':'Prompt'}</button>
               ${flipBtn}
             </div>
           </div>
@@ -4325,7 +4340,7 @@ function renderBounties(){
                 <div class="sub-muted">${sico('s-user','sm')} ${LANG==='zh'?'贡献者与相关链接':'Contributors & Links'} · <code>${esc(b.id)}</code></div>
                 <h3>${esc(b.name)}</h3>
               </div>
-              <button class="btn sm icon-only" onclick="toggleWishFlip('${esc(b.id)}',event)" title="${LANG==='zh'?'返回正面':'Flip to front'}" aria-label="${LANG==='zh'?'返回正面':'Flip to front'}">↩</button>
+              <button class="btn sm icon-only" data-bid="${esc(b.id)}" onclick="toggleWishFlip(this.dataset.bid,event)" title="${LANG==='zh'?'返回正面':'Flip to front'}" aria-label="${LANG==='zh'?'返回正面':'Flip to front'}">↩</button>
             </div>
             ${backContribHtml}
             <div class="holdout-box" style="padding:7px 9px;font-size:11.8px">${sico('s-shield','sm')} <strong>${LANG==='zh'?'train / eval 分组':'Split'}:</strong> ${esc(b.holdout_rule)}</div>
@@ -4334,8 +4349,8 @@ function renderBounties(){
               ${(b.collection_details && b.collection_details.contract_ref && b.collection_details.contract_ref.action_dim) ? `<span class="pill">${sico('s-gear','sm')} ${b.collection_details.contract_ref.action_dim} DoF</span>` : ''}
             </div>
             <div class="wish-actions" style="margin-top:auto">
-              <button class="btn sm pri" onclick="event.stopPropagation();openWishDetailModal('${esc(b.id)}')">${sico('s-list','sm')} ${LANG==='zh'?'完整征集详情':'Full Spec'}</button>
-              <button class="btn sm" onclick="event.stopPropagation();showPromptModal('${esc(b.id)}')">${sico('s-bot','sm')} ${LANG==='zh'?'复制指令':'Prompt'}</button>
+              <button class="btn sm pri" data-bid="${esc(b.id)}" onclick="event.stopPropagation();openWishDetailModal(this.dataset.bid)">${sico('s-list','sm')} ${LANG==='zh'?'完整征集详情':'Full Spec'}</button>
+              <button class="btn sm" data-bid="${esc(b.id)}" onclick="event.stopPropagation();showPromptModal(this.dataset.bid)">${sico('s-bot','sm')} ${LANG==='zh'?'复制指令':'Prompt'}</button>
               ${commDs.length > 0 ? `<button class="btn sm" onclick="event.stopPropagation();switchTab('contributors')">${sico('s-trophy','sm')} ${LANG==='zh'?'贡献者总榜':'All Contributors'}</button>` : ''}
               ${refLink}
             </div>
@@ -4358,7 +4373,7 @@ function renderBounties(){
           <td>${(p.benchmarks||[]).map(x => `<span class="pill">${esc(x)}</span>`).join(' ')}</td>
           <td><code>${esc(p.track)}</code></td>
           <td>${esc(p.note)}</td>
-          <td style="text-align:center;white-space:nowrap"><button type="button" class="btn sm" onclick="showPublicSourcePrompt(${idx})">${sico('s-bot','sm')} ${LANG==='zh'?'复制认领指令':'Claim Prompt'}</button></td>
+          <td style="text-align:center;white-space:nowrap"><button type="button" class="btn sm" data-idx="${idx}" onclick="showPublicSourcePrompt(+this.dataset.idx)">${sico('s-bot','sm')} ${LANG==='zh'?'复制认领指令':'Claim Prompt'}</button></td>
         </tr>`).join('')}
     </tbody>`;
 }
@@ -4403,11 +4418,11 @@ function openWishDetailModal(benchId){
   document.getElementById('modalTitle').innerHTML = `${sico('s-list')} ${esc(`${b.name} · ${LANG==='zh'?'征集详情与任务清单':'Collection Details & Task Breakdown'}`)}`;
   const nt = document.getElementById('modalNewTab');
   if(cd.scores_anchor){
-    nt.href = cd.scores_anchor;
+    nt.href = safeUrl(cd.scores_anchor);
     nt.textContent = LANG==='zh' ? '↗ 评测细项参考' : '↗ Eval Scope Ref';
     nt.style.display = 'inline-flex';
   } else if(b.eval_doc_url && !b.eval_doc_url.includes('starRoboEval')){
-    nt.href = b.eval_doc_url;
+    nt.href = safeUrl(b.eval_doc_url);
     nt.textContent = LANG==='zh' ? '↗ 参考文档' : '↗ Reference Docs';
     nt.style.display = 'inline-flex';
   } else {
@@ -4546,9 +4561,9 @@ function openWishDetailModal(benchId){
             </div>
             <div class="bci-people">👤 ${people || 'Community'}${actionSpacePill(d) ? ` ${actionSpacePill(d)}` : ''}${d.cot_pattern ? ` <span class="pill" style="font-size:10.5px">${esc(cotPatternLabel(d.cot_pattern))}</span>` : ''}${outcomeTierPill(d)} · ${esc(d.submitted_at || '')}</div>
             <div class="bci-links">
-              ${d.review_url ? `<button type="button" class="mini-link pri" onclick="openReviewBySlug('${esc(d.slug)}')">${sico('s-search','sm')} ${LANG==='zh'?'预览轨迹':'Preview'}</button>` : ''}
-              ${d.hf_dataset_id && !d.is_example ? `<a class="mini-link hf" href="${esc(hfUrl)}" target="_blank" rel="noopener">🤗 ${LANG==='zh'?'数据集':'Dataset'}</a>` : ''}
-              <button type="button" class="mini-link" onclick="openDatasetFeedbackModal('${esc(d.slug)}')">${sico('s-flask','sm')} ${LANG==='zh'?'实测与答疑':'Verify & Q&A'}</button>
+              ${d.review_url ? `<button type="button" class="mini-link pri" data-slug="${esc(d.slug)}" onclick="openReviewBySlug(this.dataset.slug)">${sico('s-search','sm')} ${LANG==='zh'?'预览轨迹':'Preview'}</button>` : ''}
+              ${d.hf_dataset_id && !d.is_example ? `<a class="mini-link hf" href="${esc(safeUrl(hfUrl))}" target="_blank" rel="noopener">🤗 ${LANG==='zh'?'数据集':'Dataset'}</a>` : ''}
+              <button type="button" class="mini-link" data-slug="${esc(d.slug)}" onclick="openDatasetFeedbackModal(this.dataset.slug)">${sico('s-flask','sm')} ${LANG==='zh'?'实测与答疑':'Verify & Q&A'}</button>
             </div>
           </div>`;
       }).join('')}</div>` : `<div class="back-contrib-empty">${sico('s-sprout','sm')} ${LANG==='zh'?'该场景暂无社区合并数据，欢迎提交首份轨迹 PR！':'No community datasets merged for this scene yet.'}</div>`}
@@ -4559,7 +4574,7 @@ function openWishDetailModal(benchId){
     <div class="wd-footer">
       <a class="sub-muted" href="https://github.com/rua-index/ShareRUA/blob/main/datakit/docs/collection-policy.md" target="_blank" rel="noopener">${sico('s-doc','sm')} ${LANG==='zh'?'查看完整配额与分轨规范':'Full quota & split rules'}</a>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn pri" onclick="showPromptModal('${esc(b.id)}')">${sico('s-bot','sm')} ${LANG==='zh'?'复制 Code Agent 转换指令':'Copy Code Agent Prompt'}</button>
+        <button class="btn pri" data-bid="${esc(b.id)}" onclick="showPromptModal(this.dataset.bid)">${sico('s-bot','sm')} ${LANG==='zh'?'复制 Code Agent 转换指令':'Copy Code Agent Prompt'}</button>
         <button class="btn" onclick="closeModal()">${LANG==='zh'?'关闭':'Close'}</button>
       </div>
     </div>`;
@@ -4625,7 +4640,7 @@ function renderBoundaryGuide(){
     const lbl = k === 'sample'
       ? (lang==='zh' ? '🔍 交互轨迹样例' : '🔍 Interactive Sample')
       : GUIDE_ITEMS[k][lang].tab;
-    return `<button type="button" class="chip ${guideSlide===k?'on':''}" onclick="setGuideSlide('${k}')">${esc(lbl)}</button>`;
+    return `<button type="button" class="chip ${guideSlide===k?'on':''}" data-slide="${esc(k)}" onclick="setGuideSlide(this.dataset.slide)">${esc(lbl)}</button>`;
   }).join('');
 
   let mediaHtml = '';
@@ -4633,21 +4648,21 @@ function renderBoundaryGuide(){
   let actionBtn = '';
   if(guideSlide === 'sample' && showcaseUrl){
     const iframeSrc = `${showcaseUrl}${showcaseUrl.includes('?') ? '&' : '?'}embed=1`;
-    mediaHtml = `<iframe sandbox="${PREVIEW_SANDBOX}" src="${esc(iframeSrc)}" style="width:100%;height:100%;border:0;display:block;background:#f6f8fc"></iframe>`;
+    mediaHtml = `<iframe sandbox="${PREVIEW_SANDBOX}" src="${esc(safeUrl(iframeSrc))}" style="width:100%;height:100%;border:0;display:block;background:#f6f8fc"></iframe>`;
     captionTxt = lang==='zh'
       ? '精选 5 条不同机器人与场景的真实轨迹：左侧切换 #1–#5，右侧逐帧核验多视角图像、状态、推理与动作输出。'
       : '5 curated real trajectories across diverse robots and benchmarks: pick #1–#5 on the left to inspect frames, state, reasoning, and actions.';
     actionBtn = `<button type="button" class="btn sm" onclick="openSampleReview('sample')">⤢ ${lang==='zh'?'弹窗大图查看':'Expand Viewer'}</button>`;
   } else if(guideSlide === 'video'){
     const cur = GUIDE_ITEMS.video[lang];
-    mediaHtml = `<video controls playsinline preload="metadata" poster="${esc(cur.poster)}" src="${esc(cur.src)}"></video>`;
+    mediaHtml = `<video controls playsinline preload="metadata" poster="${esc(cur.poster)}" src="${esc(safeUrl(cur.src))}"></video>`;
     captionTxt = cur.caption;
     actionBtn = `<button type="button" class="btn sm" onclick="openSampleReview('video')">⤢ ${lang==='zh'?'弹窗大图播放':'Expand Player'}</button>`;
   } else {
     const cur = GUIDE_ITEMS.overview[lang];
-    mediaHtml = `<img src="${esc(cur.src)}" alt="${esc(cur.tab)}" onclick="openSampleReview('diagrams')" title="${lang==='zh'?'点击放大查看':'Click to expand'}">`;
+    mediaHtml = `<img src="${esc(safeUrl(cur.src))}" alt="${esc(cur.tab)}" onclick="openSampleReview('diagrams')" title="${lang==='zh'?'点击放大查看':'Click to expand'}">`;
     captionTxt = cur.caption;
-    actionBtn = `<a class="btn sm" href="${esc(cur.src)}" target="_blank" rel="noopener">↗ ${lang==='zh'?'新窗口看矢量图 (SVG)':'Open Vector SVG'}</a>`;
+    actionBtn = `<a class="btn sm" href="${esc(safeUrl(cur.src))}" target="_blank" rel="noopener">↗ ${lang==='zh'?'新窗口看矢量图 (SVG)':'Open Vector SVG'}</a>`;
   }
 
   host.innerHTML = `
@@ -4671,12 +4686,12 @@ function openReviewModal(url, title){
   const nt = document.getElementById('modalNewTab');
   const bust = Date.now();
   const newTabHref = /^https?:\/\//i.test(url) ? url : `${url}${url.includes('?') ? '&' : '?'}v=${bust}`;
-  nt.href = newTabHref;
+  nt.href = safeUrl(newTabHref);
   nt.textContent = LANG==='zh' ? '↗ 新窗口打开' : '↗ Open in New Tab';
   nt.style.display = 'inline-flex';
   document.getElementById('modalBody').style.padding = '0';
   const iframeSrc = /^https?:\/\//i.test(url) ? url : `${url}${url.includes('?') ? '&' : '?'}embed=1&v=${bust}`;
-  document.getElementById('modalBody').innerHTML = `<iframe class="modal-iframe" sandbox="${PREVIEW_SANDBOX}" src="${esc(iframeSrc)}"></iframe>`;
+  document.getElementById('modalBody').innerHTML = `<iframe class="modal-iframe" sandbox="${PREVIEW_SANDBOX}" src="${esc(safeUrl(iframeSrc))}"></iframe>`;
   document.getElementById('modal').classList.add('open');
 }
 
@@ -4710,7 +4725,7 @@ function renderSampleReviewModal(){
       <div class="guide-tabs">
         ${modes.map(([k, lbl]) => {
           if(k === 'sample' && !showcaseUrl) return '';
-          return `<button type="button" class="chip ${sampleModalMode===k?'on':''}" onclick="setSampleModalMode('${k}')">${esc(lbl)}</button>`;
+          return `<button type="button" class="chip ${sampleModalMode===k?'on':''}" data-mode="${esc(k)}" onclick="setSampleModalMode(this.dataset.mode)">${esc(lbl)}</button>`;
         }).join('')}
       </div>
       <span class="sub-muted" style="font-size:12px">${lang==='zh'?'顶部可随时切换中/英双语导览':'Switch ZH / EN anytime from the header'}</span>
@@ -4719,21 +4734,21 @@ function renderSampleReviewModal(){
   if(sampleModalMode === 'sample' && showcaseUrl){
     const bust = Date.now();
     const newTabHref = /^https?:\/\//i.test(showcaseUrl) ? showcaseUrl : `${showcaseUrl}${showcaseUrl.includes('?') ? '&' : '?'}v=${bust}`;
-    nt.href = newTabHref;
+    nt.href = safeUrl(newTabHref);
     nt.textContent = lang==='zh' ? '↗ 新窗口打开样例' : '↗ Open Sample in New Tab';
     nt.style.display = 'inline-flex';
     const iframeSrc = /^https?:\/\//i.test(showcaseUrl) ? showcaseUrl : `${showcaseUrl}${showcaseUrl.includes('?') ? '&' : '?'}embed=1&v=${bust}`;
-    body.innerHTML = `${switchBar}<iframe class="modal-iframe" sandbox="${PREVIEW_SANDBOX}" style="height:74vh" src="${esc(iframeSrc)}"></iframe>`;
+    body.innerHTML = `${switchBar}<iframe class="modal-iframe" sandbox="${PREVIEW_SANDBOX}" style="height:74vh" src="${esc(safeUrl(iframeSrc))}"></iframe>`;
   } else if(sampleModalMode === 'diagrams'){
     const cur = GUIDE_ITEMS.overview[lang];
-    nt.href = cur.src;
+    nt.href = safeUrl(cur.src);
     nt.textContent = lang==='zh' ? '↗ 新窗口看矢量图 (SVG)' : '↗ Open Vector SVG';
     nt.style.display = 'inline-flex';
     body.innerHTML = `
       ${switchBar}
       <div class="modal-guide-pad">
         <div class="modal-guide-frame">
-          <img src="${esc(cur.src)}" alt="${esc(cur.tab)}">
+          <img src="${esc(safeUrl(cur.src))}" alt="${esc(cur.tab)}">
           <div class="guide-caption">
             <span>${esc(cur.caption)}</span>
             <a href="https://github.com/rua-index/ShareRUA/blob/main/datakit/docs/data-format.md" target="_blank" rel="noopener" style="font-weight:600;white-space:nowrap">${lang==='zh'?'完整格式文档 →':'Full Format Spec →'}</a>
@@ -4742,14 +4757,14 @@ function renderSampleReviewModal(){
       </div>`;
   } else {
     const cur = GUIDE_ITEMS.video[lang];
-    nt.href = cur.src;
+    nt.href = safeUrl(cur.src);
     nt.textContent = lang==='zh' ? '↗ 新窗口播放视频' : '↗ Open Video in New Tab';
     nt.style.display = 'inline-flex';
     body.innerHTML = `
       ${switchBar}
       <div class="modal-guide-pad">
         <div class="modal-guide-frame">
-          <video controls playsinline preload="metadata" poster="${esc(cur.poster)}" src="${esc(cur.src)}"></video>
+          <video controls playsinline preload="metadata" poster="${esc(cur.poster)}" src="${esc(safeUrl(cur.src))}"></video>
           <div class="guide-caption">
             <span>${esc(cur.caption)}</span>
             ${showcaseUrl ? `<button type="button" class="btn sm pri" onclick="setSampleModalMode('sample')">🔍 ${lang==='zh'?'继续体验真实轨迹样例 →':'Try Live Trajectory Sample →'}</button>` : ''}

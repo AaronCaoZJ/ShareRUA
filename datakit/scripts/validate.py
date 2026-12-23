@@ -178,6 +178,14 @@ PLACEHOLDER_RE = re.compile(
     r"(?:^|\b)(?:todo(?:_[a-z0-9]+)?|your[-_](?:hf[-_])?org|your[-_]name|my[-_]hf[-_]org|example[-_]org)(?:\b|$)|<[^>]+>",
     re.IGNORECASE,
 )
+# The portal shows these catalog fields to every visitor and uses them as filter keys, link targets and
+# profile paths. They stay plain: no markup, quotes, backslashes or control characters, and links are http(s).
+MARKUP_UNSAFE_RE = re.compile(r"[<>\"'`\\\x00-\x1f\x7f]")
+BENCHMARK_ID_RE = re.compile(r"[a-z0-9][a-z0-9_-]{1,63}")
+ACCOUNT_HANDLE_RE = re.compile(r"@?[A-Za-z0-9][A-Za-z0-9._-]{0,95}")
+HTTP_URL_RE = re.compile(r"https?://[^\s<>\"'`\\\x00-\x1f\x7f]+", re.IGNORECASE)
+EMBODIMENT_MAX_CHARS = 120
+URL_MAX_CHARS = 2048
 HIGH_TURN_WARN_THRESHOLD = 50
 HIGH_IMAGE_WARN_THRESHOLD = 100
 
@@ -334,8 +342,14 @@ def compute_action_dim(contract: dict[str, Any]) -> int:
 def validate_contract(contract: dict[str, Any], errors: list[str], warnings: list[str]) -> list[str]:
     if contract.get("schema_version") != "sharerua.contract.v1":
         errors.append("contract.json: schema_version must be 'sharerua.contract.v1'")
-    if not isinstance(contract.get("embodiment"), str) or not contract["embodiment"].strip():
+    embodiment = contract.get("embodiment")
+    if not isinstance(embodiment, str) or not embodiment.strip():
         errors.append("contract.json: non-empty string 'embodiment' is required")
+    elif len(embodiment) > EMBODIMENT_MAX_CHARS or MARKUP_UNSAFE_RE.search(embodiment):
+        errors.append(
+            f"contract.json: 'embodiment' must be plain text of at most {EMBODIMENT_MAX_CHARS} characters with no "
+            f"quotes, backticks, backslashes, angle brackets or control characters (got {embodiment!r})"
+        )
     cameras = contract.get("cameras")
     camera_ids: list[str] = []
     if not isinstance(cameras, list) or not cameras:
@@ -368,6 +382,30 @@ def validate_contract(contract: dict[str, Any], errors: list[str], warnings: lis
     return camera_ids
 
 
+def _check_url_fields(node: Any, path: str, errors: list[str]) -> None:
+    """Every 'url' / '*_url' value in submission.json can become a portal link: allow http(s) only."""
+    if isinstance(node, dict):
+        for key, value in node.items():
+            child = f"{path}.{key}" if path else str(key)
+            if isinstance(key, str) and (key == "url" or key.endswith("_url")):
+                if value is None or value == "":
+                    continue
+                if (
+                    not isinstance(value, str)
+                    or len(value) > URL_MAX_CHARS
+                    or not HTTP_URL_RE.fullmatch(value.strip())
+                ):
+                    errors.append(
+                        f"submission.json: '{child}' must be an http(s) URL without spaces, quotes or "
+                        f"angle brackets (got {value!r})"
+                    )
+            else:
+                _check_url_fields(value, child, errors)
+    elif isinstance(node, list):
+        for idx, item in enumerate(node):
+            _check_url_fields(item, f"{path}[{idx}]", errors)
+
+
 def validate_submission(submission: dict[str, Any], errors: list[str], warnings: list[str]) -> None:
     if submission.get("schema_version") != "sharerua.submission.v1":
         errors.append("submission.json: schema_version must be 'sharerua.submission.v1'")
@@ -382,6 +420,12 @@ def validate_submission(submission: dict[str, Any], errors: list[str], warnings:
             errors.append(
                 f"submission.json: '{field}' appears to contain an unfinished placeholder ({val!r}); fill in real metadata before validating"
             )
+    bench_id = submission.get("benchmark_id")
+    if isinstance(bench_id, str) and bench_id.strip() and not BENCHMARK_ID_RE.fullmatch(bench_id):
+        errors.append(
+            "submission.json: 'benchmark_id' must be a registry id or custom_<name> matching "
+            f"^[a-z0-9][a-z0-9_-]{{1,63}}$ (got {bench_id!r})"
+        )
     hf_id = submission.get("hf_dataset_id", "")
     if isinstance(hf_id, str) and hf_id.strip() and not submission.get("is_example", False):
         if not hf_preview_filename(hf_id):
@@ -411,13 +455,22 @@ def validate_submission(submission: dict[str, Any], errors: list[str], warnings:
         isinstance(c, dict) and c.get("name") for c in contributors
     ):
         errors.append("submission.json: 'contributors' must list at least one object with 'name'")
-    elif not submission.get("is_example", False):
+    else:
         for idx, person in enumerate(contributors):
             cname = str(person.get("name", ""))
-            if PLACEHOLDER_RE.search(cname):
+            if not submission.get("is_example", False) and PLACEHOLDER_RE.search(cname):
                 errors.append(
                     f"submission.json: contributors[{idx}].name contains an unfinished placeholder ({cname!r})"
                 )
+            for handle_field in ("github", "hf"):
+                handle = person.get(handle_field)
+                if handle is None or handle == "":
+                    continue
+                if not isinstance(handle, str) or not ACCOUNT_HANDLE_RE.fullmatch(handle.strip()):
+                    errors.append(
+                        f"submission.json: contributors[{idx}].{handle_field} must be an account name "
+                        f"(letters, digits, '.', '_' or '-'), not a URL or free text (got {handle!r})"
+                    )
     if submission.get("holdout_verified") is not True:
         errors.append("submission.json: 'holdout_verified' must be true after verifying train/eval split separation")
     dataset_split = submission.get("dataset_split")
@@ -435,6 +488,7 @@ def validate_submission(submission: dict[str, Any], errors: list[str], warnings:
         )
     if not submission.get("holdout_statement"):
         warnings.append("submission.json: adding a clear 'holdout_statement' helps PR reviewers verify split hygiene")
+    _check_url_fields(submission, "", errors)
 
     ctype = submission.get("contribution_type", "new_dataset")
     if ctype not in CONTRIBUTION_TYPE_VALUES:

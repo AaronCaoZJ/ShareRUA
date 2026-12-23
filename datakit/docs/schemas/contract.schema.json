@@ -17,7 +17,8 @@
     "embodiment": {
       "type": "string",
       "minLength": 2,
-      "description": "Robot platform identifier, e.g. franka_panda, panda_omron, aloha_bimanual, unitree_g1, so101"
+      "maxLength": 120,
+      "description": "Robot platform identifier, e.g. franka_panda, panda_omron, aloha_bimanual, unitree_g1, so101. Plain text: no quotes, backticks, backslashes, angle brackets or control characters"
     },
     "execution_paradigm": {
       "type": "string",

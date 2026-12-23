@@ -27,6 +27,7 @@
     "summary": {"type": "string"},
     "benchmark_id": {
       "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{1,63}$",
       "description": "Matches a registry/benchmarks/<id>.json file id or custom_<name>"
     },
     "environment_domain": {
@@ -115,8 +116,8 @@
         "required": ["name"],
         "properties": {
           "name": {"type": "string"},
-          "github": {"type": "string"},
-          "hf": {"type": "string"},
+          "github": {"type": "string", "pattern": "^@?[A-Za-z0-9][A-Za-z0-9._-]{0,95}$"},
+          "hf": {"type": "string", "pattern": "^@?[A-Za-z0-9][A-Za-z0-9._-]{0,95}$"},
           "affiliation": {"type": "string"}
         }
       }
@@ -130,7 +131,11 @@
       "pattern": "^([0-9a-f]{40}|main)$",
       "description": "Optional (recommended) 40-char lowercase Hugging Face Git commit SHA pinning the exact audited snapshot so future upstream HF updates do not break verification. Omit or set 'main' for legacy unpinned submissions."
     },
-    "source_dataset_url": {"type": "string"},
+    "source_dataset_url": {
+      "type": ["string", "null"],
+      "pattern": "^https?://",
+      "description": "http(s) link only; validate.py applies the same rule to every 'url' / '*_url' field"
+    },
     "license": {"type": "string"},
     "holdout_verified": {"type": "boolean"},
     "holdout_statement": {"type": "string"},

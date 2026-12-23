@@ -2484,6 +2484,111 @@ class ShareRUATestSuite(unittest.TestCase):
         policy = portal_html.split("const PREVIEW_SANDBOX = '", 1)[1].split("'", 1)[0]
         self.assertNotIn("allow-same-origin", policy)
 
+    def test_portal_keeps_catalog_values_out_of_scripts_and_links(self) -> None:
+        import re
+
+        from datakit.scripts.validate import validate_contract, validate_submission
+
+        portal_html = (REPO_ROOT / "portal" / "site" / "index.html").read_text(encoding="utf-8")
+
+        # A value interpolated into inline-handler source runs as script however it is HTML-escaped,
+        # so handlers are static text and read their values from data-* attributes.
+        handlers = re.findall(r'\son[a-z]+="[^"]*"', portal_html)
+        self.assertGreater(len(handlers), 50)
+        self.assertEqual([h for h in handlers if "${" in h], [])
+        self.assertEqual(re.findall(r"\son[a-z]+='[^']*\$\{", portal_html), [])
+
+        esc_def = next(line for line in portal_html.splitlines() if line.startswith("const esc = "))
+        self.assertIn("&quot;", esc_def)
+        self.assertIn("&#39;", esc_def)
+
+        # Links that start with a catalog value are limited to http(s) and same-site paths.
+        dynamic_links = re.findall(r'\b(?:href|src)="\$\{[^"]*"', portal_html)
+        self.assertGreater(len(dynamic_links), 20)
+        self.assertEqual([link for link in dynamic_links if "${esc(safeUrl(" not in link], [])
+        self.assertEqual(re.findall(r"\.href\s*=(?!\s*(?:safeUrl\(|['\"`]))[^=;\n]+;", portal_html), [])
+        self.assertIn("window.open(safeUrl(", portal_html)
+
+        contract = json.loads((EXAMPLE_DIR / "contract.json").read_text(encoding="utf-8"))
+        submission = json.loads((EXAMPLE_DIR / "submission.json").read_text(encoding="utf-8"))
+
+        def contract_errors(**fields) -> list[str]:
+            errs: list[str] = []
+            validate_contract({**contract, **fields}, errs, [])
+            return errs
+
+        def submission_errors(**fields) -> list[str]:
+            errs: list[str] = []
+            validate_submission({**submission, **fields}, errs, [])
+            return errs
+
+        self.assertEqual(contract_errors(), [])
+        self.assertEqual(submission_errors(), [])
+
+        self.assertEqual(contract_errors(embodiment="松灵 Piper single arm (6-DoF), v1.2_sim"), [])
+        for bad in (
+            "arm');document.title='x';//",
+            "arm<img src=x onerror=alert(1)>",
+            'arm" onmouseover="x',
+            "arm`x`",
+            "arm\\x27",
+            "arm\nx",
+            "a" * 121,
+        ):
+            with self.subTest(embodiment=bad):
+                self.assertTrue(any("'embodiment'" in e for e in contract_errors(embodiment=bad)))
+
+        self.assertEqual(submission_errors(benchmark_id="custom_new-bench_2"), [])
+        for bad in ("Custom Bench", "custom_x'y", "custom/../x", "x"):
+            with self.subTest(benchmark_id=bad):
+                self.assertTrue(any("'benchmark_id'" in e for e in submission_errors(benchmark_id=bad)))
+
+        ok_url = "https://huggingface.co/datasets/demo-org/src/tree/main?x=1&y=2#files"
+        self.assertEqual(submission_errors(source_dataset_url=ok_url, paper_url="http://example.org/p.pdf"), [])
+        self.assertEqual(submission_errors(source_dataset_url=""), [])
+        for bad in (
+            "javascript:alert(1)",
+            " JaVaScRiPt:alert(1)",
+            "data:text/html,<script>alert(1)</script>",
+            'https://example.org/" onmouseover="x',
+            "https://example.org/a b",
+            "//example.org/x",
+            ["https://example.org"],
+        ):
+            with self.subTest(source_dataset_url=bad):
+                self.assertTrue(any("'source_dataset_url'" in e for e in submission_errors(source_dataset_url=bad)))
+        nested = submission_errors(
+            supersedes={"discussion_url": "javascript:alert(1)"},
+            dataset_meta={**submission["dataset_meta"], "source_dataset_url": "vbscript:x"},
+            links=[{"url": "file:///etc/passwd"}],
+        )
+        for path in ("'supersedes.discussion_url'", "'dataset_meta.source_dataset_url'", "'links[0].url'"):
+            self.assertTrue(any(path in e for e in nested), nested)
+
+        people = [{"name": "A", "github": "@demo-user", "hf": "demo.user_1"}]
+        self.assertEqual(submission_errors(contributors=people), [])
+        for field, bad in (("github", "https://github.com/demo"), ("github", "../../x?y"), ("hf", "a b"), ("hf", 7)):
+            with self.subTest(field=field, handle=bad):
+                errs = submission_errors(contributors=[{"name": "A", field: bad}])
+                self.assertTrue(any(f"contributors[0].{field}" in e for e in errs), errs)
+
+        # The same rules stop a hostile contribution in the PR audit, not only in the local validator.
+        with tempfile.TemporaryDirectory(prefix="sharerua_test_markup_") as td:
+            fake_repo, contrib_dir, _ = self._staged_for_content_check(Path(td), "legacy_jsonl")
+            self.assertEqual(audit_contribution(contrib_dir, fake_repo)["status"], "PASS")
+            contract_path = contrib_dir / "contract.json"
+            staged = json.loads(contract_path.read_text(encoding="utf-8"))
+            staged["embodiment"] = "arm');document.title='x';//"
+            contract_path.write_text(json.dumps(staged, indent=2) + "\n", encoding="utf-8")
+            sub_path = contrib_dir / "submission.json"
+            staged_sub = json.loads(sub_path.read_text(encoding="utf-8"))
+            staged_sub["source_dataset_url"] = "javascript:alert(1)"
+            sub_path.write_text(json.dumps(staged_sub, indent=2) + "\n", encoding="utf-8")
+            res = audit_contribution(contrib_dir, fake_repo)
+            self.assertEqual(res["status"], "FAIL")
+            self.assertTrue(any("'embodiment'" in e for e in res["errors"]), res["errors"])
+            self.assertTrue(any("'source_dataset_url'" in e for e in res["errors"]), res["errors"])
+
     @staticmethod
     def _fake_hf(hf_dir: Path, seen: list | None = None, honor_range: bool = True, tree_ok: bool = True):
         """Serve hf_dir like the Hugging Face API, including byte ranges."""
