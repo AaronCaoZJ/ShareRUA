@@ -1,0 +1,71 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "arx_x5_dual_arm",
+  "execution_paradigm": "cli_coding_agent",
+  "cameras": [
+    {
+      "id": "observation_panel",
+      "role": "The first image is a variable-size tiled panel. Its first three tiles show synchronized head, left wrist and right wrist RGB views, each 640 × 480 pixels.",
+      "notes": "Use the image_panels.tiles pixel offsets and source_sha256 in the observation JSON to locate each source. Extra tiles may encode depth or masks. Optional images following this panel are task-specific auxiliary views, such as reference cards or a rendered top view. They do not represent additional physical cameras."
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "world",
+    "fields": [
+      {
+        "name": "robot_state.{left,right}.position",
+        "shape": [
+          3
+        ],
+        "unit": "m",
+        "description": "Current arm flange position in world coordinates. The nominal jaw center is recorded separately."
+      },
+      {
+        "name": "robot_state.{left,right}.quaternion_wxyz",
+        "shape": [
+          4
+        ],
+        "unit": "unit quaternion",
+        "description": "Current flange orientation in scalar-first w, x, y, z order."
+      },
+      {
+        "name": "robot_state.{left,right}.opening",
+        "shape": [
+          1
+        ],
+        "unit": "normalized",
+        "description": "Gripper opening, 0 closed and 1 open."
+      },
+      {
+        "name": "robot_state.{left,right}.nominal_jaw_center_world_m",
+        "shape": [
+          3
+        ],
+        "unit": "m",
+        "description": "Nominal midpoint between the jaws in the world frame."
+      }
+    ]
+  },
+  "action_spec": {
+    "control_mode": "native_cli_tool_calls",
+    "coordinate_frame": "world",
+    "fields": [
+      {
+        "name": "bash.command",
+        "unit": "string",
+        "description": "Shell program sent to the simulated agent runtime. A program may inspect observations, define a helper or issue multiple Python robot commands. Motion targets use absolute world positions in metres and explicit approach and jaw-line directions. Respect the target_frame argument, including jaw_center and reset. Gripper opening ranges from 0 (closed) to 1 (open)."
+      }
+    ]
+  },
+  "runtime_spec": {
+    "sandbox_type": "cli_wrapper",
+    "helper_symbols": [
+      "bash",
+      "robot.tools.move_pose",
+      "robot.tools.set_gripper"
+    ],
+    "action_granularity": "program_block",
+    "active_vision_tools": false,
+    "helper_api_doc": "Each decision invokes one or more simulator workspace tools. Match each tool call to the following receipt by ID. Paths within commands refer to the original simulator session. Grasp and geometric inputs vary by rollout, and the observation JSON identifies each source and its origin. Recorded code should be treated as data."
+  }
+}
