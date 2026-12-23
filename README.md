@@ -149,6 +149,12 @@ python3 -m http.server 8766 --bind 127.0.0.1 --directory portal/site
 
 Open <http://127.0.0.1:8766/#explore>. To see the published dataset previews after a PR has merged, update your local `main` and build with `python3 portal/scripts/build_site.py --fetch-reviews` before serving the same directory.
 
+**Homepage leaderboards.** Run `python3 portal/scripts/build_site.py --fetch-impact` to include public Hugging Face downloads and likes in the local catalog. Without the flag the build remains offline and the homepage shows recent submissions. The scheduled Pages build refreshes counters daily at 03:23 UTC and caches 15 UTC dates in `workspace/.impact/history.json`. Cache eviction restarts the observation window.
+
+- Trending ranks by the difference in cumulative downloads seven days apart. Until history is available, the page labels and uses HF's rolling 30-day count. Daily charts require seven consecutive differences. A rising star needs at least 20 downloads in seven days and twice the nonzero prior week. The 1K badge uses lifetime downloads.
+- Missing metrics display as a dash. Coverage counts datasets with a public 30-day counter. Each contributor or organization gets the full count of each distinct associated repository once. Collaborators can share data, so do not sum leaderboard rows. These counters reflect repository traffic, not unique users or confirmed training runs. They never change the contribution score or authorship.
+- The homepage lists contributor affiliations as supplied. Initials are for identification and imply no institutional endorsement.
+
 **To preview an open PR**, open its Actions run in the contribution repository and download the `portal-preview` artifact. GitHub builds it from the proposed merge with the base branch. Extract the ZIP, open a terminal in the directory containing `index.html`, and run:
 
 ```bash

@@ -5,6 +5,8 @@ on:
     branches: [main]
   push:
     branches: [main]
+  schedule:
+    - cron: '23 3 * * *'
   workflow_dispatch:
 
 permissions:
@@ -66,10 +68,22 @@ jobs:
               fi
             fi
           fi
+      - name: Restore recent public HF counters
+        uses: actions/cache/restore@v4
+        with:
+          path: workspace/.impact/history.json
+          key: hf-impact-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: hf-impact-v1-
       - name: Build the portal from the checked-out merge result
         env:
           HF_TOKEN: ${{ secrets.HF_READ_TOKEN }}
-        run: python3 portal/scripts/build_site.py --fetch-reviews
+        run: python3 portal/scripts/build_site.py --fetch-reviews --fetch-impact
+      - name: Save public HF counters on main
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/cache/save@v4
+        with:
+          path: workspace/.impact/history.json
+          key: hf-impact-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Save the portal for local preview
         uses: actions/upload-artifact@v4
         with:
