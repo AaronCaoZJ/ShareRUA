@@ -1,0 +1,84 @@
+{
+  "schema_version": "sharerua.validation.v1",
+  "status": "PASS",
+  "storage_format": "custom_adapter",
+  "validated_at": "2026-12-22T16:37:07Z",
+  "stats": {
+    "episodes": 3,
+    "unique_physical_episodes": 3,
+    "messages": 158,
+    "assistant_turns": 80,
+    "supervised_turns": 62,
+    "masked_assistant_turns": 18,
+    "image_references": 69,
+    "tool_returned_images": 63,
+    "unique_images_decoded": 66,
+    "cameras_declared": 2,
+    "contract_has_eef_state": true,
+    "observation_turns_with_state": 72,
+    "episodes_with_tools": 0,
+    "tool_call_turns": 72,
+    "total_tool_calls": 72,
+    "tool_response_messages": 72,
+    "turns_with_think_rationale": 0,
+    "avg_rationale_words": 0.0,
+    "json_structured_action_turns": 0,
+    "unique_tasks": 3,
+    "unique_layouts": 3,
+    "episodes_with_layout_id": 3,
+    "episodes_missing_layout_id": 0,
+    "max_episodes_per_layout": 1,
+    "layout_cap_limit": 10,
+    "layouts_over_cap": 0,
+    "top_over_cap_layouts": [],
+    "success_episodes": 3,
+    "outcome_tier_counts": {
+      "success_complete": 0,
+      "goal_directed_partial": 0,
+      "unlabeled": 3
+    },
+    "split_counts": {
+      "train": 0,
+      "eval": 3,
+      "unlabeled": 0
+    },
+    "turns_per_episode": {
+      "min": 24,
+      "median": 27,
+      "mean": 26.7,
+      "max": 29
+    },
+    "turn_histogram": {
+      "1": 0,
+      "2-5": 0,
+      "6-10": 0,
+      "11-20": 0,
+      "21-50": 3,
+      "51+": 0
+    },
+    "avg_images_per_episode": 23.0
+  },
+  "hashes": {
+    "rollouts_jsonl_sha256": "109a1f45276e25ec94e5b692021888b9409d9540b17cfbd33e63a1c9086c4e95",
+    "contract_json_sha256": "886f8d485362b43e3848131bd7b97b6d434f21592d9cea6b5d2162bb35e6a751",
+    "submission_json_sha256": "75964b0d5eba1fdd070efc595eac1bcf7ed8fa855f9f441d7fb2b474b20cabdf"
+  },
+  "checks": {
+    "chat_roles_and_boundaries": true,
+    "tool_call_pairing_ok": true,
+    "all_referenced_images_decoded": true,
+    "causal_user_anti_leakage": true,
+    "no_host_path_or_prompt_leakage": true,
+    "holdout_split_check": true,
+    "layout_diversity_cap_ok": true,
+    "outcome_tier_separation_ok": true
+  },
+  "errors": [],
+  "error_count": 0,
+  "warnings": [
+    "contract.json: action_spec.fields is empty; named fields are strongly recommended"
+  ],
+  "warning_count": 1,
+  "validation_scope": "sample_verified",
+  "adapter_script": "converter.py"
+}
