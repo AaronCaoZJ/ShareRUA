@@ -1,0 +1,61 @@
+{
+  "schema_version": "sharerua.submission.v1",
+  "slug": "rax-franka-trials",
+  "title": "RAX Franka and RB-Y1 physical execution trials",
+  "summary": "Eight physical execution windows across Franka FR3 and RB-Y1 sessions. ShareRUA Maintainers identified the attempts and annotated physical completion using visual observations, tool feedback and session assessments. Some attempts include operator guidance or retries.",
+  "benchmark_id": "custom_rax",
+  "contribution_type": "public_dataset_conversion",
+  "source_track": "native_agentic",
+  "cot_source": "none",
+  "dataset_split": "eval",
+  "training_eligible": false,
+  "contributors": [
+    {
+      "name": "Runhan Huang and the RAX team",
+      "affiliation": "Harvard University, NVIDIA, UC Berkeley, MIT and Stanford University",
+      "role": "Original data"
+    },
+    {
+      "name": "ShareRUA Maintainers",
+      "github": "rua-index",
+      "affiliation": "StarVLA Community",
+      "role": "Curation, progress annotation, conversion and validation"
+    }
+  ],
+  "hf_dataset_id": "shareRUA/rax-franka-trials",
+  "source_dataset_url": "https://huggingface.co/datasets/robot-agent-exploration/robot-session-logs/tree/0dfbce2c07293a725c05fc7db2d2a7873f11606a",
+  "license": "CC-BY-4.0",
+  "holdout_verified": true,
+  "holdout_statement": "All selected trials and windows remain in eval. No training export. This curated subset cannot estimate benchmark success rates.",
+  "dataset_meta": {
+    "data_origin": "public_dataset_conversion",
+    "rollout_method": "rax-franka-trials",
+    "cot_pattern": "tool_use_trace",
+    "execution_paradigm": "cli_coding_agent",
+    "trace_fidelity": "projected_execution",
+    "success_filter": "success_only",
+    "declared_total_episodes": 8,
+    "environment": "real",
+    "source_attribution": "Runhan Huang and the RAX team (Harvard University, NVIDIA, UC Berkeley, MIT and Stanford University) released the sessions. ShareRUA Maintainers (StarVLA Community) sliced trials, labeled progress and results, projected the robot interactions and verified the conversion.",
+    "source_dataset_name": "robot-agent-exploration/robot-session-logs",
+    "source_revision": "0dfbce2c07293a725c05fc7db2d2a7873f11606a",
+    "source_project": "https://robot-agent-exploration.com/",
+    "notes": "The source sessions stay unknown. Trial success refers to physical completion within the identified execution attempt, allowing operator setup. Derived from recorded images, tool feedback and source context. AI-reviewed, without independent human sign-off. The projection omits software development, free-form reasoning and host prompts. Keep logged actions inert. No full-session success rate or autonomous evaluation is implied. The Hub includes a three-episode HTML review with compressed images and sampled dialogue. Retains the original repository slug. Controller windows include selected shell calls and image reads. Some show retries or operator guidance. Sensor-free image references denote file views. Only the chosen execution windows carry completion labels.",
+    "outcome_tier": "success_complete",
+    "policy_or_agent": "RAX coding agents on Franka FR3 and RB-Y1",
+    "task_families": [
+      "Cube retrieval",
+      "Air fryer loading",
+      "Wipe table",
+      "Peg insertion L1",
+      "Box transfer",
+      "Chair tuck",
+      "Multi-object room reset",
+      "Bandu tower"
+    ],
+    "upstream_hf_dataset_id": "robot-agent-exploration/robot-session-logs",
+    "upstream_hf_revision": "0dfbce2c07293a725c05fc7db2d2a7873f11606a",
+    "upstream_source_url": "https://huggingface.co/datasets/robot-agent-exploration/robot-session-logs/tree/0dfbce2c07293a725c05fc7db2d2a7873f11606a"
+  },
+  "hf_revision": "d9852459ad79e20c462cfa76a1b514d1c5186231"
+}

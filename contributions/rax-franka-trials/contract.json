@@ -1,0 +1,62 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "Franka FR3 with parallel gripper or RB-Y1 mobile bimanual robot",
+  "execution_paradigm": "cli_coding_agent",
+  "scope": "One bounded physical attempt per selected session. Inspect the embodiment and task in each record. Includes both direct robot tools and selected controller interactions. The Bandu trial uses file views of paired cameras.",
+  "cameras": [
+    {
+      "id": "left",
+      "role": "external"
+    },
+    {
+      "id": "right",
+      "role": "external"
+    },
+    {
+      "id": "wrist",
+      "role": "eye_in_hand"
+    },
+    {
+      "id": "head_camera",
+      "role": "observation"
+    },
+    {
+      "id": "file_view",
+      "role": "observation"
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "robot_base",
+    "notes": "Franka only. Franka base frame. TCP positions in metres, quaternion xyzw in native calls, joint angles in radians. Use per-frame calibration. Wrist depth has limits at short range. For RB-Y1 use the named components, odometry and head camera in individual receipts. File views have no implied calibration.",
+    "fields": [
+      {
+        "name": "tcp_position",
+        "unit": "m",
+        "shape": [
+          3
+        ],
+        "description": "Measured TCP position"
+      },
+      {
+        "name": "tcp_quaternion",
+        "unit": "xyzw",
+        "shape": [
+          4
+        ],
+        "description": "Measured tool orientation"
+      }
+    ]
+  },
+  "action_spec": {
+    "coordinate_frame": "robot_base",
+    "control_mode": "agent_tool_calls",
+    "fields": [],
+    "notes": "Follow native absolute or relative pose calls, joint presets, gripper and observation requests, and recorded controller programs. Preserve widths in metres and forces in newtons. Do not execute these programs. RB-Y1 uses platform-specific base, torso, joint and gripper commands. Retain the explicit units in the controller calls and responses.",
+    "interface": "Variable tool arguments including pose, gripper and observation commands."
+  },
+  "runtime_spec": {
+    "action_granularity": "mixed",
+    "active_vision_tools": true,
+    "helper_api_doc": "franka_observe returns selected cameras and state. Movement commands return state or errors. Controller calls are logged as data only. RB-Y1 head observations and controller file reads are selective. Read results can be processed views. Local paths are normalized."
+  }
+}
