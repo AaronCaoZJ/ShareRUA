@@ -1,0 +1,202 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "dual_arm_arx_x5",
+  "cameras": [
+    {
+      "id": "head",
+      "role": "external_third_person",
+      "resolution": [
+        640,
+        480
+      ]
+    },
+    {
+      "id": "left_wrist",
+      "role": "eye_in_hand",
+      "resolution": [
+        640,
+        480
+      ]
+    },
+    {
+      "id": "right_wrist",
+      "role": "eye_in_hand",
+      "resolution": [
+        640,
+        480
+      ]
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "environment",
+    "fields": [
+      {
+        "name": "arms.left.fingertip_pose.position_mm",
+        "shape": [
+          3
+        ],
+        "unit": "mm",
+        "description": "Distal fingertip midpoint"
+      },
+      {
+        "name": "arms.left.fingertip_pose.quaternion_wxyz",
+        "shape": [
+          4
+        ],
+        "unit": "quaternion_wxyz",
+        "description": "Fingertip frame orientation"
+      },
+      {
+        "name": "arms.left.joint_positions_deg",
+        "shape": [
+          6
+        ],
+        "unit": "deg",
+        "description": "Measured joints"
+      },
+      {
+        "name": "arms.left.gripper_opening_command",
+        "shape": [
+          1
+        ],
+        "unit": "normalized_0_to_1",
+        "description": "1 open, 0 closed; command only"
+      },
+      {
+        "name": "arms.left.local_axes_in_environment.x",
+        "shape": [
+          3
+        ],
+        "unit": "unit_vector",
+        "description": "Local axis in environment frame"
+      },
+      {
+        "name": "arms.left.local_axes_in_environment.y",
+        "shape": [
+          3
+        ],
+        "unit": "unit_vector",
+        "description": "Local axis in environment frame"
+      },
+      {
+        "name": "arms.left.local_axes_in_environment.z",
+        "shape": [
+          3
+        ],
+        "unit": "unit_vector",
+        "description": "Local axis in environment frame"
+      },
+      {
+        "name": "arms.right.fingertip_pose.position_mm",
+        "shape": [
+          3
+        ],
+        "unit": "mm",
+        "description": "Distal fingertip midpoint"
+      },
+      {
+        "name": "arms.right.fingertip_pose.quaternion_wxyz",
+        "shape": [
+          4
+        ],
+        "unit": "quaternion_wxyz",
+        "description": "Fingertip frame orientation"
+      },
+      {
+        "name": "arms.right.joint_positions_deg",
+        "shape": [
+          6
+        ],
+        "unit": "deg",
+        "description": "Measured joints"
+      },
+      {
+        "name": "arms.right.gripper_opening_command",
+        "shape": [
+          1
+        ],
+        "unit": "normalized_0_to_1",
+        "description": "1 open, 0 closed; command only"
+      },
+      {
+        "name": "arms.right.local_axes_in_environment.x",
+        "shape": [
+          3
+        ],
+        "unit": "unit_vector",
+        "description": "Local axis in environment frame"
+      },
+      {
+        "name": "arms.right.local_axes_in_environment.y",
+        "shape": [
+          3
+        ],
+        "unit": "unit_vector",
+        "description": "Local axis in environment frame"
+      },
+      {
+        "name": "arms.right.local_axes_in_environment.z",
+        "shape": [
+          3
+        ],
+        "unit": "unit_vector",
+        "description": "Local axis in environment frame"
+      }
+    ]
+  },
+  "action_spec": {
+    "coordinate_frame": "eef",
+    "control_mode": "delta_eef_pose",
+    "horizon_steps_per_turn": 1,
+    "fields": [
+      {
+        "name": "left.delta_xyz",
+        "shape": [
+          3
+        ],
+        "unit": "mm",
+        "description": "Translation along current local axes"
+      },
+      {
+        "name": "left.delta_rotation",
+        "shape": [
+          3
+        ],
+        "unit": "deg",
+        "description": "Local rotation vector about fingertip midpoint"
+      },
+      {
+        "name": "left.gripper_closed",
+        "shape": [
+          1
+        ],
+        "unit": "boolean",
+        "description": "true closes after arm motion"
+      },
+      {
+        "name": "right.delta_xyz",
+        "shape": [
+          3
+        ],
+        "unit": "mm",
+        "description": "Translation along current local axes"
+      },
+      {
+        "name": "right.delta_rotation",
+        "shape": [
+          3
+        ],
+        "unit": "deg",
+        "description": "Local rotation vector about fingertip midpoint"
+      },
+      {
+        "name": "right.gripper_closed",
+        "shape": [
+          1
+        ],
+        "unit": "boolean",
+        "description": "true closes after arm motion"
+      }
+    ]
+  }
+}
