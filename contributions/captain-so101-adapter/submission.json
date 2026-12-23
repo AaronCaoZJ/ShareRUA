@@ -1,0 +1,53 @@
+{
+  "schema_version": "sharerua.submission.v1",
+  "slug": "captain-so101-adapter",
+  "title": "CaPtain SO-101 code policy traces",
+  "summary": "The CaPtain teachers controlled a simulated SO-101 in MuJoCo using Python. The 555 retained episodes across 105 task families passed the host success check. The records are request prefixes and can end before the final execution receipt. ShareRUA Maintainers curated this evaluation-only adapter.",
+  "benchmark_id": "custom_captain_so101",
+  "contribution_type": "public_dataset_conversion",
+  "source_track": "native_agentic",
+  "cot_source": "native",
+  "dataset_split": "eval",
+  "training_eligible": false,
+  "contributors": [
+    {
+      "name": "Yijia Fan and the CaPtain team",
+      "affiliation": "MMLab, The Chinese University of Hong Kong and NovaXBot",
+      "role": "Original data"
+    },
+    {
+      "name": "ShareRUA Maintainers",
+      "github": "rua-index",
+      "affiliation": "StarVLA Community",
+      "role": "Curation, conversion and validation"
+    }
+  ],
+  "hf_dataset_id": "shareRUA/captain-so101-adapter",
+  "source_dataset_url": "https://huggingface.co/datasets/YijiaFan/CaPtain-SO101-SFT-Data/tree/3467b65704986e9e8510e4414940ef19637c76dc",
+  "license": "MIT",
+  "holdout_verified": true,
+  "holdout_statement": "All source splits and actor windows are assigned to eval. No training export. Selection by outcome and prior model exposure preclude independent benchmark estimates.",
+  "dataset_meta": {
+    "data_origin": "public_dataset_conversion",
+    "rollout_method": "captain-so101-adapter",
+    "cot_pattern": "code_execution_trace",
+    "execution_paradigm": "code_as_policy",
+    "trace_fidelity": "offline_converted",
+    "success_filter": "success_only",
+    "declared_total_episodes": 555,
+    "environment": "simulation",
+    "policy_or_agent": "CaPtain teacher agents",
+    "task_families": [
+      "SO-101 manipulation"
+    ],
+    "source_attribution": "Yijia Fan and the CaPtain team (MMLab, The Chinese University of Hong Kong and NovaXBot) published the source data. ShareRUA Maintainers (StarVLA Community) selected records, implemented the adapter and validated a sample.",
+    "source_dataset_name": "YijiaFan/CaPtain-SO101-SFT-Data",
+    "source_revision": "3467b65704986e9e8510e4414940ef19637c76dc",
+    "source_project": "https://arxiv.org/abs/2610.40799",
+    "upstream_hf_dataset_id": "YijiaFan/CaPtain-SO101-SFT-Data",
+    "upstream_hf_revision": "3467b65704986e9e8510e4414940ef19637c76dc",
+    "upstream_source_url": "https://huggingface.co/datasets/YijiaFan/CaPtain-SO101-SFT-Data/tree/3467b65704986e9e8510e4414940ef19637c76dc",
+    "notes": "The original split is SFT. This adapter assigns it to review only. Historical training exposure rules out independent benchmark claims. Preserve native rationales and calls without inferring missing feedback. The upstream card declares MIT and identifies separate model output terms and third-party simulator assets. Check those terms before any other use. Counts refer to candidate source episodes before layout limits. The physical contract covers the sample. The Hub includes a three-episode HTML review with compressed images and sampled dialogue."
+  },
+  "hf_revision": "9ac0c6bc7cb855e17652047c734667311cb6bab2"
+}

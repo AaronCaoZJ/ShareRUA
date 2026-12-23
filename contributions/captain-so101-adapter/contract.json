@@ -1,0 +1,39 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "MuJoCo SO-101 with a five-joint arm and hinged gripper",
+  "execution_paradigm": "code_as_policy",
+  "scope": "The original split is SFT. This adapter assigns it to review only. Historical training exposure rules out independent benchmark claims. Preserve native rationales and calls without inferring missing feedback. The upstream card declares MIT and identifies separate model output terms and third-party simulator assets. Check those terms before any other use.",
+  "cameras": [
+    {
+      "id": "head",
+      "role": "external"
+    },
+    {
+      "id": "wrist",
+      "role": "eye_in_hand"
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "robot_base",
+    "notes": "EEF position in metres and quaternion wxyz. The origin is at the arm base. X forward, Y left, Z up. Read per-episode head calibration. The wrist camera follows the gripper.",
+    "fields": [
+      {
+        "name": "eef_pose",
+        "unit": "m, wxyz",
+        "description": "EEF position in metres and quaternion wxyz. The origin is at the arm base. X forward, Y left, Z up. Read per-episode head calibration. The wrist camera follows the gripper."
+      }
+    ]
+  },
+  "action_spec": {
+    "coordinate_frame": "robot_base",
+    "control_mode": "agent_tool_calls",
+    "fields": [],
+    "notes": "Persistent Python calls to the robot API including observe, move_to and finish. A request can execute multiple operations. Preserve the API units and gripper arguments.",
+    "interface": "Variable-length programs and tool arguments. No fixed numeric action dimension."
+  },
+  "runtime_spec": {
+    "action_granularity": "mixed",
+    "active_vision_tools": true,
+    "helper_api_doc": "Persistent Python calls to the robot API including observe, move_to and finish. A request can execute multiple operations. Preserve the API units and gripper arguments."
+  }
+}
