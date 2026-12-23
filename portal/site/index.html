@@ -323,35 +323,66 @@ details.cov-drawer summary::-webkit-details-marker{display:none}
 @media(max-width:1040px){.ds-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.ds-grid{grid-template-columns:minmax(0,1fr)}}
 .ds-card{
-  background:#fff;border:1px solid var(--border);border-radius:13px;padding:18px 18px 16px;
+  background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px 17px 13px;
   min-width:0;overflow:hidden;
-  display:flex;flex-direction:column;gap:10px;transition:border-color .16s,box-shadow .16s,transform .16s;
+  display:flex;flex-direction:column;gap:10px;
+  transition:border-color .16s,box-shadow .16s,transform .16s;
 }
 .ds-card.clickable{cursor:pointer}
-.ds-card:hover{border-color:#93c5fd;box-shadow:0 8px 24px rgba(15,23,42,.05);transform:translateY(-2px)}
-.ds-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.ds-card-top>div{min-width:0;overflow-wrap:anywhere}
-.ds-card-top>.pill{flex-shrink:0}
-.ds-card h3{margin:3px 0 0;font-size:15.5px;line-height:1.35;letter-spacing:-.01em;transition:color .14s}
+.ds-card:hover{border-color:#93c5fd;box-shadow:0 8px 24px rgba(15,23,42,.06);transform:translateY(-2px)}
+.ds-card-eyebrow{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.ds-eyebrow-text{
+  font-size:11.6px;font-weight:600;color:var(--muted);letter-spacing:.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1;
+}
+.ds-card-eyebrow>.pill{flex-shrink:0;padding:2px 8px;font-size:11px}
+.ds-card-body{display:flex;flex-direction:column;gap:5px;min-width:0}
+.ds-card h3{
+  margin:0;font-size:15.2px;font-weight:750;line-height:1.35;letter-spacing:-.012em;color:var(--ink);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  transition:color .14s;
+}
 .ds-card.clickable:hover h3{color:var(--blue-dark)}
 .ds-card .desc{
-  margin:0;font-size:13px;color:var(--ink2);line-height:1.55;
+  margin:0;font-size:12.7px;color:var(--muted);line-height:1.52;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
 }
+.ds-card-foot{display:flex;flex-direction:column;gap:9px;margin-top:auto;padding-top:2px}
+.ds-metrics{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:7.5px 11px;border-radius:9px;background:var(--bg);border:1px solid #eef2f7;
+  font-variant-numeric:tabular-nums;
+}
+.ds-m-left{display:flex;align-items:baseline;gap:8px;min-width:0;overflow:hidden}
+.ds-m-sep{color:#cbd5e1;font-size:11px}
+.ds-m-item{display:inline-flex;align-items:baseline;gap:3px;white-space:nowrap}
+.ds-m-val{font:700 13.2px/1 var(--mono);color:var(--ink)}
+.ds-m-lbl{font-size:11.2px;color:var(--muted)}
+.ds-m-dl{
+  font:700 12.4px/1 var(--mono);color:var(--blue-dark);white-space:nowrap;flex-shrink:0;
+}
+.ds-traits{display:flex;gap:5px;flex-wrap:nowrap;overflow:hidden;align-items:center;min-height:22px}
+.ds-traits .pill{padding:2px 7.5px;font-size:11.2px;font-weight:600;flex-shrink:0}
 .ds-meta-line{
-  font-size:12px;color:var(--muted);line-height:1.45;
-  display:flex;align-items:center;gap:6px;min-width:0;
+  font-size:11.8px;color:var(--muted);line-height:1.4;
+  display:flex;align-items:center;gap:5px;min-width:0;
 }
 .ds-meta-line .ds-author{
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;color:var(--ink2);font-weight:600;
 }
 .meta-list{display:flex;gap:6px;flex-wrap:wrap}
-.ds-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:6px;border-top:1px solid #f1f5f9}
-.ds-actions .btn.sm{white-space:nowrap;padding:5px 8.5px;font-size:12px;gap:4.5px}
+.ds-actions{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;padding-top:9px;border-top:1px solid #f1f5f9}
+.ds-actions .btn.sm{white-space:nowrap;padding:5px 9.5px;font-size:12px;gap:4.5px}
+.ds-actions .btn.sm.ds-act-discuss{
+  margin-left:auto;border-color:transparent;background:transparent;color:var(--muted);
+}
+.ds-actions .btn.sm.ds-act-discuss:hover{
+  background:var(--surface);border-color:var(--border);color:var(--ink);
+}
 @media(max-width:1180px) and (min-width:1041px){
-  .ds-card{padding:16px 14px 14px}
+  .ds-card{padding:15px 14px 12px}
   .ds-actions{gap:5px}
-  .ds-actions .btn.sm{padding:4.5px 7px;font-size:11.6px}
+  .ds-actions .btn.sm{padding:4.5px 7.5px;font-size:11.6px}
 }
 
 /* Dataset Field-Test Verification & Author Q&A Modal */
@@ -2925,73 +2956,128 @@ function renderDatasets(){
     document.getElementById('datasetSideNav').innerHTML = '';
     document.getElementById('datasetPager').innerHTML = '';
   } else {
-    document.getElementById('datasetGrid').innerHTML = dsPg.visible.map(d => {
-      const who = (d.contributors || []).map(c => c.affiliation ? `${c.name} (${c.affiliation})` : c.name).join(', ');
-      const hfHref = d.is_preview ? (d.hf_org_url || 'https://huggingface.co/shareRUA') : `https://huggingface.co/datasets/${d.hf_dataset_id}`;
+    const benchNameMap = {};
+    (CATALOG.benchmarks || []).forEach(b => { benchNameMap[b.id] = b.name; });
+    const dsSceneLabel = d => {
+      if(benchNameMap[d.benchmark_id]){
+        return benchNameMap[d.benchmark_id].replace(/^Real-Robot:\s*/i, '');
+      }
+      const raw = String(d.benchmark_id || '').replace(/^custom_/i, '');
+      const acronyms = { as: 'as', of: 'of', eb: 'EB', ora: 'ORA', rax: 'RAX', ep100: 'EP-100', so101: 'SO-101', vln: 'VLN', ce: 'CE', yam: 'YAM', vla: 'VLA', sft: 'SFT', sim: 'Sim', nav: 'Nav', man: 'Man', alfred: 'ALFRED', openeta: 'OpenETA', robocurve: 'Robocurve', captain: 'CaPtain', guava: 'Guava', pear: 'PEAR' };
+      return raw.split(/[_-]+/).filter(Boolean).map(w => acronyms[w.toLowerCase()] || (w[0].toUpperCase() + w.slice(1))).join(' ') || 'Custom';
+    };
+    const dsEmbodimentShort = d => {
+      let raw = String(d.embodiment || '').replace(/\s*\([^)]*\)/g, '').replace(/\s+in\s+.*$/i, '').replace(/\s+with\s+.*$/i, '').trim();
+      if(!raw) return '';
+      if(/multi[_ ]embodiment/i.test(raw)) return LANG==='zh' ? '多本体' : 'Multi-Embodiment';
+      if(/^[a-z0-9_ -]+$/.test(raw) && raw.includes('_')){
+        raw = raw.replace(/_single_arm$/i, '').replace(/_dual_arm$/i, ' Dual-Arm')
+          .split('_').filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
+      }
+      return raw;
+    };
+    const dsAuthorLine = d => {
+      const list = d.contributors || [];
+      if(!list.length) return { short: 'Community', full: 'Community' };
+      const full = list.map(c => c.affiliation ? `${c.name} · ${c.affiliation}` : c.name).join(', ');
+      const primary = list.find(c => !/sharerua\s+maintainers/i.test(String(c.name || ''))) || list[0];
+      const base = primary.affiliation ? `${primary.name} · ${primary.affiliation}` : primary.name;
+      return { short: base, full };
+    };
+    const dsCompactCount = n => {
+      const v = Number(n || 0);
+      if(v >= 1e6) return (v / 1e6).toFixed(v >= 1e7 ? 1 : 2).replace(/\.?0+$/, '') + 'M';
+      if(v >= 1e5) return Math.round(v / 1e3) + 'K';
+      return v.toLocaleString();
+    };
+    const dsFormatBadge = d => {
+      if(d.is_preview) return `<span class="pill amber">${LANG==='zh'?'示例':'Preview'}</span>`;
+      if(d.is_example) return `<span class="pill">Example</span>`;
+      if(d.is_superseded) return `<span class="pill amber">${LANG==='zh'?'已替换':'Superseded'}</span>`;
+      const fmt = d.storage_format || 'jsonl_frames';
+      const tip = validationLabel(d);
+      if(fmt === 'parquet') return `<span class="pill green" title="${esc('Parquet · ' + tip)}">Parquet ✓</span>`;
+      if(fmt === 'custom_adapter') return `<span class="pill amber" title="${esc('Custom + Adapter · ' + tip)}">Adapter</span>`;
+      return `<span class="pill blue" title="${esc('JSONL · ' + tip)}">JSONL ✓</span>`;
+    };
+    const dsConciseTraits = d => {
+      const pills = [];
+      if(d.source_suite === 'RealWorld') pills.push(`<span class="pill green">${LANG==='zh'?'真机':'Real Robot'}</span>`);
       const sp = datasetSplitOf(d);
-      const splitPill = sp === 'eval'
-        ? `<span class="pill blue">Eval</span>`
-        : (sp === 'split_by_episode_meta' ? `<span class="pill blue">Train / Eval</span>` : '');
-      const tagInfo = tagCache.get(d.slug) || extractDatasetTags(d);
-      const cardTagsHtml = tagInfo.featured.length ? `
-        <div class="ds-tags-row">
-          ${tagInfo.featured.map(t => {
-            const on = selectedDatasetTags.has(t);
-            const cls = `ds-tag-mini${on?' on':''}${isCoreTag(t)?'':' is-open'}`;
-            return `<button type="button" class="${cls}" onclick="toggleDatasetTag('${esc(t)}',event)" title="${LANG==='zh'?'点击按该标签筛选':'Filter by this tag'}">${esc(tagLabel(t))}</button>`;
-          }).join('')}
-        </div>` : '';
-      const statusBadge = d.is_preview
-        ? `<span class="pill amber">${LANG==='zh'?'示例预览':'Preview'}</span>`
-        : d.is_example
-          ? `<span class="pill">Example</span>`
-          : d.is_superseded
-            ? `<span class="pill amber">${LANG==='zh'?'已替换':'Superseded'}</span>`
-            : `<span class="pill green">${validationLabel(d)}</span>`;
+      if(sp === 'eval') pills.push(`<span class="pill blue">Eval</span>`);
+      else if(sp === 'split_by_episode_meta') pills.push(`<span class="pill blue">Train / Eval</span>`);
+      const cmLow = String(d.control_mode || '').toLowerCase();
+      const kind = d.action_kind || (/tool|code|python|claude|robot_client/.test(cmLow) ? 'tool_code' : (/discrete|plan/.test(cmLow) ? 'discrete' : 'continuous'));
+      if(kind === 'tool_code' && !(Number(d.action_dim || 0) > 1)){
+        pills.push(`<span class="pill">${LANG==='zh'?'代码 / 工具':'Code / Tool'}</span>`);
+      } else if(kind === 'discrete' && !(Number(d.action_dim || 0) > 1)){
+        pills.push(`<span class="pill">${LANG==='zh'?'离散动作':'Discrete'}</span>`);
+      } else if(Number(d.action_dim || 0) > 0){
+        pills.push(`<span class="pill">${d.action_dim} DoF</span>`);
+      }
+      if(d.cot_source === 'native') pills.push(`<span class="pill">${LANG==='zh'?'原生 CoT':'Native CoT'}</span>`);
+      else if(d.cot_source === 'retrospective_synthetic') pills.push(`<span class="pill">${LANG==='zh'?'关键帧 CoT':'Keyframe CoT'}</span>`);
+      const qn = (!d.is_example && !d.is_preview && d.quality_notice && d.quality_notice.summary) ? d.quality_notice : null;
+      if(qn){
+        pills.push(qn.discussion_url
+          ? `<a class="pill amber" href="${esc(qn.discussion_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="${esc(qn.summary)}">⚠️ ${LANG==='zh'?'质量提示':'Notice'}</a>`
+          : `<span class="pill amber" title="${esc(qn.summary)}">⚠️ ${LANG==='zh'?'质量提示':'Notice'}</span>`);
+      }
+      return pills.slice(0, 4).join('');
+    };
+
+    document.getElementById('datasetGrid').innerHTML = dsPg.visible.map(d => {
+      const author = dsAuthorLine(d);
+      const hfHref = d.is_preview ? (d.hf_org_url || 'https://huggingface.co/shareRUA') : `https://huggingface.co/datasets/${d.hf_dataset_id}`;
       const hasReview = Boolean(d.review_url || d.hf_review_url);
       const reviewBtn = d.review_url
         ? `<button class="btn sm pri" onclick="openReviewBySlug('${esc(d.slug)}')">${sico('s-search','sm')} ${LANG==='zh'?'预览轨迹':'Preview'}</button>`
         : (d.hf_review_url ? `<a class="btn sm pri" href="${esc(d.hf_review_url)}" target="_blank" rel="noopener">${sico('s-search','sm')} ${LANG==='zh'?'预览轨迹':'Preview'}</a>` : '');
-      const qNotice = (!d.is_example && !d.is_preview && d.quality_notice && d.quality_notice.summary)
-        ? d.quality_notice
-        : null;
-      const qNoticePill = qNotice
-        ? (qNotice.discussion_url
-            ? `<a class="pill amber" href="${esc(qNotice.discussion_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="${esc(qNotice.summary)}">⚠️ ${LANG==='zh'?'质量提示':'Quality Notice'}</a>`
-            : `<span class="pill amber" title="${esc(qNotice.summary)}">⚠️ ${LANG==='zh'?'质量提示':'Quality Notice'}</span>`)
+      const sceneLbl = dsSceneLabel(d);
+      const embShort = dsEmbodimentShort(d);
+      const eyebrow = embShort ? `${sceneLbl} · ${embShort}` : sceneLbl;
+      const eyebrowFull = `${d.benchmark_id} · ${d.embodiment || ''}`;
+      const isSample = d.validation_scope === 'sample_verified' || d.storage_format === 'custom_adapter';
+      const displayEps = isSample && Number(d.declared_total_episodes || 0) > Number(d.episodes || 0)
+        ? Number(d.declared_total_episodes)
+        : Number(d.episodes || 0);
+      const epsTip = isSample && Number(d.declared_total_episodes || 0) > Number(d.episodes || 0)
+        ? (LANG==='zh' ? `上游源库 ${Number(d.declared_total_episodes).toLocaleString()} 条，已抽验 ${Number(d.episodes).toLocaleString()} 条` : `${Number(d.declared_total_episodes).toLocaleString()} upstream episodes (${Number(d.episodes).toLocaleString()} sample-verified)`)
         : '';
-      const pioneerPill = (!d.is_example && !d.is_preview && !d.is_superseded && d.is_scene_pioneer)
-        ? `<span class="pill green" title="${LANG==='zh'?'该场景前 1,000 条冷启动先驱贡献（1.5x 场景先驱权重）':'First-1,000-episode cold-start pioneer contribution for this scene (1.5x pioneer weight)'}">${sico('s-sprout','sm')} ${LANG==='zh'?'场景先驱':'Scene Pioneer'}</span>`
+      const turnsHtml = (!isSample && Number(d.supervised_turns || 0) > 0)
+        ? `<span class="ds-m-sep">·</span><span class="ds-m-item"><span class="ds-m-val">${dsCompactCount(d.supervised_turns)}</span><span class="ds-m-lbl">${LANG==='zh'?'轮次':'turns'}</span></span>`
+        : '';
+      const hfMeta = (CATALOG.impact && CATALOG.impact.repos && d.hf_dataset_id) ? CATALOG.impact.repos[d.hf_dataset_id] : null;
+      const dlHtml = (hfMeta && Number.isFinite(hfMeta.downloads) && hfMeta.downloads > 0)
+        ? `<span class="ds-m-dl" title="${LANG==='zh'?'近 30 天公开 HF 下载量':'30-day public HF downloads'}">↓ ${hfMeta.downloads.toLocaleString()}</span>`
         : '';
       return `
         <article class="ds-card ${hasReview?'clickable':''}"${hasReview ? ` onclick="handleDatasetCardClick('${esc(d.slug)}',event)"` : ''}>
-          <div class="ds-card-top">
-            <div>
-              <div class="sub-muted">${esc(d.benchmark_id)} · ${esc(d.embodiment)}</div>
-              <h3>${esc(d.title)}</h3>
+          <div class="ds-card-eyebrow">
+            <span class="ds-eyebrow-text" title="${esc(eyebrowFull)}">${esc(eyebrow)}</span>
+            ${dsFormatBadge(d)}
+          </div>
+          <div class="ds-card-body">
+            <h3 title="${esc(d.title)}">${esc(d.title)}</h3>
+            <p class="desc">${esc(d.summary)}</p>
+          </div>
+          <div class="ds-card-foot">
+            <div class="ds-metrics">
+              <div class="ds-m-left">
+                <span class="ds-m-item"${epsTip ? ` title="${esc(epsTip)}"` : ''}><span class="ds-m-val">${displayEps.toLocaleString()}</span><span class="ds-m-lbl">${LANG==='zh'?'轨迹':'eps'}</span></span>
+                ${turnsHtml}
+              </div>
+              ${dlHtml}
             </div>
-            ${statusBadge}
-          </div>
-          <p class="desc">${esc(d.summary)}</p>
-          <div class="meta-list">
-            ${Impact.pills(d)}
-            <span class="pill" title="${d.validation_scope === 'sample_verified' && (d.declared_total_episodes || 0) > d.episodes ? (LANG==='zh' ? `上游源库声明 ${Number(d.declared_total_episodes).toLocaleString()} eps，已抽验 ${d.episodes.toLocaleString()} eps / ${d.supervised_turns.toLocaleString()} turns` : `${Number(d.declared_total_episodes).toLocaleString()} declared upstream eps; ${d.episodes.toLocaleString()} eps / ${d.supervised_turns.toLocaleString()} turns sample-verified`) : ''}">${esc(datasetEpisodesPillText(d))}</span>
-            ${storageFormatPill(d)}
-            ${pioneerPill}
-            ${qNoticePill}
-            ${splitPill}
-            ${actionSpacePill(d)}
-            ${cotSignalPill(d)}
-            ${d.source_suite === 'RealWorld' ? outcomeTierPill(d) : ''}
-          </div>
-          ${cardTagsHtml}
-          <div class="ds-meta-line" title="${esc(who || 'Community')}">
-            ${sico('s-user','sm')}<span class="ds-author"><strong>${esc(who || 'Community')}</strong></span>
-          </div>
-          <div class="ds-actions">
-            ${reviewBtn}
-            ${d.hf_dataset_id && !d.is_example ? `<a class="btn sm" href="${esc(hfHref)}" target="_blank" rel="noopener">🤗 ${LANG==='zh'?'数据集':'Dataset'}</a>` : ''}
-            <button type="button" class="btn sm" onclick="openDatasetFeedbackModal('${esc(d.slug)}')" title="${LANG==='zh'?'交流训练实测效果、核验数据质量与原作者答疑':'Share training results, verify data quality & author Q&A'}">${sico('s-flask','sm')} ${LANG==='zh'?'讨论与训测效果':'Discuss & Results'}</button>
+            <div class="ds-traits">${dsConciseTraits(d)}</div>
+            <div class="ds-meta-line" title="${esc(author.full)}">
+              ${sico('s-user','sm')}<span class="ds-author">${esc(author.short)}</span>
+            </div>
+            <div class="ds-actions">
+              ${reviewBtn}
+              ${d.hf_dataset_id && !d.is_example ? `<a class="btn sm" href="${esc(hfHref)}" target="_blank" rel="noopener">🤗 ${LANG==='zh'?'数据集':'Dataset'}</a>` : ''}
+              <button type="button" class="btn sm ds-act-discuss" onclick="openDatasetFeedbackModal('${esc(d.slug)}')" title="${LANG==='zh'?'交流训练实测效果、核验数据质量与原作者答疑':'Share training results, verify data quality & author Q&A'}">${sico('s-flask','sm')} ${LANG==='zh'?'讨论':'Discuss'}</button>
+            </div>
           </div>
         </article>`;
     }).join('');
@@ -3829,7 +3915,7 @@ Please proceed step by step:
 1. Probe the source dataset structure and 1-2 sample episodes; identify whether it is real-robot or simulation, confirm camera views, coordinate frame, units, action space, gripper polarity, and train/eval split, then draft contract.json for my confirmation.
 2. Convert demonstrations into clean multi-turn decision episodes: select meaningful physical transition keyframes (pre-grasp, contact/grasp, lift/transport, alignment, release) or declared action chunks—never blind noisy subsampling.
 3. Generate grounded visual <think> rationales following datakit/skills/3-keyframe-rationale/SKILL.md using the actual decoded camera frames and current state (set cot_source="retrospective_synthetic", cot_pattern="keyframe_rationale", data_origin="teleop_demo" or "scripted_demo"; strictly enforce anti-leakage—never put GT actions or future outcome labels in user messages).
-4. For real-robot data, separate outcome_tier cleanly ("success_complete" vs "goal_directed_partial", or "split_by_episode_meta").
+4. For real-robot data, separate outcome_tier cleanly ("success_complete" vs "goal_directed_partial", or "split_by_episode_meta"). For simulation data, **simulation replay verification is strongly recommended**: replay the exported assistant actions back in the source simulator from the matching initial state (sample or full set) to verify they still solve the task, drop failed cuts, and record the replay pass rate (or note if no local simulator is available) in dataset_meta.notes.
 5. Build a 2-3 episode preview with build_review.py for my visual inspection, run python3 datakit/scripts/validate.py workspace/<slug> until PASS, then pack Hugging Face Parquet shards via pack_submission.py --format parquet (keeping 100% ownership in my HF repo) and prepare the lightweight PR in contributions/<slug>/.`
       : `请先完整阅读仓库里的 AGENTS.md、datakit/docs/data-format.md、datakit/docs/physical-contract.md、datakit/docs/collection-policy.md 以及 datakit/skills/3-keyframe-rationale/SKILL.md。
 我想把本地路径 <替换为你的已有 VLA / 示教数据路径> 的真机或仿真数据（如 LeRobot、RLDS、HDF5、ROS bag、MP4+JSON 等）通过 Relabel 转化为 ShareRUA 标准多轮 RUA 交互轨迹。
@@ -3838,7 +3924,7 @@ Please proceed step by step:
 1. 先探查原数据结构与 1-2 条样本，确认属于真机还是仿真、相机视角、坐标系、单位、动作空间、夹爪极性与 train/eval 划分，起草 contract.json 并停下来让我确认。
 2. 将高频连续示教转化为多轮决策轨迹：按物理状态切换点挑选关键帧（预抓取、接触/闭合、抬升/搬运、对齐、放置/释放）或清晰声明的动作块，避免机械等距盲抽。
 3. 严格按 datakit/skills/3-keyframe-rationale/SKILL.md，基于真实解码图像与当前状态补全关键帧视觉推演 <think>（标注 cot_source="retrospective_synthetic"、cot_pattern="keyframe_rationale"，data_origin 按实填 "teleop_demo" 或 "scripted_demo"；严守因果防泄露红线，user 消息绝不包含 GT 动作或未来结果标签）。
-4. 若为真机数据，请严格区分 outcome_tier（"success_complete" 与 "goal_directed_partial" 分开提交，或设 "split_by_episode_meta" 逐条标注）。
+4. 若为真机数据，请严格区分 outcome_tier（"success_complete" 与 "goal_directed_partial" 分开提交，或设 "split_by_episode_meta" 逐条标注）；若为仿真数据，**强烈建议做仿真回放校验**：将转换后的 assistant 动作序列放回原仿真器对应初始状态执行（抽样或全量），确认坐标系、夹爪极性与关键帧粒度仍能复现任务成功、剔除失效轨迹，并在 dataset_meta.notes 里记录回放通过率（若本地无仿真器请注明）。
 5. 先试转 2-3 条用 build_review.py 生成浏览器预览给我核对，再全量跑通 python3 datakit/scripts/validate.py workspace/<slug>（STATUS: PASS），最后用 pack_submission.py --format parquet 打包为 Hugging Face Parquet 分片（归属我自己的 HF 仓库）并准备仅含轻量 JSON 的 contributions/<slug>/ PR。`;
     openPromptDialog(`${sico('s-sparkles')} ${esc(LANG==='zh' ? '已有 VLA / 示教数据 Relabel 指令（真机 / 仿真通用）' : 'VLA & Demo Relabeling Prompt (Real & Sim)')}`, prompt);
     return;

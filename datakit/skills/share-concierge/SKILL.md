@@ -74,7 +74,7 @@ Wait for approval or corrections.
 
 - **New converter from unfamiliar raw data** (unless the user opted to run straight through):
   1. Write `contract.json`, `submission.json`, and `converter.py` (with a `--limit` option) outputting `rollouts.jsonl` + `frames/` into `workspace/<slug>/staging/`, following [`skills/2-convert-rollouts`](../2-convert-rollouts/SKILL.md) (and [`skills/3-keyframe-rationale`](../3-keyframe-rationale/SKILL.md) if adding rationales).
-  2. Convert 2-3 episodes, run `validate.py` and `build_review.py --max-episodes 3`, fix errors until `PASS`.
+  2. Convert 2-3 episodes, run `validate.py` and `build_review.py --max-episodes 3`, fix errors until `PASS`. For relabeled/converted **simulation** demonstrations, strongly recommend running a quick **simulation replay check** (re-executing the exported `assistant` actions in the source simulator from the matching initial state if installed locally) to confirm coordinate frames, gripper signs, and keyframe granularity still solve the task, and record the replay pass rate (or note no local simulator) in `dataset_meta.notes`.
   3. Give the user the path to `workspace/<slug>/staging/<dataset-name>.html` for a 30-second check (camera order, zero leakage, actions & gripper sign match the images) and wait for the green light.
 - **Repacking already-validated ShareRUA data** (e.g. JSONL -> Parquet): proceed directly to Step 4 & Step 5 without an extra mid-run pause (stop only if validation or read-back verification fails).
 
@@ -95,7 +95,7 @@ Wait for approval or corrections.
    - Tier 3 (`Custom + Adapter`, zero re-upload): `python3 datakit/scripts/pack_submission.py workspace/<slug> --format custom_adapter` (stages `submission.json`, `contract.json`, sample-verified `validation_report.json`, and `converter.py` into `contributions/<slug>/`, and builds the sample HTML for local inspection).
 2. **Pre-PR Final Summary & Confirmation (required before opening a formal PR)**:
    Present one concise summary of the actual results and wait for the user's explicit confirmation before opening the formal PR (and before uploading/overwriting on Hugging Face if not already approved in Step 2):
-   - **Actual packed stats**: episode count, supervised turns, image count, format tier, shard count & total size (before/after comparison if repacking an existing HF repo), validation `PASS` and any warnings;
+   - **Actual packed stats**: episode count, supervised turns, image count, format tier, shard count & total size (before/after comparison if repacking an existing HF repo), validation `PASS`, simulation replay check result (if applicable for relabeled sim demos), and any warnings;
    - **Preview & portal check**: path/URL to `<dataset-name>.html` plus optional local portal preview command (`python3 -m http.server 8766 -d portal/site`);
    - **Publish & PR actions to execute**: exact HF target (overwrite `main` / separate branch / new repo / untouched for `Custom + Adapter`), exact Git files to commit (`contributions/<slug>/` only), target PR title/branch, and how any existing PR on the same slug will be handled.
 3. Once confirmed, execute the approved upload (for Tier 1/2), run `python3 portal/scripts/audit_pr.py contributions/<slug> --verify-hf --verify-content --markdown`, and open the formal PR (or give clean manual commands from [submission.md](../../docs/submission.md#3-packaging-upload-and-pr) if the user prefers running them manually).

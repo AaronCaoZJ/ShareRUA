@@ -93,3 +93,15 @@ For non-direct-action RUA datasets, add the optional execution interface layer t
 The action DoF shown on the portal and dataset card is the sum of all `action_spec.fields[].shape` products (7 in this example).
 
 In `rollouts.jsonl`, write state in `user` text and actions in `assistant` using the same named keys as the contract fields.
+
+---
+
+## 4. Simulation Replay Verification (Strongly Recommended for Relabeled Sim Data)
+
+When converting or relabeling high-frequency **simulation** demonstrations (VLA datasets, teleop, or scripted demos) into sparse keyframes, action chunks, or transformed coordinate frames, static JSON validation alone cannot catch subtle physical bugs such as axis/quaternion order mismatches, inverted gripper signs, unit scaling errors, or overly sparse keyframe cuts that miss critical grasp contacts.
+
+Whenever the source simulator is available locally, **simulation replay verification is strongly recommended** before bulk packaging:
+1. Reset the source simulator to each episode's original initial state (`layout_id` / `seed` / `init_state`).
+2. Feed the exported ShareRUA `assistant` action sequence (keyframe targets, action chunks, or tool calls) back into the simulator step by step.
+3. Verify that replaying the exported actions still achieves task success (`success == true`) and that replayed observations/EEF states match the stored frames; drop or adjust trajectories that fail due to keyframe downsampling or coordinate transformation.
+4. Record the replay pass rate (e.g., `replayed 5/5 sample episodes, 100% success` or full-set replay rate)—or note briefly if the simulator was unavailable locally—in `submission.json -> dataset_meta.notes` and your PR description.

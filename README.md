@@ -74,7 +74,7 @@ If you prefer writing your own converter directly:
    python3 datakit/scripts/validate.py workspace/<slug>
    python3 datakit/scripts/build_review.py workspace/<slug> --max-episodes 5
    ```
-   Open `workspace/<slug>/staging/<dataset-name>.html` in your browser to verify synchronized camera order, zero leakage in the `USER` panel, and accurate actions in the `ASSISTANT` panel.
+   Open `workspace/<slug>/staging/<dataset-name>.html` in your browser to verify synchronized camera order, zero leakage in the `USER` panel, and accurate actions in the `ASSISTANT` panel. For relabeled or converted **simulation** demonstrations, running a **simulation replay check** (re-executing exported `assistant` actions in the source simulator from the matching initial state and recording the pass rate in `dataset_meta.notes`) is strongly recommended; see [`datakit/docs/physical-contract.md`](datakit/docs/physical-contract.md#4-simulation-replay-verification-strongly-recommended-for-relabeled-sim-data).
 4. **Pack into Hugging Face Parquet shards, upload to your own Hugging Face, and open a lightweight PR**:
    ```bash
    # Pack staging/ into workspace/<slug>/hf_dataset/data/*.parquet (~256 MiB/shard, zero loose frames/),

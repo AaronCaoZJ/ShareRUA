@@ -12,6 +12,7 @@ Use only for `offline_demo_converted` datasets that add rationales (`cot_source:
 - Propose candidates from physical transitions: gripper open/close commands, velocity or direction changes, pre-grasp alignment, lift/transport, placement alignment, release, withdrawal.
 - Do not subsample every N-th frame blindly.
 - Confirm selected keyframes against the synchronized camera views.
+- **For simulation demos (strongly recommended)**: replay the selected keyframe/chunk `assistant` action sequence back in the source simulator from the matching initial state before bulk rationale generation to verify that the downsampled actions still succeed in simulation (record the replay result in `dataset_meta.notes`, or note if the simulator is unavailable locally).
 
 ## 2. Write Grounded Rationales
 
