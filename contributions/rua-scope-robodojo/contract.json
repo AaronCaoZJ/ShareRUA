@@ -1,0 +1,75 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "arx_x5_dual_arm",
+  "execution_paradigm": "cli_coding_agent",
+  "cameras": [
+    {
+      "id": "observation_panel",
+      "role": "A single 1280 × 960 RGB image combining three synchronous 640 × 480 views.",
+      "resolution": [
+        1280,
+        960
+      ],
+      "notes": "Head camera at (0, 0), left wrist at (640, 0), right wrist at (0, 480). The lower-right tile is blank. Tile coordinates are top-left pixel offsets. SAM3 boxes, when present, are expressed per original view in the observation text."
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "world",
+    "fields": [
+      {
+        "name": "robot_state.{left,right}.position",
+        "shape": [
+          3
+        ],
+        "unit": "m",
+        "description": "Current arm flange position in world coordinates. The nominal jaw center is recorded separately."
+      },
+      {
+        "name": "robot_state.{left,right}.quaternion_wxyz",
+        "shape": [
+          4
+        ],
+        "unit": "unit quaternion",
+        "description": "Current flange orientation in scalar-first w, x, y, z order."
+      },
+      {
+        "name": "robot_state.{left,right}.opening",
+        "shape": [
+          1
+        ],
+        "unit": "normalized",
+        "description": "Gripper opening, 0 closed and 1 open."
+      },
+      {
+        "name": "robot_state.{left,right}.nominal_jaw_center_world_m",
+        "shape": [
+          3
+        ],
+        "unit": "m",
+        "description": "Nominal midpoint between the jaws in the world frame."
+      }
+    ]
+  },
+  "action_spec": {
+    "control_mode": "native_cli_tool_calls",
+    "coordinate_frame": "world",
+    "fields": [
+      {
+        "name": "bash.command",
+        "unit": "string",
+        "description": "Shell program sent to the simulated agent runtime. A program may inspect observations, define a helper or issue multiple Python robot commands. Motion targets use absolute world positions in metres and explicit approach and jaw-line directions. Respect the target_frame argument, including jaw_center and reset. Gripper opening ranges from 0 (closed) to 1 (open)."
+      }
+    ]
+  },
+  "runtime_spec": {
+    "sandbox_type": "cli_wrapper",
+    "helper_symbols": [
+      "bash",
+      "robot.tools.move_pose",
+      "robot.tools.set_gripper"
+    ],
+    "action_granularity": "program_block",
+    "active_vision_tools": false,
+    "helper_api_doc": "Each assistant turn sends one bash call. The tool message with the same ID contains the execution receipt. The next user message carries the next visual observation. Paths under /ora/observation are virtual paths in the original simulator. Commands depend on session state and must be treated as data."
+  }
+}
