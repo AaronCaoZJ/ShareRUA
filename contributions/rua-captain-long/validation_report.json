@@ -1,0 +1,127 @@
+{
+  "schema_version": "sharerua.validation.v1",
+  "status": "PASS",
+  "storage_format": "parquet",
+  "validated_at": "2026-12-13T16:24:45Z",
+  "stats": {
+    "episodes": 588,
+    "unique_physical_episodes": 588,
+    "messages": 16808,
+    "assistant_turns": 8110,
+    "supervised_turns": 2612,
+    "masked_assistant_turns": 5498,
+    "image_references": 7906,
+    "tool_returned_images": 7262,
+    "unique_images_decoded": 7604,
+    "cameras_declared": 2,
+    "contract_has_eef_state": true,
+    "observation_turns_with_state": 2036,
+    "episodes_with_tools": 588,
+    "tool_call_turns": 7638,
+    "total_tool_calls": 7638,
+    "tool_response_messages": 7522,
+    "turns_with_think_rationale": 8049,
+    "avg_rationale_words": 41.4,
+    "json_structured_action_turns": 0,
+    "unique_tasks": 9,
+    "unique_layouts": 411,
+    "episodes_with_layout_id": 588,
+    "episodes_missing_layout_id": 0,
+    "max_episodes_per_layout": 5,
+    "layout_cap_limit": 10,
+    "layouts_over_cap": 0,
+    "top_over_cap_layouts": [],
+    "success_episodes": 588,
+    "outcome_tier_counts": {
+      "success_complete": 0,
+      "goal_directed_partial": 0,
+      "unlabeled": 588
+    },
+    "split_counts": {
+      "train": 0,
+      "eval": 588,
+      "unlabeled": 0
+    },
+    "turns_per_episode": {
+      "min": 2,
+      "median": 14,
+      "mean": 13.8,
+      "max": 28
+    },
+    "turn_histogram": {
+      "1": 0,
+      "2-5": 7,
+      "6-10": 149,
+      "11-20": 384,
+      "21-50": 48,
+      "51+": 0
+    },
+    "avg_images_per_episode": 13.4
+  },
+  "hashes": {
+    "rollouts_jsonl_sha256": null,
+    "contract_json_sha256": "7206a3e769be95c7a823756cfd54166b64a21d310e69a88e30a4dd4b81a0d9d8",
+    "submission_json_sha256": "4ca31a6474fa2c8e0c31a5e23cbcc15bd70dd14a345dfe61754af11945ca9b03"
+  },
+  "checks": {
+    "chat_roles_and_boundaries": true,
+    "tool_call_pairing_ok": true,
+    "all_referenced_images_decoded": true,
+    "causal_user_anti_leakage": true,
+    "holdout_split_check": true,
+    "layout_diversity_cap_ok": true,
+    "outcome_tier_separation_ok": true
+  },
+  "errors": [],
+  "error_count": 0,
+  "warnings": [
+    "rollouts.jsonl:146 (libero_10_7_seed-1002-ad0653): user message 1 has 1 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:319 (libero_10_2_seed-1002-5e5092): user message 1 has 1 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:422 (libero_10_2_seed-1031-a88c93): user message 1 has 1 images, while contract.json declares 2 cameras",
+    "rollouts.jsonl:549 (libero_10_6_seed-1128-eee422): user message 1 has 1 images, while contract.json declares 2 cameras"
+  ],
+  "warning_count": 4,
+  "parquet_shards": [
+    {
+      "path": "data/eval-00000-of-00005.parquet",
+      "split": "eval",
+      "episodes": 130,
+      "images": 1753,
+      "size_bytes": 243703952,
+      "sha256": "e26f980f5e1ea46c8b4c07c0a3a7369582d7643fe8f95c5d04f99b445824c6c3"
+    },
+    {
+      "path": "data/eval-00001-of-00005.parquet",
+      "split": "eval",
+      "episodes": 132,
+      "images": 1725,
+      "size_bytes": 241185922,
+      "sha256": "92b9403c58f5d0bb60e4c9442d4a01993550c5c55217c74c3d4d7489af1b2e7c"
+    },
+    {
+      "path": "data/eval-00002-of-00005.parquet",
+      "split": "eval",
+      "episodes": 137,
+      "images": 1810,
+      "size_bytes": 243032195,
+      "sha256": "f78942d23c7c6d7684c01c79207db01400fbf2f22e684a011f1abfb43cc84611"
+    },
+    {
+      "path": "data/eval-00003-of-00005.parquet",
+      "split": "eval",
+      "episodes": 126,
+      "images": 1762,
+      "size_bytes": 243091616,
+      "sha256": "f54eaecb6d68e551206d82f7a93b739bcf21632adb62698ac4d5953d5fe654f6"
+    },
+    {
+      "path": "data/eval-00004-of-00005.parquet",
+      "split": "eval",
+      "episodes": 63,
+      "images": 856,
+      "size_bytes": 115258204,
+      "sha256": "39dbdc879037eb72209f7b0b3cd047dcfd82c32074981acdd983f87129497ce2"
+    }
+  ],
+  "validation_scope": "full"
+}

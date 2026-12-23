@@ -1,0 +1,49 @@
+{
+  "schema_version": "sharerua.submission.v1",
+  "slug": "rua-captain-long",
+  "title": "CaPtain LIBERO-10 holdout",
+  "summary": "CaPtain agents solve long-horizon manipulation tasks in LIBERO-10. These evaluation episodes preserve head and wrist images, Python tool calls and the observations returned by the simulator.",
+  "benchmark_id": "libero",
+  "source_track": "native_agentic",
+  "cot_source": "native",
+  "contribution_type": "public_dataset_conversion",
+  "contributors": [
+    {
+      "name": "Yijia Fan and the CaPtain team",
+      "affiliation": "MMLab, The Chinese University of Hong Kong and NovaXBot",
+      "role": "Original data"
+    },
+    {
+      "name": "ShareRUA Maintainers",
+      "github": "rua-index",
+      "affiliation": "StarVLA Community",
+      "role": "Curation, conversion and validation"
+    }
+  ],
+  "hf_dataset_id": "shareRUA/libero-long-captain-eval",
+  "license": "MIT",
+  "source_dataset_url": "https://huggingface.co/datasets/YijiaFan/CaPtain-SFT-Data",
+  "dataset_split": "eval",
+  "training_eligible": false,
+  "holdout_verified": true,
+  "holdout_statement": "LIBERO-10 is reserved for evaluation and has no shared episode IDs with the training package.",
+  "dataset_meta": {
+    "data_origin": "public_dataset_conversion",
+    "rollout_method": "captain-sft",
+    "cot_pattern": "code_execution_trace",
+    "environment": "libero",
+    "language": "en",
+    "success_filter": "success_only",
+    "source_dataset_name": "YijiaFan/CaPtain-SFT-Data",
+    "source_revision": "7cd5e783b9d53e2f5083b3557be852c11882c1dd",
+    "source_attribution": "Yijia Fan and the CaPtain team released the CaPtain SFT data, including the native reasoning and Python calls. ShareRUA Maintainers (StarVLA Community) selected successful LIBERO trajectories, removed non-trajectory QA and host context, paired recorded calls with their results, and validated the conversion.",
+    "notes": "We excluded visual QA and selected the last request context for each of 588 successful LIBERO-10 episodes in `data/sft.jsonl`. We removed host context and general coding-agent instructions, retaining the robot task and API. Python calls and returned observations are paired by the recorded call ID. A last call without a recorded response remains the end of the trace. Original camera order, images, train/eval assignment and supervision indices are preserved.",
+    "task_families": [
+      "libero_10"
+    ],
+    "policy_or_agent": "CaPtain source agents",
+    "execution_paradigm": "code_as_policy",
+    "trace_fidelity": "sanitized_native"
+  },
+  "hf_revision": "08cb4efdc5fed7c65293d47ef97a7e977a22eb59"
+}
