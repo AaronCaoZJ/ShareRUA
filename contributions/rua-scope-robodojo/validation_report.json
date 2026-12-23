@@ -1,0 +1,334 @@
+{
+  "schema_version": "sharerua.validation.v1",
+  "status": "PASS",
+  "storage_format": "parquet",
+  "validated_at": "2026-12-23T07:48:05Z",
+  "stats": {
+    "episodes": 132,
+    "unique_physical_episodes": 132,
+    "messages": 12825,
+    "assistant_turns": 4275,
+    "supervised_turns": 3823,
+    "masked_assistant_turns": 452,
+    "image_references": 10841,
+    "tool_returned_images": 0,
+    "unique_images_decoded": 6849,
+    "cameras_declared": 1,
+    "contract_has_eef_state": true,
+    "observation_turns_with_state": 6167,
+    "episodes_with_tools": 132,
+    "tool_call_turns": 4275,
+    "total_tool_calls": 4275,
+    "tool_response_messages": 4275,
+    "turns_with_think_rationale": 0,
+    "avg_rationale_words": 0.0,
+    "json_structured_action_turns": 0,
+    "unique_tasks": 13,
+    "unique_layouts": 15,
+    "episodes_with_layout_id": 132,
+    "episodes_missing_layout_id": 0,
+    "max_episodes_per_layout": 10,
+    "layout_cap_limit": 10,
+    "layouts_over_cap": 0,
+    "top_over_cap_layouts": [],
+    "success_episodes": 132,
+    "outcome_tier_counts": {
+      "success_complete": 0,
+      "goal_directed_partial": 0,
+      "unlabeled": 132
+    },
+    "split_counts": {
+      "train": 0,
+      "eval": 132,
+      "unlabeled": 0
+    },
+    "turns_per_episode": {
+      "min": 3,
+      "median": 21.5,
+      "mean": 32.4,
+      "max": 184
+    },
+    "turn_histogram": {
+      "1": 0,
+      "2-5": 16,
+      "6-10": 24,
+      "11-20": 22,
+      "21-50": 46,
+      "51+": 24
+    },
+    "avg_images_per_episode": 82.1
+  },
+  "hashes": {
+    "rollouts_jsonl_sha256": "a8de0cdecaaaa249f7aa369464ab08a7d98fde8dd02ebd6fde276236b174b23e",
+    "contract_json_sha256": "b02a2041210e6d6b10b794f8e80453062e5e2dc573580dcba13735ec91267e76",
+    "submission_json_sha256": "8565b75dfc447b91b8455666064b9b1b8fcbd735ac3e80c41cea07da26c66195"
+  },
+  "checks": {
+    "chat_roles_and_boundaries": true,
+    "tool_call_pairing_ok": true,
+    "all_referenced_images_decoded": true,
+    "causal_user_anti_leakage": true,
+    "no_host_path_or_prompt_leakage": true,
+    "holdout_split_check": true,
+    "layout_diversity_cap_ok": true,
+    "outcome_tier_separation_ok": true
+  },
+  "errors": [],
+  "error_count": 0,
+  "warnings": [
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 0 has 3 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 3 has 3 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 6 has 3 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 9 has 3 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 12 has 5 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 15 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 18 has 5 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 21 has 5 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 24 has 5 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 27 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 30 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 33 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 36 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 39 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 42 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 45 has 5 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 48 has 5 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 51 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 54 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 57 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 60 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 63 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 66 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 69 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 72 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 75 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 78 has 5 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 81 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 84 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 87 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 90 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 93 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 96 has 5 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 99 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 102 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 105 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 108 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 111 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 114 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 117 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 120 has 5 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 123 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 126 has 5 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 129 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 132 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 135 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 138 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 141 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 144 has 5 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:63 (scope-pack-objects-into-box-234eea26da): user message 147 has 4 images, while contract.json declares 1 cameras"
+  ],
+  "warning_count": 1960,
+  "validation_scope": "full",
+  "parquet_shards": [
+    {
+      "path": "data/eval-00000-of-00025.parquet",
+      "split": "eval",
+      "episodes": 23,
+      "images": 235,
+      "size_bytes": 331656300,
+      "sha256": "fe29b1ed0b2c8171eadb16d78c74646d40a3b042b7ee6ce7daf92d9a34faaaf8"
+    },
+    {
+      "path": "data/eval-00001-of-00025.parquet",
+      "split": "eval",
+      "episodes": 10,
+      "images": 211,
+      "size_bytes": 327449864,
+      "sha256": "4a066619571c3935bebc80ef751e62412462120aac8a92e105755453c1705437"
+    },
+    {
+      "path": "data/eval-00002-of-00025.parquet",
+      "split": "eval",
+      "episodes": 6,
+      "images": 282,
+      "size_bytes": 351174165,
+      "sha256": "449ef2a26fad9e2631e9ec5bf01788c592a56b62b5ddb85539ceaba21bab103b"
+    },
+    {
+      "path": "data/eval-00003-of-00025.parquet",
+      "split": "eval",
+      "episodes": 17,
+      "images": 244,
+      "size_bytes": 342126284,
+      "sha256": "50498bca89cdb5f63b0332e54a1ee119b73edd107285f26454aaa8af89529ec5"
+    },
+    {
+      "path": "data/eval-00004-of-00025.parquet",
+      "split": "eval",
+      "episodes": 6,
+      "images": 192,
+      "size_bytes": 260501084,
+      "sha256": "07f47651b50eab04db3476f737d3cf861f6178fbff3b9cac1252014cdff035a6"
+    },
+    {
+      "path": "data/eval-00005-of-00025.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 480,
+      "size_bytes": 164817800,
+      "sha256": "17a4493c512013705c37f3cc0e05d07bc66a759894e03d3a7f7a143a4c9668c3"
+    },
+    {
+      "path": "data/eval-00006-of-00025.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 724,
+      "size_bytes": 266095589,
+      "sha256": "500302194859172db839d709be5047887e9201e1ec6d85fc987add24c3a409e9"
+    },
+    {
+      "path": "data/eval-00007-of-00025.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 407,
+      "size_bytes": 176726151,
+      "sha256": "82fa37773731bbebe4eadcb92d17ded033a3a3a9e61fd882eb9395588dd81183"
+    },
+    {
+      "path": "data/eval-00008-of-00025.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 184,
+      "size_bytes": 92120727,
+      "sha256": "b083c9ea9ac469548901a42fc4787bb3b42069ed4fcaf30cb4605e78cb1e1638"
+    },
+    {
+      "path": "data/eval-00009-of-00025.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 766,
+      "size_bytes": 282370274,
+      "sha256": "832f00918b0710bf595e3937d36b42f8a4ad8de0de80b5ea0822a100df1e41d3"
+    },
+    {
+      "path": "data/eval-00010-of-00025.parquet",
+      "split": "eval",
+      "episodes": 5,
+      "images": 549,
+      "size_bytes": 233999390,
+      "sha256": "fcdc5a848a01a1584bcbe195dc0af8e0146a071f5e952c17e7226da23e76e636"
+    },
+    {
+      "path": "data/eval-00011-of-00025.parquet",
+      "split": "eval",
+      "episodes": 10,
+      "images": 249,
+      "size_bytes": 263559309,
+      "sha256": "d0a75389f743abae2a9bf1661e61fa44bcf16028252b6c770506680d259456eb"
+    },
+    {
+      "path": "data/eval-00012-of-00025.parquet",
+      "split": "eval",
+      "episodes": 7,
+      "images": 221,
+      "size_bytes": 335214404,
+      "sha256": "8d3b3f795c0a07440758ee3c56b27d897fd117c78b74a0ffba2925bdef9ec5ee"
+    },
+    {
+      "path": "data/eval-00013-of-00025.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 571,
+      "size_bytes": 256937322,
+      "sha256": "6569c29ed427c28531f85e31624eb15cea695051954b321bf93463d74632f73f"
+    },
+    {
+      "path": "data/eval-00014-of-00025.parquet",
+      "split": "eval",
+      "episodes": 5,
+      "images": 396,
+      "size_bytes": 356769149,
+      "sha256": "a7e79ed063eb275e74f7b7dbf91f4ceb6419e97adc49cd380989166cfe7b68d3"
+    },
+    {
+      "path": "data/eval-00015-of-00025.parquet",
+      "split": "eval",
+      "episodes": 14,
+      "images": 428,
+      "size_bytes": 341892997,
+      "sha256": "23639ef6f8fad8f7ea2c52ffb731a4ce157eaafec7bc647bc588cc9da2755fe6"
+    },
+    {
+      "path": "data/eval-00016-of-00025.parquet",
+      "split": "eval",
+      "episodes": 8,
+      "images": 74,
+      "size_bytes": 97491003,
+      "sha256": "e4db4fbeb4c7d2dd48a7f8b6cc3a2f9bba20d1ded97f3cda519424ceefbd0eb4"
+    },
+    {
+      "path": "data/eval-00017-of-00025.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 694,
+      "size_bytes": 135535024,
+      "sha256": "4d0b5c58d5b124ecd6405ea5d69a342bc3eb9f658d911395399040a80fb0d8c2"
+    },
+    {
+      "path": "data/eval-00018-of-00025.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 726,
+      "size_bytes": 174428443,
+      "sha256": "29cac9eb7d681eaeec670bba4430955436f8b40a97bf51221656c966d5f084b4"
+    },
+    {
+      "path": "data/eval-00019-of-00025.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 756,
+      "size_bytes": 241444364,
+      "sha256": "1b46e308d066a9a06673206cd9ab9af95097ee19378d1e570ce729ac09acefc1"
+    },
+    {
+      "path": "data/eval-00020-of-00025.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 135,
+      "size_bytes": 59132760,
+      "sha256": "a5de37e5ded2669fd6042aae64ee9937053d276a46df191795969549a1d97518"
+    },
+    {
+      "path": "data/eval-00021-of-00025.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 825,
+      "size_bytes": 209637773,
+      "sha256": "74e55291913d11821e8fa08db3220d853fc109dc25ef1b07baf85bbb21be98d6"
+    },
+    {
+      "path": "data/eval-00022-of-00025.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 138,
+      "size_bytes": 53912197,
+      "sha256": "db4b2f02c71718ae32ff1d8bc196ce2309560096ce539ce8fa56771c487ce6c1"
+    },
+    {
+      "path": "data/eval-00023-of-00025.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 937,
+      "size_bytes": 208593604,
+      "sha256": "0b784dcd41569349ed841000e06daf3a235ec8dfb186664a39dbe746ce8f894c"
+    },
+    {
+      "path": "data/eval-00024-of-00025.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 417,
+      "size_bytes": 83097075,
+      "sha256": "a4c6b7980bf58bc46b532fa8948c2964d030105b5bd85c7a4d6086067cc91599"
+    }
+  ]
+}

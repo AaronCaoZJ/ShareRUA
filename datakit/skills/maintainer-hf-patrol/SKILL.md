@@ -50,8 +50,8 @@ Always confirm with the maintainer before modifying `contributions/<slug>/`:
    python3 portal/scripts/hf_health_patrol.py --sync <slug> --revision <40-char-sha>
    ```
 2. If the upstream commit added or removed episodes, check the changed shard row counts (e.g., via Parquet metadata) and update `validation_report.json -> stats.episodes` (and per-shard `episodes` if recorded) so portal telemetry stays accurate.
-3. Verify the synced contribution passes strict remote audit:
+3. Verify the synced contribution passes strict remote audit (it also reports the actual episode and supervised-turn counts if `stats` is stale):
    ```bash
-   python3 portal/scripts/audit_pr.py contributions/<slug> --verify-hf --markdown
+   python3 portal/scripts/audit_pr.py contributions/<slug> --verify-hf --verify-content --markdown
    ```
 4. Run `python3 portal/tests/test_datakit.py -v` and `python3 portal/scripts/build_site.py`, then review `git diff contributions/<slug>/` before committing or opening a sync PR.

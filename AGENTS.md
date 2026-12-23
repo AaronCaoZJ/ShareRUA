@@ -60,7 +60,7 @@ python3 datakit/scripts/validate.py workspace/<slug>
 python3 datakit/scripts/build_review.py workspace/<slug> --max-episodes 5
 python3 datakit/scripts/pack_submission.py workspace/<slug>
 python3 datakit/scripts/unpack_parquet.py /path/to/hf_repo --out /path/to/unpacked
-python3 portal/scripts/audit_pr.py contributions/<slug> --verify-hf --markdown
+python3 portal/scripts/audit_pr.py contributions/<slug> --verify-hf --verify-content --markdown
 python3 portal/scripts/hf_health_patrol.py --markdown
 python3 portal/scripts/build_site.py
 ```

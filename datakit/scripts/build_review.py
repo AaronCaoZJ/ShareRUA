@@ -5,11 +5,13 @@ from __future__ import annotations
 import argparse
 import base64
 from concurrent.futures import ThreadPoolExecutor
+import html
 import io
 import json
 import mimetypes
 import os
 import random
+import re
 import shutil
 import subprocess
 import sys
@@ -632,13 +634,17 @@ main{max-width:1440px;margin:0 auto;padding:20px 26px 56px}
 .ecard .title{font-size:13px;font-weight:650;color:var(--ink);display:block;margin-bottom:3px;word-break:break-word}
 .ecard .meta{font-size:11.5px;color:var(--ink2);overflow-wrap:anywhere;word-break:break-word;line-height:1.45}
 .viewer{background:var(--card);border:1px solid var(--ring);border-radius:13px;padding:18px;min-width:0}
-.vhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}
-.ctrls{display:flex;gap:7px;align-items:center;flex-wrap:wrap;flex-shrink:0}
-.btn{font-size:12.5px;padding:5px 12px;border-radius:8px;border:1px solid var(--ring);background:#fff;color:var(--ink)}
+.vhead{display:flex;align-items:center;gap:8px;margin-bottom:9px;min-width:0}
+.vhead .badges{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0}
+.vhead .badges::-webkit-scrollbar{display:none}
+.vhead .badge{flex-shrink:0;white-space:nowrap}
+.nav-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid var(--ring)}
+.ctrls{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.btn{font-size:12.5px;padding:5px 11px;border-radius:8px;border:1px solid var(--ring);background:#fff;color:var(--ink);white-space:nowrap}
 .btn:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}
 .btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
 .btn.pri:hover{color:#fff;filter:brightness(1.06)}
-.strip{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid var(--ring)}
+.strip{display:flex;gap:5px;flex-wrap:wrap;align-items:center;flex:1;min-width:0;margin:0;padding:0;border:0}
 .strip button{border:1px solid var(--ring);min-width:30px;height:28px;padding:0 7px;border-radius:6px;font:600 12px var(--mono);background:var(--surface);color:var(--ink2)}
 .strip button.sup{border-color:#bfd4fe}
 .strip button.on{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -703,13 +709,15 @@ details.drawer pre{margin-top:10px;max-height:300px;overflow:auto}
     <section class="viewer">
       <div class="vhead">
         <div class="badges" id="epBadges"></div>
+      </div>
+      <div class="nav-row">
         <div class="ctrls">
           <button class="btn" id="prevBtn">◀ 上一轮</button>
           <button class="btn pri" id="playBtn">▶ 播放</button>
           <button class="btn" id="nextBtn">下一轮 ▶</button>
         </div>
+        <div class="strip" id="stripBox" aria-label="对话轮次时间轴"></div>
       </div>
-      <div class="strip" id="stripBox" aria-label="对话轮次时间轴"></div>
       <div class="io-grid">
         <div class="panel">
           <div class="panel-head">
@@ -845,7 +853,7 @@ function renderEpList(){
     if(layoutTag) bits.push(`layout:${layoutTag}`);
     return `
     <button class="ecard ${i===epIdx?'on':''}" onclick="selectEp(${i})">
-      <div class="top"><span class="ep-uid" onmouseenter="showUidPop(this,${i})" onmouseleave="scheduleUidPopHide()">#${i+1} · ${esc(ep.uid)}</span><span class="ep-turns">${ep.supervised_turns}/${ep.num_turns} turns</span></div>
+      <div class="top"><span class="ep-uid" onmouseenter="showUidPop(this,${i})" onmouseleave="scheduleUidPopHide()">#${i+1} · ${esc(ep.uid)}</span><span class="ep-turns">${esc(ep.supervised_turns)}/${esc(ep.num_turns)} turns</span></div>
       <span class="title">${esc(ep.task)}</span>
       <div class="meta"${rawLayout ? ` title="${esc('layout:' + rawLayout)}"` : ''}>${esc(bits.join(' · '))}</div>
     </button>`;
@@ -885,7 +893,7 @@ function selectEp(i){
     $('contractBox').textContent = JSON.stringify(ep.contract, null, 2);
   }
   $('stripBox').innerHTML = ep.turns.map((t, j) =>
-    `<button class="${t.supervised?'sup':'masked'}" onclick="stopPlay();selectTurn(${j})" title="Turn #${t.turn_number} (${t.supervised?'Supervised':'Context only'})">${t.turn_number}</button>`
+    `<button class="${t.supervised?'sup':'masked'}" onclick="stopPlay();selectTurn(${j})" title="Turn #${esc(t.turn_number)} (${t.supervised?'Supervised':'Context only'})">${esc(t.turn_number)}</button>`
   ).join('');
   selectTurn(0);
 }
@@ -896,19 +904,21 @@ function selectTurn(k){
   turnIdx = Math.max(0, Math.min(ep.turns.length - 1, k));
   const t = ep.turns[turnIdx];
   const totalT = ep.total_turns || ep.num_turns || ep.turns.length;
-  const sampledNote = ep.turns.length < totalT ? ` · 抽样 ${ep.turns.length} 轮` : '';
+  const sampledNote = ep.turns.length < totalT ? ` (抽样 ${ep.turns.length})` : '';
 
   const em = ep.meta || {};
-  const layoutTag = em.layout_id || em.initial_state_id || em.scene_id || em.seed || '';
+  const rawLayout = String(em.layout_id || em.initial_state_id || em.scene_id || em.seed || '');
+  const layoutTag = rawLayout.length > 16 ? `${rawLayout.slice(0, 14)}…` : rawLayout;
   const ann = t.turn_annotation;
   $('epBadges').innerHTML = [
     `<span class="badge blue uid-chip" title="${esc(ep.uid)}">${esc(ep.uid)}</span>`,
-    `<span class="badge">轮次 #${t.turn_number} / ${totalT}${sampledNote} (msg #${t.assistant_msg_index})</span>`,
+    `<span class="badge" title="assistant msg #${esc(t.assistant_msg_index)}">轮次 #${esc(t.turn_number)} / ${esc(totalT)}${sampledNote}</span>`,
     ann && ann.kind ? `<span class="badge warn">tag: ${esc(ann.kind)}</span>` : '',
-    layoutTag ? `<span class="badge">layout: ${esc(layoutTag)}</span>` : '',
+    layoutTag ? `<span class="badge" title="layout: ${esc(rawLayout)}">layout: ${esc(layoutTag)}</span>` : '',
     em.split ? `<span class="badge ${em.split === 'eval' ? 'warn' : 'ok'}">split: ${esc(em.split)}</span>` : '',
-    em.outcome_tier ? `<span class="badge ${em.outcome_tier === 'success_complete' ? 'ok' : 'warn'}">${esc(em.outcome_tier)}</span>` : '',
-    em.success_evidence ? `<span class="badge ok">${esc(em.success_evidence)}</span>` : ''
+    em.outcome_tier
+      ? `<span class="badge ${em.outcome_tier === 'success_complete' ? 'ok' : 'warn'}"${em.success_evidence ? ` title="${esc(em.success_evidence)}"` : ''}>${esc(em.outcome_tier)}</span>`
+      : (em.success_evidence ? `<span class="badge ok">${esc(em.success_evidence)}</span>` : '')
   ].join('');
 
   $('prevBtn').disabled = turnIdx === 0;
@@ -929,7 +939,7 @@ function selectTurn(k){
   const camGridCls = nCams <= 1 ? 'cams single' : (nCams % 2 === 1 ? 'cams odd' : 'cams');
   const camsHtml = nCams
     ? `<div class="lbl">${hasToolResps ? '观测与工具返回图像（点击图片放大）' : '同步相机观测（点击图片放大）'}</div><div class="${camGridCls}">${t.images.map(im =>
-        `<figure><img src="${im.data}" alt="${esc(im.camera)}" onclick="zoomImg(this.src)"><figcaption title="${esc(im.path)}">${esc(im.camera)}</figcaption></figure>`
+        `<figure><img src="${esc(im.data)}" alt="${esc(im.camera)}" onclick="zoomImg(this.src)"><figcaption title="${esc(im.path)}">${esc(im.camera)}</figcaption></figure>`
       ).join('')}</div>`
     : `<div class="lbl">观测图像</div><pre class="box">(本轮无新增图片)</pre>`;
 
@@ -970,7 +980,7 @@ function selectTurn(k){
 
   const cotLbl = t.reasoning_source === 'reasoning_content' ? 'reasoning_content 推理依据' : '&lt;think&gt; 动作依据';
   const cotHtml = t.rationale !== null
-    ? `<div class="lbl">${cotLbl} (${t.rationale_words} words)</div><pre class="box think">${esc(t.rationale)}</pre>`
+    ? `<div class="lbl">${cotLbl} (${esc(t.rationale_words)} words)</div><pre class="box think">${esc(t.rationale)}</pre>`
     : `<div class="lbl">${cotLbl}</div><pre class="box" style="color:var(--muted)">(无显式推理文本)</pre>`;
 
   const tcHtml = hasToolCalls
@@ -1003,7 +1013,7 @@ function selectTurn(k){
           <pre class="box tool-out">${esc(tr.text || (tr.image_count ? `(Returned ${tr.image_count} image(s))` : '(empty)'))}</pre>
         </div>`).join('')
       + (postImgs.length ? `<div class="${postImgs.length<=1?'cams single':'cams'}" style="margin-top:8px">${postImgs.map(im =>
-          `<figure><img src="${im.data}" alt="${esc(im.camera)}" onclick="zoomImg(this.src)"><figcaption title="${esc(im.path)}">${esc(im.camera)}</figcaption></figure>`
+          `<figure><img src="${esc(im.data)}" alt="${esc(im.camera)}" onclick="zoomImg(this.src)"><figcaption title="${esc(im.path)}">${esc(im.camera)}</figcaption></figure>`
         ).join('')}</div>` : '')
     : '';
 
@@ -1030,6 +1040,53 @@ if(PAYLOAD.episodes.length) selectEp(0);
 </body>
 </html>
 """
+
+
+REVIEW_PAYLOAD_RE = re.compile(r"const\s+PAYLOAD\s*=\s*(\{.*?\});\s*\n\s*const\s+\$", re.DOTALL)
+_EMBEDDED_IMAGE_RE = re.compile(r"data:image/(?!svg)[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]*", re.IGNORECASE)
+_TEMPLATE_SLOT_RE = re.compile(r"__PAGE_TITLE__|__PAYLOAD_JSON__")
+
+
+def render_review_html(title: str, payload: dict[str, Any]) -> str:
+    """Render the trusted preview template around a payload, escaping it for its HTML and script contexts."""
+    slots = {
+        "__PAGE_TITLE__": html.escape(str(title)),
+        "__PAYLOAD_JSON__": json.dumps(payload, ensure_ascii=False).replace("<", "\\u003c"),
+    }
+    return _TEMPLATE_SLOT_RE.sub(lambda m: slots[m.group()], REVIEW_HTML_TEMPLATE)
+
+
+def rerender_review_html(untrusted_html: str) -> str | None:
+    """Rebuild a contributor-hosted preview from its data alone.
+
+    Only the embedded PAYLOAD JSON is kept; the page's own markup and scripts are discarded, and images that are
+    not embedded raster data URIs are blanked. Returns None when no usable payload is found.
+    """
+    match = REVIEW_PAYLOAD_RE.search(untrusted_html)
+    if not match:
+        return None
+    try:
+        payload = json.loads(match.group(1))
+    except ValueError:
+        return None
+    episodes = payload.get("episodes")
+    meta = payload.get("meta")
+    if not isinstance(meta, dict) or not isinstance(episodes, list):
+        return None
+    for ep in episodes:
+        turns = ep.get("turns") if isinstance(ep, dict) else None
+        if not isinstance(turns, list):
+            return None
+        for turn in turns:
+            if not isinstance(turn, dict):
+                return None
+            for key in ("images", "post_images"):
+                for image in turn.get(key) or []:
+                    if not isinstance(image, dict):
+                        return None
+                    if not _EMBEDDED_IMAGE_RE.fullmatch(str(image.get("data") or "")):
+                        image["data"] = ""
+    return render_review_html(str(meta.get("title") or "ShareRUA trajectory preview"), payload)
 
 
 def build_review_html(
@@ -1113,13 +1170,10 @@ def build_review_html(
         "episodes": episodes,
     }
 
-    safe_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
-    html = REVIEW_HTML_TEMPLATE.replace("__PAGE_TITLE__", title).replace("__PAYLOAD_JSON__", safe_json)
-
     filename = hf_preview_filename(str(submission.get("hf_dataset_id", "")))
     target = output_path.resolve() if output_path else dataset_dir / (filename or f"{dataset_dir.name}.html")
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(html, encoding="utf-8")
+    target.write_text(render_review_html(title, payload), encoding="utf-8")
     return target
 
 

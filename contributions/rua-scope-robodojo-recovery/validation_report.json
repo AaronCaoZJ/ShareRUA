@@ -1,0 +1,139 @@
+{
+  "schema_version": "sharerua.validation.v1",
+  "status": "PASS",
+  "storage_format": "parquet",
+  "validated_at": "2026-12-23T08:45:50Z",
+  "stats": {
+    "episodes": 131,
+    "unique_physical_episodes": 131,
+    "messages": 1004,
+    "assistant_turns": 291,
+    "supervised_turns": 131,
+    "masked_assistant_turns": 160,
+    "image_references": 484,
+    "tool_returned_images": 0,
+    "unique_images_decoded": 427,
+    "cameras_declared": 1,
+    "contract_has_eef_state": true,
+    "observation_turns_with_state": 616,
+    "episodes_with_tools": 131,
+    "tool_call_turns": 291,
+    "total_tool_calls": 291,
+    "tool_response_messages": 291,
+    "turns_with_think_rationale": 0,
+    "avg_rationale_words": 0.0,
+    "json_structured_action_turns": 0,
+    "unique_tasks": 13,
+    "unique_layouts": 14,
+    "episodes_with_layout_id": 131,
+    "episodes_missing_layout_id": 0,
+    "max_episodes_per_layout": 10,
+    "layout_cap_limit": 10,
+    "layouts_over_cap": 0,
+    "top_over_cap_layouts": [],
+    "success_episodes": 0,
+    "outcome_tier_counts": {
+      "success_complete": 0,
+      "goal_directed_partial": 0,
+      "unlabeled": 131
+    },
+    "split_counts": {
+      "train": 0,
+      "eval": 131,
+      "unlabeled": 0
+    },
+    "turns_per_episode": {
+      "min": 2,
+      "median": 2,
+      "mean": 2.2,
+      "max": 4
+    },
+    "turn_histogram": {
+      "1": 0,
+      "2-5": 131,
+      "6-10": 0,
+      "11-20": 0,
+      "21-50": 0,
+      "51+": 0
+    },
+    "avg_images_per_episode": 3.7
+  },
+  "hashes": {
+    "rollouts_jsonl_sha256": "97ed3b7949eb5131f7cc188f7cad28b3590a61053cbfa7afb5e2e5c9e5bccf48",
+    "contract_json_sha256": "96e5b61725a1a88c58208538004e1c3f633ff96357266218cae5bc982b889649",
+    "submission_json_sha256": "d94b325db9169676d0a5370263b5191af225fb7420a5d0bdccc6d9982570725a"
+  },
+  "checks": {
+    "chat_roles_and_boundaries": true,
+    "tool_call_pairing_ok": true,
+    "all_referenced_images_decoded": true,
+    "causal_user_anti_leakage": true,
+    "no_host_path_or_prompt_leakage": true,
+    "holdout_split_check": true,
+    "layout_diversity_cap_ok": true,
+    "outcome_tier_separation_ok": true
+  },
+  "errors": [],
+  "error_count": 0,
+  "warnings": [
+    "rollouts.jsonl:69 (recovery-pack-objects-into-box-c5c2c8ba5f35): user message 0 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:69 (recovery-pack-objects-into-box-c5c2c8ba5f35): user message 6 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:96 (recovery-pour-by-language-f17b7b2d6726): user message 6 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:97 (recovery-pour-by-language-39ae1ca91911): user message 0 has 5 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:97 (recovery-pour-by-language-39ae1ca91911): user message 3 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:97 (recovery-pour-by-language-39ae1ca91911): user message 6 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:99 (recovery-pour-by-language-00ab3d942041): user message 0 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:100 (recovery-pour-by-language-ef79a381f8fa): user message 6 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:126 (recovery-store-tools-in-toolbox-82850756ca44): user message 0 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:127 (recovery-store-tools-in-toolbox-3797f658b6b6): user message 0 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:127 (recovery-store-tools-in-toolbox-3797f658b6b6): user message 3 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:127 (recovery-store-tools-in-toolbox-3797f658b6b6): user message 6 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:128 (recovery-store-tools-in-toolbox-aeff7d2dd1dd): user message 0 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:128 (recovery-store-tools-in-toolbox-aeff7d2dd1dd): user message 6 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:129 (recovery-store-tools-in-toolbox-a0214341d55f): user message 0 has 5 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:129 (recovery-store-tools-in-toolbox-a0214341d55f): user message 3 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:129 (recovery-store-tools-in-toolbox-a0214341d55f): user message 6 has 4 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:130 (recovery-store-tools-in-toolbox-e44f2474e0ed): user message 0 has 5 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:130 (recovery-store-tools-in-toolbox-e44f2474e0ed): user message 3 has 5 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:130 (recovery-store-tools-in-toolbox-e44f2474e0ed): user message 6 has 5 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:131 (recovery-store-tools-in-toolbox-b67660c659eb): user message 0 has 6 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:131 (recovery-store-tools-in-toolbox-b67660c659eb): user message 3 has 5 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:131 (recovery-store-tools-in-toolbox-b67660c659eb): user message 6 has 5 images, while contract.json declares 1 cameras"
+  ],
+  "warning_count": 23,
+  "validation_scope": "full",
+  "parquet_shards": [
+    {
+      "path": "subsets/recovery/data/eval-00000-of-00004.parquet",
+      "split": "eval",
+      "episodes": 36,
+      "images": 120,
+      "size_bytes": 159240657,
+      "sha256": "4a75b685c4167159b13735c25c6516b4e47eaf0c1cfdb9cad3842ff9aa310d87"
+    },
+    {
+      "path": "subsets/recovery/data/eval-00001-of-00004.parquet",
+      "split": "eval",
+      "episodes": 39,
+      "images": 126,
+      "size_bytes": 152534844,
+      "sha256": "a3fc36ffd9450b08f3337aaf410ad6a1c7cbd0dc7fec77d45c99c9a049e0baa3"
+    },
+    {
+      "path": "subsets/recovery/data/eval-00002-of-00004.parquet",
+      "split": "eval",
+      "episodes": 39,
+      "images": 136,
+      "size_bytes": 167162843,
+      "sha256": "d7322ee8106ea65ab1dfdca4941227aff19c8e46f3407ddee676cb0a694aa3e0"
+    },
+    {
+      "path": "subsets/recovery/data/eval-00003-of-00004.parquet",
+      "split": "eval",
+      "episodes": 17,
+      "images": 102,
+      "size_bytes": 80000512,
+      "sha256": "b06943a82e8827d7e31108cea5e1d501554a11e48207acb79f30df7b02a7e15d"
+    }
+  ]
+}

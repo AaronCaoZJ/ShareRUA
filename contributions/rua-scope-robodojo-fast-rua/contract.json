@@ -1,0 +1,89 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "arx_x5_dual_arm",
+  "execution_paradigm": "code_as_policy",
+  "cameras": [
+    {
+      "id": "head",
+      "role": "Head RGB",
+      "notes": "Initial images are ordered head, left wrist, right wrist. Later tool receipts include the labeled views or crops returned by robot.look. Some calls have only textual feedback."
+    },
+    {
+      "id": "left_wrist",
+      "role": "Left wrist RGB",
+      "notes": "Initial images are ordered head, left wrist, right wrist. Later tool receipts include the labeled views or crops returned by robot.look. Some calls have only textual feedback."
+    },
+    {
+      "id": "right_wrist",
+      "role": "Right wrist RGB",
+      "notes": "Initial images are ordered head, left wrist, right wrist. Later tool receipts include the labeled views or crops returned by robot.look. Some calls have only textual feedback."
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "world",
+    "fields": [
+      {
+        "name": "grasp point",
+        "shape": [
+          3
+        ],
+        "unit": "m",
+        "description": "Each arm has a labeled line on the initial user task card. The end-effector grasp point is XYZ in world metres. Positive X points right, Y away from the robot and Z up."
+      },
+      {
+        "name": "pitch",
+        "shape": [
+          1
+        ],
+        "unit": "degrees",
+        "description": "Named grasp orientation angle in the initial left and right arm poses. Later readings appear only when the program requested them."
+      },
+      {
+        "name": "yaw",
+        "shape": [
+          1
+        ],
+        "unit": "degrees",
+        "description": "Named grasp orientation angle in the initial left and right arm poses. Later readings appear only when the program requested them."
+      },
+      {
+        "name": "roll",
+        "shape": [
+          1
+        ],
+        "unit": "degrees",
+        "description": "Named grasp orientation angle in the initial left and right arm poses. Later readings appear only when the program requested them."
+      },
+      {
+        "name": "gripper",
+        "shape": [
+          1
+        ],
+        "unit": "normalized opening",
+        "description": "Initial gripper opening of each arm in [0,1]. One means fully open."
+      }
+    ]
+  },
+  "action_spec": {
+    "control_mode": "python_tool_calls",
+    "coordinate_frame": "world",
+    "fields": [
+      {
+        "name": "tool_calls[].function.arguments.code",
+        "unit": "Python source",
+        "description": "One Python block may query the scene or command either arm. Robot grasp points use world metres, pitch, yaw and roll use degrees and gripper opening ranges from 0 to 1. Camera operations may use image pixels."
+      }
+    ]
+  },
+  "runtime_spec": {
+    "sandbox_type": "python_repl_stateful",
+    "helper_symbols": [
+      "robot",
+      "np",
+      "math"
+    ],
+    "action_granularity": "program_block",
+    "active_vision_tools": true,
+    "helper_api_doc": "The upstream session retains variables. The python tool returns text followed by optional camera observations. Read actions as recorded data. The adapter never runs them."
+  }
+}

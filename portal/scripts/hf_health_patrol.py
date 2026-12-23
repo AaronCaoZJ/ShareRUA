@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -392,6 +393,11 @@ def sync_contribution_receipt(
         if preserved_initial_eps is not None:
             new_sub["initial_episodes"] = preserved_initial_eps
     sub_path.write_text(json.dumps(new_sub, indent=sub_indent, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    # Keep the receipt matching the submission.json that was just rewritten.
+    if isinstance(rep.get("hashes"), dict) and rep["hashes"].get("submission_json_sha256"):
+        rep["hashes"]["submission_json_sha256"] = hashlib.sha256(sub_path.read_bytes()).hexdigest()
+        rep_path.write_text(json.dumps(rep, indent=rep_indent, ensure_ascii=False) + "\n", encoding="utf-8")
 
     return {
         "slug": slug,
