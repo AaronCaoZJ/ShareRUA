@@ -1,0 +1,39 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "Franka Panda in LIBERO-Pro",
+  "execution_paradigm": "hybrid",
+  "scope": "Review uses three single-segment LIBERO-Pro code episodes. The adapter handles repeated context and rolling observations by supervising new calls only. Excludes 371 late completions and 429 unsolved trials.",
+  "cameras": [
+    {
+      "id": "agentview",
+      "role": "observation"
+    },
+    {
+      "id": "wrist",
+      "role": "eye_in_hand"
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "world or named camera",
+    "notes": "Metres and radians for world poses, pixels for image queries. Camera calibration and measured state appear in the original messages. Read the frame tags in each request.",
+    "fields": [
+      {
+        "name": "observation",
+        "unit": "source-defined",
+        "description": "Metres and radians for world poses, pixels for image queries. Camera calibration and measured state appear in the original messages. Read the frame tags in each request."
+      }
+    ]
+  },
+  "action_spec": {
+    "coordinate_frame": "world or named camera",
+    "control_mode": "agent_tool_calls",
+    "fields": [],
+    "notes": "Python and tool calls use the episode-specific schemas. Query outputs may include crops and overlays in a variable number of views.",
+    "interface": "Variable-size assistant.tool_calls governed by the supplied function schemas. There is no fixed action vector."
+  },
+  "runtime_spec": {
+    "action_granularity": "mixed",
+    "active_vision_tools": true,
+    "helper_api_doc": "Each dialogue carries the tools available to the model. Preserve the original tool definitions and read the system prompt before interpreting commands."
+  }
+}

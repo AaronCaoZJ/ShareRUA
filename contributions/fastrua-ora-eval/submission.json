@@ -1,0 +1,57 @@
+{
+  "schema_version": "sharerua.submission.v1",
+  "slug": "fastrua-ora-eval",
+  "title": "ORA simulation evaluations",
+  "summary": "Open models operate simulated robots through tools and Python across five environments. The pinned ORA index yields 2,687 in-limit successes after layout caps for evaluation. ShareRUA Maintainers curated this evaluation-only adapter.",
+  "benchmark_id": "custom_ora",
+  "contribution_type": "public_dataset_conversion",
+  "source_track": "native_agentic",
+  "cot_source": "native",
+  "dataset_split": "eval",
+  "training_eligible": false,
+  "contributors": [
+    {
+      "name": "FastRUA",
+      "affiliation": "Hao AI Lab, UC San Diego",
+      "role": "Original data"
+    },
+    {
+      "name": "ShareRUA Maintainers",
+      "github": "rua-index",
+      "affiliation": "StarVLA Community",
+      "role": "Curation, conversion and validation"
+    }
+  ],
+  "hf_dataset_id": "shareRUA/fastrua-ora-eval",
+  "source_dataset_url": "https://huggingface.co/datasets/FastRUA/ora-traces/tree/0d12b1adc2db66960bc1971df62ff66283163b4f",
+  "license": "Apache-2.0",
+  "holdout_verified": true,
+  "holdout_statement": "All selected trials and their context windows remain in eval. No training rows are exported. Success filtering precludes estimating benchmark success rates.",
+  "dataset_meta": {
+    "data_origin": "public_dataset_conversion",
+    "rollout_method": "fastrua-ora-eval",
+    "cot_pattern": "tool_use_trace",
+    "execution_paradigm": "hybrid",
+    "trace_fidelity": "offline_converted",
+    "success_filter": "success_only",
+    "declared_total_episodes": 2687,
+    "environment": "simulation",
+    "source_attribution": "FastRUA (Hao AI Lab, UC San Diego) published the original data. ShareRUA Maintainers (StarVLA Community) curated the subset, implemented the adapter and validated the sample.",
+    "source_dataset_name": "FastRUA/ora-traces",
+    "source_revision": "0d12b1adc2db66960bc1971df62ff66283163b4f",
+    "source_project": "https://github.com/fast-rua",
+    "notes": "The official step limit excludes 371 late completions and 429 unsolved trials. Of 2,757 in-limit successes, the pinned index places 70 above the 10-trial limit across six RoboDojo groups. The remaining 2,687 are the index-based selection across 1,411 groups. The layout key uses simulator, native task and seed. Repeated context windows count once per source trial. Review uses three single-segment LIBERO-Pro code episodes. The adapter handles repeated context and rolling observations by supervising new calls only. The contract describes the review sample. The Hub includes a three-episode HTML review with compressed images and sampled dialogue.",
+    "policy_or_agent": "FastRUA ORA with seven open models",
+    "task_families": [
+      "LIBERO-Pro",
+      "RoboTwin",
+      "RoboDojo",
+      "RoboCasa365",
+      "RoboLab"
+    ],
+    "upstream_hf_dataset_id": "FastRUA/ora-traces",
+    "upstream_hf_revision": "0d12b1adc2db66960bc1971df62ff66283163b4f",
+    "upstream_source_url": "https://huggingface.co/datasets/FastRUA/ora-traces/tree/0d12b1adc2db66960bc1971df62ff66283163b4f"
+  },
+  "hf_revision": "d80246f5f63128bc77927f30abb6071284ddbb8f"
+}
