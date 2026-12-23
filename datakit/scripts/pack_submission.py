@@ -371,6 +371,19 @@ tags:
 
 </details>
 {details_section}
+## Citation
+
+If you find this dataset helpful in your research, you are welcome to cite ShareRUA (along with the original dataset source when applicable):
+
+```bibtex
+@misc{{sharerua2026,
+  title        = {{ShareRUA: An Open Community Trajectory Hub for Robot-Use Agents}},
+  author       = {{{{RUA-Index Community}}}},
+  year         = {{2026}},
+  howpublished = {{\\url{{https://rua-index.github.io/}}}}
+}}
+```
+
 <details>
 <summary>ShareRUA Index Metadata</summary>
 
