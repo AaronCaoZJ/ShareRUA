@@ -1,0 +1,43 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "Habitat Continuous Agent (Discrete Navigation Actions)",
+  "execution_paradigm": "direct_action",
+  "cameras": [
+    {
+      "id": "egocentric_forward_rgb",
+      "role": "first_person",
+      "resolution": [512, 512],
+      "notes": "90-degree horizontal FOV forward-facing RGB camera in Matterport3D / Habitat 0.3.3 VLN-CE."
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "egocentric_agent_frame",
+    "fields": [
+      {
+        "name": "episode_step",
+        "shape": [1],
+        "unit": "steps",
+        "description": "Current cumulative discrete navigation step count out of the 500-step horizon."
+      },
+      {
+        "name": "execution_feedback",
+        "shape": [1],
+        "unit": "text",
+        "description": "Number of discrete actions executed in the previous chunk; no privileged GPS, depth, compass, or ground-truth goal distance."
+      }
+    ]
+  },
+  "action_spec": {
+    "coordinate_frame": "egocentric_agent_frame",
+    "control_mode": "habitat_discrete_navigation_v0",
+    "horizon_steps_per_turn": 5,
+    "fields": [
+      {
+        "name": "actions",
+        "shape": [1],
+        "unit": "discrete_action_id",
+        "description": "1 to 5 discrete Habitat VLN-CE navigation action IDs per turn: 0=STOP (required within 3.0m of goal), 1=MOVE_FORWARD (0.25m), 2=TURN_LEFT (15 deg), 3=TURN_RIGHT (15 deg)."
+      }
+    ]
+  }
+}
