@@ -1,0 +1,212 @@
+{
+  "schema_version": "sharerua.validation.v1",
+  "status": "PASS",
+  "storage_format": "parquet",
+  "validated_at": "2026-12-24T09:52:55Z",
+  "stats": {
+    "episodes": 850,
+    "unique_physical_episodes": 850,
+    "messages": 49578,
+    "assistant_turns": 24364,
+    "supervised_turns": 24364,
+    "masked_assistant_turns": 0,
+    "image_references": 73092,
+    "tool_returned_images": 0,
+    "unique_images_decoded": 73092,
+    "cameras_declared": 3,
+    "contract_has_eef_state": true,
+    "observation_turns_with_state": 24364,
+    "episodes_with_tools": 0,
+    "tool_call_turns": 0,
+    "total_tool_calls": 0,
+    "tool_response_messages": 0,
+    "turns_with_think_rationale": 12182,
+    "avg_rationale_words": 1.0,
+    "json_structured_action_turns": 24364,
+    "unique_tasks": 9,
+    "unique_layouts": 9,
+    "episodes_with_layout_id": 850,
+    "episodes_missing_layout_id": 0,
+    "max_episodes_per_layout": 100,
+    "layout_cap_limit": 10,
+    "layouts_over_cap": 9,
+    "top_over_cap_layouts": [
+      {
+        "layout": "plates::layout=plates",
+        "episodes": 100
+      },
+      {
+        "layout": "towel::layout=towel",
+        "episodes": 99
+      },
+      {
+        "layout": "fruit::layout=fruit",
+        "episodes": 97
+      },
+      {
+        "layout": "bread::layout=bread",
+        "episodes": 95
+      },
+      {
+        "layout": "trash::layout=trash",
+        "episodes": 95
+      }
+    ],
+    "success_episodes": 850,
+    "outcome_tier_counts": {
+      "success_complete": 850,
+      "goal_directed_partial": 0,
+      "unlabeled": 0
+    },
+    "split_counts": {
+      "train": 850,
+      "eval": 0,
+      "unlabeled": 0
+    },
+    "turns_per_episode": {
+      "min": 14,
+      "median": 26,
+      "mean": 28.7,
+      "max": 64
+    },
+    "turn_histogram": {
+      "1": 0,
+      "2-5": 0,
+      "6-10": 0,
+      "11-20": 214,
+      "21-50": 543,
+      "51+": 93
+    },
+    "avg_images_per_episode": 86.0
+  },
+  "hashes": {
+    "rollouts_jsonl_sha256": "f537c0db90299180d978433b4c5c2bef6baf788128fcb7298c1dfa8dd72e09a4",
+    "contract_json_sha256": "264f27b5295c0d392e1c152c434cbb6aaa69a0a66027e2d4e926525d16d2cfa3",
+    "submission_json_sha256": "0985a3901aba5e9562230edb9002ad5275733155108aeda9e3ba573a9e217b7f"
+  },
+  "checks": {
+    "chat_roles_and_boundaries": true,
+    "tool_call_pairing_ok": true,
+    "all_referenced_images_decoded": true,
+    "causal_user_anti_leakage": true,
+    "no_host_path_or_prompt_leakage": true,
+    "holdout_split_check": true,
+    "layout_diversity_cap_ok": false,
+    "outcome_tier_separation_ok": true
+  },
+  "errors": [],
+  "error_count": 0,
+  "warnings": [
+    "rollouts.jsonl: 93 episode(s) exceed 50 turns and 93 episode(s) exceed 150 images; if converting high-frequency teleop (20-50Hz), consider sparse manipulation keyframes or action-chunked turns (horizon_steps_per_turn)",
+    "rollouts.jsonl: legacy loose frames/ layout references 73,092 image files (>20,000); Hugging Face Hub truncates file listings above 100k files and slows cloning—repacking into Parquet shards (`pack_submission.py --format parquet`) is strongly recommended",
+    "Layout diversity cap (<= 10 trajectories/layout per method x CoT lane) exceeded on 9 layout(s) [max=100]: plates::layout=plates (100), towel::layout=towel (99), fruit::layout=fruit (97), bread::layout=bread (95), trash::layout=trash (95)"
+  ],
+  "warning_count": 3,
+  "validation_scope": "full",
+  "parquet_shards": [
+    {
+      "path": "data/train-00000-of-00013.parquet",
+      "split": "train",
+      "episodes": 80,
+      "images": 5208,
+      "size_bytes": 263381223,
+      "sha256": "18218e7e2e19597de130535334f6eb85c55fe2f7936f08c9bdbc7e0c5e69c4d3"
+    },
+    {
+      "path": "data/train-00001-of-00013.parquet",
+      "split": "train",
+      "episodes": 78,
+      "images": 5760,
+      "size_bytes": 264642310,
+      "sha256": "9700828ae64189f493d3b0ab793b4f8f182b7d75bb8a818496f0b2ea91cacf7d"
+    },
+    {
+      "path": "data/train-00002-of-00013.parquet",
+      "split": "train",
+      "episodes": 57,
+      "images": 5454,
+      "size_bytes": 265045262,
+      "sha256": "36e1fc4de74ac03fddb9def0475bd47690db27f4a149887ab63ff391ac3949d2"
+    },
+    {
+      "path": "data/train-00003-of-00013.parquet",
+      "split": "train",
+      "episodes": 47,
+      "images": 4938,
+      "size_bytes": 262329409,
+      "sha256": "34f070a66925464b333e01d6bfb8d28891f4cccc5d0ef69a055f65bafe47f4f6"
+    },
+    {
+      "path": "data/train-00004-of-00013.parquet",
+      "split": "train",
+      "episodes": 86,
+      "images": 5706,
+      "size_bytes": 265989593,
+      "sha256": "9d4bdd3f88de2afada32a9221f2c697972b29d2097677ad53b80b769d86527cf"
+    },
+    {
+      "path": "data/train-00005-of-00013.parquet",
+      "split": "train",
+      "episodes": 102,
+      "images": 6834,
+      "size_bytes": 263902412,
+      "sha256": "1e7f2b6df55438cbba3d4d0dfe65c585012f07ed6e42107ea9f0aa3dd5102457"
+    },
+    {
+      "path": "data/train-00006-of-00013.parquet",
+      "split": "train",
+      "episodes": 44,
+      "images": 5646,
+      "size_bytes": 266071769,
+      "sha256": "556b4b8258297322f762a32c8b57bb79ef84b56719aa9c1a0fd29e1dd484114b"
+    },
+    {
+      "path": "data/train-00007-of-00013.parquet",
+      "split": "train",
+      "episodes": 30,
+      "images": 5292,
+      "size_bytes": 264997143,
+      "sha256": "7372a76ec23d5cac486f8c0c0535330ff7cf1ed296e79dc50fe3ced733477a65"
+    },
+    {
+      "path": "data/train-00008-of-00013.parquet",
+      "split": "train",
+      "episodes": 30,
+      "images": 5304,
+      "size_bytes": 259901113,
+      "sha256": "667b1e876ed1e77b85cba249f59bf749bbfad6f9f8813743bcbe82aa263983b6"
+    },
+    {
+      "path": "data/train-00009-of-00013.parquet",
+      "split": "train",
+      "episodes": 77,
+      "images": 5640,
+      "size_bytes": 265137862,
+      "sha256": "74df846e9d198f8c45d6fc542e30bd12c789bae8c0c36a9f1b93b3a8435e20ff"
+    },
+    {
+      "path": "data/train-00010-of-00013.parquet",
+      "split": "train",
+      "episodes": 82,
+      "images": 5970,
+      "size_bytes": 264741068,
+      "sha256": "895c1c016bf1b8640a79ff6c356ef097bbad34c7fa5f04313320a7fb3fbf1916"
+    },
+    {
+      "path": "data/train-00011-of-00013.parquet",
+      "split": "train",
+      "episodes": 75,
+      "images": 6090,
+      "size_bytes": 266145157,
+      "sha256": "60a2d8b9e2560342523b8ebaa6fa03d412a0a599b948b991d44ae62deeadf941"
+    },
+    {
+      "path": "data/train-00012-of-00013.parquet",
+      "split": "train",
+      "episodes": 62,
+      "images": 5250,
+      "size_bytes": 239030061,
+      "sha256": "51f4f9c31030a84a61f7d588cfca3a7d542c86cbd395c75c3cf7bb5cc57096f0"
+    }
+  ]
+}
