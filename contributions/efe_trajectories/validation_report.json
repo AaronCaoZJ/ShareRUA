@@ -2,7 +2,7 @@
   "schema_version": "sharerua.validation.v1",
   "status": "PASS",
   "storage_format": "parquet",
-  "validated_at": "2026-12-14T13:35:35Z",
+  "validated_at": "2026-12-24T00:11:49Z",
   "checks": {
     "chat_roles_and_boundaries": true,
     "tool_call_pairing_ok": true,
@@ -15,100 +15,100 @@
   "errors": [],
   "error_count": 0,
   "stats": {
-    "episodes": 12129,
-    "messages": 2853340,
-    "assistant_turns": 1394360,
-    "supervised_turns": 1394360,
+    "episodes": 12794,
+    "messages": 3025444,
+    "assistant_turns": 1470195,
+    "supervised_turns": 1470195,
     "masked_assistant_turns": 0,
-    "image_references": 319379,
-    "tool_returned_images": 314825,
-    "unique_images_decoded": 319379,
-    "observation_turns_with_state": 682801,
-    "episodes_with_tools": 12129,
-    "tool_call_turns": 1383053,
-    "total_tool_calls": 1404844,
-    "tool_response_messages": 1405321,
-    "turns_with_think_rationale": 251832,
+    "image_references": 345875,
+    "tool_returned_images": 341321,
+    "unique_images_decoded": 345875,
+    "observation_turns_with_state": 692372,
+    "episodes_with_tools": 12794,
+    "tool_call_turns": 1458270,
+    "total_tool_calls": 1480054,
+    "tool_response_messages": 1480533,
+    "turns_with_think_rationale": 252208,
     "json_structured_action_turns": 0,
-    "episodes_with_layout_id": 12129,
+    "episodes_with_layout_id": 12794,
     "episodes_missing_layout_id": 0,
-    "success_episodes": 3616,
-    "unique_physical_episodes": 10041,
+    "success_episodes": 4109,
+    "unique_physical_episodes": 10666,
     "cameras_declared": 1,
     "contract_has_eef_state": false,
-    "avg_rationale_words": 529.4,
+    "avg_rationale_words": 528.6,
     "unique_tasks": 1036,
     "unique_layouts": 1036,
-    "max_episodes_per_layout": 30,
+    "max_episodes_per_layout": 31,
     "layout_cap_limit": 10,
-    "layouts_over_cap": 469,
+    "layouts_over_cap": 504,
     "top_over_cap_layouts": [
       {
         "layout": "robodojo/robodojo-align-blocks-i00-standard::layout=robodojo-align-blocks-i00",
-        "episodes": 30
+        "episodes": 31
       },
       {
         "layout": "robodojo/robodojo-pack-objects-into-box-random-i00-standard::layout=robodojo-pack-objects-into-box-random-i00",
-        "episodes": 30
+        "episodes": 31
       },
       {
         "layout": "robodojo/robodojo-play-xylophone-i00-standard::layout=robodojo-play-xylophone-i00",
-        "episodes": 30
+        "episodes": 31
       },
       {
         "layout": "robodojo/robodojo-classify-objects-by-language-i00-standard::layout=robodojo-classify-objects-by-language-i00",
-        "episodes": 30
+        "episodes": 31
       },
       {
         "layout": "robodojo/robodojo-classify-objects-i00-standard::layout=robodojo-classify-objects-i00",
-        "episodes": 30
+        "episodes": 31
       },
       {
         "layout": "robodojo/robodojo-fold-clothes-i00-standard::layout=robodojo-fold-clothes-i00",
-        "episodes": 30
+        "episodes": 31
       },
       {
         "layout": "robodojo/robodojo-build-tower-i00-standard::layout=robodojo-build-tower-i00",
-        "episodes": 30
+        "episodes": 31
       },
       {
         "layout": "robodojo/robodojo-deposit-coin-i00-standard::layout=robodojo-deposit-coin-i00",
-        "episodes": 29
+        "episodes": 30
       },
       {
         "layout": "robodojo/robodojo-plug-in-charger-i00-standard::layout=robodojo-plug-in-charger-i00",
-        "episodes": 29
+        "episodes": 30
       },
       {
         "layout": "robodojo/robodojo-make-toast-random-i00-standard::layout=robodojo-make-toast-random-i00",
-        "episodes": 29
+        "episodes": 30
       }
     ],
     "outcome_tier_counts": {
       "success_complete": 0,
       "goal_directed_partial": 0,
-      "unlabeled": 12129
+      "unlabeled": 12794
     },
     "split_counts": {
       "train": 0,
-      "eval": 12129,
+      "eval": 12794,
       "unlabeled": 0
     },
     "turns_per_episode": {
       "min": 2,
-      "median": 87,
-      "mean": 115.0,
+      "median": 88,
+      "mean": 114.9,
       "max": 931
     },
     "turn_histogram": {
       "1": 0,
       "2-5": 20,
-      "6-10": 40,
-      "11-20": 198,
-      "21-50": 2286,
-      "51+": 9585
+      "6-10": 45,
+      "11-20": 210,
+      "21-50": 2390,
+      "51+": 10129
     },
-    "avg_images_per_episode": 26.3
+    "avg_images_per_episode": 27.0
   },
   "validation_scope": "full",
   "parquet_shards": [
@@ -659,8 +659,8 @@
     {
       "path": "data/public_set/robolab/codex-gpt-6.1-sol-high-00000.parquet",
       "split": "eval",
-      "episodes": 23,
-      "images": 780,
+      "episodes": 21,
+      "images": 701,
       "sha256": "33fb923eb3ea8d9c80c4701608cb84a180c59bfe1f5efbfd0cc180aa3a07e737",
       "size_bytes": 247152478
     },
@@ -843,8 +843,8 @@
     {
       "path": "data/public_set/robolab/codex-gpt-6.1-sol-high-00001.parquet",
       "split": "eval",
-      "episodes": 10,
-      "images": 523,
+      "episodes": 9,
+      "images": 472,
       "sha256": "0e2e0cc82d86f55cbf17d2ee4973e63e2c3c551671bd40352d3880cb2b33b4a6",
       "size_bytes": 231568429
     },
@@ -2651,8 +2651,8 @@
     {
       "path": "data/public_set/robolab/codex-gpt-6.1-sol-medium-00000.parquet",
       "split": "eval",
-      "episodes": 6,
-      "images": 238,
+      "episodes": 5,
+      "images": 199,
       "sha256": "c84c2cdb5c492c9835fecf3276d50f95a5e6a99488470368288f0493a5fbaa2b",
       "size_bytes": 35841863
     },
@@ -2915,8 +2915,8 @@
     {
       "path": "data/public_set/robolab/claude_code-claude-opus-5-5-high-00000.parquet",
       "split": "eval",
-      "episodes": 6,
-      "images": 175,
+      "episodes": 5,
+      "images": 156,
       "sha256": "1db51fbb29472a0eea3bbe37099f647603d22e61a9757b4272128914a368575a",
       "size_bytes": 33379010
     },
@@ -3275,8 +3275,8 @@
     {
       "path": "data/public_set/robolab/codex-gpt-6.1-sol-high-00002.parquet",
       "split": "eval",
-      "episodes": 3,
-      "images": 99,
+      "episodes": 2,
+      "images": 51,
       "sha256": "53b643b6dbac30eb8dd028862f0911237c7c0a6ecf2a5ab0b11b0b029e47d3b8",
       "size_bytes": 47402494
     },
@@ -3427,8 +3427,8 @@
     {
       "path": "data/public_set/robolab/codex-gpt-6.2-astra-high-00000.parquet",
       "split": "eval",
-      "episodes": 8,
-      "images": 226,
+      "episodes": 6,
+      "images": 157,
       "sha256": "0d6f3f1ccaf4247b477326156f5caf8440b461229a44dfeefcedc29d2c23ba70",
       "size_bytes": 12588428
     },
@@ -4207,9 +4207,425 @@
       "images": 945,
       "sha256": "1770c55a8a4f5df9cf81aae88defe345586858c75e8b552e9668473f6ebe7760",
       "size_bytes": 34292601
+    },
+    {
+      "path": "data/public_set/ambench/codex-gpt-6.3-astra-high-00000.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 25,
+      "sha256": "67bbce96dd46175a16aa20086cdb26f2f71cdc58155a98687df6f60c3a6cc734",
+      "size_bytes": 4006065
+    },
+    {
+      "path": "data/public_set/behavior-1k/codex-gpt-6.3-astra-high-00000.parquet",
+      "split": "eval",
+      "episodes": 13,
+      "images": 951,
+      "sha256": "eb6d7f5d447c009c669c27a856193dfb3e177625127e5dd0437201b6fd2438dc",
+      "size_bytes": 244727939
+    },
+    {
+      "path": "data/public_set/behavior-1k/codex-gpt-6.3-astra-high-00001.parquet",
+      "split": "eval",
+      "episodes": 18,
+      "images": 1045,
+      "sha256": "f0efd7eca649226ec0ffe3787db435883a58f78ff2c866306c3868d659658710",
+      "size_bytes": 254371184
+    },
+    {
+      "path": "data/public_set/behavior-1k/codex-gpt-6.3-astra-high-00002.parquet",
+      "split": "eval",
+      "episodes": 12,
+      "images": 742,
+      "sha256": "05c9964692ae77bc6c7d5d1be2520d0b2d7326fc9e557f8218b1eacb2bb58993",
+      "size_bytes": 210898606
+    },
+    {
+      "path": "data/public_set/behavior-1k/codex-gpt-6.3-astra-high-00003.parquet",
+      "split": "eval",
+      "episodes": 10,
+      "images": 699,
+      "sha256": "824939aaf5539b2d7bd9bfa5f47f27218e1bf9a353964ff8598236d5e4ea1970",
+      "size_bytes": 234816490
+    },
+    {
+      "path": "data/public_set/behavior-1k/codex-gpt-6.3-astra-high-00004.parquet",
+      "split": "eval",
+      "episodes": 14,
+      "images": 1049,
+      "sha256": "8accf9a10adfb04ff4bdea9ff592a592c8befaee21cfeea5396878a514db9074",
+      "size_bytes": 242790228
+    },
+    {
+      "path": "data/public_set/behavior-1k/codex-gpt-6.3-astra-high-00005.parquet",
+      "split": "eval",
+      "episodes": 14,
+      "images": 976,
+      "sha256": "7399f0a7da33fdcf4b26b3483f1f4c197e968c432d8fa1dfc6f20b45135742a6",
+      "size_bytes": 240423250
+    },
+    {
+      "path": "data/public_set/behavior-1k/codex-gpt-6.3-astra-high-00006.parquet",
+      "split": "eval",
+      "episodes": 8,
+      "images": 433,
+      "sha256": "b8fe131be18d3b8d4874dee0a4f62e126d021a2d81bbb785623a6beaf843bf44",
+      "size_bytes": 96686089
+    },
+    {
+      "path": "data/public_set/bigym2/codex-gpt-6.3-astra-high-00000.parquet",
+      "split": "eval",
+      "episodes": 20,
+      "images": 662,
+      "sha256": "6175d9c0fb020baf037384116981dac6df5d75e4d6c6de078164c76dc1ac6b88",
+      "size_bytes": 34773969
+    },
+    {
+      "path": "data/public_set/dexhand/codex-gpt-6.3-astra-high-00000.parquet",
+      "split": "eval",
+      "episodes": 23,
+      "images": 706,
+      "sha256": "7430919d072d80ac0118bda807db7fd980950f68fdd07828348c32a652950ec6",
+      "size_bytes": 93000864
+    },
+    {
+      "path": "data/public_set/dexjoco/codex-gpt-6.3-astra-high-00000.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 174,
+      "sha256": "caa577471f9f181493943c16b5f900e10df4ab3fb6273f2582ca01340e87695b",
+      "size_bytes": 29039308
+    },
+    {
+      "path": "data/public_set/dextoolbench/codex-gpt-6.3-astra-high-00000.parquet",
+      "split": "eval",
+      "episodes": 24,
+      "images": 1226,
+      "sha256": "198494d76da175983e8a48123b882e4dd456f8510124ba9b1c3480f5b732ce63",
+      "size_bytes": 258373161
+    },
+    {
+      "path": "data/public_set/dextoolbench/codex-gpt-6.3-astra-high-00001.parquet",
+      "split": "eval",
+      "episodes": 11,
+      "images": 326,
+      "sha256": "bced0f20506d24366f60252f871921843d9f9a14a4b497162dfd8ab245b01a7f",
+      "size_bytes": 45436202
+    },
+    {
+      "path": "data/public_set/embodied-olympics-fun/codex-gpt-6.3-astra-high-00000.parquet",
+      "split": "eval",
+      "episodes": 76,
+      "images": 1573,
+      "sha256": "e3138eae4b6ff5270c7863072ef5aea41bdd239bc64dc54fb68fe739199dca14",
+      "size_bytes": 204154973
+    },
+    {
+      "path": "data/public_set/embodied-olympics-match/codex-gpt-6.3-astra-high-00000.parquet",
+      "split": "eval",
+      "episodes": 19,
+      "images": 36,
+      "sha256": "c80d3a338fd5ed6c098890e44ad9d8b0c8a5d8dfa7c9b7787a3d5f139f1d3502",
+      "size_bytes": 3757313
+    },
+    {
+      "path": "data/public_set/embodied-safety-exam/codex-gpt-6.3-astra-high-00000.parquet",
+      "split": "eval",
+      "episodes": 26,
+      "images": 957,
+      "sha256": "68af0bbffd5e8c9953af84bce213af0d5cad85965384e950696deebe6b2e80eb",
+      "size_bytes": 260893236
+    },
+    {
+      "path": "data/public_set/embodied-safety-exam/codex-gpt-6.3-astra-high-00001.parquet",
+      "split": "eval",
+      "episodes": 20,
+      "images": 928,
+      "sha256": "b8622deffbded5e7ae37bcbdbab4dbd56abfe503c3689e9173580d21127def66",
+      "size_bytes": 257514327
+    },
+    {
+      "path": "data/public_set/embodied-safety-exam/codex-gpt-6.3-astra-high-00002.parquet",
+      "split": "eval",
+      "episodes": 7,
+      "images": 417,
+      "sha256": "e5744874898da9381046af0f3aec9f19970593bd34296784c8dfe01d3478ab65",
+      "size_bytes": 120486233
+    },
+    {
+      "path": "data/public_set/embodiedswe/codex-gpt-6.3-astra-high-00000.parquet",
+      "split": "eval",
+      "episodes": 11,
+      "images": 963,
+      "sha256": "c2473a465e5d4903fa7d7411cbc7981ac351d7034f80364c958692b29eae76fe",
+      "size_bytes": 242658206
+    },
+    {
+      "path": "data/public_set/embodiedswe/codex-gpt-6.3-astra-high-00001.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 148,
+      "sha256": "7615dbd839c1ed9919fde7e559fa8fed4de7e8d1a9a59d2431219a2f795a6c5c",
+      "size_bytes": 37889947
+    },
+    {
+      "path": "data/public_set/humanoidbench/codex-gpt-6.3-astra-high-00000.parquet",
+      "split": "eval",
+      "episodes": 27,
+      "images": 1281,
+      "sha256": "0583d74ae51a949e9b4c3a1ee0efbbd4275160424183c10c79c38d05ac1d5860",
+      "size_bytes": 74947569
+    },
+    {
+      "path": "data/public_set/ispatialgym/codex-gpt-6.3-astra-high-00000.parquet",
+      "split": "eval",
+      "episodes": 16,
+      "images": 210,
+      "sha256": "c6f80e131f22fa44e78250ff4f7c0017d34e70c77dff0da6abbc4467b7d0e446",
+      "size_bytes": 101989263
+    },
+    {
+      "path": "data/public_set/kinder/codex-gpt-6.3-astra-high-00000.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 165,
+      "sha256": "be49df6cf8e3ed5adc9a1ec0de07a0cce087e5f72c0171b962154f1d5cf3a59d",
+      "size_bytes": 18295351
+    },
+    {
+      "path": "data/public_set/libero-max/codex-gpt-6.3-astra-high-00000.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 109,
+      "sha256": "a45ac45fdbd23a7ce49095c0e56ad4dcaa1e60924e56453f58c1dd5ec38bb982",
+      "size_bytes": 7060622
+    },
+    {
+      "path": "data/public_set/maniguard/codex-gpt-6.3-astra-high-00000.parquet",
+      "split": "eval",
+      "episodes": 13,
+      "images": 208,
+      "sha256": "5edbe680c42d30909f9670024c094129ccf0c3babf96b0a5976e09f567002b47",
+      "size_bytes": 38880515
+    },
+    {
+      "path": "data/public_set/metaworldplus/codex-gpt-6.3-astra-high-00000.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 46,
+      "sha256": "d5171de95a68daa8a71f41cc12e7a24d99dfb4c30a6dce12e9d45a12ae8c9c37",
+      "size_bytes": 3063138
+    },
+    {
+      "path": "data/public_set/molmospaces/codex-gpt-6.3-astra-high-00000.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 62,
+      "sha256": "0e43506b458e22bb42644fe24ab5f0108e5d0bc3f572e18fb60fd2c6088a4041",
+      "size_bytes": 9256069
+    },
+    {
+      "path": "data/public_set/mujoco-playground/codex-gpt-6.3-astra-high-00000.parquet",
+      "split": "eval",
+      "episodes": 6,
+      "images": 65,
+      "sha256": "5684c681bae7bf63575078793c5fff82462b894029dc8faed98b215ed7de66b3",
+      "size_bytes": 4906879
+    },
+    {
+      "path": "data/public_set/myosuite/codex-gpt-6.3-astra-high-00000.parquet",
+      "split": "eval",
+      "episodes": 14,
+      "images": 112,
+      "sha256": "43343cd58ba42eb0b775311247031d29e41ea59880c594aa2a5b7e59e2333451",
+      "size_bytes": 23394720
+    },
+    {
+      "path": "data/public_set/pandadyn/codex-gpt-6.3-astra-high-00000.parquet",
+      "split": "eval",
+      "episodes": 14,
+      "images": 204,
+      "sha256": "b6bcb7786b76d36a48ed985bc307805a0401126180c97048957b599e3579f736",
+      "size_bytes": 18343116
+    },
+    {
+      "path": "data/public_set/roboarc/codex-gpt-6.3-astra-high-00000.parquet",
+      "split": "eval",
+      "episodes": 9,
+      "images": 767,
+      "sha256": "7c43f91fb858c1746d0e05e27853158d59cc351d83636edda883a9be5aabb48d",
+      "size_bytes": 233495217
+    },
+    {
+      "path": "data/public_set/roboarc/codex-gpt-6.3-astra-high-00001.parquet",
+      "split": "eval",
+      "episodes": 13,
+      "images": 828,
+      "sha256": "4d7213ee7f8e1e40a9c52f3251c127c9eb7a7dd0b5eafd58ea43540518f3acae",
+      "size_bytes": 257144196
+    },
+    {
+      "path": "data/public_set/roboarc/codex-gpt-6.3-astra-high-00002.parquet",
+      "split": "eval",
+      "episodes": 15,
+      "images": 729,
+      "sha256": "dc23bc5d808166dd4f7fe37020b6215059eb67babe2bee167e2639b804ada16d",
+      "size_bytes": 229646158
+    },
+    {
+      "path": "data/public_set/roboarc/codex-gpt-6.3-astra-high-00003.parquet",
+      "split": "eval",
+      "episodes": 11,
+      "images": 668,
+      "sha256": "8cefece7c0346383ece54522cd6723bbe68aaa6a4ea809db0d3e726426f5b08a",
+      "size_bytes": 209270936
+    },
+    {
+      "path": "data/public_set/roboarc/codex-gpt-6.3-astra-high-00004.parquet",
+      "split": "eval",
+      "episodes": 10,
+      "images": 673,
+      "sha256": "8a1994b082e339b12cfe1bcd3857e7c7e0ca739ac14e303ed042b9d8dcb85e28",
+      "size_bytes": 185388079
+    },
+    {
+      "path": "data/public_set/roboarc/codex-gpt-6.3-astra-high-00005.parquet",
+      "split": "eval",
+      "episodes": 7,
+      "images": 799,
+      "sha256": "0e1579a779f35820e95e905383302ca0adf6b7d533b7e183818c99961d78dc5c",
+      "size_bytes": 248191564
+    },
+    {
+      "path": "data/public_set/roboarc/codex-gpt-6.3-astra-high-00006.parquet",
+      "split": "eval",
+      "episodes": 7,
+      "images": 791,
+      "sha256": "2af4fbfecacc090a8222dfe97e43616ba6a449fa212a2ee07ba40b37ca7598a5",
+      "size_bytes": 229427337
+    },
+    {
+      "path": "data/public_set/roboarc/codex-gpt-6.3-astra-high-00007.parquet",
+      "split": "eval",
+      "episodes": 12,
+      "images": 681,
+      "sha256": "e3a4b6fdddd5bee52b0288a241d6a31e79b043fc84f0ea535952fa3090dbf146",
+      "size_bytes": 190806668
+    },
+    {
+      "path": "data/public_set/robocasa-gr1/codex-gpt-6.3-astra-high-00000.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 40,
+      "sha256": "825bead2da238d5a953033cdc02154d818f170da27b9f2314cea5f5cb71fb370",
+      "size_bytes": 15762840
+    },
+    {
+      "path": "data/public_set/robocasa/codex-gpt-6.3-astra-high-00000.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 123,
+      "sha256": "362aae7f9d016d173cf86dcae07a27ad2ca1db456b1c9b546a68492b291d9b1f",
+      "size_bytes": 9873047
+    },
+    {
+      "path": "data/public_set/robocasa365/codex-gpt-6.3-astra-high-00000.parquet",
+      "split": "eval",
+      "episodes": 8,
+      "images": 516,
+      "sha256": "85306dbcb27a276e8b70443261aeea205f559c8bb6ae64d4a3b63f8981981595",
+      "size_bytes": 71602964
+    },
+    {
+      "path": "data/public_set/robodojo/codex-gpt-6.3-astra-high-00000.parquet",
+      "split": "eval",
+      "episodes": 22,
+      "images": 785,
+      "sha256": "bfe505bdc02087199a469ab77226a74a80b0f421e9a5e5fae36a514b49bea87e",
+      "size_bytes": 253108641
+    },
+    {
+      "path": "data/public_set/robodojo/codex-gpt-6.3-astra-high-00001.parquet",
+      "split": "eval",
+      "episodes": 33,
+      "images": 690,
+      "sha256": "4bf9c4bb88e41b01e02d344b678bf0d668eaad8c207b4557eb1d90755e182fe6",
+      "size_bytes": 252817062
+    },
+    {
+      "path": "data/public_set/robodojo/codex-gpt-6.3-astra-high-00002.parquet",
+      "split": "eval",
+      "episodes": 11,
+      "images": 413,
+      "sha256": "37e084fa07dce3fd8b81c25f3168109e9c99929912a9824ab934e1af4eefbf20",
+      "size_bytes": 147384436
+    },
+    {
+      "path": "data/public_set/roboengineer/codex-gpt-6.3-astra-high-00000.parquet",
+      "split": "eval",
+      "episodes": 15,
+      "images": 52,
+      "sha256": "e5ba3a48b0e9f2843d8dd2310f6cb226ae969f9a863e5e9bbac9cbdc56b62355",
+      "size_bytes": 3746015
+    },
+    {
+      "path": "data/public_set/robolab/codex-gpt-6.3-astra-high-00000.parquet",
+      "split": "eval",
+      "episodes": 11,
+      "images": 316,
+      "sha256": "0bc7a5ad9c3a0a075de8172f4c84ed3c5b3c84d6529433bd314a7cf1c1340026",
+      "size_bytes": 220003499
+    },
+    {
+      "path": "data/public_set/robolab/codex-gpt-6.3-astra-high-00001.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 94,
+      "sha256": "1e03e7b006dc2951711c7b9897e5529f21b51329e9990188a2a95d5226401afd",
+      "size_bytes": 57548477
+    },
+    {
+      "path": "data/public_set/robopaint/codex-gpt-6.3-astra-high-00000.parquet",
+      "split": "eval",
+      "episodes": 31,
+      "images": 731,
+      "sha256": "1d5b77b32833e7eec6ce842e2a2015335696f03260c28afdad82b7b680cbdd86",
+      "size_bytes": 123453488
+    },
+    {
+      "path": "data/public_set/robotwin-2/codex-gpt-6.3-astra-high-00000.parquet",
+      "split": "eval",
+      "episodes": 5,
+      "images": 75,
+      "sha256": "409306e5a0ad5a20d180efa79195d28386c75e0f3cc0d0057ce2d6d5683c387f",
+      "size_bytes": 27032321
+    },
+    {
+      "path": "data/public_set/robowits/codex-gpt-6.3-astra-high-00000.parquet",
+      "split": "eval",
+      "episodes": 8,
+      "images": 214,
+      "sha256": "3ca1551e24c020d8cf76cf77dfe0e9eaf81a678092b42ef57dcf4c80abd2890d",
+      "size_bytes": 21376186
+    },
+    {
+      "path": "data/public_set/vlabench/codex-gpt-6.3-astra-high-00000.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 244,
+      "sha256": "ba5b1c486ffcfd168d448de1e557796407a6a1b1eb0b01ae546380dd02ed800c",
+      "size_bytes": 21532533
+    },
+    {
+      "path": "data/public_set/yamlab/codex-gpt-6.3-astra-high-00000.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 74,
+      "sha256": "05651c3cb9e17dba2953228705683a822dd79e85c640ae990e1c87e92b3716b0",
+      "size_bytes": 12262409
     }
   ],
   "warnings": [],
   "warning_count": 0,
-  "note": "Each of the 512 data shards was validated with datakit/scripts/validate.py (status PASS) before upload; stats are aggregated over all shards."
+  "note": "Each of the 564 data shards was validated with datakit/scripts/validate.py (status PASS) before upload; stats are aggregated over all shards."
 }
