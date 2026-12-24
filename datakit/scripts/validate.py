@@ -102,10 +102,6 @@ HOST_PATH_LEAK_RE = re.compile(
     r"|/data/[A-Za-z0-9._-]+/(?:episodes|workspace|runs|datasets)/|/mnt/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+/"
     r"|(?:^|[\s\"'(=/])\.(?:codex|claude|agents)/)"
 )
-INTERNAL_AGENT_PROMPT_RE = re.compile(
-    r"\bYou are (?:Codex|Claude Code|Antigravity), an agent\b",
-    re.IGNORECASE,
-)
 LOOSE_FRAMES_WARN_THRESHOLD = 20_000
 PYTHON_FENCE_RE = re.compile(r"```(?:python|py)\b", re.IGNORECASE)
 JSON_OBJ_SNIPPET_RE = re.compile(r'\{[^{}]*"[^"]+"\s*:[^{}]*\}')
@@ -639,7 +635,6 @@ def validate_dataset(
     supervised_call_ids_by_ep: dict[str, dict[str, str]] = {}
     episodes_with_layout_id = 0
     host_path_errors = 0
-    internal_prompt_errors = 0
     success_episodes = 0
     outcome_tier_counts: dict[str, int] = {
         "success_complete": 0,
@@ -1025,11 +1020,6 @@ def validate_dataset(
                                 errors.append(
                                     f"rollouts.jsonl:{line_no} ({uid}): {role} message {msg_idx} contains a local host path; sanitize absolute paths to relative workspace paths"
                                 )
-                            if role == "system" and INTERNAL_AGENT_PROMPT_RE.search(content) and internal_prompt_errors < 5:
-                                internal_prompt_errors += 1
-                                errors.append(
-                                    f"rollouts.jsonl:{line_no} ({uid}): system message {msg_idx} contains an internal coding-agent identity prompt; sanitize before sharing"
-                                )
                             if role in {"user", "tool"}:
                                 obs_texts.append(content)
                                 for pat in LEAKAGE_PATTERNS:
@@ -1057,11 +1047,6 @@ def validate_dataset(
                                             host_path_errors += 1
                                             errors.append(
                                                 f"rollouts.jsonl:{line_no} ({uid}): {role} message {msg_idx} contains a local host path; sanitize absolute paths to relative workspace paths"
-                                            )
-                                        if role == "system" and INTERNAL_AGENT_PROMPT_RE.search(text_val) and internal_prompt_errors < 5:
-                                            internal_prompt_errors += 1
-                                            errors.append(
-                                                f"rollouts.jsonl:{line_no} ({uid}): system message {msg_idx} contains an internal coding-agent identity prompt; sanitize before sharing"
                                             )
                                         if role in {"user", "tool"}:
                                             obs_texts.append(text_val)
@@ -1322,7 +1307,7 @@ def validate_dataset(
             "tool_call_pairing_ok": not any(("tool_call_id" in e or "tool_calls" in e or "'tools'" in e) for e in errors),
             "all_referenced_images_decoded": len(verified_images) > 0 and not any(any(m in e for m in image_error_markers) for e in errors),
             "causal_user_anti_leakage": not any("leakage" in e for e in errors),
-            "no_host_path_or_prompt_leakage": host_path_errors == 0 and internal_prompt_errors == 0,
+            "no_host_path_or_prompt_leakage": host_path_errors == 0,
             "holdout_split_check": not any(("held-out" in e or "eval split" in e or "dataset_split" in e or "meta.split" in e) for e in errors),
             "layout_diversity_cap_ok": len(over_cap_items) == 0,
             "outcome_tier_separation_ok": not any("outcome_tier" in e for e in errors),

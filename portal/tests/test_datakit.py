@@ -2359,12 +2359,21 @@ class ShareRUATestSuite(unittest.TestCase):
             self.assertTrue(mc_res["parquet_sha256_match"])
             self.assertTrue(mc_res["review_html_found"])
 
-        # 4. Host-path and internal agent system prompt leakage caught by validate_dataset
+        # 4. Host-path leakage caught by validate_dataset, while native CLI coding-agent system prompts pass cleanly
         with tempfile.TemporaryDirectory(prefix="sharerua_test_leak_") as td:
             td_p = Path(td)
 
+            def _inject_agent_prompt_only(_i, row):
+                row["messages"][0]["content"] = "You are Codex, an agent based on GPT-6. Follow the robot control tools."
+                return row
+
+            ok_agent_dir = self._clone_example(td_p, "codex_prompt_ok", {}, _inject_agent_prompt_only)
+            ok_rep = validate_dataset(ok_agent_dir, write_report=False)
+            self.assertEqual(ok_rep["status"], "PASS")
+            self.assertTrue(ok_rep["checks"]["no_host_path_or_prompt_leakage"])
+
             def _inject_host_leak(_i, row):
-                row["messages"][0]["content"] = "You are Codex, an agent based on GPT-6. Inspect /data/captain/episodes/ep1/workspace/.codex/config."
+                row["messages"][0]["content"] = "Inspect /data/captain/episodes/ep1/workspace/.codex/config."
                 return row
 
             bad_dir = self._clone_example(td_p, "leak_case", {}, _inject_host_leak)
@@ -2372,7 +2381,6 @@ class ShareRUATestSuite(unittest.TestCase):
             self.assertEqual(leak_rep["status"], "FAIL")
             self.assertFalse(leak_rep["checks"]["no_host_path_or_prompt_leakage"])
             self.assertTrue(any("local host path" in e for e in leak_rep["errors"]))
-            self.assertTrue(any("internal coding-agent identity prompt" in e for e in leak_rep["errors"]))
 
         # 5. Soft yellow warnings on oversized (>8 MiB) / >5-episode preview HTML (never hard ERROR)
         fake_eps = [{"uid": f"ep_{i}", "turns": [{"user_text": "obs", "images": []}]} for i in range(6)]
