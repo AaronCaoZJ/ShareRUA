@@ -15,9 +15,9 @@
     "cameras_declared": 5,
     "contract_has_eef_state": true,
     "unique_tasks": 27,
-    "unique_layouts": 0,
-    "max_episodes_per_layout": 0,
-    "layouts_over_cap": 0,
+    "unique_layouts": 8525,
+    "max_episodes_per_layout": 20,
+    "layouts_over_cap": 285,
     "success_episodes": 11034,
     "avg_rationale_words": 863.9,
     "turn_histogram": {
@@ -40,12 +40,37 @@
       "success_complete": 11034,
       "goal_directed_partial": 0,
       "unlabeled": 9666
-    }
+    },
+    "layout_cap_limit": 10,
+    "episodes_with_layout_id": 20700,
+    "episodes_missing_layout_id": 0,
+    "top_over_cap_layouts": [
+      {
+        "layout": "LIBERO-Long/libero_10/task-1::layout=state-a050294b0ce5aa4a4c97f2be1b3b9156d37c0d7ba90128e8f1f7b24de759e1ad",
+        "episodes": 20
+      },
+      {
+        "layout": "LIBERO-Long/libero_10/task-0::layout=state-747b653b2ca1feeae8f3bd994880ce743730993ea5ce4bd003623e877f26b3bd",
+        "episodes": 19
+      },
+      {
+        "layout": "LIBERO-Long/libero_10/task-2::layout=state-1a0f8034ad20898be65de30050ea599dc67c2a41d85dfecf67e4986f4d5959b3",
+        "episodes": 19
+      },
+      {
+        "layout": "LIBERO-Long/libero_10/task-2::layout=state-fe4e1ad710fc072172e81cacf79f27923daa0f7b56c80ed0a8aecff90635d759",
+        "episodes": 19
+      },
+      {
+        "layout": "LIBERO-Long/libero_10/task-2::layout=state-3addeab455f4d1a2763345a27b34d5d71e22b3cae2fff48e7efe5c9ef20fb9f6",
+        "episodes": 18
+      }
+    ]
   },
   "hashes": {
     "rollouts_jsonl_sha256": "638d48f0c09307d1532b6352012853ec741a0ca4d57ef7edb1be1839c258bf69",
     "contract_json_sha256": "83cf96cbe6cf0b2abc5c4ea6a52480175074f8921289aa270f3513b3d6de2be0",
-    "submission_json_sha256": "884039dd98cd68ffecbdad31a50ad6833fc0a25016720a68edcac889b10ea684"
+    "submission_json_sha256": "cfc6bf0de76477cc6e6f3449164cb64ef3fae5691ce09c62c019cad0bacfd8b8"
   },
   "checks": {
     "chat_roles_and_boundaries": true,
@@ -53,15 +78,16 @@
     "all_referenced_images_decoded": true,
     "causal_user_anti_leakage": true,
     "holdout_split_check": true,
-    "layout_diversity_cap_ok": true,
+    "layout_diversity_cap_ok": false,
     "outcome_tier_separation_ok": true
   },
   "errors": [],
   "error_count": 0,
   "warnings": [
-    "Full-repo stats (20,700 episodes / 22,342 windows / 564,698 supervised turns / 724 sharerua.parquet.v2 shards) verified from pinned manifest.json + LFS SHA-256 tree check; 4 complete LIBERO-family rollouts additionally validated row-by-row via converter.py."
+    "Full-repo stats (20,700 episodes / 22,342 windows / 564,698 supervised turns / 724 sharerua.parquet.v2 shards) verified from pinned manifest.json + LFS SHA-256 tree check; 4 complete LIBERO-family rollouts additionally validated row-by-row via converter.py.",
+    "Across all models and sources in this submission, 285 normalized layouts exceed 10 episodes each. The maximum is 20."
   ],
-  "warning_count": 1,
+  "warning_count": 2,
   "validation_scope": "full",
   "adapter_script": "converter.py",
   "parquet_shards": [
@@ -5133,5 +5159,26 @@
       "sha256": "41f37976727c1a7f791b48aca3a8429cd2888e4fd586a3bad6b20414a7b3cce6",
       "rows": 27
     }
-  ]
+  ],
+  "layout_accounting": {
+    "method": "Merge windows by episode ID. Count distinct combinations of benchmark, normalized task (including variant), identifier type and initial state identifier across models and sources. Use LIBERO state hashes from source records, RoboCasa and RoboDojo reset seeds, and first-view image hashes where state records are unavailable.",
+    "estimated": true,
+    "by_benchmark": {
+      "LIBERO": 2605,
+      "LIBERO-Long": 453,
+      "LIBERO-Pro": 2006,
+      "RLBench": 812,
+      "RoboCasa": 223,
+      "RoboDojo": 2365,
+      "RoboTwin": 61
+    },
+    "by_identifier": {
+      "initial_state_sha256": 3892,
+      "reset_seed": 2544,
+      "first_view_sha256": 2089
+    },
+    "successful_rollouts": 2399,
+    "post_training": 6885,
+    "shared_between_sources": 759
+  }
 }
