@@ -212,6 +212,7 @@ ShareRUA/
 │   │   ├── 1-inspect-contract/           #     Probe source, draft contract
 │   │   ├── 2-convert-rollouts/           #     Write the converter, avoid common pitfalls
 │   │   ├── 3-keyframe-rationale/         #     Optional sparse keyframes & grounded <think>
+│   │   ├── 4-setup-hf-repo/              #     First-time Hugging Face account, token & dataset repo setup
 │   │   └── maintainer-review-pr/         #     Maintainer PR audit & replacements
 │   └── examples/minimal_cup_place/       #   Self-contained 2-episode example ready to validate & preview
 │

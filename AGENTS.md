@@ -50,6 +50,7 @@ All data rules live in [`datakit/docs/`](datakit/docs/README.md). Read the relev
 - [`datakit/skills/1-inspect-contract`](datakit/skills/1-inspect-contract/SKILL.md): probe source, draft contract
 - [`datakit/skills/2-convert-rollouts`](datakit/skills/2-convert-rollouts/SKILL.md): write the converter, avoid pitfalls
 - [`datakit/skills/3-keyframe-rationale`](datakit/skills/3-keyframe-rationale/SKILL.md): optional grounded `<think>`
+- [`datakit/skills/4-setup-hf-repo`](datakit/skills/4-setup-hf-repo/SKILL.md): first-time Hugging Face account, token, repo creation, and upload guide
 - [`datakit/skills/maintainer-review-pr`](datakit/skills/maintainer-review-pr/SKILL.md): maintainer PR audit
 - [`datakit/skills/maintainer-hf-patrol`](datakit/skills/maintainer-hf-patrol/SKILL.md): manual HF remote health patrol & `hf_revision` sync
 

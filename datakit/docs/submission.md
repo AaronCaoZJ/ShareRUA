@@ -127,7 +127,7 @@ A data PR touches exactly one `contributions/<slug>/` folder and nothing else (n
 
 ## 3. Packaging, Upload, and PR
 
-Choose **one** path below. Replace `<slug>` and `<your-org>/<dataset-name>` with your slug and `hf_dataset_id`. For a new Tier 1 or 2 repository, run `hf auth login` and `hf repo create <your-org>/<dataset-name> --repo-type dataset` before uploading. Upload only after packing succeeds and you have checked the directory printed by the packer.
+Choose **one** path below. Replace `<slug>` and `<your-org>/<dataset-name>` with your slug and `hf_dataset_id`. For a new Tier 1 or 2 repository, run `hf auth login` and `hf repo create <your-org>/<dataset-name> --repo-type dataset` before uploading (first time using Hugging Face? Follow [`datakit/skills/4-setup-hf-repo/SKILL.md`](../skills/4-setup-hf-repo/SKILL.md) for a step-by-step account, token, and repo setup guide). Upload only after packing succeeds and you have checked the directory printed by the packer.
 
 **Tier 1 — Parquet Standard.** Install `pyarrow` in the packing environment. Explicit `--format parquet` stops if it is missing. Omitting the flag selects `auto`, which falls back to JSONL and changes the upload directory to `staging/` when PyArrow is unavailable.
 
