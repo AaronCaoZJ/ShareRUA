@@ -64,6 +64,25 @@ class ShareRUATestSuite(unittest.TestCase):
                 b'{"id":"org/data","downloads":0,"likes":null,"downloadsAllTime":-1}')):
             self.assertEqual(fetch_stats("org/data"), {"downloads": 0})
 
+    def test_space_sync_file_scope_and_missing_review(self):
+        from portal.scripts.deploy_hf_space import REQUIRED, site_files
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in (*REQUIRED, "README.md", "reviews/old.html", "contracts/a.json"):
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("test")
+            row = {"slug": "a", "contract_url": "contracts/a.json"}
+            catalog = {"datasets": [row], "impact": {"repos": {"org/repo": {"downloads": 0}}}}
+            (root / "data/catalog.json").write_text(json.dumps(catalog))
+            self.assertEqual(set(site_files(root, set())), {*REQUIRED, "contracts/a.json"})
+            with self.assertRaisesRegex(ValueError, "previously published"):
+                site_files(root, {"reviews/a.html"})
+            row["review_url"] = "../outside.html"
+            (root / "data/catalog.json").write_text(json.dumps(catalog))
+            with self.assertRaisesRegex(ValueError, "Unexpected"):
+                site_files(root, set())
+
     def _clone_example(
         self,
         tmp_dir: Path,

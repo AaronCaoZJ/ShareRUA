@@ -150,6 +150,21 @@ jobs:
             } else {
               await github.rest.issues.createComment({ owner, repo, issue_number, body });
             }
+      - name: Sync the audited portal to the private Hugging Face Space
+        if: github.repository == 'rua-index/ShareRUA' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          HF_WRITE_TOKEN: ${{ secrets.HF_WRITE_TOKEN }}
+        run: |
+          if [ -z "$HF_WRITE_TOKEN" ]; then
+            echo "::warning::HF_WRITE_TOKEN is not configured. Skipping private Space sync."
+            exit 0
+          fi
+          if [ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$GITHUB_SHA" ]; then
+            echo "::notice::Skipping stale main revision."
+            exit 0
+          fi
+          env -u HF_WRITE_TOKEN python3 -m pip install 'huggingface_hub==2.8.0'
+          python3 portal/scripts/deploy_hf_space.py
       - name: Save the portal for local preview
         id: local_preview
         if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'

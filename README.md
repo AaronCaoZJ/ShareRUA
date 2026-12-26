@@ -176,6 +176,12 @@ git fetch https://github.com/rua-index/ShareRUA.git "refs/pull/$pr_number/merge"
 
 Visit <http://127.0.0.1:8767/#explore>. The worktree leaves your contribution checkout in place. If a PR has merge conflicts, resolve them first so GitHub can generate the merge ref.
 
+### Private Hugging Face preview
+
+Set the GitHub Actions secret `HF_WRITE_TOKEN` to a fine-grained Hugging Face token with read and write access only to `shareRUA/portal-preview`. Keep the existing dataset read secret separate. The portal workflow syncs the audited site on pushes to main, at 03:23 UTC daily, and on **Run workflow** with main selected. Pull requests never run the sync. Remove the write secret to pause it.
+
+The sync updates the private static Space in one commit and preserves unrelated files, including the Space README. A concurrent update rejects the commit. Inspect the latest Space revision before retrying. For a read-only comparison, install `huggingface_hub`, build with `--fetch-reviews --fetch-impact` and run `python3 portal/scripts/deploy_hf_space.py --dry-run` with read access to the Space.
+
 ### Public website
 
 Website code, contribution PRs, and portal deployments belong to `rua-index/ShareRUA`. When ready to publish, select **GitHub Actions** in this repository's Pages settings and set its Actions variable `PORTAL_PUBLISH_ENABLED` to `true`. Successful `main` builds then deploy `portal/site/` to `https://rua-index.github.io/ShareRUA/`.
