@@ -2,7 +2,7 @@
   "schema_version": "sharerua.validation.v1",
   "status": "PASS",
   "storage_format": "parquet",
-  "validated_at": "2026-12-26T15:56:20Z",
+  "validated_at": "2026-12-26T16:14:55Z",
   "stats": {
     "episodes": 61,
     "unique_physical_episodes": 61,
@@ -80,9 +80,9 @@
     "avg_images_per_episode": 51.5
   },
   "hashes": {
-    "rollouts_jsonl_sha256": "f7b22747f2e1bf9a8b73e27915f7488ab1d36efd1d1a91f9a0a02cc7fe63e1c7",
+    "rollouts_jsonl_sha256": "f99aa2f5d3a16c45ffbcff38fc3b9da38dce146a603fa1825e37fb77f500f5aa",
     "contract_json_sha256": "760c2ced3f05282d9d8d5bd58c7e8f0bcafdf95d15f8b9530f04f65752d6adc1",
-    "submission_json_sha256": "713ce94bc43a6aa8280ed5ea6f67aacb14208e7d06f6ac9ec3dd1062481b6f71"
+    "submission_json_sha256": "8e4e7870a36555d6e435a320bd860b6a6f82a5712a491da7340440c1c824d897"
   },
   "checks": {
     "chat_roles_and_boundaries": true,
@@ -108,8 +108,8 @@
       "split": "eval",
       "episodes": 61,
       "images": 3141,
-      "size_bytes": 143690826,
-      "sha256": "9b6d0be4b895da448e78ef125d91678564d2b9f17c1b155f9977a65315d0f0dd"
+      "size_bytes": 143690596,
+      "sha256": "8129c1ac4cec5235425ea7aca185a0b744f4e4f240371aed975d403858201448"
     }
   ]
 }
