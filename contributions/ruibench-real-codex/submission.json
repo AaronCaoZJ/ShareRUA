@@ -37,6 +37,8 @@
   ],
   "hf_dataset_id": "aaroncaozj/RUIBench-ShareRUA-Real-Codex",
   "source_dataset_url": "https://huggingface.co/datasets/aaroncaozj/ruibench-real-video",
+  "paper_url": "https://arxiv.org/abs/2611.31115",
+  "code_url": "https://github.com/showlab/RUIBench",
   "license": "Apache-2.0",
   "holdout_verified": true,
   "holdout_statement": "Every run uses seed 15, a test seed in RUIBench's split (development 0-14, test 15-34, spare 35-39 in ruibench/tasks/splits.json). The whole set is eval and not for training; RUIBench's simulation training episodes, on development and spare seeds only, are submitted separately.",
@@ -64,5 +66,5 @@
     "source_dataset_name": "aaroncaozj/ruibench-real-video",
     "notes": "Converted from the run records of aaroncaozj/ruibench-real-video: 65 runs of this agent, one per task and interface. The operator's verdict at the robot is the label (result.json verdict; the session's own success flag is always false on the real robot, which has no scorer). Failed runs are kept as goal_directed_partial only when the operator's note and the robot log show goal-directed progress, such as blocks picked and placed or Simon calls answered; failed runs without it, or with too little evidence of it, are left out (4 of this agent's 26 failed runs). The prompt given to the agent is the first user message. Pictures are decoded from the agent's own session log, so they are what the model saw, and stored as JPEG at quality 90. Tool names are RUIKit's own, without the client's mcp__ruibench__ prefix. One build-the-house run (Claude Code, joint) is a rerun with the distractor plank left off the mat; its layout_id says so. A turn's pictures come in the order the tools returned them (an agent's show() calls, then the frames pushed after its moves), not in the contract's camera order; each picture is followed by its own label, [frame_id] camera WxH, which names its camera (also in the file name). The review page tags pictures by position, so its camera tags can differ from these labels. Each physical setup holds at most 13 runs of this agent, one per interface, within ShareRUA's real-robot cap of 20 per setup (the validator's default of 10 is the simulation cap). Long episodes (over 50 turns or 100 pictures) are whole closed-loop agent runs, not high-frequency teleoperation."
   },
-  "hf_revision": "1df948b2da4ea6619f17e562881040c9b2b53db4"
+  "hf_revision": "bbadabe76e64ef9e0e0df1269f03846111d34fcf"
 }
