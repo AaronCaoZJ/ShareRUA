@@ -12,9 +12,9 @@ rollout (`codex-rollout.jsonl`).  One run becomes one row:
   * `tools` is the ruibench server's tool list for that interface, as Codex's rollout records it
     (Claude Code does not log tool schemas; both agents talked to the same RUIKit v2.5.1 server, and
     the tool names are checked to agree).
-The operator judged every real run at the robot (`result.json` -> verdict); `session.success` is
-always false on the real robot, which has no scorer.  Failed runs are kept as `goal_directed_partial`,
-except the ones in EXCLUDED, left out on review.
+The label is the operator's verdict at the robot (`result.json` -> verdict); the real robot has no
+automatic scorer.  Failed runs are `goal_directed_partial`, except the ones in EXCLUDED, which show no
+or too little goal-directed progress and are not included.
 
     python3 converter.py --src <download of the dataset> --agent claude-code --out <staging>
 (needs, per run: prompt.txt, result.json, agent.jsonl or codex-rollout.jsonl, and for failed runs the
@@ -38,22 +38,22 @@ SOURCE = "aaroncaozj/ruibench-real-video"
 PREFIX = "mcp__ruibench__"
 LABEL = re.compile(r"^\[([^\]]+)\] (\S+) (\d+)x(\d+)$")
 HOME = re.compile(r"/home/[A-Za-z0-9_.-]+/")
-# failed runs left out on review (12-26): no or too little evidence of goal-directed progress
+# failed runs not included: no or too little evidence of goal-directed progress
 EXCLUDED = {
     'domino_run/runs/claude-code-claude-opus-5-5@measured/WK3_easy_s15_rui.code-point-v1+aids':
-        'robot log: no grasp; no agent summary; operator: yellow block fell (too little evidence of goal-directed progress; left out on review, 12-26)',
+        'robot log: no grasp; no agent summary; operator: yellow block fell (too little evidence of goal-directed progress)',
     'domino_run/runs/claude-code-claude-opus-5-5@measured/WK3_easy_s15_rui.step-v1+aids':
         'robot log: no grasp; agent: none of the blocks ended up standing',
     'domino_run/runs/codex-gpt-6-astra@measured/WK3_easy_s15_rui.code-step-v1+aids':
-        'robot log: no grasp; no agent summary; operator: yellow block fell (too little evidence of goal-directed progress; left out on review, 12-26)',
+        'robot log: no grasp; no agent summary; operator: yellow block fell (too little evidence of goal-directed progress)',
     'domino_run/runs/codex-gpt-6-astra@measured/WK3_easy_s15_rui.free-v1':
         'operator: wrong plan and wrong direction; agent knocked the chain over backward',
     'shape_sorter/runs/claude-code-claude-opus-5-5@measured/CR1_easy_s15_rui.code-joint-v1+aids':
-        'operator stopped the run for safety; robot log: 1 grasp, nothing inserted (too little evidence of goal-directed progress; left out on review, 12-26)',
+        'operator stopped the run for safety; robot log: 1 grasp, nothing inserted (too little evidence of goal-directed progress)',
     'simon_says/runs/claude-code-claude-opus-5-5@measured/DI4_easy_s15_rui.code-delta-v1+aids':
-        'agent: never touched the race car; operator: failed even the doll call (too little evidence of goal-directed progress; left out on review, 12-26)',
+        'agent: never touched the race car; operator: failed even the doll call (too little evidence of goal-directed progress)',
     'simon_says/runs/claude-code-claude-opus-5-5@measured/DI4_easy_s15_rui.code-step-v1+aids':
-        'agent: missed the first call; operator: failed even the doll call (too little evidence of goal-directed progress; left out on review, 12-26)',
+        'agent: missed the first call; operator: failed even the doll call (too little evidence of goal-directed progress)',
     'simon_says/runs/claude-code-claude-opus-5-5@measured/DI4_easy_s15_rui.step-v1+aids':
         'agent: tapped no toy for any of the three calls in time',
     'simon_says/runs/codex-gpt-6-astra@measured/DI4_easy_s15_rui.code-step-v1+aids':
@@ -61,8 +61,16 @@ EXCLUDED = {
     'simon_says/runs/codex-gpt-6-astra@measured/DI4_easy_s15_rui.step-v1+aids':
         'operator: failed within the first call; agent missed the race-car deadline',
 }
-# the rerun of 11-22 had the dark-green distractor plank left off the mat (ROLLOUTLIST.md, C1082)
+# this run had the dark-green distractor plank off the mat
 LAYOUT_EXCEPTIONS = {("CL3", "claude-code", "joint"): "real_CL3_easy_s15_without_distractor_plank"}
+
+
+# the run list's bookkeeping remarks, *(...)*, are about its records and videos, not the run
+ANNOTATION = re.compile(r"\s*\*\(.*?\)\*", re.S)
+
+
+def plain(comment):
+    return ANNOTATION.sub("", comment).strip() if comment else comment
 
 
 HELD = 0.004   # fingers commanded closed and settled wider than this: something is between them
@@ -259,8 +267,8 @@ def convert_run(run: Path, task: str, agent: str, tier: str, lst: dict, tools: l
                     f"success" + (f", scored {row_l['score']}" if row_l.get("score", "—") != "—" else "") + ".")
     else:
         g, r = grasps
-        evidence = (f"Judged at the real robot by the operator: fail ({row_l.get('comment') or verdict.get('note')}). "
-                    f"Robot log: {g} grasp(s) holding an object, {r} release(s). Kept as goal-directed partial progress after review.")
+        evidence = (f"Judged at the real robot by the operator: fail ({plain(row_l.get('comment')) or verdict.get('note')}). "
+                    f"Robot log: {g} grasp(s) holding an object, {r} release(s). Goal-directed partial progress.")
     meta = {
         "episode_id": f"{task}/{AGENTS[agent]}/{run.name}",
         "benchmark": "custom_ruibench",
@@ -286,13 +294,13 @@ def convert_run(run: Path, task: str, agent: str, tier: str, lst: dict, tools: l
         "wall_seconds": res.get("wall_seconds"),
         "end_reason": res.get("reason"),
         "operator_score": row_l.get("score") if row_l.get("score", "—") != "—" else None,
-        "operator_comment": row_l.get("comment") if row_l.get("comment", "—") != "—" else None,
+        "operator_comment": plain(row_l.get("comment")) if row_l.get("comment", "—") != "—" else None,
         "video_clip": row_l.get("clip"),
         "source_run": f"https://huggingface.co/datasets/{SOURCE}/tree/{revision}/{run.relative_to(run.parents[3]).as_posix()}",
     }
     if (res["task"], agent, column) in LAYOUT_EXCEPTIONS:
-        meta["layout_note"] = ("Rerun on 2026-11-22 after the 11-04 camera original was lost; the dark-green distractor "
-                               "plank was left off the mat, so the agent saw one block fewer than in the other CL3 runs.")
+        meta["layout_note"] = ("The dark-green distractor plank was not on the mat, so the agent saw one block fewer "
+                               "than in the other CL3 runs.")
     supervise = [i for i, m in enumerate(messages) if m["role"] == "assistant"]
     return {"uid": uid, "tools": tools, "messages": messages, "supervise": supervise, "meta": meta}
 
@@ -330,7 +338,7 @@ def main():
     with (args.out / "rollouts.jsonl").open("w") as fh:
         for r in rows:
             fh.write(json.dumps(r, ensure_ascii=False) + "\n")
-    print(f"{args.agent}: kept {kept}, left out {dropped}", file=sys.stderr)
+    print(f"{args.agent}: kept {kept}, excluded {dropped}", file=sys.stderr)
 
 
 if __name__ == "__main__":
