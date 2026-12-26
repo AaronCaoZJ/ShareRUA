@@ -1,0 +1,179 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "RUIBench simulated stations in Isaac Sim: one Franka FR3 arm with Franka Hand (single-arm tasks), or two ARX5 arms (two-arm tasks such as WK4, CL1, DI5, CR6)",
+  "execution_paradigm": "hybrid",
+  "cameras": [
+    {
+      "id": "front",
+      "role": "external_third_person",
+      "resolution": [
+        512,
+        512
+      ],
+      "notes": "Single-arm station: fixed camera across the table, looking at the robot (24 mm lens, about 47 deg)"
+    },
+    {
+      "id": "wrist",
+      "role": "eye_in_hand",
+      "resolution": [
+        512,
+        512
+      ],
+      "notes": "Single-arm station: D405-like camera on the hand (18 mm lens); at yaw 0 the top of its picture is toward the robot base and its right is +y"
+    },
+    {
+      "id": "head",
+      "role": "external_third_person",
+      "resolution": [
+        640,
+        480
+      ],
+      "notes": "Two-arm station: fixed wide head camera behind the arms (96 x 71 deg)"
+    },
+    {
+      "id": "wrist_right",
+      "role": "eye_in_hand",
+      "resolution": [
+        512,
+        512
+      ],
+      "notes": "Two-arm station: right-arm wrist camera"
+    },
+    {
+      "id": "wrist_left",
+      "role": "eye_in_hand",
+      "resolution": [
+        512,
+        512
+      ],
+      "notes": "Two-arm station: left-arm wrist camera"
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "station",
+    "notes": "Proprioception is not pushed as a fixed State line every turn: it arrives in tool results, from robot_state (data.arms[]: tcp, gripper_opening_m, gripper_closed, holding_something, joints_deg) and in every motion receipt (data.tcp, gripper_closed, holding_something). Object positions come from the agent's own vision tools (vision_detect / vision_pose on RGB-D), never from privileged state. station: origin on the table top under the robot base (on the two-arm station, midway between the two arm bases, which stand at y = +0.30 m and y = -0.30 m); x forward (away from the robot), y left, z up; metres. rpy_deg = [roll, pitch, yaw] in degrees, relative to the gripper pointing straight down; yaw > 0 turns the hand counter-clockwise seen from above, pitch > 0 swings the fingertips forward, roll > 0 swings them left. No quaternion appears in the agent-facing data.",
+    "fields": [
+      {
+        "name": "tcp.xyz_m",
+        "shape": [
+          3
+        ],
+        "unit": "m",
+        "description": "Tool centre point (between the fingertips, about 1 cm above their ends) in the station frame"
+      },
+      {
+        "name": "tcp.rpy_deg",
+        "shape": [
+          3
+        ],
+        "unit": "deg",
+        "description": "TCP orientation [roll, pitch, yaw] relative to the gripper pointing straight down"
+      },
+      {
+        "name": "gripper_opening_m",
+        "shape": [
+          1
+        ],
+        "unit": "m",
+        "description": "Finger opening; larger is more open (0.08 m fully open on the Franka Hand)"
+      },
+      {
+        "name": "gripper_closed",
+        "shape": [
+          1
+        ],
+        "unit": "boolean",
+        "description": "True once the fingers were commanded closed"
+      },
+      {
+        "name": "holding_something",
+        "shape": [
+          1
+        ],
+        "unit": "boolean",
+        "description": "True when the closed fingers hold an object"
+      },
+      {
+        "name": "joints_deg",
+        "shape": [
+          7
+        ],
+        "unit": "deg",
+        "description": "Joint angles base to wrist in degrees (7 on the FR3; the ARX5 arms report 6)"
+      }
+    ]
+  },
+  "action_spec": {
+    "control_mode": "native_tool_calls",
+    "coordinate_frame": "station",
+    "fields": [
+      {
+        "name": "tool_calls[].function.name",
+        "unit": "string",
+        "description": "The interface tool called (a motion, gripper, perception, memory or task tool; code_run on the program interfaces)"
+      },
+      {
+        "name": "tool_calls[].function.arguments",
+        "unit": "JSON (m, deg, px as each parameter declares)",
+        "description": "Named arguments exactly as sent; lengths in metres, angles in degrees, pixels in the delivered image; see interfaces for each interface's motion call"
+      }
+    ],
+    "interface": "Each episode uses one of 12 RUIKit interfaces: the six per-step interfaces call motion tools directly (the batch tool groups several calls into one reply); the six program interfaces send one code_run(source, mode='script' | 'controller', seconds, hz) call per reply, a Python program calling the same tools as functions, whose variables except `result` persist between runs. meta.interface names each episode's interface. No fixed numeric action vector. ",
+    "interfaces": {
+      "rui.joint/v1+aids": "robot_move_joints(joints_deg): absolute joint-position targets in degrees, base to wrist (helper robot_solve_ik(xyz_m, rpy_deg) returns joints, does not move)",
+      "rui.delta/v1+aids": "robot_move_delta(dxyz_m [3] m, drpy_deg [3] deg added to the current rpy_deg, frame='station' | 'tool')",
+      "rui.pose/v1+aids": "robot_move_to(xyz_m [3] m absolute TCP target in station frame, rpy_deg [3] deg absolute, optional approach_m pre-approach along the gripper axis)",
+      "rui.point/v1+aids": "robot_move_to_pixel(frame_id, u, v pixel in that delivered image; mode 'surface' stops height_m above the surface the pixel's ray meets; optional rpy_deg)",
+      "rui.step/v1+aids": "robot_step(move in forward/back/left/right/up/down along station axes, rotate_ccw/cw, tilt_forward/back/left/right, grasp/release; size micro/fine/coarse = 0.25/1/4 cm and 2/5/15 deg; n repeats 1-5)",
+      "rui.skill/v1+aids": "skill_pick / skill_place / skill_press / skill_push / skill_move / skill_turn: parameterised skills whose target is a detected object id, a pixel or a station-frame point (metres; angles in degrees)",
+      "rui.code-joint/v1+aids": "code_run over the joint dialect: robot.move_joints(joints_deg=...)",
+      "rui.code-delta/v1+aids": "code_run over the delta dialect: robot.move_delta(dxyz_m=..., drpy_deg=...)",
+      "rui.code/v1+aids": "code_run over the pose dialect (Program-Pose): robot.move_to(xyz_m=..., rpy_deg=...)",
+      "rui.code-point/v1+aids": "code_run over the point dialect: robot.move_to_pixel(frame_id=..., u=..., v=...)",
+      "rui.code-step/v1+aids": "code_run over the step dialect: robot.step(move=..., size=..., n=...)",
+      "rui.code-skill/v1+aids": "code_run over the skill dialect: skill.pick(...), skill.place(...), ..."
+    },
+    "gripper": "robot_gripper(command='close' | 'open') closes the fingers on whatever is between them / opens them fully; or width_m sets a target opening in metres (Franka Hand max 0.08 m, ARX5 max 0.088 m). On rui.step the same is robot_step(move='grasp' | 'release').",
+    "notes": "station: origin on the table top under the robot base (on the two-arm station, midway between the two arm bases, which stand at y = +0.30 m and y = -0.30 m); x forward (away from the robot), y left, z up; metres. rpy_deg = [roll, pitch, yaw] in degrees, relative to the gripper pointing straight down; yaw > 0 turns the hand counter-clockwise seen from above, pitch > 0 swings the fingertips forward, roll > 0 swings them left. No quaternion appears in the agent-facing data. Pictures arrive only when a tool returns them (camera_look, a motion receipt's pushed frames, camera_zoom crops, task_demo frames), so the number per turn varies; zoom crops keep the camera id and have smaller, non-square sizes."
+  },
+  "runtime_spec": {
+    "sandbox_type": "stateless_tool_api (per-step) / python_repl_stateful (program)",
+    "helper_symbols": [
+      "camera_look",
+      "camera_zoom",
+      "vision_detect",
+      "vision_segment",
+      "vision_lift",
+      "vision_pose",
+      "vision_marks",
+      "vision_point",
+      "vision_track",
+      "plan_grasps",
+      "plan_motion",
+      "plan_ik",
+      "memory_note",
+      "memory_recall",
+      "memory_frames",
+      "memory_scene",
+      "task_info",
+      "task_demo",
+      "task_events",
+      "task_done",
+      "task_give_up",
+      "robot_state",
+      "robot_wait",
+      "robot_stop",
+      "code_run"
+    ],
+    "helper_api_doc": "RUIKit robot-use interfaces (+aids perception tools), https://github.com/showlab/RUIBench; each episode's system prompt carries the full tool definitions in its tools field",
+    "harness_guards": [
+      "workspace_bounds",
+      "wrist_travel_limits",
+      "reply_budget",
+      "simulated_time_budget",
+      "one_action_per_arm_per_reply"
+    ],
+    "action_granularity": "mixed",
+    "active_vision_tools": true
+  }
+}
