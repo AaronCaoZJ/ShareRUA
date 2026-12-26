@@ -86,14 +86,6 @@ jobs:
         with:
           path: workspace/.impact/history.json
           key: hf-impact-v1-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Save the portal for local preview
-        uses: actions/upload-artifact@v4
-        with:
-          name: portal-preview
-          path: portal/site/
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 7
       - name: Audit contributions (remote HF check on PR-touched datasets; local deterministic check on main publish)
         id: pr_audit
         shell: bash
@@ -160,6 +152,7 @@ jobs:
             }
       - name: Save the portal for local preview
         id: local_preview
+        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
@@ -167,7 +160,7 @@ jobs:
           path: portal/site/
           include-hidden-files: true
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 1
       - name: Report unavailable preview
         if: steps.local_preview.outcome == 'failure'
         run: echo "::warning::Could not upload portal-preview. See the upload step for details and README.md for local preview instructions."

@@ -155,7 +155,7 @@ Open <http://127.0.0.1:8766/#explore>. To see the published dataset previews aft
 - Missing metrics display as a dash. Coverage counts datasets with a public 30-day counter. Each contributor or organization gets the full count of each distinct associated repository once. Collaborators can share data, so do not sum leaderboard rows. These counters reflect repository traffic, not unique users or confirmed training runs. They never change the contribution score or authorship.
 - The homepage lists contributor affiliations as supplied. Initials are for identification and imply no institutional endorsement.
 
-**To preview an open PR**, open its Actions run in the contribution repository and download the `portal-preview` artifact. GitHub builds it from the proposed merge with the base branch. Extract the ZIP, open a terminal in the directory containing `index.html`, and run:
+**To preview an open PR**, open its Actions run in the contribution repository and download the `portal-preview` artifact. GitHub builds it from the proposed merge with the base branch. PR and manual runs offer this optional download for one day after a successful audit. Push and scheduled builds skip this ZIP. If it expires or upload fails, use the local build below. Extract the ZIP, open a terminal in the directory containing `index.html`, and run:
 
 ```bash
 python3 -m http.server 8766 --bind 127.0.0.1
