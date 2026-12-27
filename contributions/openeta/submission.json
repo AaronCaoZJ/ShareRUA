@@ -2,7 +2,7 @@
   "schema_version": "sharerua.submission.v1",
   "slug": "openeta",
   "title": "OpenETA Simulation Trajectories",
-  "summary": "OpenETA combines 11,034 successful simulation rollouts with 9,666 source episodes from ETA0 post-training data. The 22,342 multimodal windows cover seven benchmarks and include observations, actions, native reasoning where available and supervision masks. Select a benchmark and model on Hugging Face or reproduce four complete LIBERO-family episodes with the adapter.",
+  "summary": "OpenETA includes 20,700 simulation episodes across seven benchmarks and an estimated 8,525 unique task layouts. The 11,034 successful rollouts and 9,666 ETA0 post-training episodes provide 22,342 multimodal windows with 564,698 supervised turns.",
   "benchmark_id": "custom_openeta",
   "contribution_type": "new_dataset",
   "source_track": "native_agentic",
@@ -27,6 +27,6 @@
     "task_families": ["LIBERO", "LIBERO-Long", "LIBERO-Pro", "RoboCasa", "RoboDojo", "RLBench", "RoboTwin"],
     "policy_or_agent": "ETA0, PEAR, Qwen3.8-27B Base, Kimi-K3.1-Pro and multiple post-training sources",
     "language": "en",
-    "notes": "The converter pins data revision e6f273c2e8df8f96c77db8a6018a7ba8f3126d3d. The submission revision adds only the four-episode HTML preview. The adapter checks the manifest and selected shard digests. The contract and validation report cover four review episodes. Across the full release, inspect each system prompt and source metadata for the controller, observation order and episode windows. The source_dataset_url applies to the post-training subset. Source-specific terms continue to apply."
+    "notes": "The converter pins data revision e6f273c2e8df8f96c77db8a6018a7ba8f3126d3d. The submission revision adds only the four-episode HTML preview. The adapter checks the manifest and selected shard digests. The contract describes four preview episodes. The report covers all 724 shards. Layouts are counted once per benchmark and normalized task across models and sources. Of 8,525 layouts, 3,892 use initial state hashes, 2,544 use reset seeds and 2,089 use first-view image hashes as proxies. Camera or encoding differences can split a layout, and identical views can hide state differences. Across the full release, inspect each system prompt and source metadata for the controller, observation order and episode windows. The source_dataset_url applies to the post-training subset. Source-specific terms continue to apply."
   }
 }
