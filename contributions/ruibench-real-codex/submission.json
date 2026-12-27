@@ -1,0 +1,70 @@
+{
+  "schema_version": "sharerua.submission.v1",
+  "slug": "ruibench-real-codex",
+  "title": "RUIBench real-robot runs: Codex driving a Franka through 13 robot-use interfaces",
+  "summary": "Codex (gpt-6-astra, high reasoning effort) controls a real Franka Panda over MCP through each of RUIBench's 13 robot-use interfaces, on five tasks: egg hunt, build the house, shape sorter, Simon says and domino run, all easy at seed 15. The operator judged every run at the robot. The set holds the successful runs and the failed runs that made goal-directed progress, each labelled with its tier. Each row is one run with the interface's tools, the agent's tool calls and programs, and the tool results with the camera pictures it saw.",
+  "benchmark_id": "custom_ruibench",
+  "contribution_type": "public_dataset_conversion",
+  "source_track": "native_agentic",
+  "cot_source": "native",
+  "dataset_split": "eval",
+  "training_eligible": false,
+  "contributors": [
+    {
+      "name": "Yanzhe Chen",
+      "github": "ChenAnno",
+      "hf": "YanzheChen",
+      "affiliation": "Show Lab, NUS"
+    },
+    {
+      "name": "Zhijun Cao",
+      "github": "AaronCaoZJ",
+      "hf": "aaroncaozj",
+      "affiliation": "Show Lab, NUS"
+    },
+    {
+      "name": "Zechen Bai",
+      "github": "JosephPai",
+      "hf": "ZechenBai",
+      "affiliation": "Show Lab, NUS"
+    },
+    {
+      "name": "Wenzheng Zeng",
+      "github": "wenzhengzeng",
+      "hf": "wenzhengzeng",
+      "affiliation": "Show Lab, NUS"
+    }
+  ],
+  "hf_dataset_id": "aaroncaozj/RUIBench-ShareRUA-Real-Codex",
+  "source_dataset_url": "https://huggingface.co/datasets/aaroncaozj/ruibench-real-video",
+  "paper_url": "https://arxiv.org/abs/2611.31115",
+  "code_url": "https://github.com/showlab/RUIBench",
+  "license": "Apache-2.0",
+  "holdout_verified": true,
+  "holdout_statement": "Every run uses seed 15, a test seed in RUIBench's split (development 0-14, test 15-34, spare 35-39 in ruibench/tasks/splits.json). The whole set is eval and not for training; RUIBench's simulation training episodes, on development and spare seeds only, are submitted separately.",
+  "dataset_meta": {
+    "data_origin": "evaluation_rollout",
+    "rollout_method": "codex_gpt_6_astra_mcp",
+    "cot_pattern": "tool_use_trace",
+    "cot_pattern_note": "Native MCP tool calls; on the program interfaces one call carries a Python program. Visible text is as the agent wrote it; its reasoning is not visible and not included.",
+    "execution_paradigm": "hybrid",
+    "trace_fidelity": "sanitized_native",
+    "outcome_tier": "split_by_episode_meta",
+    "harness": "RUIKit v2.5.1 MCP server 'ruibench' with Codex CLI 0.164.0-alpha.11.1",
+    "policy_or_agent": "Codex with gpt-6-astra (high reasoning effort)",
+    "environment": "real",
+    "task_families": [
+      "world_knowledge",
+      "in_context_learning",
+      "discovery",
+      "dynamic_interaction",
+      "contact_rich"
+    ],
+    "success_filter": "goal_directed_partial",
+    "language": "en",
+    "collection_period": "2026-11",
+    "source_dataset_name": "aaroncaozj/ruibench-real-video",
+    "notes": "Each row is one run from aaroncaozj/ruibench-real-video. This agent ran each of the five tasks once per interface, 65 runs; the set holds its successful runs and the failed runs that made goal-directed progress, such as blocks picked and placed or Simon calls answered, each labelled with its tier. The label is the operator's verdict at the robot, which has no automatic scorer. The prompt given to the agent is the first user message. Pictures are the ones the model received, stored as JPEG. Tool names are RUIKit's own, without the client's mcp__ruibench__ prefix; tools holds the tool definitions the ruibench MCP server (RUIKit v2.5.1) gave the agent for the interface. A turn's pictures come in the order the tools returned them (an agent's show() calls, then the frames pushed after its moves), not in the contract's camera order; each picture is followed by its own label, [frame_id] camera WxH, which names its camera (also in the file name). All runs of a task share one physical setup at seed 15, one run per interface."
+  },
+  "hf_revision": "49731db4e8314e5dff3bd7cc9bff308fabfb453d"
+}
