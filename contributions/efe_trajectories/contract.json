@@ -5,7 +5,7 @@
   {
    "id": "on_demand_rgb",
    "role": "on_demand_render_read_by_agent",
-   "notes": "Coding agents render or read camera images on demand through tools (file Read, view_image, MCP render). Each image block is exactly what the model received in that tool result; count per turn varies (0..n) and resolution varies by task."
+   "notes": "Coding agents render or read camera images on demand through tools (file Read, view_image, MCP render). Each image block is exactly what the model received in that tool result; count per turn varies (0..n) and resolution varies by task. The 18 physical RoboDojo episodes (harness xdof_agent) instead carry three images per step in the user turn (top, left wrist, right wrist), reconstructed from the episode video at the request timestamps (observation_source: reconstructed_from_video), without the system prompt or the full input history."
   }
  ],
  "state_spec": {
