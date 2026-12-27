@@ -1,0 +1,111 @@
+{
+  "schema_version": "sharerua.validation.v1",
+  "status": "PASS",
+  "storage_format": "parquet",
+  "validated_at": "2026-12-26T16:13:32Z",
+  "stats": {
+    "episodes": 59,
+    "unique_physical_episodes": 59,
+    "messages": 3168,
+    "assistant_turns": 1524,
+    "supervised_turns": 1524,
+    "masked_assistant_turns": 0,
+    "image_references": 2463,
+    "tool_returned_images": 2463,
+    "unique_images_decoded": 2463,
+    "cameras_declared": 2,
+    "contract_has_eef_state": true,
+    "observation_turns_with_state": 1560,
+    "episodes_with_tools": 59,
+    "tool_call_turns": 1468,
+    "total_tool_calls": 1585,
+    "tool_response_messages": 1585,
+    "turns_with_think_rationale": 1,
+    "avg_rationale_words": 40.0,
+    "json_structured_action_turns": 0,
+    "unique_tasks": 5,
+    "unique_layouts": 6,
+    "episodes_with_layout_id": 59,
+    "episodes_missing_layout_id": 0,
+    "max_episodes_per_layout": 13,
+    "layout_cap_limit": 10,
+    "layouts_over_cap": 4,
+    "top_over_cap_layouts": [
+      {
+        "layout": "discovery/DS2::layout=real_DS2_easy_s15",
+        "episodes": 13
+      },
+      {
+        "layout": "contact_rich/CR1::layout=real_CR1_easy_s15",
+        "episodes": 12
+      },
+      {
+        "layout": "in_context_learning/CL3::layout=real_CL3_easy_s15",
+        "episodes": 12
+      },
+      {
+        "layout": "world_knowledge/WK3::layout=real_WK3_easy_s15",
+        "episodes": 11
+      }
+    ],
+    "success_episodes": 27,
+    "outcome_tier_counts": {
+      "success_complete": 27,
+      "goal_directed_partial": 32,
+      "unlabeled": 0
+    },
+    "split_counts": {
+      "train": 0,
+      "eval": 59,
+      "unlabeled": 0
+    },
+    "turns_per_episode": {
+      "min": 6,
+      "median": 18,
+      "mean": 25.8,
+      "max": 82
+    },
+    "turn_histogram": {
+      "1": 0,
+      "2-5": 0,
+      "6-10": 13,
+      "11-20": 19,
+      "21-50": 21,
+      "51+": 6
+    },
+    "avg_images_per_episode": 41.7
+  },
+  "hashes": {
+    "rollouts_jsonl_sha256": "c7cfa2a596f4481a2289a2ded4f32443175f45c07f01a7ac96ea449b05e77175",
+    "contract_json_sha256": "760c2ced3f05282d9d8d5bd58c7e8f0bcafdf95d15f8b9530f04f65752d6adc1",
+    "submission_json_sha256": "7814a4b0af2ae3b5c9a46ce4bba0d4a1b28b80311f9395fc112f156e1d2190db"
+  },
+  "checks": {
+    "chat_roles_and_boundaries": true,
+    "tool_call_pairing_ok": true,
+    "all_referenced_images_decoded": true,
+    "causal_user_anti_leakage": true,
+    "no_host_path_or_prompt_leakage": true,
+    "holdout_split_check": true,
+    "layout_diversity_cap_ok": false,
+    "outcome_tier_separation_ok": true
+  },
+  "errors": [],
+  "error_count": 0,
+  "warnings": [
+    "rollouts.jsonl: 6 episode(s) exceed 50 turns and 5 episode(s) exceed 100 images; if converting high-frequency teleop (20-50Hz), consider sparse manipulation keyframes or action-chunked turns (horizon_steps_per_turn)",
+    "Layout diversity cap (<= 10 trajectories/layout per method x CoT lane) exceeded on 4 layout(s) [max=13]: discovery/DS2::layout=real_DS2_easy_s15 (13), contact_rich/CR1::layout=real_CR1_easy_s15 (12), in_context_learning/CL3::layout=real_CL3_easy_s15 (12), world_knowledge/WK3::layout=real_WK3_easy_s15 (11)"
+  ],
+  "warning_count": 2,
+  "validation_scope": "full",
+  "parquet_shards": [
+    {
+      "path": "data/eval-00000-of-00001.parquet",
+      "split": "eval",
+      "episodes": 59,
+      "images": 2463,
+      "size_bytes": 107506356,
+      "sha256": "2cb93acd3fcd8b0d31bc753c91d6b910930d0aab066bd01768abb6630ad0da5c"
+    }
+  ]
+}
