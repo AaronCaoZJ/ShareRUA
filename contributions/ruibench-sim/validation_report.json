@@ -1,0 +1,462 @@
+{
+  "schema_version": "sharerua.validation.v1",
+  "status": "PASS",
+  "storage_format": "parquet",
+  "validated_at": "2026-12-26T16:17:02Z",
+  "stats": {
+    "episodes": 3556,
+    "unique_physical_episodes": 3556,
+    "messages": 328312,
+    "assistant_turns": 106283,
+    "supervised_turns": 104882,
+    "masked_assistant_turns": 1401,
+    "image_references": 183408,
+    "tool_returned_images": 0,
+    "unique_images_decoded": 183039,
+    "cameras_declared": 5,
+    "contract_has_eef_state": true,
+    "observation_turns_with_state": 128267,
+    "episodes_with_tools": 3556,
+    "tool_call_turns": 106275,
+    "total_tool_calls": 131850,
+    "tool_response_messages": 128267,
+    "turns_with_think_rationale": 0,
+    "avg_rationale_words": 0.0,
+    "json_structured_action_turns": 0,
+    "unique_tasks": 30,
+    "unique_layouts": 30,
+    "episodes_with_layout_id": 0,
+    "episodes_missing_layout_id": 3556,
+    "max_episodes_per_layout": 0,
+    "layout_cap_limit": 10,
+    "layouts_over_cap": 0,
+    "top_over_cap_layouts": [],
+    "success_episodes": 3556,
+    "outcome_tier_counts": {
+      "success_complete": 0,
+      "goal_directed_partial": 0,
+      "unlabeled": 3556
+    },
+    "split_counts": {
+      "train": 3556,
+      "eval": 0,
+      "unlabeled": 0
+    },
+    "turns_per_episode": {
+      "min": 3,
+      "median": 25,
+      "mean": 29.9,
+      "max": 136
+    },
+    "turn_histogram": {
+      "1": 0,
+      "2-5": 80,
+      "6-10": 380,
+      "11-20": 1038,
+      "21-50": 1503,
+      "51+": 555
+    },
+    "avg_images_per_episode": 51.6
+  },
+  "hashes": {
+    "rollouts_jsonl_sha256": "131c27e2a0b740c766eea5df684ccd266c39728c8e804d9fd84f3bcfac086174",
+    "contract_json_sha256": "9ac79f8aede8a037e905ed1ad6ad79866482f80f5410320efce583b8d6ff3801",
+    "submission_json_sha256": "2d4b4fee58eca78a018a764af93e556209425a9e04f81aafe0c5ed25213958aa"
+  },
+  "checks": {
+    "chat_roles_and_boundaries": true,
+    "tool_call_pairing_ok": true,
+    "all_referenced_images_decoded": true,
+    "causal_user_anti_leakage": true,
+    "no_host_path_or_prompt_leakage": true,
+    "holdout_split_check": true,
+    "layout_diversity_cap_ok": true,
+    "outcome_tier_separation_ok": true
+  },
+  "errors": [],
+  "error_count": 0,
+  "warnings": [
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 7 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 32 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 35 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 38 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 46 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 52 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 55 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 58 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 64 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 67 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 70 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 76 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 79 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 82 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 87 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 90 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 93 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 96 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 99 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 102 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 105 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 108 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 111 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 114 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 117 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 120 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 123 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 126 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 129 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 132 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 135 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 138 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 141 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 144 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:1 (ruibench_sim_delta_ep001): user message 147 has 2 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:2 (ruibench_sim_delta_ep002): user message 6 has 3 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:2 (ruibench_sim_delta_ep002): user message 29 has 3 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:2 (ruibench_sim_delta_ep002): user message 32 has 3 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:2 (ruibench_sim_delta_ep002): user message 35 has 3 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:2 (ruibench_sim_delta_ep002): user message 38 has 3 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:2 (ruibench_sim_delta_ep002): user message 41 has 3 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:2 (ruibench_sim_delta_ep002): user message 44 has 3 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:2 (ruibench_sim_delta_ep002): user message 47 has 3 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:2 (ruibench_sim_delta_ep002): user message 50 has 3 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:2 (ruibench_sim_delta_ep002): user message 53 has 3 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:2 (ruibench_sim_delta_ep002): user message 56 has 3 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:2 (ruibench_sim_delta_ep002): user message 59 has 3 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:2 (ruibench_sim_delta_ep002): user message 62 has 3 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:2 (ruibench_sim_delta_ep002): user message 65 has 3 images, while contract.json declares 5 cameras",
+    "rollouts.jsonl:3 (ruibench_sim_delta_ep003): user message 5 has 2 images, while contract.json declares 5 cameras"
+  ],
+  "warning_count": 86646,
+  "validation_scope": "full",
+  "parquet_shards": [
+    {
+      "path": "data/train-00000-of-00041.parquet",
+      "split": "train",
+      "episodes": 87,
+      "images": 4577,
+      "size_bytes": 261706053,
+      "sha256": "55e181fcb25c43f6c4f4eb3eb81e2b2c9d9aabac330ec9148484392c57160d51"
+    },
+    {
+      "path": "data/train-00001-of-00041.parquet",
+      "split": "train",
+      "episodes": 91,
+      "images": 4876,
+      "size_bytes": 261971278,
+      "sha256": "3df43b9cf8960bd7e2b5eb2021db98844768945dbf22e9b57dcb13d1b1c83a4c"
+    },
+    {
+      "path": "data/train-00002-of-00041.parquet",
+      "split": "train",
+      "episodes": 79,
+      "images": 4600,
+      "size_bytes": 260890470,
+      "sha256": "9121111b609ec0b2eebf138f635a79cb2ba680e817a896c6302818ef23385c18"
+    },
+    {
+      "path": "data/train-00003-of-00041.parquet",
+      "split": "train",
+      "episodes": 71,
+      "images": 4658,
+      "size_bytes": 258740339,
+      "sha256": "85833a8f2113accd26bbc0a21dcd0bcf471a7ac59954d5d2e4c87ffa9e4619bf"
+    },
+    {
+      "path": "data/train-00004-of-00041.parquet",
+      "split": "train",
+      "episodes": 29,
+      "images": 4565,
+      "size_bytes": 257558681,
+      "sha256": "7059a6f50d1a0f02b10589e6a6c73c54c552be0a652041908713c6683e2d204d"
+    },
+    {
+      "path": "data/train-00005-of-00041.parquet",
+      "split": "train",
+      "episodes": 52,
+      "images": 4892,
+      "size_bytes": 262464653,
+      "sha256": "24836281d0fbd1a14d452fa56d5951f03c89cafb8179e9b558891445bff35b07"
+    },
+    {
+      "path": "data/train-00006-of-00041.parquet",
+      "split": "train",
+      "episodes": 34,
+      "images": 4426,
+      "size_bytes": 261376935,
+      "sha256": "0659b0ece6346f6fd81b03a9d4acf5eea161bb6c63144a877ea47f0f9412cbcd"
+    },
+    {
+      "path": "data/train-00007-of-00041.parquet",
+      "split": "train",
+      "episodes": 49,
+      "images": 4734,
+      "size_bytes": 261559390,
+      "sha256": "bbe21077438a793594c053caf8f39e14c42ab676a5beaf3dc701956dfdfbf0e7"
+    },
+    {
+      "path": "data/train-00008-of-00041.parquet",
+      "split": "train",
+      "episodes": 33,
+      "images": 3838,
+      "size_bytes": 250503618,
+      "sha256": "292eb7c3fcbb73156baad803f94fca96b1de8915720923e602bf8d077d54c513"
+    },
+    {
+      "path": "data/train-00009-of-00041.parquet",
+      "split": "train",
+      "episodes": 55,
+      "images": 4516,
+      "size_bytes": 263253288,
+      "sha256": "f6a470fdf6fe19784a18261a9c776781d618cb6f4000f07dd1206f3bbbdd35ae"
+    },
+    {
+      "path": "data/train-00010-of-00041.parquet",
+      "split": "train",
+      "episodes": 94,
+      "images": 4947,
+      "size_bytes": 259786445,
+      "sha256": "398fe4d7464ab2f1f495dce903306dbe544aec8b13a42cab70850ebfa6118ee9"
+    },
+    {
+      "path": "data/train-00011-of-00041.parquet",
+      "split": "train",
+      "episodes": 118,
+      "images": 4576,
+      "size_bytes": 258557097,
+      "sha256": "e3db914845892ba1a33d836ea779372612a689aea65961530ea745037a770310"
+    },
+    {
+      "path": "data/train-00012-of-00041.parquet",
+      "split": "train",
+      "episodes": 92,
+      "images": 4322,
+      "size_bytes": 260486899,
+      "sha256": "b688d2002ad047dd12b3b854b12a03d73d21f6da0263d624eb6f90aa0755cd5e"
+    },
+    {
+      "path": "data/train-00013-of-00041.parquet",
+      "split": "train",
+      "episodes": 64,
+      "images": 4953,
+      "size_bytes": 263809488,
+      "sha256": "daa3ce9debdddcd78b299e5b5a4a6e93590a8bbb3de6da8220740a17acd6ab6d"
+    },
+    {
+      "path": "data/train-00014-of-00041.parquet",
+      "split": "train",
+      "episodes": 88,
+      "images": 4608,
+      "size_bytes": 261602897,
+      "sha256": "3bb6255521de2256cb3f86cbd5dce132d03668391fb57c99e56cfa04d1a0086a"
+    },
+    {
+      "path": "data/train-00015-of-00041.parquet",
+      "split": "train",
+      "episodes": 77,
+      "images": 4372,
+      "size_bytes": 256542806,
+      "sha256": "45aaaaaf01d3bd411343893ebc17fac55170cf2b17930648d991872c6b56a0bc"
+    },
+    {
+      "path": "data/train-00016-of-00041.parquet",
+      "split": "train",
+      "episodes": 78,
+      "images": 4505,
+      "size_bytes": 259891634,
+      "sha256": "3c77e031f5fb15eb6fee16aeb87ea8c6a74520bc3a291028e3dfb2d7b7fa37d1"
+    },
+    {
+      "path": "data/train-00017-of-00041.parquet",
+      "split": "train",
+      "episodes": 105,
+      "images": 4902,
+      "size_bytes": 261391682,
+      "sha256": "0943d1e49ac05510fc69ab437c61a5eb2386b5ea4cbaba48ff933b15394a2b9b"
+    },
+    {
+      "path": "data/train-00018-of-00041.parquet",
+      "split": "train",
+      "episodes": 95,
+      "images": 4496,
+      "size_bytes": 260240189,
+      "sha256": "86668b460e38c6beef87adf17bad1c37a2c6ba7c9d33adab79b909d2325801d4"
+    },
+    {
+      "path": "data/train-00019-of-00041.parquet",
+      "split": "train",
+      "episodes": 74,
+      "images": 4153,
+      "size_bytes": 261627189,
+      "sha256": "73da5cd43163db998ff08a819d19c46f07bf8b38e4a171b9d9677c15f517c274"
+    },
+    {
+      "path": "data/train-00020-of-00041.parquet",
+      "split": "train",
+      "episodes": 124,
+      "images": 4837,
+      "size_bytes": 256887081,
+      "sha256": "b3c19ae3dec0e91c9a33e9c41b0c51a35d7e5091f77e5e4bc46b11c9f2bbd56a"
+    },
+    {
+      "path": "data/train-00021-of-00041.parquet",
+      "split": "train",
+      "episodes": 110,
+      "images": 4583,
+      "size_bytes": 257749517,
+      "sha256": "a7167eb4eacdbfb0217d1aa112fb23a15d1582975fd856203046c07bbef29aae"
+    },
+    {
+      "path": "data/train-00022-of-00041.parquet",
+      "split": "train",
+      "episodes": 127,
+      "images": 4820,
+      "size_bytes": 254425416,
+      "sha256": "a1e33ae65333bf51b6377d7124f3ab0c596698a47c638c5c744260dc50c89a68"
+    },
+    {
+      "path": "data/train-00023-of-00041.parquet",
+      "split": "train",
+      "episodes": 155,
+      "images": 4594,
+      "size_bytes": 257962499,
+      "sha256": "73cdb5941670ffed3b51954201580dd0c6a05cd027c118e733a1077aa60a2c4d"
+    },
+    {
+      "path": "data/train-00024-of-00041.parquet",
+      "split": "train",
+      "episodes": 117,
+      "images": 4277,
+      "size_bytes": 259956107,
+      "sha256": "ab271d1d92ba59f3908cb0874ddf097d9ffe7b575f4e1ffcb0d7a5382249f46d"
+    },
+    {
+      "path": "data/train-00025-of-00041.parquet",
+      "split": "train",
+      "episodes": 157,
+      "images": 4702,
+      "size_bytes": 258512580,
+      "sha256": "450fdaaf15d27d1bbd02add35598b7e44eb9b43efd0b5a9e18d895a1aad5b060"
+    },
+    {
+      "path": "data/train-00026-of-00041.parquet",
+      "split": "train",
+      "episodes": 107,
+      "images": 4291,
+      "size_bytes": 261414487,
+      "sha256": "5fa7294033843395a1b0989fa79725057c70acb77e9e42d3ac047b4686322168"
+    },
+    {
+      "path": "data/train-00027-of-00041.parquet",
+      "split": "train",
+      "episodes": 70,
+      "images": 4864,
+      "size_bytes": 261308823,
+      "sha256": "5602bf9c5e39c2206ac56cd1f3057fdf0664ffbeec822648ce6cafa307d31f8d"
+    },
+    {
+      "path": "data/train-00028-of-00041.parquet",
+      "split": "train",
+      "episodes": 75,
+      "images": 4494,
+      "size_bytes": 256031429,
+      "sha256": "684e7665dda6a4907f2b0511171a9ab20c3cf3a5de573a7a16f60660d70885f2"
+    },
+    {
+      "path": "data/train-00029-of-00041.parquet",
+      "split": "train",
+      "episodes": 107,
+      "images": 4286,
+      "size_bytes": 258142499,
+      "sha256": "b7823f1b3cd52cccbea56a77567329a63ccc5149d783c03584498ed141487eaf"
+    },
+    {
+      "path": "data/train-00030-of-00041.parquet",
+      "split": "train",
+      "episodes": 87,
+      "images": 4582,
+      "size_bytes": 257214663,
+      "sha256": "143ca8d73d40a9d395ff3d5a3e4f4f7f183928cfbe5b205a64f4ba884955a254"
+    },
+    {
+      "path": "data/train-00031-of-00041.parquet",
+      "split": "train",
+      "episodes": 104,
+      "images": 4679,
+      "size_bytes": 260000858,
+      "sha256": "abef3337c1b7f5da26c7dde187580f177078bfeaba56732d3c72dbbef8003227"
+    },
+    {
+      "path": "data/train-00032-of-00041.parquet",
+      "split": "train",
+      "episodes": 103,
+      "images": 4542,
+      "size_bytes": 255766948,
+      "sha256": "f8dcc32afae4e68d32d8fe934bd34d0703db240ea9c93862fc781c71b8a18b78"
+    },
+    {
+      "path": "data/train-00033-of-00041.parquet",
+      "split": "train",
+      "episodes": 66,
+      "images": 4145,
+      "size_bytes": 262695073,
+      "sha256": "61f9130c05fa620a0be1fd0aa67895cca43f98f59f8d1edcfeecb98914a48f56"
+    },
+    {
+      "path": "data/train-00034-of-00041.parquet",
+      "split": "train",
+      "episodes": 89,
+      "images": 4770,
+      "size_bytes": 260506991,
+      "sha256": "e1bfeac2216d8e87db383d204298b04e26e9e843c7639e9dad0eed69116bae5e"
+    },
+    {
+      "path": "data/train-00035-of-00041.parquet",
+      "split": "train",
+      "episodes": 69,
+      "images": 4351,
+      "size_bytes": 253865542,
+      "sha256": "6041a14afbe044d14ccc12c9c283c6bf7a17c4c5bee5b929cc9cf1c3b7dc0395"
+    },
+    {
+      "path": "data/train-00036-of-00041.parquet",
+      "split": "train",
+      "episodes": 77,
+      "images": 4656,
+      "size_bytes": 262000727,
+      "sha256": "f79f0b03e16f9fe5e6e0e374733a5b31b87730d9398ddf70093d76be866c0a3b"
+    },
+    {
+      "path": "data/train-00037-of-00041.parquet",
+      "split": "train",
+      "episodes": 94,
+      "images": 4730,
+      "size_bytes": 258677509,
+      "sha256": "e2c180537586910dfff0212ee036821cf37157c09fd38a04cc1b3f9e5d7f4c68"
+    },
+    {
+      "path": "data/train-00038-of-00041.parquet",
+      "split": "train",
+      "episodes": 126,
+      "images": 4681,
+      "size_bytes": 250148419,
+      "sha256": "30a8a60e9c956fd0a16825ac7580c6e842ae7880a82a207a4ebaeef8067f2733"
+    },
+    {
+      "path": "data/train-00039-of-00041.parquet",
+      "split": "train",
+      "episodes": 120,
+      "images": 4658,
+      "size_bytes": 256010096,
+      "sha256": "83877d5fd7b9505e850f26f60e8ab3e766b63bfbacde4bf6cdc5eafb823aca13"
+    },
+    {
+      "path": "data/train-00040-of-00041.parquet",
+      "split": "train",
+      "episodes": 7,
+      "images": 350,
+      "size_bytes": 21540568,
+      "sha256": "1519f538233d6ea7f990795d75b891b05297faccb82745431a03980cb8f30b6a"
+    }
+  ]
+}
