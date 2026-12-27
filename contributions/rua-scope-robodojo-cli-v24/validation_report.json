@@ -1,0 +1,1294 @@
+{
+  "schema_version": "sharerua.validation.v1",
+  "status": "PASS",
+  "storage_format": "parquet",
+  "validated_at": "2026-12-27T12:22:50Z",
+  "stats": {
+    "episodes": 531,
+    "unique_physical_episodes": 531,
+    "messages": 58110,
+    "assistant_turns": 19370,
+    "supervised_turns": 17347,
+    "masked_assistant_turns": 2023,
+    "image_references": 24465,
+    "tool_returned_images": 0,
+    "unique_images_decoded": 19029,
+    "cameras_declared": 1,
+    "contract_has_eef_state": true,
+    "observation_turns_with_state": 25847,
+    "episodes_with_tools": 531,
+    "tool_call_turns": 19370,
+    "total_tool_calls": 19370,
+    "tool_response_messages": 19370,
+    "turns_with_think_rationale": 0,
+    "avg_rationale_words": 0.0,
+    "json_structured_action_turns": 0,
+    "unique_tasks": 37,
+    "unique_layouts": 70,
+    "episodes_with_layout_id": 531,
+    "episodes_missing_layout_id": 0,
+    "max_episodes_per_layout": 10,
+    "layout_cap_limit": 10,
+    "layouts_over_cap": 0,
+    "top_over_cap_layouts": [],
+    "success_episodes": 531,
+    "outcome_tier_counts": {
+      "success_complete": 0,
+      "goal_directed_partial": 0,
+      "unlabeled": 531
+    },
+    "split_counts": {
+      "train": 0,
+      "eval": 531,
+      "unlabeled": 0
+    },
+    "turns_per_episode": {
+      "min": 5,
+      "median": 33,
+      "mean": 36.5,
+      "max": 146
+    },
+    "turn_histogram": {
+      "1": 0,
+      "2-5": 1,
+      "6-10": 22,
+      "11-20": 77,
+      "21-50": 336,
+      "51+": 95
+    },
+    "avg_images_per_episode": 46.1
+  },
+  "hashes": {
+    "rollouts_jsonl_sha256": "65bde214d4ea67918fe3f097baf6b89fe6a05abd3fddeea0a18fa8aced8191ed",
+    "contract_json_sha256": "0b297c8350be6feb3b6636fb339cbb0ed92c3a1d4abe7ddeca9d7d3585594217",
+    "submission_json_sha256": "c59530ceeb3bdca18158c1b4e1a743c356f0a1fc376048c5a8fca156a01e93b2"
+  },
+  "checks": {
+    "chat_roles_and_boundaries": true,
+    "tool_call_pairing_ok": true,
+    "all_referenced_images_decoded": true,
+    "causal_user_anti_leakage": true,
+    "no_host_path_or_prompt_leakage": true,
+    "holdout_split_check": true,
+    "layout_diversity_cap_ok": true,
+    "outcome_tier_separation_ok": true
+  },
+  "errors": [],
+  "error_count": 0,
+  "warnings": [
+    "rollouts.jsonl:1 (v24-align-blocks-6c95f61ca574112f): user message 9 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:3 (v24-align-blocks-6dcf7627c6778652): user message 12 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:12 (v24-align-blocks-5c9d42cc530c6d6e): user message 6 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:12 (v24-align-blocks-5c9d42cc530c6d6e): user message 39 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:18 (v24-align-blocks-d937d87d9350b8d9): user message 9 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:18 (v24-align-blocks-d937d87d9350b8d9): user message 48 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:21 (v24-arrange-largest-number-4372b26e505d3c24): user message 9 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:21 (v24-arrange-largest-number-4372b26e505d3c24): user message 12 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:21 (v24-arrange-largest-number-4372b26e505d3c24): user message 18 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:21 (v24-arrange-largest-number-4372b26e505d3c24): user message 21 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:21 (v24-arrange-largest-number-4372b26e505d3c24): user message 24 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:21 (v24-arrange-largest-number-4372b26e505d3c24): user message 27 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:21 (v24-arrange-largest-number-4372b26e505d3c24): user message 33 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:21 (v24-arrange-largest-number-4372b26e505d3c24): user message 36 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:21 (v24-arrange-largest-number-4372b26e505d3c24): user message 45 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:21 (v24-arrange-largest-number-4372b26e505d3c24): user message 51 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:21 (v24-arrange-largest-number-4372b26e505d3c24): user message 54 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:21 (v24-arrange-largest-number-4372b26e505d3c24): user message 57 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:21 (v24-arrange-largest-number-4372b26e505d3c24): user message 66 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:21 (v24-arrange-largest-number-4372b26e505d3c24): user message 69 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:21 (v24-arrange-largest-number-4372b26e505d3c24): user message 72 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:21 (v24-arrange-largest-number-4372b26e505d3c24): user message 78 has 3 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:21 (v24-arrange-largest-number-4372b26e505d3c24): user message 81 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:21 (v24-arrange-largest-number-4372b26e505d3c24): user message 84 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:21 (v24-arrange-largest-number-4372b26e505d3c24): user message 87 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:22 (v24-arrange-largest-number-95700f81ef9e32c9): user message 18 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:22 (v24-arrange-largest-number-95700f81ef9e32c9): user message 24 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:22 (v24-arrange-largest-number-95700f81ef9e32c9): user message 27 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:22 (v24-arrange-largest-number-95700f81ef9e32c9): user message 39 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:22 (v24-arrange-largest-number-95700f81ef9e32c9): user message 45 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:22 (v24-arrange-largest-number-95700f81ef9e32c9): user message 51 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:22 (v24-arrange-largest-number-95700f81ef9e32c9): user message 54 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:22 (v24-arrange-largest-number-95700f81ef9e32c9): user message 63 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:22 (v24-arrange-largest-number-95700f81ef9e32c9): user message 72 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:22 (v24-arrange-largest-number-95700f81ef9e32c9): user message 78 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:22 (v24-arrange-largest-number-95700f81ef9e32c9): user message 84 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:22 (v24-arrange-largest-number-95700f81ef9e32c9): user message 87 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:22 (v24-arrange-largest-number-95700f81ef9e32c9): user message 90 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:22 (v24-arrange-largest-number-95700f81ef9e32c9): user message 102 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:22 (v24-arrange-largest-number-95700f81ef9e32c9): user message 105 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:23 (v24-arrange-largest-number-465ac94265619f75): user message 9 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:23 (v24-arrange-largest-number-465ac94265619f75): user message 18 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:23 (v24-arrange-largest-number-465ac94265619f75): user message 27 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:23 (v24-arrange-largest-number-465ac94265619f75): user message 36 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:23 (v24-arrange-largest-number-465ac94265619f75): user message 39 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:23 (v24-arrange-largest-number-465ac94265619f75): user message 45 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:23 (v24-arrange-largest-number-465ac94265619f75): user message 48 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:23 (v24-arrange-largest-number-465ac94265619f75): user message 51 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:23 (v24-arrange-largest-number-465ac94265619f75): user message 54 has 2 images, while contract.json declares 1 cameras",
+    "rollouts.jsonl:23 (v24-arrange-largest-number-465ac94265619f75): user message 60 has 2 images, while contract.json declares 1 cameras"
+  ],
+  "warning_count": 5036,
+  "validation_scope": "full",
+  "parquet_shards": [
+    {
+      "path": "subsets/cli_v24/data/eval-00000-of-00145.parquet",
+      "split": "eval",
+      "episodes": 16,
+      "images": 198,
+      "size_bytes": 185859456,
+      "sha256": "e0484d1a4b98bc21620402932f993e7cfae9ef03ed8d9225d125c6464718528e"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00001-of-00145.parquet",
+      "split": "eval",
+      "episodes": 7,
+      "images": 200,
+      "size_bytes": 198666993,
+      "sha256": "998414b2703b94d35ef1d6f47f5d0f30b0adf62b45193482cd24538c1e51f182"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00002-of-00145.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 177,
+      "size_bytes": 184602642,
+      "sha256": "c500cb871dfdce34e5f90dec95fc468cd76b1d590e9272da08b7c0d4fd07c62e"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00003-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 203,
+      "size_bytes": 184737031,
+      "sha256": "a179c7c40098fba00648937230a2f6733ca3d5b24eec3943953bf4084bf2ec79"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00004-of-00145.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 190,
+      "size_bytes": 187414558,
+      "sha256": "8eb44cd9c6bcc6322e9819b1c0bfeeb559e292139d7d8b1e051c68f200f3c64c"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00005-of-00145.parquet",
+      "split": "eval",
+      "episodes": 5,
+      "images": 199,
+      "size_bytes": 211451405,
+      "sha256": "587f260e2f8bbffa8bba79094d0ca8c7072a79161dbb43ed6c82f9798b931391"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00006-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 177,
+      "size_bytes": 184857462,
+      "sha256": "c532fb3bbec2d366c6066ad0afcb92509996432ba64586951217e0bb0c09b187"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00007-of-00145.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 153,
+      "size_bytes": 154613707,
+      "sha256": "f64a115e33437db68f3cdc2b26a1f77b09fd1c23187aef98c52cab7504c2b6a4"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00008-of-00145.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 160,
+      "size_bytes": 158310413,
+      "sha256": "785aa524028d39e08428c058a7306eca31167cfd27710fbbedcf7577d5576d31"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00009-of-00145.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 134,
+      "size_bytes": 151156748,
+      "sha256": "b4bfdf16a3ef673a7d18a6d3f7e0b1b1925bac0f9ec5557cd152099a84edcbc4"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00010-of-00145.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 212,
+      "size_bytes": 203992698,
+      "sha256": "a8dcbfa0289b94bf1f5d0f82a2bf1197b45be4b85393c7af5325db5f6e465c4e"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00011-of-00145.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 137,
+      "size_bytes": 153704937,
+      "sha256": "63d22f719d1d29f86a51e24afeee24aa98498e32f9622766f617e92bda0d8e55"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00012-of-00145.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 150,
+      "size_bytes": 165263251,
+      "sha256": "78d5a53e08c02bb739a91226e92674c0b4d4372927c6cf9f18d74bea234a7ac0"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00013-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 180,
+      "size_bytes": 204398591,
+      "sha256": "04c50b63717c1c60e1f73af80ddadd28fbba4c87e5f3e261231c6bcf6b07ab9a"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00014-of-00145.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 218,
+      "size_bytes": 221398522,
+      "sha256": "fa5b48caf99383cf4dd44de653b98f8aa2f124c6a5276a7505f1c6a426c8f3ae"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00015-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 177,
+      "size_bytes": 191644629,
+      "sha256": "5fecbb48c23a8cb934b3446a03809682d28e575a7a15fb3bb5fe3cf0ed7bb7b3"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00016-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 167,
+      "size_bytes": 178120018,
+      "sha256": "0b1b938205dea3f9e9c067f0d30f55b08143098d1ddc4aac9a68818e91964deb"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00017-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 145,
+      "size_bytes": 182055059,
+      "sha256": "a17059210d8c8bf912f74003a665517af1e6566ed15e6f02f72d056f233abc7c"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00018-of-00145.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 115,
+      "size_bytes": 141508715,
+      "sha256": "b87e9db094a3efa18f984ffef8cf58891e5b800add2b52c3e02012f25f4c52e8"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00019-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 219,
+      "size_bytes": 197294080,
+      "sha256": "94ef46537f8bbee639a7855ef0bbb8a4ade780e0c898512c814d75d803fe6754"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00020-of-00145.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 189,
+      "size_bytes": 206080205,
+      "sha256": "e98ea39090e990f89df9584b81f19b04f2dca7c48f20f2110497ee5e819cae7b"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00021-of-00145.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 166,
+      "size_bytes": 189323311,
+      "sha256": "a7a68a896ad4e8a24b51f5a47aa13743e3ef0e67fb971b18171027cfe31e7ad8"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00022-of-00145.parquet",
+      "split": "eval",
+      "episodes": 5,
+      "images": 216,
+      "size_bytes": 205507008,
+      "sha256": "ae4aeb702cbd99437af2b8b37205f23786d7836b02477c980017c21a2bdbb0fc"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00023-of-00145.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 155,
+      "size_bytes": 189505644,
+      "sha256": "22b9a224d30a80fd22e4f83aafc4fbb1247d5b387a8821ca50a73530d66ebe9f"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00024-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 174,
+      "size_bytes": 166880675,
+      "sha256": "e0c3cbf99ae2252e6a4b7d3bcad2c13d1beb55e8eacb30363d975dc2af8e0d1e"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00025-of-00145.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 231,
+      "size_bytes": 199749190,
+      "sha256": "3e6f2723b62036df746aab9b732089e2f024b6d50f51bdfd4af4e24b55b61d84"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00026-of-00145.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 186,
+      "size_bytes": 175010661,
+      "sha256": "ae83e40e91d43c8795f649ac728839e97c415cb54adbf893832d890baec51c70"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00027-of-00145.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 205,
+      "size_bytes": 171975740,
+      "sha256": "83cd6aee4f0890cd6f098db5560208489c7a658f931ab86f6ca231df9677fab4"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00028-of-00145.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 177,
+      "size_bytes": 184155814,
+      "sha256": "d9b31d5e05c0ea65394853987632e34440e694b1f326285f3732b1b00e97edf8"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00029-of-00145.parquet",
+      "split": "eval",
+      "episodes": 5,
+      "images": 186,
+      "size_bytes": 159562394,
+      "sha256": "a06adf651f944aecede482055395ea111e20d0260a86affff5cccec2ca213d0e"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00030-of-00145.parquet",
+      "split": "eval",
+      "episodes": 5,
+      "images": 163,
+      "size_bytes": 138512807,
+      "sha256": "1dde223e57b0dd1fcd5e2705982961b84a60f72e8409b81073d515d62929d854"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00031-of-00145.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 177,
+      "size_bytes": 135765651,
+      "sha256": "a809e2ebab5eb30ab015578d8b9138eb5c71f923d90cee16ea5e640e4e4dcf37"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00032-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 106,
+      "size_bytes": 86140178,
+      "sha256": "fb0c4d5230c04f85408d17033fa7ced0ea5fc5bdc111a803d9d026ac457aba82"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00033-of-00145.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 187,
+      "size_bytes": 143271044,
+      "sha256": "b651d1594273db088b40d7dda58185412432b674bf16294129ccd6759642d72f"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00034-of-00145.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 168,
+      "size_bytes": 122121202,
+      "sha256": "6227b0141a904b023b61780d8ba658d4afe5c61630058a762115f3306ff3612f"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00035-of-00145.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 141,
+      "size_bytes": 137238313,
+      "sha256": "70487b32f11662080c0463b21d6c7ac9df9963134c6210cc8b97b91175207189"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00036-of-00145.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 161,
+      "size_bytes": 153034756,
+      "sha256": "df94c00db222eb0b08c2a791f6f8328c9cba19c94f1cadcb10d2a24aab12cf5d"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00037-of-00145.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 156,
+      "size_bytes": 175873072,
+      "sha256": "47595d06aeeae1f0ba7aba4118728787fd2b565f7660804af829b1e322af40c7"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00038-of-00145.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 142,
+      "size_bytes": 123536492,
+      "sha256": "6bcade76759831282252273ac5359532981524ce8aef0f4404b2a2f321fd8249"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00039-of-00145.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 175,
+      "size_bytes": 169516602,
+      "sha256": "a97a5602b366b809828e4f632a7da30e370ef7212949b867fab4fd35392a5c6f"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00040-of-00145.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 206,
+      "size_bytes": 172736229,
+      "sha256": "477b6451ab1edf10ed16b0c6383139fb6b3c7350e93ead12f00b9ad682730364"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00041-of-00145.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 102,
+      "size_bytes": 119562005,
+      "sha256": "a82fefa4e138766044e79303453118a038b6e681b9522f3d8a8e620f6437ebc2"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00042-of-00145.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 164,
+      "size_bytes": 165403783,
+      "sha256": "e2b82d737cf153c6cbf4bf2e6ada84754ada26da30d2509691a25552b0cf5e02"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00043-of-00145.parquet",
+      "split": "eval",
+      "episodes": 5,
+      "images": 203,
+      "size_bytes": 202225046,
+      "sha256": "90fc6b937a1f75b5e1ae7095e092143d624a20a902e6a66b7d7478be878cfcfa"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00044-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 136,
+      "size_bytes": 149069671,
+      "sha256": "b35ad5b4f77a5ee30fc8cce3013542ace68c84cd4d788b1c0e998c4a1785c1cc"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00045-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 173,
+      "size_bytes": 203850590,
+      "sha256": "5f24f22318c5a4d739bf58beae89c83c563ca9d1f7e564a6af8fadce6f217cc8"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00046-of-00145.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 127,
+      "size_bytes": 168976925,
+      "sha256": "ea33610cdeb26fc07fbf9657a0b91f904f8660f7b4694a08fd8c23ab228ccf4b"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00047-of-00145.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 108,
+      "size_bytes": 152940376,
+      "sha256": "cabb841bf64d395df59fb20b08388a699690bcd8113f91f8f9e9872dddda70aa"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00048-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 148,
+      "size_bytes": 194588572,
+      "sha256": "5e8899fb6532820fad31eadc50fc35b7a9a484644737498eff1206a813524838"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00049-of-00145.parquet",
+      "split": "eval",
+      "episodes": 13,
+      "images": 171,
+      "size_bytes": 177426911,
+      "sha256": "ae53a7f76c9f5d9075a4790fc3c5169e59544a62f24e5047632f58a779bcecf3"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00050-of-00145.parquet",
+      "split": "eval",
+      "episodes": 10,
+      "images": 153,
+      "size_bytes": 178164103,
+      "sha256": "db9f055985afebf7f02ac81b98d98804ae1a409e491c08efa9ae81ce4e7417b5"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00051-of-00145.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 175,
+      "size_bytes": 183324239,
+      "sha256": "e5fc45ac481be35ac7c2216a2763fce97df141adce24fb647bb193e38297f7cc"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00052-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 145,
+      "size_bytes": 147804465,
+      "sha256": "7cae6bec12a1699a6952cf5308973041e36aa624ddebb26ef7a804a6bab77630"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00053-of-00145.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 139,
+      "size_bytes": 170102156,
+      "sha256": "70a6b31ae4b1070e2d9cf9aa11ab601afbd5ec0f9e13755e3f9fe9a8f2eb5a9c"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00054-of-00145.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 81,
+      "size_bytes": 104498022,
+      "sha256": "af03e1fbf54c9911a9b60e215b6e0143ec897577b3036778626f9a5dbf4202f4"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00055-of-00145.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 87,
+      "size_bytes": 111482210,
+      "sha256": "ab86381257cebc2e34f60133f09fcd2c908f0c4331dcb1dc161b3d89ec55356b"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00056-of-00145.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 108,
+      "size_bytes": 138391184,
+      "sha256": "7e46bde22fd7ef4a897708b0bf5fe930b98954b8c59cc3f60bd9a993e83205fc"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00057-of-00145.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 190,
+      "size_bytes": 187339092,
+      "sha256": "f875703c26716cfc1bc150d9b8fa87f4f1e098f6397c513bc61fdcf4b30600b9"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00058-of-00145.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 166,
+      "size_bytes": 117173099,
+      "sha256": "2e52a79f8dbe811a5e274c486fe696edd42cc78c05cb5090a94ce26490b1912f"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00059-of-00145.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 113,
+      "size_bytes": 133369274,
+      "sha256": "06220bcd6238dd196e8c35510b6ded7ba4399fa7bcc81bd51ec0b94336240ce4"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00060-of-00145.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 212,
+      "size_bytes": 209675291,
+      "sha256": "ba2637ab0a349e5730d7f4bc99242316ea500857579c210c6928e6352df13f60"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00061-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 163,
+      "size_bytes": 174974335,
+      "sha256": "8737074f295fd6b638ec32dcb8ad6b99d4afba646c5586fae0d400af94acf472"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00062-of-00145.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 164,
+      "size_bytes": 127873353,
+      "sha256": "6cc1e22c9031c615fb9d3ea72cd6118561d5b3f428d39ccdabdf2ab3cc0da187"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00063-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 138,
+      "size_bytes": 112945458,
+      "sha256": "1baa278d49fdbd034c754a722c1aeb582317d7cf1c4aed38088b4b9e62c64f20"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00064-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 146,
+      "size_bytes": 126307812,
+      "sha256": "be1351524f63b727e4a040dd48b739cd5e8e2fcce0514cabb2056bd06fe59bc5"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00065-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 153,
+      "size_bytes": 130743230,
+      "sha256": "e65b777a291e0edce08e274625031d04dd981004213fd472b4f8f0670a4a82f9"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00066-of-00145.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 166,
+      "size_bytes": 189259404,
+      "sha256": "bedd4954fc7f03404d4ff5ddb1aed29b7a83fd154fdcb1129e3ebd6342e52951"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00067-of-00145.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 216,
+      "size_bytes": 176262995,
+      "sha256": "9435c5c83a8f71164044d11bb359fcd549437f17c90f9861450cecb552b1eb0f"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00068-of-00145.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 204,
+      "size_bytes": 170800531,
+      "sha256": "b090cfcfae6695a19b32ec8c62a33c1257914f911f1c06757c51130847616231"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00069-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 134,
+      "size_bytes": 145495790,
+      "sha256": "2593d1af2c0f38e1b5f807d552f260d18d71ebddeeb3b4349da87c30f0af8312"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00070-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 181,
+      "size_bytes": 153354951,
+      "sha256": "df2af1110c476a826d4f7c2f9fb21beb993df93dd2ab5fdc30d79850ce7a9587"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00071-of-00145.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 184,
+      "size_bytes": 194154506,
+      "sha256": "1c061b904fb8ef217b71cb44885e28224fee088eb2b43ae0410363b0481ee8c0"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00072-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 137,
+      "size_bytes": 154450443,
+      "sha256": "c34d0e2d46c018633cbe35ce2aaff034bd37385c5f980f845274c693c972752d"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00073-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 149,
+      "size_bytes": 150786119,
+      "sha256": "30d04d8eb8c1dd048537afe3701201352e0141e4d03cec5223c70813d6d7c529"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00074-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 156,
+      "size_bytes": 149580296,
+      "sha256": "e01d02c4f87bd4703bcc704ac9da01efdc22ec4e0e6894dc2c85fbcfaa7ebaad"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00075-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 152,
+      "size_bytes": 154167087,
+      "sha256": "d30d16a99be7b5e6188749eeee4fb0e99288da18d5dbe2f2f9fbe3cd3771dd6f"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00076-of-00145.parquet",
+      "split": "eval",
+      "episodes": 6,
+      "images": 190,
+      "size_bytes": 170559856,
+      "sha256": "150c27dd4ceb53612900e71c41f91f647e4d84a4184b1a4e55f0dfd981afd33b"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00077-of-00145.parquet",
+      "split": "eval",
+      "episodes": 12,
+      "images": 200,
+      "size_bytes": 165620632,
+      "sha256": "ac6c0e7041dc165b778c9badce758df8fafdb4b6bd54dddfc71ea323d7ab20a6"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00078-of-00145.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 34,
+      "size_bytes": 28375769,
+      "sha256": "af4f83ac47eac0f7966e17cadf01274d87368971c17bdf2dbc460d8bded0821f"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00079-of-00145.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 145,
+      "size_bytes": 136726916,
+      "sha256": "8cb2042e93c49f575393e4101dcee44002318234378e358353876b981aa56ff0"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00080-of-00145.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 172,
+      "size_bytes": 136694728,
+      "sha256": "9dcb5df78425f006a3bbec832c9db58526b825ea4693b1d97e777ebe6d3b97b2"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00081-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 186,
+      "size_bytes": 120451467,
+      "sha256": "d51eb805c2c99cf83128cccb7ff70b575571470dfacc2c074ed2d87c575e259e"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00082-of-00145.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 161,
+      "size_bytes": 99793051,
+      "sha256": "75b49855b8ede329c8d2505bd577f4fbf961291c1e77041d3b7ec41375a7adb6"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00083-of-00145.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 94,
+      "size_bytes": 75393300,
+      "sha256": "3769a5fbcc94437ba6b9e7f356781fc3f40fffaf2d2271c5e014f3cc4f0d7029"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00084-of-00145.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 105,
+      "size_bytes": 60486262,
+      "sha256": "3719a017b7e7946cbd594ea9652da6f3f68c8bdab0bfc4ba0def64388a3e8a24"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00085-of-00145.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 149,
+      "size_bytes": 75831152,
+      "sha256": "2dd7e927b749da8a49cd615dda83d550046c74a180b2f47b833a462f6d419432"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00086-of-00145.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 130,
+      "size_bytes": 121751306,
+      "sha256": "cb0f15ef86933de51c8d9692eb1c9b837a76e61c37c41c68f3f620ce2bef9057"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00087-of-00145.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 123,
+      "size_bytes": 128745526,
+      "sha256": "150b7d1a36ddc92d5067139746abff075065c35d362458a34e82e24f3a7d698a"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00088-of-00145.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 125,
+      "size_bytes": 139494579,
+      "sha256": "8fbe1a4825fbf0d5d952bde70b2ef3ec7a9bd68b5964c7348b05d6a2721e4926"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00089-of-00145.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 154,
+      "size_bytes": 165397469,
+      "sha256": "b259924c0ef8303f55b4bdb4b2ef6ea5cd7a259cfb61aa989a230a744e23b27c"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00090-of-00145.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 95,
+      "size_bytes": 101319618,
+      "sha256": "915df6b82f50ba43770460706db0dd2272f9cafec175a99ef4f15f72d29f8c0e"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00091-of-00145.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 176,
+      "size_bytes": 164890427,
+      "sha256": "146ddb2597940ee215f47c74df25e352f28a8fc4e9b57f78f3036bb5dd31ddfd"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00092-of-00145.parquet",
+      "split": "eval",
+      "episodes": 5,
+      "images": 179,
+      "size_bytes": 135995677,
+      "sha256": "0ee95ef9f1375c6efcdff344bbe0b3d88e2ccccbfd79d066412e0f421644504a"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00093-of-00145.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 168,
+      "size_bytes": 129496679,
+      "sha256": "7140dfacfccfc44ee79535a6ffc6cb905527dccd6c034c9ea2659697e14ef45d"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00094-of-00145.parquet",
+      "split": "eval",
+      "episodes": 5,
+      "images": 174,
+      "size_bytes": 157027201,
+      "sha256": "b4f6fdfcb038c111faa363b0a65f4e7cf13cba038acdbc1babc0d4bba6ca86b2"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00095-of-00145.parquet",
+      "split": "eval",
+      "episodes": 5,
+      "images": 156,
+      "size_bytes": 156047292,
+      "sha256": "7d791969712605179b471f8ab485ebfa59295f864aa2f71c942cdd4576591dd3"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00096-of-00145.parquet",
+      "split": "eval",
+      "episodes": 6,
+      "images": 173,
+      "size_bytes": 189691014,
+      "sha256": "a4b93ed9e08dac6d267ed508c1c5ec6ff57b0f7f8cf68422f5a8512432c8c0a7"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00097-of-00145.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 224,
+      "size_bytes": 182889493,
+      "sha256": "a9137e10c7c606d51cfdd782357d34e0d0f9f396a2aef565ea1ab13ab850134d"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00098-of-00145.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 163,
+      "size_bytes": 185450783,
+      "sha256": "114405aae38a0aad0a33557083995afc6d5ac711580b505cfd88e0c16f7ce37b"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00099-of-00145.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 141,
+      "size_bytes": 162358961,
+      "sha256": "52bfb3078ce941fd952a49b4f84f835e12b08770723ad4184ef3870ff8601d4d"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00100-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 228,
+      "size_bytes": 234239173,
+      "sha256": "f855a7d69602c241cef1f5ef869f30e290f3b425a1caa25061442983e223d739"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00101-of-00145.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 157,
+      "size_bytes": 186983254,
+      "sha256": "740aa7164ff751d0e92a9dafaae0ef1af66d62108bf36b2d06070882a90ad6b1"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00102-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 233,
+      "size_bytes": 198288766,
+      "sha256": "5c9b80ce83c47fec9a8dd2f45aa5a1b25c589be9a4914957b384139a873cb600"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00103-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 199,
+      "size_bytes": 179242036,
+      "sha256": "90cb46c9de107fcb00f12a906277d305d7a37694e3af1e12a0c2053afc5a7012"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00104-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 221,
+      "size_bytes": 180949803,
+      "sha256": "215227cb3ec98b6f4adf7d6555d9e647551beb7b9303600a477abd948baa0734"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00105-of-00145.parquet",
+      "split": "eval",
+      "episodes": 8,
+      "images": 191,
+      "size_bytes": 200625867,
+      "sha256": "5b70f707ca6a8cdba673c0d277016538dca1a1481f0b7ff5c808e82c0b73388f"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00106-of-00145.parquet",
+      "split": "eval",
+      "episodes": 8,
+      "images": 181,
+      "size_bytes": 199256620,
+      "sha256": "52d8fb286a9a5f20a88dc1983ee67070bf08682d6735ba9a9350d67e5c96ff3a"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00107-of-00145.parquet",
+      "split": "eval",
+      "episodes": 6,
+      "images": 182,
+      "size_bytes": 171888792,
+      "sha256": "5128de979b3d172efd651c3cf87f496489fc19f6d91259dafa0d30102b454ac5"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00108-of-00145.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 206,
+      "size_bytes": 165828417,
+      "sha256": "599f270a8c842250aca42d2fc0477ac14cd689d69e465dbd34e9bd96f79aade4"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00109-of-00145.parquet",
+      "split": "eval",
+      "episodes": 7,
+      "images": 185,
+      "size_bytes": 158470020,
+      "sha256": "e763ac99ab373f03d41afe8383782e50ec3d35dcaef17ceac9fc23f27cc3a095"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00110-of-00145.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 202,
+      "size_bytes": 184466799,
+      "sha256": "262916875cb0a96f5ccda16722d077e29c6f3d36271cfaf1da51056c327e2015"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00111-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 180,
+      "size_bytes": 203772086,
+      "sha256": "8303fab960abbc51de28848a8e56953faa1cdf4d5c69a03c8cfe2fd0847c5d04"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00112-of-00145.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 205,
+      "size_bytes": 196935904,
+      "sha256": "7b57e884add6b31b46c295027a60352d495e6d0d530e52340f400609738577b8"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00113-of-00145.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 170,
+      "size_bytes": 169526024,
+      "sha256": "e4e317d19b861769769f770e27307f3bd08999088dd488a63b8f0e93e5832f64"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00114-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 207,
+      "size_bytes": 165033771,
+      "sha256": "b6724d1497989ab5d7cad67d9b57a0163ebb17166e664cf6cd8113cd2cb2327b"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00115-of-00145.parquet",
+      "split": "eval",
+      "episodes": 9,
+      "images": 183,
+      "size_bytes": 175941748,
+      "sha256": "e9c9f989fbe1442d337e5036b863def51c5063b1f7dcaccca9ef992cb1bc43bb"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00116-of-00145.parquet",
+      "split": "eval",
+      "episodes": 6,
+      "images": 168,
+      "size_bytes": 160850435,
+      "sha256": "f8edeb0ab30eb0b43d3ab97b14bcddc1a89714a41df7791f4f80a778bb9d3c41"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00117-of-00145.parquet",
+      "split": "eval",
+      "episodes": 5,
+      "images": 197,
+      "size_bytes": 202126836,
+      "sha256": "f97e21df339e3e0766f1dd173add456f6256370989b208c0192e25c2e611f73a"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00118-of-00145.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 138,
+      "size_bytes": 143277528,
+      "sha256": "aad2746ba2d3c32d1516226b13333416800b8cfe432835beaca45adc73ef1dbf"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00119-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 215,
+      "size_bytes": 206459962,
+      "sha256": "673e6701fbebac3d70cca274acc7b23b09e005a2b4158d4ec0e0120d48ff399a"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00120-of-00145.parquet",
+      "split": "eval",
+      "episodes": 5,
+      "images": 177,
+      "size_bytes": 175058326,
+      "sha256": "186a7c467f0e6994491d5b14d8141f83a1a0b3c3f642944ce602e134a4fedfa8"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00121-of-00145.parquet",
+      "split": "eval",
+      "episodes": 5,
+      "images": 173,
+      "size_bytes": 179403271,
+      "sha256": "fa5b8949933fd35297f3e65d749a1d5aa462a1f3b76c58a5500a90db9842f5fa"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00122-of-00145.parquet",
+      "split": "eval",
+      "episodes": 7,
+      "images": 171,
+      "size_bytes": 170634060,
+      "sha256": "eb981bfb83e16188bb65c1bb49d57c8db3c102b3982fe0ccc7ff70aa85e8dae2"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00123-of-00145.parquet",
+      "split": "eval",
+      "episodes": 5,
+      "images": 187,
+      "size_bytes": 164931253,
+      "sha256": "d1cf0d9be1132a8411cf8267d494f4ece3bfb214dda71c08233e50bb6e2a3e9a"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00124-of-00145.parquet",
+      "split": "eval",
+      "episodes": 5,
+      "images": 148,
+      "size_bytes": 132579512,
+      "sha256": "9663e698511453fc6bf741f1eacc779e755567da3ac76c6ec46ba800ee007bfa"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00125-of-00145.parquet",
+      "split": "eval",
+      "episodes": 5,
+      "images": 200,
+      "size_bytes": 159248322,
+      "sha256": "aef079b0fb5a0bf0a1912bc288e53089d7274d56b1cd171e47354f87035774ec"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00126-of-00145.parquet",
+      "split": "eval",
+      "episodes": 6,
+      "images": 182,
+      "size_bytes": 176516338,
+      "sha256": "c48492b8691b7400dcc81b0a9e619f98b50b77858ae69e24511f8bdb97c20f9f"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00127-of-00145.parquet",
+      "split": "eval",
+      "episodes": 6,
+      "images": 197,
+      "size_bytes": 170015157,
+      "sha256": "786de5e76b12ce1696325d1f5e1177f2080b3d3d0f895a5475701b14ff56dd6e"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00128-of-00145.parquet",
+      "split": "eval",
+      "episodes": 6,
+      "images": 213,
+      "size_bytes": 198376252,
+      "sha256": "c2696a452d96f77c9453572fcc2558263d1b2e7f54b56679d8c3f26cc484bb03"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00129-of-00145.parquet",
+      "split": "eval",
+      "episodes": 5,
+      "images": 182,
+      "size_bytes": 154265322,
+      "sha256": "ddeebe0070b5384cf81077a4cb4b3c1a31e990885f507c8e8846520ba2f733b1"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00130-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 139,
+      "size_bytes": 164423870,
+      "sha256": "bd0d8f2fc736743fe355f1b19802c777d8c4bf46cbdfa2ddf8bb846ec1428f87"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00131-of-00145.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 179,
+      "size_bytes": 165113303,
+      "sha256": "5f81f4ad0e1f91600c925d3ab3f5a23fdb1ba68fc9509de0c45cd629b5e3fa03"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00132-of-00145.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 184,
+      "size_bytes": 173208981,
+      "sha256": "f3651e150bba2849387500381430bd165fb75f70f9f1d3d653883db8ca11845b"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00133-of-00145.parquet",
+      "split": "eval",
+      "episodes": 6,
+      "images": 207,
+      "size_bytes": 183507078,
+      "sha256": "7845451ec7b44c15474d3c258bd8217f1c5af7c3c53b645b4d9a04ae9f01a4e9"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00134-of-00145.parquet",
+      "split": "eval",
+      "episodes": 6,
+      "images": 204,
+      "size_bytes": 173864889,
+      "sha256": "5c251ceb654dd0778c38b9c9e1aaaecebb1eb72695b68e98f0a3b79e448cc7c9"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00135-of-00145.parquet",
+      "split": "eval",
+      "episodes": 5,
+      "images": 197,
+      "size_bytes": 182272299,
+      "sha256": "afe25320737670df511ac91e08e5688bdab0a13c2d59b66503f0d926a3df3b54"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00136-of-00145.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 199,
+      "size_bytes": 186210034,
+      "sha256": "3cd55f5930af2cfd26987cb62d08e244b4b96802c34d2df3139391de118395f8"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00137-of-00145.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 202,
+      "size_bytes": 185588900,
+      "sha256": "cb83da3c925b4302f994112cda78f95ce763a049855e7ea4fd48f6cdc119c04d"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00138-of-00145.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 194,
+      "size_bytes": 203268172,
+      "sha256": "0daade321998ee951a10700952868dae3545dce0920f504decc420bd492e050e"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00139-of-00145.parquet",
+      "split": "eval",
+      "episodes": 4,
+      "images": 203,
+      "size_bytes": 186179226,
+      "sha256": "15bc2331de918894ff07f26c97a043f0ebf629c116458b64ac63c02c7aead855"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00140-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 185,
+      "size_bytes": 183809521,
+      "sha256": "efd293027129677d76b518e4f2a7396cb906dc8b137581b87f8224b17cd1d238"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00141-of-00145.parquet",
+      "split": "eval",
+      "episodes": 2,
+      "images": 141,
+      "size_bytes": 173426324,
+      "sha256": "3df1ad89cc3a7c99c13b8d034ed2e87422329db444ad4b3cc90e6f29c62c523f"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00142-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 192,
+      "size_bytes": 186470689,
+      "sha256": "a5037368d264c56498948f79b66222cbc70b81bdeb9cf3f24c745c16db152770"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00143-of-00145.parquet",
+      "split": "eval",
+      "episodes": 3,
+      "images": 167,
+      "size_bytes": 201123808,
+      "sha256": "c7f568ae12918c42fcdf2bec9122f0625cdeccdc45e3cb09d402e24c40d7c3cc"
+    },
+    {
+      "path": "subsets/cli_v24/data/eval-00144-of-00145.parquet",
+      "split": "eval",
+      "episodes": 1,
+      "images": 55,
+      "size_bytes": 72381795,
+      "sha256": "1e092b7f5cb3592fd6acdd9b6ba3dded399883e1cdb73db2f75d15217e681271"
+    }
+  ]
+}
