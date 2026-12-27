@@ -1,0 +1,46 @@
+{
+  "schema_version": "sharerua.submission.v1",
+  "slug": "metaworld-mt50-sawyer-chunks",
+  "title": "Meta-World MT50 Sawyer Dual-View Action-Chunk Demonstrations",
+  "summary": "1,500 Sawyer single-arm manipulation demonstrations covering all 50 Meta-World MT50 tasks, with 30 distinct goal layouts per task, synchronized upright corner and eye-in-hand wrist views, world-frame EEF state, and 8-step action chunks verified by simulation replay.",
+  "benchmark_id": "metaworld",
+  "environment_domain": "simulation",
+  "contribution_type": "new_dataset",
+  "source_track": "offline_demo_converted",
+  "cot_source": "none",
+  "dataset_split": "train",
+  "training_eligible": true,
+  "holdout_verified": true,
+  "holdout_statement": "All goal configurations were sampled from Meta-World MT50 goal-pool seeds 202612 and 202613 and explicitly checked for zero rand_vec overlap against the official 50x50 Meta-World MT50 evaluation pool generated with seed 4042.",
+  "contributors": [
+    {
+      "name": "Haoyang Su",
+      "github": "Hoyant-Su",
+      "hf": "Hoyant-Su",
+      "affiliation": "Fudan University / Shanghai Innovation Institute"
+    }
+  ],
+  "hf_dataset_id": "Hoyant-Su/metaworld-mt50-sawyer-chunks",
+  "license": "MIT",
+  "dataset_meta": {
+    "data_origin": "scripted_demo",
+    "rollout_method": "metaworld_sawyer_8step_chunks",
+    "cot_pattern": "none_direct_action",
+    "execution_paradigm": "direct_action",
+    "trace_fidelity": "offline_converted",
+    "success_filter": "success_only",
+    "outcome_tier": "success_complete",
+    "harness": "Meta-World 3.1.2 (MuJoCo 3.3.0)",
+    "policy_or_agent": "Official Meta-World v3 Sawyer scripted policies (all 50 MT50 tasks)",
+    "environment": "metaworld",
+    "language": "en",
+    "task_families": [
+      "Easy MT50 (28 tasks)",
+      "Medium MT50 (11 tasks)",
+      "Hard MT50 (6 tasks)",
+      "Very Hard MT50 (5 tasks)"
+    ],
+    "notes": "Covers all 50 Meta-World MT50 tasks with 30 distinct goal layouts per task: 840 Easy, 330 Medium, 180 Hard, and 150 Very Hard episodes. Every exported episode was replayed from scratch in MuJoCo 3.3.0 and Meta-World 3.1.2 using only the serialized 4-decimal assistant JSON action chunks, achieving 1,500/1,500 task success with 0.0000 m maximum EEF trajectory drift. The Meta-World corner camera renders upside-down in MuJoCo 3.3.0 and was rotated 180 degrees to upright orientation; gripperPOV is stored in its native upright eye-in-hand orientation."
+  },
+  "hf_revision": "d706cffe8ca94d323f6ecc69eb4326cd63348a4d"
+}

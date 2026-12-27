@@ -1,0 +1,91 @@
+{
+  "schema_version": "sharerua.contract.v1",
+  "embodiment": "sawyer_single_arm",
+  "execution_paradigm": "direct_action",
+  "control_frequency_hz": 80.0,
+  "cameras": [
+    {
+      "id": "corner_rgb",
+      "role": "external_third_person",
+      "resolution": [
+        320,
+        240
+      ],
+      "notes": "Meta-World corner camera rotated 180 degrees to upright orientation"
+    },
+    {
+      "id": "gripper_rgb",
+      "role": "eye_in_hand",
+      "resolution": [
+        320,
+        240
+      ],
+      "notes": "Meta-World gripperPOV wrist-mounted camera in native upright orientation"
+    }
+  ],
+  "state_spec": {
+    "coordinate_frame": "world",
+    "fields": [
+      {
+        "name": "eef_pos_m",
+        "shape": [
+          3
+        ],
+        "unit": "m",
+        "description": "Sawyer end-effector XYZ position in Meta-World world coordinates"
+      },
+      {
+        "name": "gripper_open",
+        "shape": [
+          1
+        ],
+        "unit": "normalized_0_to_1",
+        "description": "Measured gripper opening fraction where 1.0 is fully open and 0.0 is closed"
+      }
+    ]
+  },
+  "action_spec": {
+    "control_mode": "metaworld_mocap_delta_xyz_gripper",
+    "coordinate_frame": "world",
+    "horizon_steps_per_turn": 8,
+    "horizon_steps_range": [
+      1,
+      8
+    ],
+    "fields": [
+      {
+        "name": "delta_x",
+        "shape": [
+          1
+        ],
+        "unit": "normalized_-1_to_1",
+        "description": "Normalized world +X end-effector mocap displacement command (action_scale 0.01 m per step)"
+      },
+      {
+        "name": "delta_y",
+        "shape": [
+          1
+        ],
+        "unit": "normalized_-1_to_1",
+        "description": "Normalized world +Y end-effector mocap displacement command (action_scale 0.01 m per step)"
+      },
+      {
+        "name": "delta_z",
+        "shape": [
+          1
+        ],
+        "unit": "normalized_-1_to_1",
+        "description": "Normalized world +Z end-effector mocap displacement command (action_scale 0.01 m per step)"
+      },
+      {
+        "name": "gripper_effort",
+        "shape": [
+          1
+        ],
+        "unit": "normalized_-1_to_1",
+        "description": "Gripper actuation command where +1.0 closes the fingers and -1.0 opens them"
+      }
+    ],
+    "notes": "Each assistant turn outputs {\"actions\": [...]} containing up to 8 sequential 80 Hz controller steps (0.10 s per full chunk). The final chunk ends on the step where env_info['success'] reaches 1.0. Execute commands in array order without interpolation."
+  }
+}
